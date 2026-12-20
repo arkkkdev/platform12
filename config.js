@@ -10,5 +10,5 @@ window.P12_CONFIG = {
     appId: "1:770920960889:web:3b8dcf4d95fbbea64415a8"
   },
   /* The creator's account ID. Only this account sees the Creator dashboard. */
-  creatorUid: "PENDING"
+  creatorUid: "tA2kPkHfXKOJP5LxSiHXQP2pwkT2"
 };
