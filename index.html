@@ -191,7 +191,7 @@ body.riding .lines,body.riding .tools{opacity:.35;pointer-events:none;transition
 .serp a:hover circle.st{stroke-width:6}
 .serp text{pointer-events:none}
 /* title screen */
-.title{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;gap:22px;padding:calc(env(safe-area-inset-top,0px) + 40px) max(48px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(48px,env(safe-area-inset-left,0px));background:linear-gradient(0deg,rgba(3,5,8,.9) 0,rgba(3,5,8,.35) 45%,rgba(3,5,8,0) 70%),linear-gradient(90deg,rgba(3,5,8,.55),rgba(3,5,8,0) 55%);transition:opacity .9s,visibility .9s}
+.title{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-start;overflow:auto;gap:22px;padding:calc(env(safe-area-inset-top,0px) + 40px) max(48px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(48px,env(safe-area-inset-left,0px));background:linear-gradient(0deg,rgba(3,5,8,.9) 0,rgba(3,5,8,.35) 45%,rgba(3,5,8,0) 70%),linear-gradient(90deg,rgba(3,5,8,.55),rgba(3,5,8,0) 55%);transition:opacity .9s,visibility .9s}
 body:not(.titlemode) .title{opacity:0;visibility:hidden;pointer-events:none}
 body.titlemode .top,body.titlemode .hud,body.titlemode .led,body.titlemode .drw{opacity:0;pointer-events:none}
 .top{transition:opacity .6s}
@@ -225,6 +225,11 @@ body.titlemode .top,body.titlemode .hud,body.titlemode .led,body.titlemode .drw{
 .rideB:hover{border-color:var(--am);background:rgba(28,24,14,.8)}
 .rideB .tx{font-size:13px;line-height:1.4;color:#d5d7da}.rideB .tx b{display:block;font-weight:600;font-size:16px;color:var(--ink)}
 .rideB .rg{flex:none;background:var(--am);color:#0b0d10;font-weight:600;font-size:14px;border-radius:6px;padding:9px 16px}
+/* the logo's auto margin keeps the cards at the bottom; when they don't all fit, the screen scrolls instead of losing the logo */
+.title>*{flex:none}
+@media(min-width:821px) and (max-height:860px){.title{gap:12px;padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+ .tl-logo{margin-top:0;gap:18px}.tl-logo .mk{width:54px;height:54px;border-radius:11px;font-size:27px}.tl-logo h1{font-size:40px}.tl-logo .j{font-size:13px;margin-top:6px}.tl-logo .tg{display:none}#tlHi{margin-top:6px!important}
+ .tcard .slot{min-height:48px;padding:5px 0 7px}.tcard .hd{padding:9px 16px 7px}.tcard .hrow{padding:7px 0 3px}.tfact{padding:8px 16px}}
 /* fact popup */
 .fact{position:fixed;right:max(28px,env(safe-area-inset-right,0px));top:84px;z-index:6;width:min(380px,calc(100vw - 56px));padding:14px 16px 14px 18px;transform:translateX(24px);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s}
 .fact.show{opacity:1;transform:none;pointer-events:auto}
