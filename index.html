@@ -516,8 +516,8 @@ const G=(()=>{
 const T=window.THREE,cv=$('gl');
 if(!T||!T.EffectComposer||!T.Reflector)return null;
 let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'})}catch(e){return null}
-// 'q2' is the rider's own choice; 'qa2' is what perf() settled on for this device. Rename qa2 when the city gets cheaper, so devices are tried on High again.
-let quality=pref('q2',pref('qa2',(innerWidth<820||(navigator.deviceMemory||8)<4)?'low':'high'));
+// 'q2' is the rider's own choice; 'qa3' is what perf() settled on for this device. Rename qa3 when the city gets cheaper, so devices are tried on High again.
+let quality=pref('q2',pref('qa3',(innerWidth<820||(navigator.deviceMemory||8)<4)?'low':'high'));
 let rainOn=pref('rain','on')==='on';
 R.outputEncoding=T.LinearEncoding;R.toneMapping=T.NoToneMapping;
 const sc=new T.Scene();sc.background=new T.Color(0x05090d);sc.fog=new T.FogExp2(0x0a1820,.016);
@@ -901,17 +901,18 @@ cv.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY]});
 cv.addEventListener('pointerup',e=>{if(!downXY||camMode!=='street')return;if(Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])<6){const h=pickAt(e);if(h&&h.href){blip(true);location.hash=h.href}else if(h&&h.egg){api.onEgg&&api.onEgg(h.egg)}}downXY=null});
 cv.addEventListener('pointermove',e=>{const n=performance.now();if(n-hoverT<90)return;hoverT=n;const pk=camMode==='street'&&pickAt(e);cv.style.cursor=pk&&(pk.href||pk.egg)?'pointer':''});
 /* Keeps the city smooth: every 1.5 s it looks at the typical frame time and gives up resolution first, then the mirror (High to Low).
-   If going all the way down brings no gain, the browser itself is limiting the frame rate (battery saver does this), so the sharper picture comes back. */
-let fts=[],ftSum=0,perfStart=performance.now()+3000,slow0=0,wasQ='',capped=false,told=false;
+   tried holds each step and its frame time. At the bottom it goes back to the sharpest step that was just as fast,
+   because some browsers cap the frame rate themselves (battery saver does) and a blurrier picture gains nothing there. */
+let fts=[],ftSum=0,perfStart=performance.now()+3000,tried=[],settled=false;
 function setPR(p){PR=p;size()}
-function perf(ms,now){if(capped||now<perfStart||(camMode!=='street'&&camMode!=='title')){fts=[];ftSum=0;return}
+function perf(ms,now){if(settled||now<perfStart||(camMode!=='street'&&camMode!=='title')){fts=[];ftSum=0;return}
   fts.push(ms);ftSum+=ms;if(ftSum<1500)return;const med=fts.sort((a,b)=>a-b)[fts.length>>1];fts=[];ftSum=0;const floor=quality==='high'?.85:.6;
-  if(!told&&slow0&&wasQ==='high'&&quality==='low'&&med<slow0*.92){told=true;toast('Switched to Low graphics to keep things smooth',false,'⚙')}
-  if(med>19.5){if(!slow0){slow0=med;wasQ=quality}
-    if(PR>floor){setPR(Math.max(floor,PR-.15));perfStart=now+300}
-    else if(quality==='high'&&med>21){setQuality('low',true);perfStart=now+1500}
-    else if(slow0-med<slow0*.08){capped=true;if(wasQ!==quality)setQuality(wasQ,true);else setPR(freshPR())}}
-  else if(med<10&&PR<PRMAX)setPR(Math.min(PRMAX,PR+.1))}
+  if(med<=19.5){if(med<10&&PR<PRMAX)setPR(Math.min(PRMAX,PR+.1));else if(tried.length&&tried[0].q!==quality){tried=[];toast('Switched to Low graphics to keep things smooth',false,'⚙')}return}
+  tried.push({q:quality,pr:PR,med});
+  if(PR>floor){setPR(Math.max(floor,PR-.15));perfStart=now+300}
+  else if(quality==='high'){setQuality('low',true);perfStart=now+1500}
+  else{const b=tried.find(s=>s.med<=med*1.08);settled=true;if(b.q!==quality)setQuality(b.q,true);setPR(b.pr);
+    if(tried[0].q!==quality)toast('Switched to Low graphics to keep things smooth',false,'⚙')}}
 function arrive(color,jp,en,announceIt){
   const go=()=>{curColor=color;stripeM.color.set(color);drawDest(jp,en);
     if(reduce){tf=STOPD;anim=null;return}
@@ -953,7 +954,7 @@ function loop(now){if(!run)return;const ms=now-clk,dt=Math.max(0,Math.min(.05,ms
   grade.uniforms.uTime.value=t;
   comp.render(dt);if(!first){first=true;G_ready=true;bootDone()}
   raf=requestAnimationFrame(loop)}
-function setQuality(q,auto){quality=q;setPref(auto?'qa2':'q2',q);if(!auto){capped=false;slow0=0}makeRefl();buildPost()}
+function setQuality(q,auto){quality=q;setPref(auto?'qa3':'q2',q);if(!auto){settled=false;tried=[]}makeRefl();buildPost()}
 function setRain(on){rainOn=on;setPref('rain',on?'on':'off')}
 buildPost();makeRefl();drawDest('各停','ALL LINES');buildCity('all');
 [ped,cube,tail].forEach(o=>o.userData.dyn=true);[train,...traffic.map(c=>c.g)].forEach(g=>g.userData.dyn=true);
