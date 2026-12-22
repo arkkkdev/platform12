@@ -127,7 +127,7 @@ const css=`
 .mt .fade{position:absolute;inset:0;background:#05070a;opacity:0;pointer-events:none}
 .mt-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:calc(env(safe-area-inset-top,0px) + 16px) max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px));pointer-events:none}
 .mt-top>*{pointer-events:auto}
-.mt-line{padding:12px 16px 14px;width:min(420px,60vw);background:rgba(10,12,16,.82)}
+.mt-line{border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:12px 16px 14px;width:min(420px,60vw);background:rgba(10,12,16,.82)}
 .mt-line .now{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:15px;font-weight:600}
 .mt-line .now .j{font-family:var(--J);font-size:12px;font-weight:500;color:#c4c7cc}
 .mt-line .now span{white-space:nowrap}
@@ -355,7 +355,7 @@ function start(ctx){
   let PR=Math.min(devicePixelRatio||1,ctx.high?1.5:1);R.setPixelRatio(PR);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.98;
   R.shadowMap.enabled=!!ctx.high;R.shadowMap.type=T.PCFSoftShadowMap;
   const root=$('div','mt');root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','The Last Train, a first-person train ride');
-  const fade=$('div','fade'),tags=$('div'),topB=$('div','mt-top'),line=$('div','pn mt-line'),btns=$('div','mt-btns'),hint=$('div','mt-hint'),say=$('div','mt-say');say.hidden=true;hint.setAttribute('aria-live','polite');
+  const fade=$('div','fade'),tags=$('div'),topB=$('div','mt-top'),line=$('div','mt-line'),btns=$('div','mt-btns'),hint=$('div','mt-hint'),say=$('div','mt-say');say.hidden=true;hint.setAttribute('aria-live','polite');
   const bNext=$('button','mt-b','Next stop'),bTick=$('button','mt-b'),bQuit=$('button','mt-b','Leave');btns.append(bNext,bTick,bQuit);topB.append(line,btns);root.append(cv,tags,fade,topB,hint,say);document.body.appendChild(root);
   line.innerHTML='<div class="now"><span id="mtNow"></span><span class="j" id="mtJ"></span></div><div class="mt-dots"><b id="mtBar"></b>'+STOPS.map(()=>'<i></i>').join('')+'</div>';
   const nowE=line.querySelector('#mtNow'),jE=line.querySelector('#mtJ'),bar=line.querySelector('#mtBar'),dots=[...line.querySelectorAll('i')];
