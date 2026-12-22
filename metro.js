@@ -310,6 +310,7 @@ const css=`
 .mt-tag.done span::before{background:none;border:2px solid #7be3a6;width:8px;height:8px}
 .mt-tag.far span{padding:7px;font-size:0;gap:0}
 .mt-tag:hover span,.mt-tag:focus-visible span{padding:8px 13px 8px 10px;font-size:13px;gap:8px;border-color:var(--am)}
+.mt-hint:empty{display:none}
 .mt-hint{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100vw - 32px);width:max-content;padding:11px 18px;border-radius:8px;background:rgba(10,12,16,.82);font-size:15px;text-align:center;transition:opacity .4s;pointer-events:none}
 .mt-say{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(720px,calc(100vw - 32px));padding:18px 22px 20px;border-radius:10px;background:rgba(11,13,17,.93);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .mt-say .nm{display:flex;align-items:baseline;gap:10px;font-size:16px;font-weight:600;color:var(--c)}
