@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><title>Platform 12</title><link rel="icon" href="icon.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; script-src 'self' app: 'unsafe-inline'; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: data: blob: https://www.google.com; font-src 'self' app: data:; connect-src 'self' app: https://en.wikipedia.org data: blob: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' app: blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; script-src 'self' app: 'unsafe-inline'; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: data: blob: https://www.google.com; font-src 'self' app: data:; connect-src 'self' app: https://en.wikipedia.org data: blob: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; media-src 'self' app: blob:; worker-src 'self' blob:">
 </head><body>
 <title>Platform 12</title>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -33,6 +33,7 @@ button{font:inherit;color:inherit}
 .ln span{font-weight:600;font-size:14px;white-space:nowrap}
 .ln em{font-style:normal;font-family:var(--N);font-size:12px;font-weight:500}
 .tools{display:flex;gap:6px;flex:none}
+@media(max-width:1500px){.tools .tb .j{display:none}}
 .tb{border:1px solid var(--ln);background:rgba(13,15,19,.5);border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer;font-size:13px;font-weight:500;color:var(--mut)}
 .tb:hover,.tb.on{color:var(--ink);border-color:rgba(255,255,255,.22)}
 .tb .j{font-family:var(--J);margin-right:6px;color:var(--dim)}
@@ -220,7 +221,7 @@ body.titlemode .top,body.titlemode .hud,body.titlemode .led,body.titlemode .drw{
 .tfact .tx{font-size:14px;color:#e6e6e2}
 .tfact .tx a{color:#8fd3ff}
 .tfact .tb{white-space:nowrap}
-.rcol{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px}
+.rcol{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:12px}
 .rideB{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 24px;text-align:left;cursor:pointer;border-color:rgba(255,182,39,.45);transition:border-color .2s,background .2s}
 .rideB:hover{border-color:var(--am);background:rgba(28,24,14,.8)}
 .rideB .tx{font-size:13px;line-height:1.4;color:#d5d7da}.rideB .tx b{display:block;font-weight:600;font-size:16px;color:var(--ink)}
@@ -371,6 +372,7 @@ body.fbopen .fact{visibility:hidden}
   <div class="tools">
     <button class="tb" data-open="lbG"><span class="live"></span>Leaderboard</button>
     <button class="tb" id="bMap"><span class="j">路線図</span>Map</button>
+    <button class="tb" id="bStudy"><span class="j">自習</span>Study train</button>
     <button class="tb" id="bRide"><span class="j">乗車</span>Ride</button>
     <button class="tb" id="bFind"><span class="j">検索</span>Find</button>
     <button class="tb" id="bInst" hidden><span class="j">導入</span>Install app</button>
@@ -407,6 +409,7 @@ body.fbopen .fact{visibility:hidden}
     <div class="rcol"><button class="board" id="boardBtn"><span class="stripes"><i style="--c:#e6261f"></i><i style="--c:#00a05a"></i><i style="--c:#7b3fe4"></i><i style="--c:#0a5cff"></i><i style="--c:#f29100"></i></span>
       <span><span class="j">乗車 · 승차</span><b>Get On<br>Board</b></span>
       <span><span class="go"><span>→</span>Enter the city</span><span class="sub" id="boardSub"></span></span></button>
+    <button class="pn rideB" id="studyBtn"><span class="tx"><b>Study train</b>Walk around and study with other riders, live</span><span class="rg">Join <span aria-hidden="true">→</span></span></button>
     <button class="pn rideB" id="rideBtn"><span class="tx"><b>Ride the last train</b>A minigame: meet eight passengers, aged 6 to 81</span><span class="rg">Ride <span aria-hidden="true">→</span></span></button></div>
   </div>
   <div class="pn tfact"><span class="lb" id="tfLb">豆知識 · DID YOU KNOW</span><span class="tx" id="tfTx"></span><button class="tb" id="newsBtn"><span class="j">ニュース</span>Today's headlines</button></div>
@@ -456,7 +459,7 @@ body.fbopen .fact{visibility:hidden}
       <div class="slotsEd" id="oSlots"></div>
       <button class="btn link" id="oAdd">+ Add a slot</button>
       <div class="fld" style="max-width:260px;margin-top:10px"><label for="oFin">Finish the whole syllabus by</label><input id="oFin" type="date"></div>
-      <p class="priv">Heads up: the creator of Platform 12 can see your name, your subjects and how much you've cleared, so they know who's riding. If you clock in study hours, other riders see your name and weekly hours on the leaderboard, and you can hide yourself there. Your email and notes stay private.</p>
+      <p class="priv">Heads up: the creator of Platform 12 can see your name, your subjects and how much you've cleared, so they know who's riding. If you clock in study hours, other riders see your name and weekly hours on the leaderboard, and you can hide yourself there. On the study train, riders in the same train see your name, where you are and how long you've been on board. Your email and notes stay private.</p>
       <div class="row2" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" id="o3Back">Back</button><button class="btn" id="o3Go">Board the first train →</button></div>
     </section>
   </div>
@@ -1249,7 +1252,7 @@ function egg(id){if(id==='cat'){meow();G.catBlink();eggFound('cat','にゃー. T
   else if(id==='cube'){cubeN++;blip(true);if(cubeN%12===0){G.spinCube();eggFound('cube','You found the control cube of Platform 12.')}else if(cubeN%12>8)toast('The cube hums… '+(12-cubeN%12)+' more')}}
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kI=0,typed='';
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
-const gated=()=>!!(window.P12Metro&&window.P12Metro.running)||['authG','onbG','dashG','hrsG','lbG'].some(id=>$(id)&&!$(id).hidden);
+const gated=()=>!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG'].some(id=>$(id)&&!$(id).hidden);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1295,15 +1298,29 @@ addEventListener('hashchange',()=>{if(edit)endEdit(true);flushNotes();$('q').val
 let METRO=[],rideLoad=null;
 function rideExam(){const s=D.filter(x=>x.exam&&daysTo(x.exam)>0).sort((a,b)=>daysTo(a.exam)-daysTo(b.exam))[0],c=s&&s.ch.find((_,i)=>!cp(s,i).done),n=s&&daysTo(s.exam);
   return{text:c?`The ${s.name} board is in ${n} day${n===1?'':'s'} and I've read this page six times. I'm on ${c.n}.`:"The boards are coming and I've read this page six times. It's all just shapes now."}}
-function ride(){if(!guard()||gated()||(G&&G.busy))return;
+/* opens a full-screen train (metro.js or train.js), fetching its file the first time, and stops the city while it is on screen */
+function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
   const go=()=>{rideLoad=null;if(gated())return;if(edit)endEdit(true);flushNotes();['pSet','pFind','mapov'].forEach(x=>$(x).hidden=true);$('newsP').hidden=true;ac();rumbleStart();
     const done=()=>{tutBehind(false);if(G)G.hold(false);ambSet()};tutBehind(true);
-    const ok=window.P12Metro.open({reduce,high:!G||G.quality==='high',exam:rideExam,heard:METRO,first:!METRO.length,rumble:rumbleSet,onClose:done,
-      play:(f,dl,d,v,ty)=>{if(sound&&ac())note(f,AC.currentTime+dl,d,v,ty)},save:h=>{METRO=h;write('meta','metro',{heard:h})}});
+    const ok=window[name].open({reduce,high:!G||G.quality==='high',rumble:rumbleSet,onClose:done,play:(f,dl,d,v,ty)=>{if(sound&&ac())note(f,AC.currentTime+dl,d,v,ty)},...opts()});
     if(ok){if(G)G.hold(true)}else{done();toast("This ride needs 3D graphics, which this browser can't show")}};
-  if(window.P12Metro)return go();if(rideLoad)return;toast('The train is coming…');
-  rideLoad=document.createElement('script');rideLoad.src='metro.js';rideLoad.onload=go;rideLoad.onerror=()=>{rideLoad.remove();rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")};document.head.appendChild(rideLoad)}
+  if(window[name])return go();if(rideLoad)return;toast('The train is coming…');
+  rideLoad=document.createElement('script');rideLoad.src=src;rideLoad.onload=go;rideLoad.onerror=()=>{rideLoad.remove();rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")};document.head.appendChild(rideLoad)}
+const ride=()=>openTrain('metro.js','P12Metro',()=>({exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})}}));
 $('rideBtn').onclick=$('bRide').onclick=ride;
+/* ---------------- live study train (train.js) ----------------
+   Time on board becomes study hours only when the rider says so. A ride that ended without an answer (closed tab, lost
+   internet) is remembered in this browser and offered again at the next boarding. */
+const rideKey=()=>'train:'+Store.uid();
+function rideLeft(){try{const u=JSON.parse(pref(rideKey(),'null'));return Array.isArray(u)&&u[1]-u[0]>=6e4&&Date.now()-u[1]<3*864e5?u:null}catch(e){return null}}
+/* adds a ride to the day it happened on; one that runs past midnight is split between both days */
+function addRide(t0,t1){let a=t0,sum=0;t1=Math.min(t1,t0+864e5);
+  while(a<t1){const d=new Date(a),day=ymd(d),b=Math.min(t1,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()),m=Math.floor((b-a)/6e4);a=b;if(!m)continue;
+    const body={...(day===today()?daySlots():st.slots[day]||{date:day,slots:[]}),mins:Math.min(1440,minsOn(day)+m)};sum+=m;st.slots[day]=body;write('slots',day,body)}
+  setPref(rideKey(),'null');render();if(sum)toast('Added to your study hours',false,hm(sum));quietSync()}
+const studyTrain=()=>openTrain('train.js','P12Train',()=>({name:String(PROF.nickname).slice(0,24),uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,unsaved:rideLeft(),
+  note:(a,b)=>setPref(rideKey(),JSON.stringify([a,b])),clear:()=>setPref(rideKey(),'null'),add:addRide}));
+$('studyBtn').onclick=$('bStudy').onclick=studyTrain;
 /* ---------------- tutorial ----------------
    Opens by itself once for each account (remembered in the rider's own meta/tutorial document) and again from Settings. */
 const onTitle=()=>document.body.classList.contains('titlemode');
@@ -1348,7 +1365,7 @@ const COL={chapters:'chapters',slots:'days',meta:'meta',custom:'custom'};
 const Store=CLOUD?(()=>{const F=window.FB;
   const fapp=F.initializeApp(CFG.firebase);const auth=F.initializeAuth(fapp,{persistence:F.browserLocalPersistence});const fs=F.getFirestore(fapp);let uid=null,email=null;const unsubs=[];
   const uref=()=>F.doc(fs,'users',uid);const sub=c=>F.collection(fs,'users',uid,COL[c]);
-  return{cloud:true,
+  return{cloud:true,app:fapp,
     init(cb){F.onAuthStateChanged(auth,u=>{uid=u?u.uid:null;email=u?u.email:null;cb(u?{uid,email}:null)})},
     signUp:(e,p)=>F.createUserWithEmailAndPassword(auth,e,p),signIn:(e,p)=>F.signInWithEmailAndPassword(auth,e,p),
     signOut(){unsubs.splice(0).forEach(f=>f());return F.signOut(auth)},reset:e=>F.sendPasswordResetEmail(auth,e),

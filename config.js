@@ -4,6 +4,8 @@ window.P12_CONFIG = {
   firebase: {
     apiKey: "AIzaSyBTmrodW5FTv5Vyy6WLZEsKAGDs1CNtQh0",
     authDomain: "platform12-a1b14.firebaseapp.com",
+    /* live study train (Realtime Database, Singapore) */
+    databaseURL: "https://platform12-a1b14-default-rtdb.asia-southeast1.firebasedatabase.app",
     projectId: "platform12-a1b14",
     storageBucket: "platform12-a1b14.firebasestorage.app",
     messagingSenderId: "770920960889",
