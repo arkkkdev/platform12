@@ -56,14 +56,36 @@ button{font:inherit;color:inherit}
 .rk span{font-family:var(--N);font-size:12px;color:var(--dim)}
 .xp{height:2px;background:rgba(255,255,255,.1);margin-top:8px}.xp b{display:block;height:100%;background:#8fd3ff}
 .slots{display:grid}
-.slot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);padding:10px 0;cursor:pointer;min-height:44px}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;border-bottom:1px solid var(--ln);padding:9px 0 11px;min-height:56px}
 .slot:last-child{border-bottom:0}
-.slot b{font-family:var(--N);font-weight:500;font-size:14px}
-.slot em{font-style:normal;font-size:12px;font-weight:600;color:var(--dim);display:flex;align-items:center;gap:7px}
-.slot em::before{content:"";width:7px;height:7px;border-radius:50%;background:#4a4f57}
-.slot.Done em{color:#7be3a6}.slot.Done em::before{background:#7be3a6}
-.slot.Partly em{color:var(--am)}.slot.Partly em::before{background:var(--am)}
-.slot.Skipped{opacity:.45}
+.slot .sn b{display:block;font-family:var(--N);font-weight:500;font-size:14px}
+.slot .sn.nm b{font-family:var(--F);font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.slot .sn small{display:block;font-family:var(--N);font-size:12px;color:var(--mut)}
+.slot.Skipped .sn{opacity:.5}
+.slot .ren{width:40px;height:40px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer}
+.slot .ren:hover{color:var(--ink);background:rgba(255,255,255,.1)}
+.slot .ren svg,.slot .stt svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.slot .stt{--b:#f1f0ec;--e:#96989c;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:104px;min-height:38px;padding:0 12px;border:0;border-radius:8px;background:var(--b);color:#0b0d10;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 var(--e),0 8px 16px rgba(0,0,0,.45);transition:transform .1s,box-shadow .1s,filter .15s}
+.slot .stt:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 5px 0 var(--e),0 10px 18px rgba(0,0,0,.5)}
+.slot .stt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--e),0 2px 6px rgba(0,0,0,.4)}
+.slot.Done .stt{--b:#7be3a6;--e:#3a9565}
+.slot.Partly .stt{--b:#ffb627;--e:#a86f00}
+.slot.Skipped .stt{--b:#8b9098;--e:#50545b}
+.slot input{width:100%;font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;border:1px solid #8fd3ff;background:rgba(0,0,0,.45);color:var(--ink)}
+.slot .ok{min-height:40px;padding:0 14px;border:0;border-radius:8px;background:#f1f0ec;color:#0b0d10;font-size:13px;font-weight:700;cursor:pointer}
+.slot.ed{grid-template-columns:minmax(0,1fr) auto}
+/* tutorial */
+.tut{position:fixed;inset:0;z-index:15}
+.tut .hole{position:absolute;border-radius:10px;box-shadow:0 0 0 9999px rgba(3,5,8,.76);outline:2px solid var(--am);outline-offset:2px;transition:left .25s,top .25s,width .25s,height .25s}
+.tut .hole.none{outline:0;left:50%;top:50%;width:0;height:0}
+.tut .tc{position:absolute;width:min(360px,calc(100vw - 32px));padding:18px 20px 16px;border-radius:10px;background:#12151a;border:1px solid rgba(255,255,255,.2);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.tut h2{margin:0;font-size:20px;font-weight:600;line-height:1.25}
+.tut p{margin:8px 0 16px;font-size:15px;color:#d5d7da}
+.tut .tf{display:flex;align-items:center;gap:8px}
+.tut .tf span{margin-right:auto;font-size:13px;color:var(--mut)}
+.tut .tf button{min-height:44px;padding:0 14px;border-radius:8px;border:0;background:none;color:var(--mut);font-size:14px;font-weight:600;cursor:pointer}
+.tut .tf button:hover{color:var(--ink)}
+.tut .tf .go{background:var(--am);color:#0b0d10;padding:0 18px}.tut .tf .go:hover{color:#0b0d10;filter:brightness(1.1)}
 .note{color:var(--dim);font-size:12.5px;margin:0}
 /* LED board */
 .led{position:fixed;right:max(28px,env(safe-area-inset-right,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px));z-index:4;width:min(520px,calc(100vw - 460px));background:#070707;border-radius:6px;border:1px solid #232323;box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 0 0 4px #0f0f0f}
@@ -309,6 +331,7 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
   <button class="tb" id="bDash" hidden style="width:100%;margin-bottom:8px"><span class="j">運営</span>Creator dashboard</button>
   <div class="opt"><span>Secrets found</span><span class="eggs" id="eggCount">0 / 5</span></div>
   <p class="note" style="margin-top:2px">Explore. Click things. Type things.</p>
+  <button class="tb" id="tutBtn" style="width:100%;margin-top:10px">Show the tutorial again</button>
   <button class="tb" id="toTitle" style="width:100%;margin-top:10px">Back to title screen</button>
   <p class="stat" id="stat" style="margin-top:10px">Connecting…</p>
 </div>
@@ -379,6 +402,7 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
   <div class="tiles" id="dTiles"></div>
   <div class="dgrid"><div class="dbox"><h3>MOST POPULAR SUBJECTS</h3><div id="dPop"></div></div><div class="dbox"><h3>RIDERS</h3><table class="utab"><thead><tr><th>Name</th><th>Subjects</th><th>Cleared</th><th>Joined</th><th>Last ride</th></tr></thead><tbody id="dRows"></tbody></table></div></div>
 </div>
+<div class="tut" id="tut" role="dialog" aria-modal="true" aria-labelledby="tutH" aria-describedby="tutP" hidden><div class="hole" id="tutHole"></div><div class="tc" id="tutC"><h2 id="tutH"></h2><p id="tutP"></p><div class="tf"><span id="tutN"></span><button id="tutSkip">Skip</button><button id="tutBack">Back</button><button class="go" id="tutGo">Next</button></div></div></div>
 <div class="toast" id="toast" aria-live="polite"></div>
 <div class="boot" id="boot"><div><b>PLATFORM 12</b><span>十二番線 · 終電まで勉強</span><u></u></div></div>
 
@@ -853,7 +877,25 @@ setTimeout(bootDone,G?3000:200);
 /* ================= VIEWS ================= */
 function linesBar(){const r=route();
   $('lines').innerHTML=D.map(s=>`<a class="ln${r.s===s?' on':''}" href="#${s.id}" style="--c:${s.c}"><span class="bd">${LET[s.id]}</span><span>${esc(s.name)}</span><em>${pct(sp(s).p)}</em></a>`).join('')}
-function hud(){const a=all(),t=target(),need=Math.round(t*a.n),x=xp(),r=rankOf(x),sk=streak();const d=daySlots();
+const ICO_PEN='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg>';
+const ICO_TURN='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5"/></svg>';
+/* Slot names belong to the slot's time, so a name stays on that slot every day. Kept in the rider's own meta/slots document. */
+let NAMES=new Map();
+function slotList(d){if(!d||!d.slots||!d.slots.length)return '<p class="note" style="padding:12px 0">No study slots yet. Add some in Settings (⚙), under Edit subjects &amp; slots.</p>';
+  return `<div class="slots">${d.slots.map((x,i)=>{const s=x.status||'To do',nm=NAMES.get(x.t),label=nm||x.t;return `<div class="slot ${esc(s)}" data-row="${i}"><div class="sn${nm?' nm':''}"><b>${esc(label)}</b>${nm?`<small>${esc(x.t)}</small>`:''}</div><button class="ren" data-ren="${i}" title="Rename" aria-label="Rename ${esc(label)}">${ICO_PEN}</button><button class="stt" data-slot="${i}" title="Press to change" aria-label="${esc(label)}: ${esc(s)}. Press to change">${esc(s)}${ICO_TURN}</button></div>`}).join('')}</div>`}
+/* While a name is being typed, its panel (hud or tSlots) is not redrawn, so incoming data can't wipe it. */
+let edit=null;
+function startEdit(box,i){if(edit)endEdit(true);const x=daySlots().slots[i],row=$(box).querySelector(`[data-row="${i}"]`);if(!x||!row)return;
+  row.className='slot ed';row.innerHTML='<input id="slotName" type="text" maxlength="60" autocomplete="off" aria-label="Slot name"><button class="ok">Save</button>';
+  const inp=row.firstChild;inp.placeholder=x.t;inp.value=NAMES.get(x.t)||'';edit={box,i,t:x.t,inp};inp.focus();inp.select();
+  inp.onkeydown=e=>{e.stopPropagation();if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();endEdit(true)}else if(e.key==='Escape')endEdit(false)};
+  inp.onblur=()=>{if(edit&&edit.inp===inp&&document.hasFocus())endEdit(true)};
+  row.lastChild.onpointerdown=e=>e.preventDefault();row.lastChild.onclick=()=>endEdit(true)}
+function endEdit(save){if(!edit)return;const{box,i,t,inp}=edit,name=inp.value.trim(),had=document.activeElement===inp;edit=null;
+  if(save&&name!==(NAMES.get(t)||'')){if(name)NAMES.set(t,name);else NAMES.delete(t);
+    write('meta','slots',{names:[...NAMES].map(([t,name])=>({t,name}))});toast(name?'Slot renamed':'Name removed')}
+  render();if(had){const b=$(box).querySelector(`[data-ren="${i}"]`);if(b)b.focus()}}
+function hud(){if(edit&&edit.box==='hud')return;const a=all(),t=target(),need=Math.round(t*a.n),x=xp(),r=rankOf(x),sk=streak();const d=daySlots();
   $('hud').innerHTML=`<div class="pn prog"><div class="hd"><b><span class="j">進捗</span>Progress</b><span>${pct(a.p)} · TARGET ${pct(t)}</span></div><div class="bdy">
     <div class="n"><b>${a.k}</b><span>/ ${a.n} subtopics</span></div>
     <div class="bar"><b style="width:${a.p*100}%"></b><u style="left:calc(${t*100}% - 1px)"></u></div>
@@ -863,7 +905,7 @@ function hud(){const a=all(),t=target(),need=Math.round(t*a.n),x=xp(),r=rankOf(x
     <div class="rk"><b>${esc(r.name)} <span style="font-family:var(--J);color:var(--mut);font-size:12px;font-weight:500">${esc(r.jp)}</span></b><span>${x} XP</span></div>
     <div class="xp"><b style="width:${r.p*100}%"></b></div><p class="note" style="margin-top:6px">${r.next?`${r.need} XP to ${esc(r.next)}`:'Highest rank reached'}</p></div></div>
   <div class="pn"><div class="hd"><b><span class="j">本日の運行</span>Today's service</b><span>${esc(fmt(today()).toUpperCase())}</span></div><div class="bdy" style="padding-top:4px;padding-bottom:6px">
-    ${d&&d.slots&&d.slots.length?`<div class="slots">${d.slots.map((x,i)=>`<button class="slot ${esc(x.status||'')}" data-slot="${i}"><b>${esc(x.t)}</b><em>${esc(x.status||'To do')}</em></button>`).join('')}</div>`:'<p class="note" style="padding:10px 0">No slots today. The check-in adds them.</p>'}
+    ${slotList(d)}
   </div></div>`}
 function led(){const t=target();const ex=D.map(s=>({s,d:daysTo(s.exam),p:sp(s).p})).filter(e=>e.d!==null&&e.d>=0);
   $('led').innerHTML=`<div class="lt"><span><span class="j">発車案内</span> &nbsp;DEPARTURES</span><span id="clock"></span></div>
@@ -918,7 +960,9 @@ function mapSVG(){const W=1240,x0=200,x1=1190,top=56,gap=92;
 
 let statTxt='Connecting…';let lastKey='__';
 function render(full){linesBar();const r=route(),q=$('q').value.trim();
+  const f=document.activeElement,fd=f&&f.dataset||{},fk=fd.slot!=null?'slot':fd.ren!=null?'ren':'',fb=fk&&(f.closest('#hud')?'hud':'tSlots');
   hud();led();titleUI();
+  if(fk&&!f.isConnected){const b=$(fb).querySelector(`[data-${fk}="${fd[fk]}"]`);if(b)b.focus({preventScroll:true})}
   const key=r.title?'title':r.s?r.s.id:'all';
   if(G&&key!==lastKey){const prev=lastKey;lastKey=key;
     if(key==='title')G.toTitle();
@@ -932,11 +976,11 @@ function render(full){linesBar();const r=route(),q=$('q').value.trim();
   else if(r.s&&r.i!=null){if(full||!shell||shell.s!==r.s||shell.i!==r.i)stationView(r.s,r.i);else stationFill()}
   else{shell=null;if(r.s)lineView(r.s)}
   if(!$('mapov').hidden)$('mapw').innerHTML=mapSVG();
-  if(G)G.updateSigns()}
-function titleUI(){const d=daySlots();const a=all();
+  if(G)G.updateSigns();tutPlace()}
+function titleUI(){if(edit&&edit.box==='tSlots')return;const d=daySlots();const a=all();
   document.querySelectorAll('#boardBtn .stripes i').forEach((el,k)=>{if(D.length)el.style.setProperty('--c',D[k%D.length].c)});
   $('tSlots').innerHTML=`<div class="hd"><b><span class="j">本日の運行</span>Today's service</b><span>${esc(fmt(today()).toUpperCase())}</span></div><div class="bdy">
-   ${d&&d.slots&&d.slots.length?`<div class="slots">${d.slots.map((x,i)=>`<button class="slot ${esc(x.status||'')}" data-slot="${i}"><b>${esc(x.t)}</b><em>${esc(x.status||'To do')}</em></button>`).join('')}</div>`:'<p class="note" style="padding:12px 0">No slots today. The check-in adds them.</p>'}
+   ${slotList(d)}
    <div class="row" style="border-top:1px solid var(--ln);margin-top:4px;padding-top:10px">Syllabus cleared<b>${a.k} / ${a.n} · ${pct(a.p)}</b></div></div>`;
   const nx=D.filter(s=>s.exam&&daysTo(s.exam)>=0)[0];$('boardSub').textContent=(nx?daysTo(nx.exam)+' days to '+(nx.id==='english'?'English P1':nx.name)+'  ·  ':'')+'Press Enter';}
 if(G){G.onSettle=()=>render(false);G.onEgg=id=>egg(id)}
@@ -1089,7 +1133,8 @@ function write(col,id,body){if(!st.ready){toast('Still loading your account…')
 function guard(){if(!st.ready){toast('Still connecting…');return false}return true}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-close]'))$('mapov').hidden=true;
-  const t=e.target.closest('[data-tick],[data-whole],[data-slot]');if(!t)return;if(!guard())return;
+  const t=e.target.closest('[data-tick],[data-whole],[data-slot],[data-ren]');if(!t)return;if(!guard())return;
+  if(t.dataset.ren!=null){startEdit(t.closest('#hud')?'hud':'tSlots',+t.dataset.ren);return}
   if(t.dataset.slot!=null){const d=daySlots();if(!d)return;const order=['To do','Done','Partly','Skipped'];const slots=d.slots.map(x=>({...x}));const x=slots[+t.dataset.slot];x.status=order[(order.indexOf(x.status||'To do')+1)%4];
     const body={...d,slots};st.slots[today()]=body;blip(x.status==='Done');render();write('slots',today(),body);return}
   if(!shell)return;const before=rankOf(xp()).i;const{s,i}=shell,id=cid(s,i),cur=chS(id);
@@ -1103,7 +1148,41 @@ let nt;document.addEventListener('input',e=>{if(e.target.id==='q'){render(true);
     noteSave=()=>{noteSave=null;const id=cid(s,i),cur=chS(id);const body={subject:s.name,chapter:s.ch[i].n,subs:{...(cur.subs||{})},done:!!cur.done,doneOn:cur.doneOn||null,notes:val,updated:new Date().toISOString()};st.ch[id]=body;write('chapters',id,body);const ns=$('ns');if(ns&&shell&&shell.s.id===s.id&&shell.i===i)ns.textContent='Saved'};
     nt=setTimeout(()=>noteSave&&noteSave(),900)}});
 var noteSave=null;function flushNotes(){if(noteSave){clearTimeout(nt);noteSave()}}
-addEventListener('hashchange',()=>{flushNotes();$('q').value='';$('pFind').hidden=true;render(true)});
+addEventListener('hashchange',()=>{if(edit)endEdit(true);flushNotes();$('q').value='';$('pFind').hidden=true;render(true)});
+/* ---------------- tutorial ----------------
+   Opens by itself once for each account (remembered in the rider's own meta/tutorial document) and again from Settings. */
+const onTitle=()=>document.body.classList.contains('titlemode');
+const slotBox=()=>$(onTitle()?'tSlots':'hud');
+const TUT=[
+  {h:'Welcome to Platform 12',p:'Your subjects are train lines and your chapters are stations. Here is how it works, in under a minute.'},
+  {h:'Mark your study slots',p:"Today's study slots are listed here. Press the button on a slot to switch it from To do to Done, Partly or Skipped.",at:()=>slotBox().querySelector('.stt')||(onTitle()?$('tSlots'):$('hud').lastElementChild)},
+  {h:'Name a slot',p:'Press the pencil to call a slot anything you like, such as "Chemistry revision". The name stays on that slot every day. You can change the times in Settings.',at:()=>slotBox().querySelector('.ren')||(onTitle()?$('tSlots'):$('hud').lastElementChild)},
+  {h:'Get on board',p:'This takes you into the city, where all your subjects are.',at:()=>$('boardBtn'),when:onTitle},
+  {h:'Pick a line',p:'Each line is a subject. Choose one to ride there and see its stations.',at:()=>$('lines'),when:()=>!onTitle()},
+  {h:'Clear stations, earn XP',p:'Choose a subject, open a station and tick off each topic you finish. Every tick earns XP and moves you up the ranks. To see this again, open Settings (⚙) in the city.'}];
+let tutI=-1,tutS=[],tutFrom=null;
+function tutPlace(){if(tutI<0)return;const s=tutS[tutI],el=s.at&&s.at(),h=$('tutHole'),c=$('tutC'),W=innerWidth,H=innerHeight,cw=c.offsetWidth,ch=c.offsetHeight;
+  h.classList.toggle('none',!el);
+  if(!el){h.style.cssText='';c.style.left=(W-cw)/2+'px';c.style.top=Math.max(16,(H-ch)/2)+'px';return}
+  const r=el.getBoundingClientRect(),g=6;h.style.cssText=`left:${r.left-g}px;top:${r.top-g}px;width:${r.width+2*g}px;height:${r.height+2*g}px`;
+  const clampX=x=>Math.max(16,Math.min(W-cw-16,x)),clampY=y=>Math.max(16,Math.min(H-ch-16,y));let x=clampX(r.left+r.width/2-cw/2),y;
+  if(r.bottom+22+ch<=H-16)y=r.bottom+22;else if(r.top-22-ch>=16)y=r.top-22-ch;else{y=clampY(r.top+r.height/2-ch/2);x=r.right+22+cw<=W-16?r.right+22:clampX(r.left-22-cw)}
+  c.style.left=x+'px';c.style.top=y+'px'}
+function tutShow(i){tutI=i;const s=tutS[i],last=i===tutS.length-1;$('tutH').textContent=s.h;$('tutP').textContent=s.p;$('tutN').textContent=(i+1)+' of '+tutS.length;$('tutBack').hidden=!i;$('tutSkip').hidden=last;$('tutGo').textContent=last?'Start studying':'Next';
+  const el=s.at&&s.at();if(el)el.scrollIntoView({block:'center'});tutPlace();$('tutGo').focus({preventScroll:true})}
+const tutBehind=on=>document.querySelectorAll('.top,.ui,#title,#pSet,#pFind').forEach(e=>{e.inert=on});
+function tutStart(){if(edit)endEdit(true);['pSet','pFind','mapov'].forEach(x=>$(x).hidden=true);tutFrom=document.activeElement;tutS=TUT.filter(s=>!s.when||s.when());$('tut').hidden=false;tutBehind(true);tutShow(0)}
+function tutEnd(){tutI=-1;$('tut').hidden=true;tutBehind(false);if(!tutSeen){tutSeen=true;if(st.ready)Store.set('meta','tutorial',{seen:true}).catch(()=>{})}if(tutFrom&&tutFrom.isConnected&&tutFrom!==document.body)tutFrom.focus({preventScroll:true})}
+$('tutGo').onclick=()=>tutI<tutS.length-1?tutShow(tutI+1):tutEnd();$('tutBack').onclick=()=>tutShow(tutI-1);$('tutSkip').onclick=tutEnd;$('tutBtn').onclick=tutStart;
+/* capture phase, so page shortcuts (Enter, M, secrets) stay quiet while it is open */
+addEventListener('keydown',e=>{if(tutI<0)return;e.stopImmediatePropagation();if(e.key==='Escape')tutEnd();else if(e.key==='ArrowRight'&&tutI<tutS.length-1)tutShow(tutI+1);else if(e.key==='ArrowLeft'&&tutI)tutShow(tutI-1);
+  else if(e.key==='Tab'){e.preventDefault();const b=[...document.querySelectorAll('#tut button')].filter(x=>!x.hidden),k=b.indexOf(document.activeElement);b[(k+(e.shiftKey?-1:1)+b.length)%b.length].focus()}},true);
+addEventListener('resize',tutPlace);document.addEventListener('scroll',tutPlace,true);
+/* called once the rider's account has loaded; waits for the loading screen, sign-in or setup screens, and any train ride */
+let tutSeen=true;
+function tutMaybe(seen){tutSeen=!!seen;if(seen)return;const w=setInterval(()=>{if(tutSeen||tutI>=0){clearInterval(w);return}
+  if(!st.ready||!booted||gated()||(G&&G.busy)||edit||!$('mapov').hidden)return;clearInterval(w);tutStart()},400)}
+
 function setStat(t){statTxt=t;$('stat').textContent=t}
 render(true);
 
@@ -1194,7 +1273,10 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
     Store.watch('custom',m=>{CUSTOM={};Object.keys(m).forEach(k=>CUSTOM[k]=m[k].chapters||[]);applyProfile(PROF);c=true;ready();render();const r=route();if(G&&r.s)G.rebuild(r.s.id)},()=>{c=true;ready()});
     Store.watch('chapters',m=>{st.ch=m;a=true;ready();render()},()=>setStat("Couldn't load progress"));
     Store.watch('slots',m=>{st.slots=m;b=true;ready();render()},()=>{b=true;ready()});
-    Store.watch('meta',m=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount()},()=>{})}
+    let tutAsked=false;
+    Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();
+      NAMES=new Map(((m.slots&&m.slots.names)||[]).map(x=>[x.t,x.name]));render();
+      if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},()=>{})}
   if(location.hash)location.hash='';lastKey='__';render(true)}
 if(Store.cloud){$('authG').hidden=false;$('authF').hidden=true;$('authT').textContent='Connecting to Platform 12…';$('authS').textContent='Checking your ticket.';setTimeout(()=>{if($('authF').hidden&&!$('authG').hidden)$('authS').textContent='Still connecting. Check your internet connection.'},12000)}
 window.__p12t0=performance.now();
