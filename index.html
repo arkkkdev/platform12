@@ -191,7 +191,7 @@ body.riding .lines,body.riding .tools{opacity:.35;pointer-events:none;transition
 .serp a:hover circle.st{stroke-width:6}
 .serp text{pointer-events:none}
 /* title screen */
-.title{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;gap:22px;padding:calc(env(safe-area-inset-top,0px) + 40px) max(48px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(48px,env(safe-area-inset-left,0px));background:linear-gradient(0deg,rgba(3,5,8,.9) 0,rgba(3,5,8,.35) 45%,rgba(3,5,8,0) 70%),linear-gradient(90deg,rgba(3,5,8,.55),rgba(3,5,8,0) 55%);transition:opacity .9s,visibility .9s}
+.title{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-start;overflow:auto;gap:22px;padding:calc(env(safe-area-inset-top,0px) + 40px) max(48px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(48px,env(safe-area-inset-left,0px));background:linear-gradient(0deg,rgba(3,5,8,.9) 0,rgba(3,5,8,.35) 45%,rgba(3,5,8,0) 70%),linear-gradient(90deg,rgba(3,5,8,.55),rgba(3,5,8,0) 55%);transition:opacity .9s,visibility .9s}
 body:not(.titlemode) .title{opacity:0;visibility:hidden;pointer-events:none}
 body.titlemode .top,body.titlemode .hud,body.titlemode .led,body.titlemode .drw{opacity:0;pointer-events:none}
 .top{transition:opacity .6s}
@@ -220,6 +220,16 @@ body.titlemode .top,body.titlemode .hud,body.titlemode .led,body.titlemode .drw{
 .tfact .tx{font-size:14px;color:#e6e6e2}
 .tfact .tx a{color:#8fd3ff}
 .tfact .tb{white-space:nowrap}
+.rcol{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px}
+.rideB{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 24px;text-align:left;cursor:pointer;border-color:rgba(255,182,39,.45);transition:border-color .2s,background .2s}
+.rideB:hover{border-color:var(--am);background:rgba(28,24,14,.8)}
+.rideB .tx{font-size:13px;line-height:1.4;color:#d5d7da}.rideB .tx b{display:block;font-weight:600;font-size:16px;color:var(--ink)}
+.rideB .rg{flex:none;background:var(--am);color:#0b0d10;font-weight:600;font-size:14px;border-radius:6px;padding:9px 16px}
+/* the logo's auto margin keeps the cards at the bottom; when they don't all fit, the screen scrolls instead of losing the logo */
+.title>*{flex:none}
+@media(min-width:821px) and (max-height:860px){.title{gap:12px;padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+ .tl-logo{margin-top:0;gap:18px}.tl-logo .mk{width:54px;height:54px;border-radius:11px;font-size:27px}.tl-logo h1{font-size:40px}.tl-logo .j{font-size:13px;margin-top:6px}.tl-logo .tg{display:none}#tlHi{margin-top:6px!important}
+ .tcard .slot{min-height:48px;padding:5px 0 7px}.tcard .hd{padding:9px 16px 7px}.tcard .hrow{padding:7px 0 3px}.tfact{padding:8px 16px}}
 /* fact popup */
 .fact{position:fixed;right:max(28px,env(safe-area-inset-right,0px));top:84px;z-index:6;width:min(380px,calc(100vw - 56px));padding:14px 16px 14px 18px;transform:translateX(24px);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s}
 .fact.show{opacity:1;transform:none;pointer-events:auto}
@@ -361,6 +371,7 @@ body.fbopen .fact{visibility:hidden}
   <div class="tools">
     <button class="tb" data-open="lbG"><span class="live"></span>Leaderboard</button>
     <button class="tb" id="bMap"><span class="j">路線図</span>Map</button>
+    <button class="tb" id="bRide"><span class="j">乗車</span>Ride</button>
     <button class="tb" id="bFind"><span class="j">検索</span>Find</button>
     <button class="tb" id="bInst" hidden><span class="j">導入</span>Install app</button>
     <button class="tb" id="bSet" aria-label="Settings">⚙</button>
@@ -393,9 +404,10 @@ body.fbopen .fact{visibility:hidden}
   <div class="tl-logo"><span class="mk">12</span><div><h1>PLATFORM 12</h1><p class="j">十二番線 · 終電まで、もう一駅。</p><p class="tg">ONE MORE STATION BEFORE THE LAST TRAIN</p><p id="tlHi" style="margin:16px 0 0;font-size:16px;font-weight:500;color:#f1f0ec"></p></div></div>
   <div class="split">
     <div class="pn tcard" id="tSlots"></div>
-    <button class="board" id="boardBtn"><span class="stripes"><i style="--c:#e6261f"></i><i style="--c:#00a05a"></i><i style="--c:#7b3fe4"></i><i style="--c:#0a5cff"></i><i style="--c:#f29100"></i></span>
+    <div class="rcol"><button class="board" id="boardBtn"><span class="stripes"><i style="--c:#e6261f"></i><i style="--c:#00a05a"></i><i style="--c:#7b3fe4"></i><i style="--c:#0a5cff"></i><i style="--c:#f29100"></i></span>
       <span><span class="j">乗車 · 승차</span><b>Get On<br>Board</b></span>
       <span><span class="go"><span>→</span>Enter the city</span><span class="sub" id="boardSub"></span></span></button>
+    <button class="pn rideB" id="rideBtn"><span class="tx"><b>Ride the last train</b>A minigame: meet eight passengers, aged 6 to 81</span><span class="rg">Ride <span aria-hidden="true">→</span></span></button></div>
   </div>
   <div class="pn tfact"><span class="lb" id="tfLb">豆知識 · DID YOU KNOW</span><span class="tx" id="tfTx"></span><button class="tb" id="newsBtn"><span class="j">ニュース</span>Today's headlines</button></div>
 </section>
@@ -731,8 +743,10 @@ function arrive(color,jp,en,announceIt){
   if(announceIt)setTimeout(()=>{lower('まもなく、12番線に '+jp+' がまいります',('Now arriving: '+en).toUpperCase(),color);melody()},reduce?0:(busyT?3400:600));
 }
 // raf holds the one pending frame. Cancel it before asking for another, or two loops run side by side.
-let raf=0,clk=performance.now(),run=true,first=false,lastTf=tf;
-document.addEventListener('visibilitychange',()=>{run=!document.hidden;cancelAnimationFrame(raf);if(run){clk=performance.now();perfStart=Math.max(perfStart,clk+1000);raf=requestAnimationFrame(loop)}});
+let raf=0,clk=performance.now(),run=true,held=false,first=false,lastTf=tf;
+// held: the train minigame (metro.js) is on screen, so the city stays stopped.
+function wake(){run=!document.hidden&&!held;cancelAnimationFrame(raf);if(run){clk=performance.now();perfStart=Math.max(perfStart,clk+1000);raf=requestAnimationFrame(loop)}}
+document.addEventListener('visibilitychange',wake);
 function loop(now){if(!run)return;const ms=now-clk,dt=Math.max(0,Math.min(.05,ms/1000));clk=now;const t=now/1000;
   if(anim){const k=Math.max(0,Math.min(1,(now-anim.t0)/anim.dur));tf=anim.from+(anim.to-anim.from)*anim.e(k);placeTrain();if(k>=1){const d=anim.done;anim=null;d&&d()}}
   const sp=Math.abs(tf-lastTf)/Math.max(dt,.001);lastTf=tf;const fz=cars[0].position.z;rumbleSet(Math.min(1,sp/40)*(fz>-120&&fz<60?1:.3));
@@ -766,7 +780,7 @@ function setRain(on){rainOn=on;setPref('rain',on?'on':'off')}
 buildPost();makeRefl();drawDest('各停','ALL LINES');buildCity('all');
 crowd(0);drive(0);mergeStatic(sc);
 raf=requestAnimationFrame(loop);
-const api={arrive,travel,board,toTitle,updateSigns,rebuild(key){if(curKey===key&&camMode!=='ride')buildCity(key)},setQuality,setRain,onSettle:null,onEgg:null,fx,catBlink(){eyeM.color.setRGB(0,0,0);setTimeout(()=>eyeM.color.setRGB(1.8,3,1.2),180)},spinCube(){const t0=performance.now();const sp=()=>{const k=(performance.now()-t0)/1800;cube.rotation.x=k*Math.PI*4;cubeM.color.setHSL(k%1,.9,.6).multiplyScalar(1.6);if(k<1)requestAnimationFrame(sp);else{cube.rotation.x=0;cubeM.color.setScalar(1.35)}};sp()},konami(){fx.konami=performance.now()+25000;fx.konamiOn=true},lastTrain(){fx.last=performance.now()+20000},get busy(){return camMode==='ride'||camMode==='swoop'||!!pending},get mode(){return camMode},get quality(){return quality},get rain(){return rainOn}};return api;
+const api={hold(on){held=on;wake()},arrive,travel,board,toTitle,updateSigns,rebuild(key){if(curKey===key&&camMode!=='ride')buildCity(key)},setQuality,setRain,onSettle:null,onEgg:null,fx,catBlink(){eyeM.color.setRGB(0,0,0);setTimeout(()=>eyeM.color.setRGB(1,1.6,.7),180)},spinCube(){const t0=performance.now();const sp=()=>{const k=(performance.now()-t0)/1800;cube.rotation.x=k*Math.PI*4;cubeM.color.setHSL(k%1,.9,.6).multiplyScalar(1.6);if(k<1)requestAnimationFrame(sp);else{cube.rotation.x=0;cubeM.color.setScalar(1.35)}};sp()},konami(){fx.konami=performance.now()+25000;fx.konamiOn=true},lastTrain(){fx.last=performance.now()+20000},get busy(){return camMode==='ride'||camMode==='swoop'||!!pending},get mode(){return camMode},get quality(){return quality},get rain(){return rainOn}};return api;
 })();
 let booted=false;function bootDone(){if(booted)return;booted=true;setTimeout(()=>$('boot').classList.add('gone'),300)}
 setTimeout(bootDone,G?3000:200);
@@ -1011,7 +1025,7 @@ function egg(id){if(id==='cat'){meow();G.catBlink();eggFound('cat','にゃー. T
   else if(id==='cube'){cubeN++;blip(true);if(cubeN%12===0){G.spinCube();eggFound('cube','You found the control cube of Platform 12.')}else if(cubeN%12>8)toast('The cube hums… '+(12-cubeN%12)+' more')}}
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kI=0,typed='';
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
-const gated=()=>['authG','onbG','dashG','hrsG','lbG'].some(id=>$(id)&&!$(id).hidden);
+const gated=()=>!!(window.P12Metro&&window.P12Metro.running)||['authG','onbG','dashG','hrsG','lbG'].some(id=>$(id)&&!$(id).hidden);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1052,6 +1066,20 @@ let nt;document.addEventListener('input',e=>{if(e.target.id==='q'){render(true);
     nt=setTimeout(()=>noteSave&&noteSave(),900)}});
 var noteSave=null;function flushNotes(){if(noteSave){clearTimeout(nt);noteSave()}}
 addEventListener('hashchange',()=>{if(edit)endEdit(true);flushNotes();$('q').value='';$('pFind').hidden=true;render(true)});
+/* ---------------- train minigame (metro.js, loaded the first time someone rides) ----------------
+   The lines passengers have told this rider are kept in their own meta/metro document. */
+let METRO=[],rideLoad=null;
+function rideExam(){const s=D.filter(x=>x.exam&&daysTo(x.exam)>0).sort((a,b)=>daysTo(a.exam)-daysTo(b.exam))[0],c=s&&s.ch.find((_,i)=>!cp(s,i).done),n=s&&daysTo(s.exam);
+  return{text:c?`The ${s.name} board is in ${n} day${n===1?'':'s'} and I've read this page six times. I'm on ${c.n}.`:"The boards are coming and I've read this page six times. It's all just shapes now."}}
+function ride(){if(!guard()||gated()||(G&&G.busy))return;
+  const go=()=>{rideLoad=null;if(gated())return;if(edit)endEdit(true);flushNotes();['pSet','pFind','mapov'].forEach(x=>$(x).hidden=true);$('newsP').hidden=true;ac();rumbleStart();
+    const done=()=>{tutBehind(false);if(G)G.hold(false);ambSet()};tutBehind(true);
+    const ok=window.P12Metro.open({reduce,high:!G||G.quality==='high',exam:rideExam,heard:METRO,first:!METRO.length,rumble:rumbleSet,onClose:done,
+      play:(f,dl,d,v,ty)=>{if(sound&&ac())note(f,AC.currentTime+dl,d,v,ty)},save:h=>{METRO=h;write('meta','metro',{heard:h})}});
+    if(ok){if(G)G.hold(true)}else{done();toast("This ride needs 3D graphics, which this browser can't show")}};
+  if(window.P12Metro)return go();if(rideLoad)return;toast('The train is coming…');
+  rideLoad=document.createElement('script');rideLoad.src='metro.js';rideLoad.onload=go;rideLoad.onerror=()=>{rideLoad.remove();rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")};document.head.appendChild(rideLoad)}
+$('rideBtn').onclick=$('bRide').onclick=ride;
 /* ---------------- tutorial ----------------
    Opens by itself once for each account (remembered in the rider's own meta/tutorial document) and again from Settings. */
 const onTitle=()=>document.body.classList.contains('titlemode');
@@ -1186,7 +1214,7 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
     Store.watch('chapters',m=>{st.ch=m;a=true;ready();render()},()=>setStat("Couldn't load progress"));
     Store.watch('slots',m=>{st.slots=m;b=true;ready();render()},()=>{b=true;ready()});
     let tutAsked=false;
-    Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();
+    Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];
       NAMES=new Map(((m.slots&&m.slots.names)||[]).map(x=>[x.t,x.name]));render();
       if(!cached)fbMeta(m);
       if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},

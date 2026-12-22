@@ -32,6 +32,9 @@ const uTint = { value: (() => { const W = 256, d = new Uint8Array(W * 8), P = [[
 /* Lamps repeat every 24 m on each side, so the nearest one is found by rounding. Shop windows and the
    strip lights under the viaduct are treated as long tubes. */
 const STREET = `
+/* three only refreshes cameraPosition for some material types, so work it out from the view matrix, which is always current */
+vec3 camP(){return -(viewMatrix[3].xyz*mat3(viewMatrix));}
+#define cameraPosition camP()
 uniform float uT; uniform sampler2D uN;
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
