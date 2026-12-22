@@ -469,6 +469,20 @@ const rain = new T.Mesh(rainG, new T.ShaderMaterial({ transparent: true, depthWr
    vec3 vWP=p-vel*len*position.y+sd*wd*position.x;vQ=position.xy;vA=(.35+.65*smoothstep(1.,9.,d))*smoothstep(.7,2.,d);gl_Position=projectionMatrix*viewMatrix*vec4(vWP,1.);if(vWP.y<0.)gl_Position=vec4(2.,2.,2.,1.);
    vec3 l=vec3(.050,.058,.066);for(int i=0;i<2;i++){float s=i==0?1.:-1.;vec3 d=lampAt(vWP,s)-vWP;float r2=dot(d,d);l+=LAMP*(9.*smoothstep(-.2,.7,d.y/sqrt(r2))*smoothstep(12.,5.,abs(d.z))/(r2+4.));float dx=(s>0.?8.5:-9.7)-vWP.x;l+=shopTint(vWP.z,s)*.20/(1.+.12*dx*dx+.05*max(vWP.y-2.5,0.)*max(vWP.y-2.5,0.));}vL=l;}`,
   fragmentShader: `varying vec3 vL;varying vec2 vQ;varying float vA;void main(){float a=sin(vQ.y*3.1416);a*=1.-abs(vQ.x)*.8;gl_FragColor=vec4(vL*2.4,a*vA*.55);}` })); rain.frustumCulled = false; rain.userData.dyn = true; rain.renderOrder = 6; sc.add(rain);
+/* snow and cherry blossom (streak rewards): slow billboards that sway, lit like the rain. Hidden unless the rider picked one. */
+const NF = high ? 4200 : 2200, flakeKind = { value: 0 }, flG = new T.InstancedBufferGeometry(); flG.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); flG.setIndex([0, 1, 2, 0, 2, 3]);
+{ const s = new Float32Array(NF * 4); for (let i = 0; i < s.length; i++) s[i] = Math.random(); flG.setAttribute('iS', new T.InstancedBufferAttribute(s, 4)); flG.instanceCount = NF }
+const flakes = new T.Mesh(flG, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uT, uN, uTint, uK: flakeKind }, vertexShader: 'attribute vec4 iS;uniform float uK;varying vec3 vL;varying vec2 vQ;varying float vA,vR;' + STREET + `
+  void main(){float deep=pow(iS.z,1.3);vec3 box=vec3(mix(9.,44.,deep),17.,0.);float sp=mix(.9+iS.w*.8,.6+iS.w*.6,uK);vec3 c=cameraPosition;float z=c.z-1.6-deep*42.;
+   float cy=iS.y*box.y-uT*sp;float y0=c.y-box.y*.42;float y=y0+mod(cy-y0,box.y);float cyc=floor((cy-y0)/box.y);float ph=iS.x*40.+iS.w*9.;
+   float x=c.x+(fract(iS.x+cyc*.618)-.5)*box.x+sin(uT*(.5+iS.w*.5)+ph)*mix(.25,.7,uK);vec3 p=vec3(x,y,z+cos(uT*.4+ph)*.3);float d=length(p-c);
+   float s=max(mix(.024+.030*iS.w,.050+.034*iS.w,uK),d*.0018);float a=ph+uT*(.4+iS.w)*uK;vec2 q=position.xy;q.y*=mix(1.,.35+.65*abs(cos(uT*(.9+iS.w)+ph)),uK);q=mat2(cos(a),sin(a),-sin(a),cos(a))*q;
+   vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),u=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);vec3 vWP=p+(r*q.x+u*q.y)*s;
+   vQ=position.xy;vR=iS.w;vA=smoothstep(1.,2.6,d)*(1.-.4*deep);gl_Position=projectionMatrix*viewMatrix*vec4(vWP,1.);if(p.y<0.)gl_Position=vec4(2.,2.,2.,1.);
+   vec3 l=vec3(.20,.22,.25);for(int i=0;i<2;i++){float s=i==0?1.:-1.;vec3 d=lampAt(p,s)-p;float r2=dot(d,d);l+=LAMP*(3.*smoothstep(-.2,.7,d.y/sqrt(r2))*smoothstep(12.,5.,abs(d.z))/(r2+4.));float dx=(s>0.?8.5:-9.7)-p.x;l+=shopTint(p.z,s)*.20/(1.+.12*dx*dx+.05*max(p.y-2.5,0.)*max(p.y-2.5,0.));}vL=min(l,vec3(1.1));}`,
+  fragmentShader: `uniform float uK;varying vec3 vL;varying vec2 vQ;varying float vA,vR;void main(){float snow=smoothstep(1.,.25,length(vQ));
+   float e=length(vec2(vQ.x*(1.45-.35*vQ.y),vQ.y));float petal=smoothstep(1.,.86,e)*smoothstep(.05,.16,length(vec2(vQ.x*1.1,vQ.y-.98)));
+   vec3 pk=mix(vec3(1.,.42,.60),vec3(1.,.72,.82),vR)*(.8+.2*smoothstep(-1.,.6,vQ.y));gl_FragColor=vec4(vL*mix(vec3(1.),pk*1.5,uK),mix(snow*.85,petal*.95,uK)*vA);}` })); flakes.frustumCulled = false; flakes.visible = false; flakes.userData.dyn = true; flakes.renderOrder = 6; sc.add(flakes);
 /* splashes: a small crown and droplets where drops hit the ground */
 const NS = high ? 520 : 200, splG = new T.InstancedBufferGeometry(); splG.setAttribute('position', new T.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); splG.setIndex([0, 1, 2, 0, 2, 3]);
 { const s = new Float32Array(NS * 4); for (let i = 0; i < s.length; i++) s[i] = rnd(); splG.setAttribute('iS', new T.InstancedBufferAttribute(s, 4)); splG.instanceCount = NS }
@@ -558,9 +572,9 @@ function viaduct(TRK, TL, at, sideN) {
     if (k % 7 === 2) { B.cyl(X(2.35), VY + 3.1, Z(2.35), .075, 6.2, 0x5c6166, POLE); B.box(X(1.1), VY + 5.95, Z(1.1), 2.7, .07, .07, 0x5c6166, POLE, 0, a, 0); B.box(X(1.2), VY + 5.35, Z(1.2), 2.4, .045, .045, 0x5c6166, POLE, 0, a, .12); B.cyl(X(.3), VY + 5.75, Z(.3), .05, .25, 0x8a4a34, [.25, 0, .2, 0]) } } }
 
 /* ================= train ================= */
-const stripe = { value: new T.Color('#2a9d4f') }, CL = 19.5;
+const stripe = { value: new T.Color('#2a9d4f') }, livery = { value: 0 }, CL = 19.5; /* livery 1 paints the whole body in the stripe colour (streak rewards) */
 /* Doors, windows, seats and passengers are all worked out per pixel from the position on the car body. */
-const trainM = wet(lit({ metal: .85, rough: .32, env: 1.35 }), { uniforms: { uStripe: stripe }, vdecl: 'varying vec3 vO,vON;', vmain: 'vO=position;vON=normal;', fdecl: `varying vec3 vO,vON;uniform vec3 uStripe;
+const trainM = wet(lit({ metal: .85, rough: .32, env: 1.35 }), { uniforms: { uStripe: stripe, uLiv: livery }, vdecl: 'varying vec3 vO,vON;', vmain: 'vO=position;vON=normal;', fdecl: `varying vec3 vO,vON;uniform vec3 uStripe;uniform float uLiv;
   float bx(float v,float a,float b,float w){return smoothstep(a-w,a+w,v)*(1.-smoothstep(b-w,b+w,v));}float rr(vec2 p,vec2 b,float r,float w){vec2 q=abs(p)-b+r;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-r;return 1.-smoothstep(-w,w,d);}
   vec3 cabin(vec3 o,vec3 d){vec3 r=vec3(abs(d.x)<.002?.002:d.x,abs(d.y)<.002?.002:d.y,abs(d.z)<.002?.002:d.z);float tx=((r.x>0.?1.36:-1.36)-o.x)/r.x,ty=((r.y>0.?2.55:.30)-o.y)/r.y;float t=min(tx,ty);vec3 h=o+d*t;vec3 c;
     if(t==tx){float wz=abs(mod(h.z,5.)-2.5);c=vec3(.78,.76,.70);if(h.y>1.15&&h.y<2.05)c=wz<1.7?vec3(.015,.02,.026):c;else if(h.y<.98&&h.y>.55&&wz<1.75)c=vec3(.05,.13,.30);if(h.y>2.1)c=mix(vec3(.9),vec3(h21(floor(h.zz*2.2)),.55,h21(floor(h.zz*2.2)+4.)),.55);}
@@ -569,7 +583,7 @@ const trainM = wet(lit({ metal: .85, rough: .32, env: 1.35 }), { uniforms: { uSt
     for(int i=0;i<2;i++){float px=(i==0?.45:-.55)*sign(d.x)*-1.;float tp=(px-o.x)/r.x;if(tp>0.&&tp<t){vec3 p=o+d*tp;float cz=floor(p.z/.62);float k=h21(vec2(cz,float(i)*7.+3.));if(k<.62){float u=(fract(p.z/.62)-.5)*.62+(k-.3)*.14;float hh=1.60+.18*fract(k*17.);float hd=length(vec2(u,(p.y-hh)*.82))-.092;float bd=max(abs(u)-.205+smoothstep(hh-.30,hh-.12,p.y)*.13,p.y-hh+.12);if(min(hd,bd)<0.){vec3 cl=hd<0.?(p.y>hh+.01?vec3(.02,.016,.014):vec3(.44,.29,.21)):mix(vec3(.03,.034,.045),vec3(.24,.20,.17),fract(k*31.));c=cl*1.05;t=tp;}}}}
     float st=(i_strap(o,d));return c*mix(1.,.55,st);}`.replace('vec3 cabin(', 'float i_strap(vec3 o,vec3 d){float t=((d.x>0.?.75:-.75)-o.x)/(abs(d.x)<.002?.002:d.x);if(t<0.)return 0.;vec3 p=o+d*t;float u=(fract(p.z/.42)-.5)*.42;float a=step(abs(u),.010)*step(1.95,p.y)*step(p.y,2.3);float r=abs(length(vec2(u,p.y-1.88))-.055);return max(a,step(r,.012));}\n  vec3 cabin('),
   frag: `{vec3 o=vO;float w=max(fwidth(o.y),fwidth(o.z))*.7+.0015;float side=step(.8,abs(vON.x));vec3 Vw=normalize(vWP-cameraPosition);
-  diffuseColor.rgb=vec3(.60,.62,.64);float br=texture2D(uN,vec2(o.z*.02,o.y*2.6)).g;diffuseColor.rgb*=.90+.14*br;roughnessFactor=.26+.14*br;
+  diffuseColor.rgb=vec3(.60,.62,.64);float br=texture2D(uN,vec2(o.z*.02,o.y*2.6)).g;diffuseColor.rgb=mix(diffuseColor.rgb,uStripe,uLiv*.8);diffuseColor.rgb*=.90+.14*br;roughnessFactor=.26+.14*br;
   if(side>.5){vec3 ld;{vec3 ax=normalize(cross(vec3(0.,1.,0.),wN));float s=sign(vO.x);ld=vec3(dot(Vw,wN)*s,Vw.y,dot(Vw,ax)*s);}
     float dz=mod(o.z,5.)-2.5;float dr=bx(abs(dz),-1.,.665,w)*bx(o.y,.02,2.12,w);float sm=max(bx(abs(dz),.655,.685,w)*bx(o.y,.0,2.14,w),bx(abs(dz),-1.,.012,w)*bx(o.y,.02,2.12,w));sm=max(sm,bx(o.y,2.10,2.135,w)*step(abs(dz),.68));
     float dw=rr(vec2(abs(dz)-.335,o.y-1.50),vec2(.225,.42),.07,w);float zz=mod(o.z+2.5,5.)-2.5;float wn=rr(vec2(abs(zz)-.76,o.y-1.55),vec2(.70,.44),.07,w);float wf=rr(vec2(zz,o.y-1.55),vec2(1.52,.50),.10,w);float g=max(dw,wn);
@@ -604,9 +618,9 @@ function buildTrain(train, NCAR, gap) {
 
 /* ================= the city reflected in glass and metal ================= */
 const cubeCam = new T.CubeCamera(.3, 500, cubeRT); cubeCam.position.set(-.5, 2.2, -8); sc.add(cubeCam);
-function capture(hide) { const vis = hide.concat([rain, splash, steam, cones, ...pGeos, uMesh, sMesh, ...carMs, wheels, mirrors, cabSigns, pools, shade]).filter(o => o && o.visible); vis.forEach(o => o.visible = false); const lg = lowGround.visible; lowGround.visible = true; uEnv.value = null;
+function capture(hide) { const vis = hide.concat([rain, splash, flakes, steam, cones, ...pGeos, uMesh, sMesh, ...carMs, wheels, mirrors, cabSigns, pools, shade]).filter(o => o && o.visible); vis.forEach(o => o.visible = false); const lg = lowGround.visible; lowGround.visible = true; uEnv.value = null;
   try { cubeCam.update(R, sc) } finally { uEnv.value = cubeRT.texture; vis.forEach(o => o.visible = true); lowGround.visible = lg } }
 
 function finish() { const m = B.mesh(propM); m.renderOrder = -3; sc.add(m) } /* call once the viaduct is in */
-return { uT, uRain, wet, lit, propM, glassM, signM, facadeM, district, crowd, drive, puff, rain, splash, viaduct, buildTrain, stripe, finish, capture, groundGeo, GROUND_SHADER, wireGround, lowGround, ent, cube, cubeM, drawCube, drawName, vendHits, eggHits, eyeM, tail, cat, noMirror: [steam, cones, pools, shade, sMesh, mirrors], parts: { people: [...pGeos, uMesh, sMesh], cars: [...carMs, wheels, mirrors, cabSigns], steam: [steam, cones, pools, shade], sky } };
+return { uT, uRain, wet, lit, propM, glassM, signM, facadeM, district, crowd, drive, puff, rain, splash, flakes, flakeKind, viaduct, buildTrain, stripe, livery, finish, capture, groundGeo, GROUND_SHADER, wireGround, lowGround, ent, cube, cubeM, drawCube, drawName, vendHits, eggHits, eyeM, tail, cat, noMirror: [steam, cones, pools, shade, sMesh, mirrors], parts: { people: [...pGeos, uMesh, sMesh], cars: [...carMs, wheels, mirrors, cabSigns], steam: [steam, cones, pools, shade], sky } };
 };
