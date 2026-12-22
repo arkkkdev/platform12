@@ -5,8 +5,9 @@
 <title>Platform 12</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{color-scheme:dark;--ink:#f1f0ec;--mut:#a3a6ab;--dim:#6f747c;--pn:rgba(13,15,19,.74);--ln:rgba(255,255,255,.09);--am:#ffb627;--F:"IBM Plex Sans","IBM Plex Sans JP",system-ui,sans-serif;--J:"IBM Plex Sans JP","IBM Plex Sans",system-ui,sans-serif;--N:"IBM Plex Mono",ui-monospace,monospace}
+:root{color-scheme:dark;--ink:#f1f0ec;--mut:#a3a6ab;--dim:#6f747c;--pn:rgba(13,15,19,.86);--ln:rgba(255,255,255,.09);--am:#ffb627;--F:"IBM Plex Sans","IBM Plex Sans JP",system-ui,sans-serif;--J:"IBM Plex Sans JP","IBM Plex Sans",system-ui,sans-serif;--N:"IBM Plex Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
+/* No backdrop-filter on anything that sits over #gl: the canvas changes every frame, so the blur would be redone every frame. */
 [hidden]{display:none!important}
 html,body{height:100%;background:#05080b}
 body{margin:0;color:var(--ink);font:15px/1.5 var(--F);overflow:hidden}
@@ -37,7 +38,8 @@ button{font:inherit;color:inherit}
 .tb .j{font-family:var(--J);margin-right:6px;color:var(--dim)}
 :focus-visible{outline:2px solid #8fd3ff;outline-offset:2px}
 /* panels */
-.pn{background:var(--pn);backdrop-filter:blur(22px) saturate(120%);-webkit-backdrop-filter:blur(22px) saturate(120%);border:1px solid var(--ln);border-radius:8px}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:8px}
+.drw.pn,.pop.pn,.fact.pn{background:rgba(13,15,19,.97)} /* these open on top of other text */
 .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 16px 10px;border-bottom:1px solid var(--ln)}
 .hd b{font-weight:600;font-size:13px;letter-spacing:.06em}
 .hd b .j{font-family:var(--J);font-weight:500;color:var(--mut);margin-right:8px;letter-spacing:0}
@@ -156,13 +158,13 @@ textarea{width:100%;min-height:96px;font:inherit;font-size:16px;padding:10px 12p
 .seg button{border:0;background:none;padding:6px 12px;cursor:pointer;color:var(--mut);font-size:13px;min-height:36px}
 .seg button.on{background:rgba(255,255,255,.12);color:var(--ink)}
 /* map */
-.mapov{position:fixed;inset:0;z-index:8;background:rgba(5,7,10,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 22px) max(28px,env(safe-area-inset-right,0px)) 22px max(28px,env(safe-area-inset-left,0px))}
+.mapov{position:fixed;inset:0;z-index:8;background:rgba(5,7,10,.94);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 22px) max(28px,env(safe-area-inset-right,0px)) 22px max(28px,env(safe-area-inset-left,0px))}
 .mapov .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .mapov h2{margin:0;font-weight:600;font-size:22px}.mapov h2 .j{font-family:var(--J);color:var(--mut);font-weight:500;margin-right:10px}
 .mapw{flex:1;overflow:auto;background:#f3f2ee;border-radius:8px}
 .mapw svg{display:block;min-width:980px;width:100%;height:auto}
 /* lower third / toast */
-.lt3{position:fixed;left:max(28px,env(safe-area-inset-left,0px));top:84px;transform:translateY(-8px);z-index:6;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;background:rgba(8,10,13,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--ln);border-radius:6px;overflow:hidden;min-width:min(440px,calc(100vw - 56px))}
+.lt3{position:fixed;left:max(28px,env(safe-area-inset-left,0px));top:84px;transform:translateY(-8px);z-index:6;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;background:rgba(8,10,13,.9);border:1px solid var(--ln);border-radius:6px;overflow:hidden;min-width:min(440px,calc(100vw - 56px))}
 .lt3.show{opacity:1;transform:none}
 .lt3 i{display:block;height:3px;background:var(--c,#8fd3ff)}
 .lt3 div{padding:10px 18px 12px}
@@ -200,7 +202,7 @@ body.titlemode .top,body.titlemode .hud,body.titlemode .led,body.titlemode .drw{
 .tl-logo .tg{font-size:13px;color:var(--mut);margin:4px 0 0;letter-spacing:.08em}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;max-width:1100px;width:100%}
 .tcard .bdy{padding-top:6px;padding-bottom:8px}
-.board{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(10,12,16,.62);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);padding:22px 24px;cursor:pointer;overflow:hidden;min-height:220px;transition:transform .25s,border-color .25s,background .25s}
+.board{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(10,12,16,.8);padding:22px 24px;cursor:pointer;overflow:hidden;min-height:220px;transition:transform .25s,border-color .25s,background .25s}
 .board:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.4);background:rgba(14,17,22,.7)}
 .board .stripes{position:absolute;right:-30px;top:0;bottom:0;width:58%;display:flex;gap:10px;transform:skewX(-24deg);opacity:.9}
 .board .stripes i{flex:1;background:var(--c);opacity:.85;transition:transform .4s}
@@ -247,7 +249,7 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* ===== accounts, onboarding, creator dashboard ===== */
-.gate2{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:24px;background:radial-gradient(80% 70% at 50% 40%,rgba(4,6,9,.35),rgba(4,6,9,.85));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:auto}
+.gate2{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:24px;background:radial-gradient(80% 70% at 50% 40%,rgba(4,6,9,.5),rgba(4,6,9,.88));overflow:auto}
 .card{width:min(460px,100%);background:rgba(12,14,18,.86);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:28px 28px 24px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .card.wide{width:min(860px,100%)}
 .card .kick{font-family:var(--J);font-size:12px;color:var(--am);letter-spacing:.12em}
@@ -514,7 +516,8 @@ const G=(()=>{
 const T=window.THREE,cv=$('gl');
 if(!T||!T.EffectComposer||!T.Reflector)return null;
 let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'})}catch(e){return null}
-let quality=pref('q',(innerWidth<820||(navigator.deviceMemory||8)<4)?'low':'high');
+// 'q2' is the rider's own choice; 'qa2' is what perf() settled on for this device. Rename qa2 when the city gets cheaper, so devices are tried on High again.
+let quality=pref('q2',pref('qa2',(innerWidth<820||(navigator.deviceMemory||8)<4)?'low':'high'));
 let rainOn=pref('rain','on')==='on';
 R.outputEncoding=T.LinearEncoding;R.toneMapping=T.NoToneMapping;
 const sc=new T.Scene();sc.background=new T.Color(0x05090d);sc.fog=new T.FogExp2(0x0a1820,.016);
@@ -541,11 +544,13 @@ for(let y=0;y<4;y++)for(let x=0;x<4;x++){const v=50+rnd()*14;sX.fillStyle=`rgb($
 const walkM=new T.MeshStandardMaterial({map:tex(sC,true,[3,60]),normalMap:tex(normalFrom(sH,2),false,[3,60]),roughness:.35,metalness:.1,transparent:true,opacity:.82});
 /* ---------- ground + reflection ---------- */
 let refl=null;
-function makeRefl(){if(refl){sc.remove(refl);refl.getRenderTarget&&refl.getRenderTarget().dispose();refl=null}
-  if(quality!=='high')return;
-  const pr=Math.min(devicePixelRatio||1,1.5);
+function makeRefl(){if(refl){sc.remove(refl);refl.geometry.dispose();refl.dispose();refl=null}
+  lowGround.visible=quality!=='high';if(quality!=='high')return;
+  const pr=Math.min(devicePixelRatio||1,1);
   refl=new T.Reflector(new T.PlaneGeometry(60,260),{textureWidth:innerWidth*pr*.5,textureHeight:innerHeight*pr*.5,color:0x8a949e,clipBias:.003,multisample:0,shader:RSHADER});
-  refl.rotation.x=-Math.PI/2;refl.position.set(0,-.002,-90);sc.add(refl)}
+  refl.rotation.x=-Math.PI/2;refl.position.set(0,-.002,-90);sc.add(refl);
+  // The mirror redraws the whole city, so it is refreshed every other frame. In between, its matrix still matches its picture, so it stays in place.
+  const draw=refl.onBeforeRender;let odd=false;refl.onBeforeRender=function(r,s,c){odd=!odd;if(odd)draw.call(this,r,s,c)}}
 const RSHADER={uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},uTime:{value:0}},
  vertexShader:`uniform mat4 textureMatrix;varying vec4 vUv;varying vec2 vP;void main(){vUv=textureMatrix*vec4(position,1.0);vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
  fragmentShader:`uniform vec3 color;uniform sampler2D tDiffuse;uniform float uTime;varying vec4 vUv;varying vec2 vP;
@@ -582,6 +587,33 @@ function neonTex(txt,col,vert){const[c,x]=vert?cvs(128,64+txt.length*110):cvs(64
   if(vert){[...txt].forEach((ch,i)=>{x.fillStyle=col;x.fillText(ch,64,72+i*110);x.fillStyle='rgba(255,255,255,.85)';x.fillText(ch,64,72+i*110)})}
   else{x.fillStyle=col;x.fillText(txt,c.width/2,84);x.fillStyle='rgba(255,255,255,.8)';x.fillText(txt,c.width/2,84)}
   return{t:tex(c),w:c.width,h:c.height}}
+/* ---------- merge static meshes ----------
+   Joins every still mesh under root that shares a material into one draw call. Meshes marked userData.dyn (or under a parent marked so) are left alone:
+   use it for anything that moves, hides or swaps material on its own. Merged originals leave the scene but keep their matrixWorld, so click tests still work. */
+const MATTR=['position','normal','uv','color'];
+const matKey=m=>m.type+[m.color,m.emissive].map(c=>c?c.toArray():'')+[m.map,m.emissiveMap,m.normalMap,m.alphaMap,m.roughnessMap,m.metalnessMap,m.aoMap,m.bumpMap,m.envMap].map(t=>t?t.uuid:'')+[m.emissiveIntensity,m.envMapIntensity,m.roughness,m.metalness,m.opacity,m.transparent,m.side,m.blending,m.depthWrite,m.depthTest,m.fog,m.toneMapped,m.vertexColors,m.flatShading,m.wireframe,m.alphaTest];
+function mergeStatic(root,sameLook){root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),found=[],uses=new Map();
+  (function walk(o){if(o.userData.dyn||!o.visible)return;o.children.forEach(walk);
+    if(o===root||!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.isReflector||o.children.length||o.layers.mask!==1||o.renderOrder)return;
+    const a=o.geometry.attributes;if(!a.position||!a.normal||!a.uv||Object.keys(a).some(k=>!MATTR.includes(k)||a[k].isInterleavedBufferAttribute)||o.matrixWorld.determinant()<=0)return;
+    const ms=[].concat(o.material);if(ms.some(m=>!m||m.isShaderMaterial||m.userData.dyn))return;found.push(o);new Set(ms).forEach(m=>uses.set(m,(uses.get(m)||0)+1))})(root);
+  // sameLook also joins one-off materials with equal settings. Only for groups whose materials nothing changes later.
+  const sets=new Map();found.forEach(o=>{const g=o.geometry,ms=[].concat(o.material),full=g.index?g.index.count:g.attributes.position.count;
+    (Array.isArray(o.material)?g.groups:[{start:0,count:full,materialIndex:0}]).forEach(gr=>{const m=ms[gr.materialIndex];if(!m)return;
+      const k=(sameLook&&uses.get(m)===1?matKey(m):m.uuid)+'|'+(g.attributes.color?1:0);let s=sets.get(k);if(!s)sets.set(k,s={m,parts:[],objs:new Set()});s.parts.push([o,gr.start,Math.min(gr.count,full-gr.start)]);s.objs.add(o)})});
+  // a mesh is only taken out if all of its parts were merged; one that shares nothing stays as it is
+  const alone=new Set();found.forEach(o=>{let any=false;sets.forEach(s=>{if(s.objs.has(o)&&s.objs.size>1)any=true});if(!any)alone.add(o)});
+  const v=new T.Vector3(),nm=new T.Matrix3(),mx4=new T.Matrix4();
+  sets.forEach(s=>{const parts=s.parts.filter(p=>!alone.has(p[0]));if(!parts.length)return;const n=parts.reduce((a,p)=>a+p[2],0),hasC=!!parts[0][0].geometry.attributes.color;
+    const P=[],N=[],U=[],C=[],I=new Uint32Array(n);let ii=0;
+    parts.forEach(([o,st,ct])=>{const g=o.geometry,{position:p,normal:nn,uv,color}=g.attributes,seen=new Map();mx4.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(mx4);
+      for(let k=st;k<st+ct;k++){const q=g.index?g.index.getX(k):k;let j=seen.get(q);if(j===undefined){j=P.length/3;seen.set(q,j);
+        v.fromBufferAttribute(p,q).applyMatrix4(mx4);P.push(v.x,v.y,v.z);v.fromBufferAttribute(nn,q).applyMatrix3(nm).normalize();N.push(v.x,v.y,v.z);U.push(uv.getX(q),uv.getY(q));
+        if(hasC)C.push(color.getX(q),color.getY(q),color.getZ(q))}I[ii++]=j}});
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));
+    if(hasC)g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(new T.BufferAttribute(I,1));
+    const m=new T.Mesh(g,s.m);m.userData.dyn=true;m.matrixAutoUpdate=false;root.add(m)});
+  found.forEach(o=>{if(!alone.has(o))o.parent.remove(o)})}
 let city=null,signs=[],flick=[];
 const JPW={physics:['光学','電磁気','原子核','回路','波動','磁場','量子'],chemistry:['有機化学','電気化学','反応速度','錯体','溶液','生体分子','実験室'],maths:['微分','積分','確率','行列','関数','ベクトル','計算'],english:['文学','詩集','物語','作文','文法','書店','朗読'],bst:['経営','人事','金融','広告','市場','銀行','会議室']};
 function shade(hex,k){const c=new T.Color(hex);c.offsetHSL(0,0,k);return '#'+c.getHexString()}
@@ -635,7 +667,8 @@ function buildCity(key){disposeCity();curKey=key;reseed(key);city=new T.Group();
   const[skC,skX]=cvs(1024,256);const sg=skX.createLinearGradient(0,0,0,256);sg.addColorStop(0,'#03070b');sg.addColorStop(1,'#163444');skX.fillStyle=sg;skX.fillRect(0,0,1024,256);
   const sky=new T.Mesh(new T.PlaneGeometry(260,65),new T.MeshBasicMaterial({map:tex(skC),fog:true}));sky.position.set(0,30,-230);city.add(sky);
   if(s){chapterSigns(s);drawCube(LET[s.id],s.c);drawName(JP[s.id]+'駅',s.name+' Sta. · '+s.ch.length+' stations',s.c)}
-  else{drawCube('12','#1d76e0');drawName('十二番線駅','Platform 12 Sta. · 12번 승강장','#1f6fd1')}}
+  else{drawCube('12','#1d76e0');drawName('十二番線駅','Platform 12 Sta. · 12번 승강장','#1f6fd1')}
+  mergeStatic(city,true)}
 /* ---------- elevated viaduct (curved) ---------- */
 const VX=-6.6,VY=7.4;
 const TRK=new T.CatmullRomCurve3([[-6.6,70],[-6.6,22],[-6.6,-16],[-5.6,-40],[-2.4,-66],[1.0,-94],[1.5,-120],[-1.4,-148],[-5.4,-176],[-6.6,-210],[-6.6,-330]].map(([x,z])=>new T.Vector3(x,VY,z)),false,'centripetal');
@@ -804,7 +837,7 @@ cube.userData.egg='cube';eggHits.push(cube);
 const RN=4200,rg=new T.BufferGeometry(),rp=new Float32Array(RN*6),rv=new Float32Array(RN);
 for(let i=0;i<RN;i++){const x=(rnd()-.5)*30,y=rnd()*22,z=14-rnd()*70;rp.set([x,y,z,x+.04,y-.55,z+.02],i*6);rv[i]=14+rnd()*8}
 rg.setAttribute('position',new T.BufferAttribute(rp,3));
-const rain=new T.LineSegments(rg,new T.LineBasicMaterial({color:0x9fc4d8,transparent:true,opacity:.28,depthWrite:false}));rain.frustumCulled=false;sc.add(rain);
+const rain=new T.LineSegments(rg,new T.LineBasicMaterial({color:0x9fc4d8,transparent:true,opacity:.28,depthWrite:false}));rain.frustumCulled=false;rain.layers.set(1);cam.layers.enable(1);sc.add(rain); // layer 1: seen by the camera, left out of the floor mirror
 /* ---------- lights ---------- */
 sc.add(new T.HemisphereLight(0x3b6a80,0x080a0c,.55));
 
@@ -823,15 +856,21 @@ const GRADE={uniforms:{tDiffuse:{value:null},uTime:{value:0},uRes:{value:new T.V
 const ZOOM={uniforms:{tDiffuse:{value:null},uAmt:{value:0}},vertexShader:GRADE.vertexShader,
  fragmentShader:`uniform sampler2D tDiffuse;uniform float uAmt;varying vec2 vUv;void main(){vec2 dir=vUv-vec2(.62,.42);vec3 c=vec3(0.);for(int i=0;i<12;i++){float t=float(i)/11.;c+=texture2D(tDiffuse,vUv-dir*t*uAmt*.16).rgb;}gl_FragColor=vec4(c/12.,1.);}`};
 let comp,bloom,grade,zoom,PR=1,PRMAX=1;
-function buildPost(){PRMAX=Math.min(devicePixelRatio||1,quality==='high'?1.6:1);const pr=PR=PRMAX;R.setPixelRatio(pr);
-  const rt=new T.WebGLRenderTarget(innerWidth*pr,innerHeight*pr,{type:T.HalfFloatType,samples:quality==='high'?4:0});
+const freshPR=()=>Math.min(devicePixelRatio||1,1);
+function buildPost(){if(comp){comp.dispose();bloom.dispose();[zoom,grade].forEach(p=>p.material.dispose())}
+  PRMAX=Math.min(devicePixelRatio||1,quality==='high'?1.6:1);PR=freshPR();
+  const rt=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:quality==='high'?2:0});
   comp=new T.EffectComposer(R,rt);comp.addPass(new T.RenderPass(sc,cam));
-  bloom=new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.75,.55,.85);comp.addPass(bloom);zoom=new T.ShaderPass(ZOOM);zoom.enabled=false;comp.addPass(zoom);
+  bloom=new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.75,.55,.85);
+  // glow is soft, so it never needs more than about 1280 pixels across
+  const bs=bloom.setSize;bloom.setSize=function(w,h){const k=Math.min(1,1280/Math.max(w,h));bs.call(this,Math.max(32,w*k),Math.max(32,h*k))};
+  comp.addPass(bloom);zoom=new T.ShaderPass(ZOOM);zoom.enabled=false;comp.addPass(zoom);
   grade=new T.ShaderPass(GRADE);comp.addPass(grade);size()}
-function size(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;R.setSize(w,h,false);comp&&comp.setSize(w,h);grade&&grade.uniforms.uRes.value.set(w,h);
+// The canvas and the off-screen targets always share one pixel ratio, PR.
+function size(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;R.setPixelRatio(PR);R.setSize(w,h,false);if(comp){comp._pixelRatio=PR;comp.setSize(w,h)}grade&&grade.uniforms.uRes.value.set(w,h);
   cam.aspect=w/h;const narrow=innerWidth<820;cam.fov=narrow?62:48;cam.updateProjectionMatrix();base.set(narrow?1.8:2.6,1.65,narrow?16:14);look.set(narrow?-3:-2.6,narrow?6.4:6.2,-30)}
 const base=new T.Vector3(1.4,1.65,14),look=new T.Vector3(-1.6,4.1,-30);
-addEventListener('resize',()=>{size();if(refl)makeRefl()});
+let rszT=0;addEventListener('resize',()=>{size();clearTimeout(rszT);rszT=setTimeout(()=>{if(refl)makeRefl()},200)});
 let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
 // env map from HDRI
 try{new T.EXRLoader().load(HDR,t=>{const pm=new T.PMREMGenerator(R);envMap=pm.fromEquirectangular(t).texture;[steel,glassM,darkG,frameM,...carPaints].forEach(m=>{m.envMap=envMap;m.needsUpdate=true});t.dispose();pm.dispose()})}catch(e){}
@@ -861,11 +900,18 @@ function pickAt(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)
 cv.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY]});
 cv.addEventListener('pointerup',e=>{if(!downXY||camMode!=='street')return;if(Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])<6){const h=pickAt(e);if(h&&h.href){blip(true);location.hash=h.href}else if(h&&h.egg){api.onEgg&&api.onEgg(h.egg)}}downXY=null});
 cv.addEventListener('pointermove',e=>{const n=performance.now();if(n-hoverT<90)return;hoverT=n;const pk=camMode==='street'&&pickAt(e);cv.style.cursor=pk&&(pk.href||pk.egg)?'pointer':''});
-let fpsA=0,fpsN=0,perfStart=performance.now()+5000;
-function perf(dt,now){if(now<perfStart||(camMode!=='street'&&camMode!=='title'))return;fpsA+=dt;fpsN++;if(fpsA<2)return;const avg=fpsA/fpsN;fpsA=0;fpsN=0;
-  if(avg>.026&&PR>.7){PR=Math.max(.7,PR-.15);R.setPixelRatio(PR);comp.setPixelRatio(PR);size()}
-  else if(avg>.03&&quality==='high'){setQuality('low');toast('Switched to Low graphics to keep things smooth',false,'⚙');perfStart=now+4000}
-  else if(avg<.0125&&PR<PRMAX){PR=Math.min(PRMAX,PR+.1);R.setPixelRatio(PR);comp.setPixelRatio(PR);size()}}
+/* Keeps the city smooth: every 1.5 s it looks at the typical frame time and gives up resolution first, then the mirror (High to Low).
+   If going all the way down brings no gain, the browser itself is limiting the frame rate (battery saver does this), so the sharper picture comes back. */
+let fts=[],ftSum=0,perfStart=performance.now()+3000,slow0=0,wasQ='',capped=false,told=false;
+function setPR(p){PR=p;size()}
+function perf(ms,now){if(capped||now<perfStart||(camMode!=='street'&&camMode!=='title')){fts=[];ftSum=0;return}
+  fts.push(ms);ftSum+=ms;if(ftSum<1500)return;const med=fts.sort((a,b)=>a-b)[fts.length>>1];fts=[];ftSum=0;const floor=quality==='high'?.85:.6;
+  if(!told&&slow0&&wasQ==='high'&&quality==='low'&&med<slow0*.92){told=true;toast('Switched to Low graphics to keep things smooth',false,'⚙')}
+  if(med>19.5){if(!slow0){slow0=med;wasQ=quality}
+    if(PR>floor){setPR(Math.max(floor,PR-.15));perfStart=now+300}
+    else if(quality==='high'&&med>21){setQuality('low',true);perfStart=now+1500}
+    else if(slow0-med<slow0*.08){capped=true;if(wasQ!==quality)setQuality(wasQ,true);else setPR(freshPR())}}
+  else if(med<10&&PR<PRMAX)setPR(Math.min(PRMAX,PR+.1))}
 function arrive(color,jp,en,announceIt){
   const go=()=>{curColor=color;stripeM.color.set(color);drawDest(jp,en);
     if(reduce){tf=STOPD;anim=null;return}
@@ -873,9 +919,10 @@ function arrive(color,jp,en,announceIt){
   const busyT=tf<TL-130;if(!reduce&&busyT){anim={from:tf,to:-130,t0:performance.now(),dur:3600,e:ease.in,done:go}}else go();
   if(announceIt)setTimeout(()=>{lower('まもなく、12番線に '+jp+' がまいります',('Now arriving: '+en).toUpperCase(),color);melody()},reduce?0:(busyT?3400:600));
 }
-let clk=performance.now(),run=true,first=false,lastTf=tf;
-document.addEventListener('visibilitychange',()=>{run=!document.hidden;if(run){clk=performance.now();requestAnimationFrame(loop)}});
-function loop(now){if(!run)return;const dt=Math.min(.05,(now-clk)/1000);clk=now;const t=now/1000;
+// raf holds the one pending frame. Cancel it before asking for another, or two loops run side by side.
+let raf=0,clk=performance.now(),run=true,first=false,lastTf=tf;
+document.addEventListener('visibilitychange',()=>{run=!document.hidden;cancelAnimationFrame(raf);if(run){clk=performance.now();perfStart=Math.max(perfStart,clk+1000);raf=requestAnimationFrame(loop)}});
+function loop(now){if(!run)return;const ms=now-clk,dt=Math.max(0,Math.min(.05,ms/1000));clk=now;const t=now/1000;
   if(anim){const k=Math.max(0,Math.min(1,(now-anim.t0)/anim.dur));tf=anim.from+(anim.to-anim.from)*anim.e(k);placeTrain();if(k>=1){const d=anim.done;anim=null;d&&d()}}
   const sp=Math.abs(tf-lastTf)/Math.max(dt,.001);lastTf=tf;const fz=cars[0].position.z;rumbleSet(Math.min(1,sp/40)*(fz>-120&&fz<60?1:.3));
   const near=Math.max(0,1-Math.abs(tf-STOPD)/80);ils.forEach(l=>l.intensity=near*.7);
@@ -902,14 +949,16 @@ function loop(now){if(!run)return;const dt=Math.min(.05,(now-clk)/1000);clk=now;
     if(e>3.4&&pending)arriveAfterRide()}
   else{cam.position.set(base.x+mx*.6*s+Math.sin(t*.21)*.06*s,base.y-my*.25*s+Math.sin(t*.33)*.03*s,base.z);curLook.set(look.x+mx*1.1*s,look.y-my*.4*s,look.z);cam.lookAt(curLook);
     if(fadeT0>0){const f=(now-fadeT0)/1000;grade.uniforms.uFade.value=1-T.MathUtils.smoothstep(f,0,.9);zoom.uniforms.uAmt.value=Math.max(0,.9-f*1.2);zoom.enabled=zoom.uniforms.uAmt.value>.01;if(f>1)fadeT0=-1}}
-  rain.position.z=cam.position.z-14;rain.position.y=Math.max(0,cam.position.y-4);perf(dt,now);
+  rain.position.z=cam.position.z-14;rain.position.y=Math.max(0,cam.position.y-4);perf(ms,now);
   grade.uniforms.uTime.value=t;
   comp.render(dt);if(!first){first=true;G_ready=true;bootDone()}
-  requestAnimationFrame(loop)}
-function setQuality(q){quality=q;setPref('q',q);makeRefl();buildPost()}
+  raf=requestAnimationFrame(loop)}
+function setQuality(q,auto){quality=q;setPref(auto?'qa2':'q2',q);if(!auto){capped=false;slow0=0}makeRefl();buildPost()}
 function setRain(on){rainOn=on;setPref('rain',on?'on':'off')}
 buildPost();makeRefl();drawDest('各停','ALL LINES');buildCity('all');
-requestAnimationFrame(loop);
+[ped,cube,tail].forEach(o=>o.userData.dyn=true);[train,...traffic.map(c=>c.g)].forEach(g=>g.userData.dyn=true);
+mergeStatic(sc);[...cars,...traffic.map(c=>c.g)].forEach(g=>{g.userData.dyn=false;mergeStatic(g);g.userData.dyn=true});
+raf=requestAnimationFrame(loop);
 const api={arrive,travel,board,toTitle,updateSigns,rebuild(key){if(curKey===key&&camMode!=='ride')buildCity(key)},setQuality,setRain,onSettle:null,onEgg:null,fx,catBlink(){eyeM.color.setRGB(0,0,0);setTimeout(()=>eyeM.color.setRGB(1.8,3,1.2),180)},spinCube(){const t0=performance.now();const sp=()=>{const k=(performance.now()-t0)/1800;cube.rotation.x=k*Math.PI*4;cubeM.color.setHSL(k%1,.9,.6).multiplyScalar(2.4);if(k<1)requestAnimationFrame(sp);else{cube.rotation.x=0;cubeM.color.setScalar(2.4)}};sp()},konami(){fx.konami=performance.now()+25000;fx.konamiOn=true},lastTrain(){fx.last=performance.now()+20000},get busy(){return camMode==='ride'||camMode==='swoop'||!!pending},get mode(){return camMode},get quality(){return quality},get rain(){return rainOn}};return api;
 })();
 let booted=false;function bootDone(){if(booted)return;booted=true;setTimeout(()=>$('boot').classList.add('gone'),300)}
