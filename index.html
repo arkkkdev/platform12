@@ -20,15 +20,17 @@ button{font:inherit;color:inherit}
 .mk{width:34px;height:34px;border-radius:7px;display:grid;place-items:center;background:#f1f0ec;color:#0b0d10;font:700 17px/1 var(--F)}
 .mark b{display:block;font-weight:600;font-size:15px;letter-spacing:.08em}
 .mark i{display:block;font-style:normal;font-family:var(--J);font-size:11px;color:var(--mut);letter-spacing:.04em}
-.lines{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.lines{display:flex;gap:8px;flex:1;overflow-x:auto;scrollbar-width:none;padding:4px 4px 12px;margin-bottom:-8px}
 .lines::-webkit-scrollbar{display:none}
-.ln{flex:none;display:flex;align-items:center;gap:9px;padding:8px 12px;text-decoration:none;border-radius:6px;color:var(--mut);min-height:44px;position:relative}
-.ln:hover{color:var(--ink);background:rgba(255,255,255,.05)}
-.ln.on{color:var(--ink)}
-.ln.on::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;background:var(--c)}
+.ln{--e:color-mix(in srgb,var(--c) 55%,#000);flex:none;display:flex;align-items:center;gap:8px;padding:0 12px 0 9px;text-decoration:none;border-radius:8px;background:var(--c);color:var(--t);min-height:44px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 0 var(--e),0 7px 10px rgba(0,0,0,.45);transition:transform .1s,box-shadow .1s,filter .15s}
+.ln:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 5px 0 var(--e),0 8px 11px rgba(0,0,0,.5)}
+.ln:active,.ln.on{transform:translateY(3px);box-shadow:0 1px 0 var(--e),0 2px 5px rgba(0,0,0,.4)}
+.ln.on{outline:2px solid #f1f0ec;outline-offset:-2px}
+.ln:focus-visible{outline:2px solid #8fd3ff;outline-offset:2px}
+.ln .bd{border-color:transparent}
 .bd{width:24px;height:24px;border-radius:50%;border:3.5px solid var(--c);display:grid;place-items:center;font:700 11px/1 var(--F);color:var(--ink);background:#f6f5f1;color:#111;flex:none}
-.ln span{font-weight:500;font-size:14px;white-space:nowrap}
-.ln em{font-style:normal;font-family:var(--N);font-size:12px;color:var(--dim)}
+.ln span{font-weight:600;font-size:14px;white-space:nowrap}
+.ln em{font-style:normal;font-family:var(--N);font-size:12px;font-weight:500}
 .tools{display:flex;gap:6px;flex:none}
 .tb{border:1px solid var(--ln);background:rgba(13,15,19,.5);border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer;font-size:13px;font-weight:500;color:var(--mut)}
 .tb:hover,.tb.on{color:var(--ink);border-color:rgba(255,255,255,.22)}
@@ -875,8 +877,11 @@ let booted=false;function bootDone(){if(booted)return;booted=true;setTimeout(()=
 setTimeout(bootDone,G?3000:200);
 
 /* ================= VIEWS ================= */
+/* black or white text, whichever reads better on a line's colour */
+function inkOn(c){const m=/^#?([0-9a-f]{6})$/i.exec(c);if(!m)return '#fff';const n=parseInt(m[1],16),f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
+  return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)>.179?'#0b0d10':'#fff'}
 function linesBar(){const r=route();
-  $('lines').innerHTML=D.map(s=>`<a class="ln${r.s===s?' on':''}" href="#${s.id}" style="--c:${s.c}"><span class="bd">${LET[s.id]}</span><span>${esc(s.name)}</span><em>${pct(sp(s).p)}</em></a>`).join('')}
+  $('lines').innerHTML=D.map(s=>`<a class="ln${r.s===s?' on':''}" href="#${s.id}"${r.s===s?' aria-current="true"':''} style="--c:${s.c};--t:${inkOn(s.c)}"><span class="bd">${LET[s.id]}</span><span>${esc(s.name)}</span><em>${pct(sp(s).p)}</em></a>`).join('')}
 const ICO_PEN='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg>';
 const ICO_TURN='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5"/></svg>';
 /* Slot names belong to the slot's time, so a name stays on that slot every day. Kept in the rider's own meta/slots document. */
