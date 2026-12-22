@@ -567,7 +567,7 @@ function start(ctx){
   const nowE=line.querySelector('#mtNow'),jE=line.querySelector('#mtJ'),bar=line.querySelector('#mtBar'),dots=[...line.querySelectorAll('i')];
 
   /* ---- scene ---- */
-  const sc=new T.Scene();sc.background=C('#0a1420');const cam=new T.PerspectiveCamera(70,1,.05,400);
+  const sc=new T.Scene();sc.background=C('#0a1420');const cam=new T.PerspectiveCamera(70,1,.05,400);cam.rotation.order='YXZ';
   /* soft reflections for metal, from a tiny room with two light strips */
   {const e=new T.Scene();e.background=new T.Color(.06,.07,.09);const lm=new T.MeshBasicMaterial();lm.color.setScalar(7);[-1,1].forEach(s=>{const b=new T.Mesh(new T.BoxGeometry(.5,.1,9),lm);b.position.set(s*1.4,2.6,0);e.add(b)});const wl=new T.MeshBasicMaterial({color:new T.Color(.27,.25,.22),side:T.BackSide});const w=new T.Mesh(new T.BoxGeometry(8,6,12),wl);e.add(w);const pm=new T.PMREMGenerator(R);sc.environment=pm.fromScene(e,.03).texture;pm.dispose()}
   const [fc,fx]=cvs(512,512);fx.fillStyle='#676c73';fx.fillRect(0,0,512,512);for(let i=0;i<9000;i++){const v=pick([70,95,150,175,190]);fx.fillStyle=`rgba(${v},${v+3},${v+8},.5)`;fx.fillRect(rnd()*512,rnd()*512,2,2)}
@@ -693,7 +693,7 @@ function start(ctx){
   /* ---- ticket, pause, ending ---- */
   let card=null;
   function tick(){const n=CAST.filter(c=>got[c.id]!=null).length;bTick.textContent='Ticket '+n+'/'+CAST.length;bTick.setAttribute('aria-label','Open your ticket. '+n+' of '+CAST.length+' stamps')}
-  function list(end){return '<ul>'+CAST.concat(secret&&f.met[secret.id]?secret:[]).map(c=>{const k=got[c.id],m=k!=null;const sub=m?'“'+c.keep[k]+'”':c.on>stop?'Gets on at '+STOPS[c.on][0]+'.':(end||c.off<=stop&&phase!=='intro')?'Got off at '+STOPS[c.off][0]+' before you talked.':f.met[c.id]?'Not finished talking yet.':"On the train now. You haven't talked yet.";
+  function list(end){return '<ul>'+CAST.concat(secret&&f.met[secret.id]?secret:[]).map(c=>{const k=got[c.id],m=k!=null;const sub=m?'“'+c.keep[k]+'”':c.on>stop?'Gets on at '+STOPS[c.on][0]+'.':(end||c.off<=stop&&phase!=='intro')?'Got off at '+STOPS[c.off][0]+(f.met[c.id]?' before you finished talking.':' before you talked.'):f.met[c.id]?'Not finished talking yet.':"On the train now. You haven't talked yet.";
     return `<li class="${m?'yes':'no'}"><span class="mt-st" aria-hidden="true">${c.secret?'★':m||f.met[c.id]?c.age:'?'}</span><span><b>${m||f.met[c.id]?nm(c):c.who} <small>${c.stage}</small></b>${sub}</span></li>`}).join('')+'</ul>'}
   function showCard(html,acts,close){hideCard();relock=locked()||relock;if(locked())document.exitPointerLock();for(const k in keys)keys[k]=false;stick=null;stickE.hidden=true;act.hidden=true;paused=true;card=$('div','mt-card');const d=$('div','',html);const r=$('div','row2');acts.forEach(([t,fn,go])=>{const b=$('button','mt-b'+(go?' go':''));b.textContent=t;b.onclick=fn;r.appendChild(b)});d.appendChild(r);card.appendChild(d);card.close=close;root.appendChild(card);[topB,tags,say].forEach(e=>e.inert=true);const g=r.querySelector('.go');g&&g.focus({preventScroll:true})}
   function hideCard(){if(!card)return;card.remove();card=null;paused=false;[topB,tags,say].forEach(e=>e.inert=false)}
@@ -787,16 +787,16 @@ function start(ctx){
     put(toyTag,toy.position.x,.22,toy.position.z,toy.visible&&f.met.tara&&!f.toy&&by.tara.state==='seat');put(bagTag,bag.position.x,1.0,bag.position.z,f.bag&&(by.dsouza.state==='stand'))}
 
   /* ---- input: the same as the study train ---- */
-  let drag=null,sid=null,sx0=0,sy0=0;
+  let drag=null,sid=null,sx0=0,sy0=0,skipM=0;/* browsers can report one big jump just after the mouse is captured */
   const look=(dx,dy,k)=>{lookQ.yaw-=dx*k;lookQ.pitch=clamp(lookQ.pitch-dy*k,-1.25,1.2)},locked=()=>document.pointerLockElement===cv;
   function lock(){try{const q=cv.requestPointerLock&&cv.requestPointerLock();if(q&&q.catch)q.catch(()=>{})}catch(e){}}
   cv.onpointerdown=e=>{if(paused)return;if(talk){advance();return}if(e.pointerType==='mouse'){if(locked()){if(target&&target.t!=='Sit here'&&target.t!=='Stand up')target.go();return}lock();drag={id:e.pointerId,x:e.clientX,y:e.clientY};return}
     try{cv.setPointerCapture(e.pointerId)}catch(x){}if(e.clientX<innerWidth*.45&&sid===null){sid=e.pointerId;sx0=e.clientX;sy0=e.clientY;stick={x:0,y:0};stickE.style.left=sx0+'px';stickE.style.top=sy0+'px';stickE.firstChild.style.transform='';stickE.hidden=false}else drag={id:e.pointerId,x:e.clientX,y:e.clientY}};
-  const mv=e=>{if(paused||talk)return;if(locked()){look(clamp(e.movementX,-200,200),clamp(e.movementY,-200,200),.0023);return}
+  const mv=e=>{if(paused||talk)return;if(locked()){if(skipM>0){skipM--;return}look(clamp(e.movementX,-200,200),clamp(e.movementY,-200,200),.0023);return}
       if(stick&&e.pointerId===sid){let x=(e.clientX-sx0)/48,y=(e.clientY-sy0)/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick={x,y};stickE.firstChild.style.transform=`translate(${x*42}px,${y*42}px)`;return}
       if(drag&&e.pointerId===drag.id){look(e.clientX-drag.x,e.clientY-drag.y,.0045);drag.x=e.clientX;drag.y=e.clientY}},
     up=e=>{if(e.pointerId===sid){sid=null;stick=null;stickE.hidden=true}if(drag&&e.pointerId===drag.id)drag=null},
-    lk=()=>{dot.hidden=!locked();if(!locked()&&!paused&&!talk&&!touch)setHint('Click the train to look around again.',5)};
+    lk=()=>{dot.hidden=!locked();skipM=2;if(!locked()&&!paused&&!talk&&!touch)setHint('Click the train to look around again.',5)};
   const L=[[window,'pointermove',mv],[window,'pointerup',up],[window,'pointercancel',up],[document,'pointerlockchange',lk]];L.forEach(([o,n,g])=>o.addEventListener(n,g));
   /* capture phase, so the site's own shortcuts stay quiet during a ride */
   const kd=ev=>{if(ev.ctrlKey||ev.metaKey||ev.altKey)return;ev.stopImmediatePropagation();const k=ev.key.toLowerCase();

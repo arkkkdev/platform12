@@ -362,6 +362,18 @@ body.fbopen .fact{visibility:hidden}
 .lbl .p{font-family:var(--N);color:var(--mut)}.lbl .nm{font-weight:600;overflow-wrap:anywhere}.lbl .h{font-family:var(--N)}
 .lbl .b{grid-column:2/4;height:4px;border-radius:2px;background:rgba(255,255,255,.08)}.lbl .b u{display:block;height:100%;border-radius:2px;background:#8fd3ff}.lbl .me .b u{background:var(--am)}
 .lbl .emp{display:block;color:var(--mut);padding:14px 0}
+.skrow b{margin-right:0}.skrow .kp{margin-right:auto}.hrow+.skrow{padding-top:8px}
+.skn{display:flex;align-items:baseline;gap:10px;margin:6px 0 4px}.skn b{font:600 56px/1 var(--F);color:var(--am)}.skn span{font-size:16px;font-weight:600}.skn em{margin-left:auto;font-style:normal;font-family:var(--N);font-size:13px;color:var(--mut)}
+.skd{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin:12px 0 6px;overflow:hidden}.skd u{display:block;height:100%;background:var(--am)}
+.skl{list-style:none;margin:14px 0 0;padding:0}
+.skl li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 8px;border-top:1px solid var(--ln)}
+.skl .d{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:4px solid #50545b;font:700 16px/1 var(--F);color:var(--mut)}
+.skl .on .d{border-color:var(--am);background:#f6f5f1;color:#111}.skl .new{background:rgba(255,182,39,.12);border-radius:6px}
+.skl .t b{display:block;font-size:15px;color:var(--mut)}.skl .on .t b{color:var(--ink)}.skl .t small{font-size:12.5px;color:var(--mut)}
+.skl .w{font-family:var(--N);font-size:12.5px;color:var(--mut);white-space:nowrap}
+.skl .tb{min-height:44px;min-width:76px;color:var(--ink)}.skl .tb[aria-pressed=true]{background:var(--am);border-color:var(--am);color:#0b0d10;font-weight:600}
+.hrsK{margin:12px 0 0;font-size:14px;color:var(--ink)}
+#tlTk{display:inline-block;margin:10px 0 0;padding:5px 12px;border-radius:5px;background:linear-gradient(100deg,#b57b12,#ffe08a 45%,#d99a1e);color:#231703;font-size:13px;font-weight:700}#tlTk[hidden]{display:none}
 .lbhide{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:var(--mut);cursor:pointer}.lbhide input{width:18px;height:18px;accent-color:var(--am)}
 
 .gate2{overflow:auto;align-items:start}.gate2>.card{margin:auto 0;max-height:none}
@@ -409,7 +421,7 @@ body.fbopen .fact{visibility:hidden}
 <div class="mapov" id="mapov" hidden><div class="mh"><h2><span class="j">路線図</span>Route map</h2><button class="tb" id="mapX">Close</button></div><div class="mapw" id="mapw"></div></div>
 <div class="lt3" id="lt3"><i></i><div><div class="j" id="lt3j">まもなく、12番線に電車がまいります</div><div class="e" id="lt3e">NOW ARRIVING AT PLATFORM 12</div></div></div>
 <section class="title" id="title" aria-label="Title screen">
-  <div class="tl-logo"><span class="mk">12</span><div><h1>PLATFORM 12</h1><p class="j">十二番線 · 終電まで、もう一駅。</p><p class="tg">ONE MORE STATION BEFORE THE LAST TRAIN</p><p id="tlHi" style="margin:16px 0 0;font-size:16px;font-weight:500;color:#f1f0ec"></p></div></div>
+  <div class="tl-logo"><span class="mk">12</span><div><h1>PLATFORM 12</h1><p class="j">十二番線 · 終電まで、もう一駅。</p><p class="tg">ONE MORE STATION BEFORE THE LAST TRAIN</p><p id="tlHi" style="margin:16px 0 0;font-size:16px;font-weight:500;color:#f1f0ec"></p><p id="tlTk" hidden>Golden ticket holder</p></div></div>
   <div class="split">
     <div class="pn tcard" id="tSlots"></div>
     <div class="rcol"><button class="board" id="boardBtn"><span class="stripes"><i style="--c:#e6261f"></i><i style="--c:#00a05a"></i><i style="--c:#7b3fe4"></i><i style="--c:#0a5cff"></i><i style="--c:#f29100"></i></span>
@@ -481,8 +493,15 @@ body.fbopen .fact{visibility:hidden}
   <form id="hrsF" novalidate><div class="hin"><div class="fld"><label for="hH">Hours</label><input id="hH" type="number" inputmode="decimal" min="0" max="24" step="any"></div><div class="fld"><label for="hM">Minutes</label><input id="hM" type="number" inputmode="numeric" min="0" max="59"></div></div>
   <div class="row2"><button class="btn ghost" type="button" data-add="15">+15 min</button><button class="btn ghost" type="button" data-add="30">+30 min</button><button class="btn ghost" type="button" data-add="60">+1 hour</button></div>
   <p class="err" id="hrsE" role="alert"></p><div class="row2"><button class="btn" type="submit">Clock in</button><button class="btn ghost" type="button" data-open="lbG">Live leaderboard</button></div></form>
-  <div class="wk" id="hrsW"></div><p class="priv" id="hrsP"></p></div></div>
-<div class="gate2" id="badgeG" role="dialog" aria-modal="true" aria-labelledby="badgeT" hidden><div class="card hcard"><button class="x" id="badgeX" aria-label="Close">✕</button><h2 id="badgeT">Badges</h2><div id="badgeL"></div></div></div>
+  <p class="hrsK" id="hrsK"></p><div class="wk" id="hrsW"></div><p class="priv" id="hrsP"></p></div></div>
+<div class="gate2" id="stkG" role="dialog" aria-modal="true" aria-labelledby="stkT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
+  <div class="kick">連続記録 · STUDY STREAK</div><h2 id="stkT">Your study streak</h2>
+  <div class="skn"><b id="stkN"></b><span id="stkU"></span><em id="stkB"></em></div><p class="sub" id="stkS" style="margin:0"></p>
+  <div class="skd"><u id="stkP"></u></div><p class="note" id="stkX"></p>
+  <ul class="skl" id="stkL"></ul>
+  <p class="priv">A day counts once you clock in 30 minutes or more. Rewards you unlock are yours to keep, even if the streak ends. Only you see them.</p>
+  <button class="btn" data-open="hrsG">Clock in today's hours</button></div></div>
+<div class="gate2" id="badgeG" role="dialog" aria-modal="true" aria-labelledby="badgeT" hidden><div class="card hcard"><button class="x" id="badgeX" aria-label="Close">✕</button><h2 id="badgeT">Badges</h2><div id="badgeL"></div><button class="btn" id="badgeS" data-open="stkG">Switch streak rewards on</button></div></div>
 <div class="gate2" id="lbG" role="dialog" aria-modal="true" aria-labelledby="lbT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="kick"><span class="live"></span>今週 · THIS WEEK</div><h2 id="lbT">Live leaderboard</h2><p class="sub" id="lbS"></p>
   <ol class="lbl" id="lbL"></ol><button class="btn" data-open="hrsG">Clock in today's hours</button>
@@ -669,13 +688,17 @@ C.viaduct(TRK,TL,at,sideN);C.finish();
 /* ---------- train ---------- */
 const train=new T.Group();sc.add(train);const carL=19.5,gap=.7,NC=5;const{cars,cab}=C.buildTrain(train,NC,gap);
 const stripeM={color:C.stripe.value};
+/* streak rewards: livery is the train colour the rider picked (a hex colour, 'rainbow' or null), fall is what comes down instead of rain ('snow', 'sakura' or null) */
+let livery=null,fall=null,lineCol='#2a9d4f';
+function paint(c){lineCol=c;stripeM.color.set(livery&&livery!=='rainbow'?livery:c);if(livery==='rainbow')stripeM.color.setHSL(.8,.8,.55);C.livery.value=livery?1:0}
+function setPerks(l,f){if(l!==livery){livery=l;paint(lineCol)}fall=f;C.flakeKind.value=f==='sakura'?1:0}
 const[dC,dX]=cvs(512,96);const destT=tex(dC);const dest=new T.Mesh(new T.PlaneGeometry(1.5,.28),C.wet(new T.MeshBasicMaterial({map:destT,toneMapped:false})));dest.material.color.setScalar(1.5);dest.position.set(0,2.56,.475);cab.add(dest);
 function drawDest(a,b){dX.fillStyle='#050505';dX.fillRect(0,0,512,96);dX.fillStyle='#ffb627';dX.font='700 52px "IBM Plex Sans JP",sans-serif';dX.textBaseline='middle';dX.fillText(a,18,50,230);dX.fillStyle='#fff';dX.font='700 44px "IBM Plex Sans",sans-serif';dX.textAlign='right';dX.fillText(b,494,52,230);dX.textAlign='left';destT.needsUpdate=true}
 const TY=.75;let tf=TL-110;
 function placeTrain(){cars.forEach((g,c)=>{const d=tf+c*(carL+gap)+carL/2;const u=T.MathUtils.clamp(d/TL,0,1);TRK.getPointAt(u,_p);TRK.getTangentAt(u,_t);g.position.set(_p.x,_p.y+TY,_p.z);g.lookAt(_p.x-_t.x,_p.y+TY,_p.z-_t.z)})}
 let STOPD=0;for(let d=0;d<TL;d+=.5){if(TRK.getPointAt(d/TL).z<-7){STOPD=d;break}}
 placeTrain();
-[rain,C.splash,...C.noMirror].forEach(o=>o.layers.set(1));cam.layers.enable(1); // layer 1: seen by the camera, left out of the floor mirror
+[rain,C.splash,C.flakes,...C.noMirror].forEach(o=>o.layers.set(1));cam.layers.enable(1); // layer 1: seen by the camera, left out of the floor mirror
 /* ---------- post ---------- */
 const GRADE={uniforms:{tDiffuse:{value:null},uTime:{value:0},uRes:{value:new T.Vector2(1,1)},uExp:{value:1.15},uFade:{value:0}},
  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
@@ -714,7 +737,7 @@ const rp_=new T.Vector3(),rl_=new T.Vector3(),cp0=new T.Vector3(),cl0=new T.Vect
 function board(key,color,jp,en,animate){if(curKey!==key)buildCity(key);curColor=color;
   if(!animate||reduce){camMode='street';arrive(color,jp,en,false);return}
   camMode='swoop';swT0=performance.now();sw0.copy(cam.position);swl0.copy(curLook);swTo={color,jp,en};tf=TL-110;anim=null;placeTrain()}
-function toTitle(){camMode='title';nextPass=0;if(curKey!=='all')buildCity('all');stripeM.color.set('#2a9d4f');drawDest('各停','ALL LINES')}
+function toTitle(){camMode='title';nextPass=0;if(curKey!=='all')buildCity('all');paint('#2a9d4f');drawDest('各停','ALL LINES')}
 function travel(key,color,jp,en,ride){curColor=color;if(camMode==='title'){board(key,color,jp,en,ride);return}
   if(!ride||reduce||!G_ready){buildCity(key);arrive(color,jp,en,ride);return}
   if(camMode==='ride'){pending={key,color,jp,en};return}
@@ -723,7 +746,7 @@ function travel(key,color,jp,en,ride){curColor=color;if(camMode==='title'){board
   anim={from:tf,to:tf+250,t0:performance.now()+650,dur:3500,e:ease.in};
   pending={key,color,jp,en};
   lower('ドアが閉まります · 次は '+jp,('Departing · next stop: '+en).toUpperCase(),color);melody()}
-function arriveAfterRide(){const p=pending;pending=null;buildCity(p.key);curColor=p.color;stripeM.color.set(p.color);drawDest(p.jp,p.en);
+function arriveAfterRide(){const p=pending;pending=null;buildCity(p.key);curColor=p.color;paint(p.color);drawDest(p.jp,p.en);
   tf=TL-110;anim={from:TL-110,to:STOPD,t0:performance.now(),dur:6200,e:ease.out};camMode='street';fadeT0=performance.now();
   setTimeout(()=>{lower(p.jp+'駅に到着しました',('Arrived: '+p.en).toUpperCase(),p.color)},700);setTimeout(()=>{api.onSettle&&api.onSettle()},1500)}
 const curLook=new T.Vector3();let G_ready=false;
@@ -746,7 +769,7 @@ function perf(ms,now){if(settled||now<perfStart||(camMode!=='street'&&camMode!==
   else{const b=tried.find(s=>s.med<=med*1.08);settled=true;if(b.q!==quality)setQuality(b.q,true);setPR(b.pr);
     if(tried[0].q!==quality)toast('Switched to Low graphics to keep things smooth',false,'⚙')}}
 function arrive(color,jp,en,announceIt){
-  const go=()=>{curColor=color;stripeM.color.set(color);drawDest(jp,en);
+  const go=()=>{curColor=color;paint(color);drawDest(jp,en);
     if(reduce){tf=STOPD;anim=null;return}
     anim={from:TL-110,to:STOPD,t0:performance.now(),dur:8500,e:ease.out}};
   const busyT=tf<TL-130;if(!reduce&&busyT){anim={from:tf,to:-130,t0:performance.now(),dur:3600,e:ease.in,done:go}}else go();
@@ -760,9 +783,10 @@ document.addEventListener('visibilitychange',wake);
 function loop(now){if(!run)return;const ms=now-clk,dt=Math.max(0,Math.min(.05,ms/1000));clk=now;const t=now/1000;
   if(anim){const k=Math.max(0,Math.min(1,(now-anim.t0)/anim.dur));tf=anim.from+(anim.to-anim.from)*anim.e(k);placeTrain();if(k>=1){const d=anim.done;anim=null;d&&d()}}
   const sp=Math.abs(tf-lastTf)/Math.max(dt,.001);lastTf=tf;const fz=cars[0].position.z;rumbleSet(Math.min(1,sp/40)*(fz>-120&&fz<60?1:.3));
-  C.uT.value=t%3600;C.uRain.value=rainOn?1:0;rain.visible=C.splash.visible=rainOn;
+  C.uT.value=t%3600;const wet=rainOn&&!fall;C.uRain.value=wet?1:0;rain.visible=C.splash.visible=wet;C.flakes.visible=!!fall;
   if(!reduce){crowd(dt);drive(dt);tail.rotation.z=Math.sin(t*1.7)*.25;tail.rotation.y=Math.sin(t*.9)*.2}
-  if(fx.konami>now){stripeM.color.setHSL((t*.25)%1,.85,.55);bloom.strength=.9}else if(fx.konamiOn){fx.konamiOn=false;bloom.strength=BLOOM;stripeM.color.set(curColor)}
+  if(fx.konami>now){stripeM.color.setHSL((t*.25)%1,.85,.55);bloom.strength=.9}else if(fx.konamiOn){fx.konamiOn=false;bloom.strength=BLOOM;paint(lineCol)}
+  else if(livery==='rainbow'&&!reduce)stripeM.color.setHSL((t*.05)%1,.8,.55);
   grade.uniforms.uExp.value=fx.last>now?.72:1.2;
   if(!reduce)cube.rotation.y=t*.15;
   if(refl)refl.material.uniforms.uTime.value=t;
@@ -790,7 +814,7 @@ function setRain(on){rainOn=on;setPref('rain',on?'on':'off')}
 buildPost();makeRefl();drawDest('各停','ALL LINES');buildCity('all');
 crowd(0);drive(0);mergeStatic(sc);
 raf=requestAnimationFrame(loop);
-const api={hold(on){held=on;wake()},arrive,travel,board,toTitle,updateSigns,rebuild(key){if(curKey===key&&camMode!=='ride')buildCity(key)},setQuality,setRain,onSettle:null,onEgg:null,fx,catBlink(){eyeM.color.setRGB(0,0,0);setTimeout(()=>eyeM.color.setRGB(1,1.6,.7),180)},spinCube(){const t0=performance.now();const sp=()=>{const k=(performance.now()-t0)/1800;cube.rotation.x=k*Math.PI*4;cubeM.color.setHSL(k%1,.9,.6).multiplyScalar(1.6);if(k<1)requestAnimationFrame(sp);else{cube.rotation.x=0;cubeM.color.setScalar(1.35)}};sp()},konami(){fx.konami=performance.now()+25000;fx.konamiOn=true},lastTrain(){fx.last=performance.now()+20000},get busy(){return camMode==='ride'||camMode==='swoop'||!!pending},get mode(){return camMode},get quality(){return quality},get rain(){return rainOn}};return api;
+const api={hold(on){held=on;wake()},arrive,travel,board,toTitle,updateSigns,rebuild(key){if(curKey===key&&camMode!=='ride')buildCity(key)},setQuality,setRain,onSettle:null,onEgg:null,fx,catBlink(){eyeM.color.setRGB(0,0,0);setTimeout(()=>eyeM.color.setRGB(1,1.6,.7),180)},spinCube(){const t0=performance.now();const sp=()=>{const k=(performance.now()-t0)/1800;cube.rotation.x=k*Math.PI*4;cubeM.color.setHSL(k%1,.9,.6).multiplyScalar(1.6);if(k<1)requestAnimationFrame(sp);else{cube.rotation.x=0;cubeM.color.setScalar(1.35)}};sp()},konami(){fx.konami=performance.now()+25000;fx.konamiOn=true},lastTrain(){fx.last=performance.now()+20000},get busy(){return camMode==='ride'||camMode==='swoop'||!!pending},get mode(){return camMode},get quality(){return quality},get rain(){return rainOn&&!fall},setPerks};return api;
 })();
 let booted=false;function bootDone(){if(booted)return;booted=true;setTimeout(()=>$('boot').classList.add('gone'),300)}
 setTimeout(bootDone,G?3000:200);
@@ -804,6 +828,18 @@ function linesBar(){const r=route();
 const ICO_PEN='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg>';
 const ICO_TURN='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5"/></svg>';
 /* Slot names belong to the slot's time, so a name stays on that slot every day. Kept in the rider's own meta/slots document. */
+/* study streak settings; see "study streak + rewards" further down. Up here because the first draw already needs them. */
+const STREAK_MIN=30;
+const PERKS=[
+  {d:3,k:'train',id:'pink',v:'#ff6fae',n:'Pink train',t:'Paints your trains sakura pink'},
+  {d:7,k:'weather',id:'snow',n:'Snowy night',t:'Snow falls on the city instead of rain'},
+  {d:14,k:'train',id:'gold',v:'#e8a51c',n:'Gold train',t:'A golden train on every line'},
+  {d:21,k:'weather',id:'sakura',n:'Cherry blossom',t:'Petals drift through the streets'},
+  {d:30,k:'train',id:'rainbow',v:'rainbow',n:'Rainbow train',t:'Slowly changes through every colour'},
+  {d:50,k:'ticket',id:'ticket',n:'Golden ticket',t:'A golden ticket by your name on the title screen'}];
+var EQUIP={train:null,weather:null},stkNew=[];
+const days_=n=>n+' day'+(n===1?'':'s');
+const HWIN=['hrsG','lbG','stkG'];
 let NAMES=new Map();
 function slotList(d){if(!d||!d.slots||!d.slots.length)return '<p class="note" style="padding:12px 0">No study slots yet. Add some in Settings (⚙), under Edit subjects &amp; slots.</p>';
   return `<div class="slots">${d.slots.map((x,i)=>{const s=x.status||'To do',nm=NAMES.get(x.t),label=nm||x.t;return `<div class="slot ${esc(s)}" data-row="${i}"><div class="sn${nm?' nm':''}"><b>${esc(label)}</b>${nm?`<small>${esc(x.t)}</small>`:''}</div><button class="ren" data-ren="${i}" title="Rename" aria-label="Rename ${esc(label)}">${ICO_PEN}</button><button class="stt" data-slot="${i}" title="Press to change" aria-label="${esc(label)}: ${esc(s)}. Press to change">${esc(s)}${ICO_TURN}</button></div>`}).join('')}</div>`}
@@ -825,7 +861,7 @@ function hud(){if(edit&&edit.box==='hud')return;const a=all(),t=target(),need=Ma
     <div class="bar"><b style="width:${a.p*100}%"></b><u style="left:calc(${t*100}% - 1px)"></u></div>
     <div class="row">Pace for ${esc(PROF&&PROF.finishBy?fmt(PROF.finishBy):'15 Jan')}<b>${a.k>=need?'On schedule':(need-a.k)+' behind'}</b></div>
     <div class="row">Stations complete<b>${a.d} / ${a.t}</b></div>
-    <div class="row">Streak<b>${sk} day${sk===1?'':'s'}</b></div>
+    <div class="row">Topic streak<b>${sk} day${sk===1?'':'s'}</b></div>
     <div class="rk"><b>${esc(r.name)} <span style="font-family:var(--J);color:var(--mut);font-size:12px;font-weight:500">${esc(r.jp)}</span></b><span>${x} XP</span></div>
     <div class="xp"><b style="width:${r.p*100}%"></b></div><p class="note" style="margin-top:6px">${r.next?`${r.need} XP to ${esc(r.next)}`:'Highest rank reached'}</p></div></div>
   <div class="pn"><div class="hd"><b><span class="j">本日の運行</span>Today's service</b><span>${esc(fmt(today()).toUpperCase())}</span></div><div class="bdy" style="padding-top:4px;padding-bottom:6px">
@@ -885,7 +921,7 @@ function mapSVG(){const W=1240,x0=200,x1=1190,top=56,gap=92;
 let statTxt='Connecting…';let lastKey='__';
 function render(full){linesBar();const r=route(),q=$('q').value.trim();
   const f=document.activeElement,fd=f&&f.dataset||{},fk=fd.slot!=null?'slot':fd.ren!=null?'ren':'',fb=fk&&(f.closest('#hud')?'hud':'tSlots');
-  hud();led();titleUI();
+  hud();led();titleUI();applyPerks();
   if(fk&&!f.isConnected){const b=$(fb).querySelector(`[data-${fk}="${fd[fk]}"]`);if(b)b.focus({preventScroll:true})}
   const key=r.title?'title':r.s?r.s.id:'all';
   if(G&&key!==lastKey){const prev=lastKey;lastKey=key;
@@ -1035,7 +1071,7 @@ function egg(id){if(id==='cat'){meow();G.catBlink();eggFound('cat','にゃー. T
   else if(id==='cube'){cubeN++;blip(true);if(cubeN%12===0){G.spinCube();eggFound('cube','You found the control cube of Platform 12.')}else if(cubeN%12>8)toast('The cube hums… '+(12-cubeN%12)+' more')}}
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kI=0,typed='';
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
-const gated=()=>!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','badgeG'].some(id=>$(id)&&!$(id).hidden);
+const gated=()=>!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','stkG','badgeG'].some(id=>$(id)&&!$(id).hidden);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1050,7 +1086,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){$('mapov').hidden=true;$('pF
 function segs(){document.querySelectorAll('#segQ button').forEach(b=>b.classList.toggle('on',G&&b.dataset.q===G.quality));document.querySelectorAll('#segS button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='on')===sound));document.querySelectorAll('#segR button').forEach(b=>b.classList.toggle('on',G&&(b.dataset.r==='on')===G.rain))}
 $('segQ').onclick=e=>{const b=e.target.closest('button');if(b&&G){G.setQuality(b.dataset.q);segs()}};
 $('segS').onclick=e=>{const b=e.target.closest('button');if(b){sound=b.dataset.s==='on';setPref('snd',b.dataset.s);if(!sound)rumbleSet(0);ambSet();segs()}};
-$('segR').onclick=e=>{const b=e.target.closest('button');if(b&&G){G.setRain(b.dataset.r==='on');ambSet();segs()}};
+$('segR').onclick=e=>{const b=e.target.closest('button');if(b&&G){if(EQUIP.weather)usePerk('weather',null);G.setRain(b.dataset.r==='on');ambSet();segs()}};
 $('toTitle').onclick=()=>{$('pSet').hidden=true;location.hash=''};
 segs();if(!G){$('segQ').parentElement.hidden=true;$('segR').parentElement.hidden=true}
 
@@ -1085,6 +1121,7 @@ const BADGES=[
   {id:'ride-astro',group:'ride',name:'Back on Earth',how:'Met Commander Rao on her way home',icon:'🚀',color:'#c9d6ff',hidden:true},
   {id:'ride-ghost',group:'ride',name:'Ticket from 1987',how:'Met the conductor of a train that no longer runs',icon:'🎫',color:'#a9f0dc',hidden:true},
   {id:'ride-you',group:'ride',name:'See You Later',how:'Met somebody very familiar',icon:'🪞',color:'#ffd98a',hidden:true}];
+PERKS.forEach(p=>BADGES.push({id:'streak-'+p.id,group:'streak',name:p.n,how:p.d+'-day study streak',icon:String(p.d),color:'#ffb627',has:()=>st.ready&&studyStreak().best>=p.d}));
 let GOT={};
 const hasBadge=id=>{const b=BADGES.find(x=>x.id===id);return!!(b&&(b.has?b.has():GOT[id]))};
 function awardBadge(id){if(GOT[id])return;GOT={...GOT,[id]:today()};write('meta','badges',{got:GOT});badgeUI()}
@@ -1093,7 +1130,8 @@ function badgeUI(){$('bBadgeN').textContent=BADGES.filter(b=>hasBadge(b.id)).len
   $('badgeL').innerHTML=[...new Set(BADGES.map(b=>b.group))].map(g=>{const[t,p]=GROUPN[g]||[g,''];return `<section><h3>${esc(t)}</h3>${p?`<p class="note">${esc(p)}</p>`:''}<ul>${BADGES.filter(b=>b.group===g).map(b=>{const on=hasBadge(b.id),q=!on&&b.hidden;return `<li class="${on?'on':''}" style="--c:${b.color}"><span aria-hidden="true">${q?'?':esc(b.icon)}</span><div><b>${q?'Not found yet':esc(b.name)}</b><small>${q?'Very rare':esc(b.how)}${on&&GOT[b.id]?' · '+esc(fmt(GOT[b.id])):''}</small></div></li>`}).join('')}</ul></section>`}).join('')}
 function badgeOpen(on){$('badgeG').hidden=!on;$('pSet').hidden=true;badgeUI();(on?$('badgeX'):$('bSet')).focus({preventScroll:true})}
 $('bBadge').onclick=()=>badgeOpen(true);$('badgeX').onclick=()=>badgeOpen(false);
-$('badgeG').onclick=e=>{if(e.target===$('badgeG'))badgeOpen(false)};$('badgeG').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')badgeOpen(false);else if(e.key==='Tab'){e.preventDefault();$('badgeX').focus()}});
+$('badgeG').onclick=e=>{if(e.target===$('badgeG'))badgeOpen(false)};$('badgeG').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')badgeOpen(false);else if(e.key==='Tab'){e.preventDefault();$(document.activeElement===$('badgeX')?'badgeS':'badgeX').focus()}});
+$('badgeS').onclick=()=>{$('badgeG').hidden=true};/* the click then opens the streak panel, like every data-open button */
 /* ---------------- train minigame (metro.js, loaded the first time someone rides) ----------------
    The lines passengers have told this rider are kept in their own meta/metro document. */
 let METRO=[],rideLoad=null;
@@ -1116,10 +1154,10 @@ $('rideBtn').onclick=$('bRide').onclick=ride;
 const rideKey=()=>'train:'+Store.uid();
 function rideLeft(){try{const u=JSON.parse(pref(rideKey(),'null'));return Array.isArray(u)&&u[1]-u[0]>=6e4&&Date.now()-u[1]<3*864e5?u:null}catch(e){return null}}
 /* adds a ride to the day it happened on; one that runs past midnight is split between both days */
-function addRide(t0,t1){let a=t0,sum=0;t1=Math.min(t1,t0+864e5);
+function addRide(t0,t1){const was=studyStreak();let a=t0,sum=0;t1=Math.min(t1,t0+864e5);
   while(a<t1){const d=new Date(a),day=ymd(d),b=Math.min(t1,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()),m=Math.floor((b-a)/6e4);a=b;if(!m)continue;
     const body={...(day===today()?daySlots():st.slots[day]||{date:day,slots:[]}),mins:Math.min(1440,minsOn(day)+m)};sum+=m;st.slots[day]=body;write('slots',day,body)}
-  setPref(rideKey(),'null');render();if(sum)toast('Added to your study hours',false,hm(sum));quietSync()}
+  setPref(rideKey(),'null');render();if(sum)toast('Added to your study hours',false,hm(sum));quietSync();streakMoved(was,false)}
 const studyTrain=()=>openTrain('train.js','P12Train',()=>({name:String(PROF.nickname).slice(0,24),uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,unsaved:rideLeft(),
   note:(a,b)=>setPref(rideKey(),JSON.stringify([a,b])),clear:()=>setPref(rideKey(),'null'),add:addRide}));
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
@@ -1257,7 +1295,7 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
     Store.watch('chapters',m=>{st.ch=m;a=true;ready();render()},()=>setStat("Couldn't load progress"));
     Store.watch('slots',m=>{st.slots=m;b=true;ready();render()},()=>{b=true;ready()});
     let tutAsked=false;
-    Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};badgeUI();
+    Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();
       NAMES=new Map(((m.slots&&m.slots.names)||[]).map(x=>[x.t,x.name]));render();
       if(!cached)fbMeta(m);
       if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},
@@ -1289,14 +1327,14 @@ function weekDays(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate(
 function minsOn(day){const m=st.slots[day]&&st.slots[day].mins;return Number.isFinite(m)?Math.max(0,Math.min(1440,Math.round(m))):0}
 function weekMins(){return weekDays().reduce((a,d)=>a+minsOn(d),0)}
 function hm(m){const h=Math.floor(m/60),r=m%60;return h?(r?h+'h '+r+'m':h+'h'):r+'m'}
-function hoursRow(){const m=minsOn(today());return `<div class="hrow">Studied today<b>${hm(m)}</b><button class="tb" data-open="hrsG">${m?'Change':'Clock in'}</button><button class="tb" data-open="lbG"><span class="live"></span>Live leaderboard</button></div>`}
+function hoursRow(){const m=minsOn(today());return `<div class="hrow">Studied today<b>${hm(m)}</b><button class="tb" data-open="hrsG">${m?'Change':'Clock in'}</button><button class="tb" data-open="lbG"><span class="live"></span>Live leaderboard</button></div>${streakRow()}`}
 /* publishes this week's total; skipped when nothing changed or there is nothing to show */
 function syncBoard(){if(!PROF||!PROF.nickname||!st.ready)return Promise.resolve();const wk=weekDays()[0],hide=!!PROF.boardHide,mins=hide?0:weekMins();
   const body={name:hide?'':String(PROF.nickname).slice(0,24),mins},key=wk+JSON.stringify(body);
   if(key===boardSent||(!mins&&!boardSent.startsWith(wk)))return Promise.resolve();
   const was=boardSent;boardSent=key;return Store.setBoard(wk,body).catch(e=>{if(boardSent===key)boardSent=was;throw e})}
 const quietSync=()=>syncBoard().catch(()=>{});
-function drawWeek(){const ds=weekDays(),mx=Math.max(60,...ds.map(minsOn)),t=today();
+function drawWeek(){$('hrsK').textContent=streakLine(studyStreak());const ds=weekDays(),mx=Math.max(60,...ds.map(minsOn)),t=today();
   $('hrsW').innerHTML=ds.map((d,i)=>`<div class="${d===t?'now':''}"><i><u style="height:${minsOn(d)/mx*100}%"></u></i>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]}<small>${minsOn(d)?hm(minsOn(d)):'–'}</small></div>`).join('');
   $('hrsP').textContent=PROF&&PROF.boardHide?'You are hidden from the leaderboard, so only you see these hours.':'This week: '+hm(weekMins())+'. Other riders see your name and weekly total on the leaderboard, not your daily hours.'}
 function fillHours(m){$('hH').value=Math.floor(m/60);$('hM').value=m%60}
@@ -1311,24 +1349,55 @@ function drawBoard(){if($('lbG').hidden)return;const L=$('lbL'),me=Store.uid();
 function boardStop(){if(boardOff){boardOff();boardOff=null}}
 function boardStart(){boardStop();boardRows=null;boardErr='';boardWk=weekDays()[0];
   boardOff=Store.watchBoard(boardWk,l=>{boardRows=l;boardErr='';drawBoard()},e=>{boardOff=null;boardErr=e&&e.code==='permission-denied'?"The leaderboard isn't switched on yet. Your own hours are still saved.":"Couldn't load the leaderboard. Check your internet and open it again.";drawBoard()});drawBoard()}
-function shutHours(){const was=!$('hrsG').hidden||!$('lbG').hidden;$('hrsG').hidden=$('lbG').hidden=true;boardStop();return was}
+function shutHours(){const was=HWIN.some(x=>!$(x).hidden);HWIN.forEach(x=>$(x).hidden=true);boardStop();return was}
 function openHours(id){if(!guard())return;if(edit)endEdit(true);shutHours();['pSet','pFind'].forEach(x=>$(x).hidden=true);$(id).hidden=false;
-  if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else{fillHours(minsOn(today()));$('hrsE').textContent='';drawWeek();$('hH').focus();$('hH').select()}}
-function closeHours(){if(!shutHours())return;const f=openFrom;openFrom=null;if(!f)return;const b=f.box?$(f.box).querySelector(`[data-open="${f.id}"]`):f.el;if(b)b.focus({preventScroll:true})}
+  if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else if(id==='stkG'){drawStreak();$('stkG').querySelector('[data-shut]').focus()}else{fillHours(minsOn(today()));$('hrsE').textContent='';drawWeek();$('hH').focus();$('hH').select()}}
+function closeHours(){stkNew=[];if(!shutHours())return;const f=openFrom;openFrom=null;if(!f)return;const b=f.box?$(f.box).querySelector(`[data-open="${f.id}"]`):f.el;if(b)b.focus({preventScroll:true})}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');
-  if(o){if(!o.closest('#hrsG,#lbG')){const bx=o.closest('#hud,#tSlots');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}openHours(o.dataset.open);return}
-  if(e.target.closest('[data-shut]')||e.target.id==='hrsG'||e.target.id==='lbG')closeHours()});
+  if(o){if(!o.closest('#hrsG,#lbG,#stkG')){const bx=o.closest('#hud,#tSlots');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}stkNew=[];openHours(o.dataset.open);return}
+  if(e.target.closest('[data-shut]')||HWIN.includes(e.target.id))closeHours()});
 /* capture phase: Escape closes only this window, Tab stays inside it */
-addEventListener('keydown',e=>{const g=['hrsG','lbG'].map($).find(x=>!x.hidden);if(!g)return;
+addEventListener('keydown',e=>{const g=HWIN.map($).find(x=>!x.hidden);if(!g)return;
   if(e.key==='Escape'){e.stopImmediatePropagation();closeHours()}
   else if(e.key==='Tab'){const f=[...g.querySelectorAll('button,input')],a=document.activeElement,k=f.indexOf(a);if(k<0||(e.shiftKey?k===0:k===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}},true);
 $('hrsF').onclick=e=>{const b=e.target.closest('[data-add]');if(b){const m=readHours();fillHours(Math.min(1440,(m||0)+ +b.dataset.add));$('hrsE').textContent=''}};
 $('hrsF').onsubmit=e=>{e.preventDefault();if(!guard())return;const m=readHours();
   if(m===null||m>1440){$('hrsE').textContent=m===null?'Enter the time as numbers, such as 2 hours 30 minutes.':'A day only has 24 hours.';return}
-  $('hrsE').textContent='';const day=today(),body={...daySlots(),mins:m};st.slots[day]=body;fillHours(m);render();drawWeek();blip(true);toast('Clocked in for today',false,hm(m));write('slots',day,body);quietSync()};
+  $('hrsE').textContent='';const day=today(),was=studyStreak(),body={...daySlots(),mins:m};st.slots[day]=body;fillHours(m);render();drawWeek();blip(true);toast('Clocked in for today',false,hm(m));write('slots',day,body);quietSync();streakMoved(was,true)};
 $('lbH').onchange=async e=>{const hide=e.target.checked;if(!PROF)return;PROF.boardHide=hide;e.target.disabled=true;
   try{await Store.saveProfile({boardHide:hide});await syncBoard();toast(hide?'You are hidden from the leaderboard':'You are back on the leaderboard')}
   catch(x){toast("Couldn't change that. Try again.");PROF.boardHide=!hide;Store.saveProfile({boardHide:!hide}).catch(()=>{})}e.target.disabled=false;drawBoard()};
+
+/* ---------- study streak + rewards ----------
+   Nothing about the streak itself is stored: it is worked out from the minutes in days/{date}, so it can't drift from the
+   hours the rider clocked in. Rewards follow the longest streak ever, so they stay after a streak ends.
+   Which rewards are switched on is kept in the rider's own meta/streak document. */
+/* n: current streak, best: longest ever, done: today already counts. A streak is still alive while today is unfinished. */
+function studyStreak(){const t=dayNum(today()),ds=Object.keys(st.slots).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&minsOn(d)>=STREAK_MIN).map(dayNum).sort((a,b)=>a-b);
+  let run=0,best=0;ds.forEach((d,i)=>{run=i&&d===ds[i-1]+1?run+1:1;best=Math.max(best,run)});
+  return{n:ds.length&&ds[ds.length-1]>=t-1?run:0,best,done:minsOn(today())>=STREAK_MIN}}
+function streakLine(s){const left=hm(STREAK_MIN-Math.min(STREAK_MIN,minsOn(today())));
+  return s.done?`Today counts. Study ${STREAK_MIN} minutes tomorrow for day ${s.n+1}.`:s.n?`Clock in ${left} more today to keep your ${s.n}-day streak.`:`Clock in ${left}${minsOn(today())?' more':''} today to start a streak.`}
+function streakRow(){const s=studyStreak();return `<div class="hrow skrow">Study streak<b>${days_(s.n)}</b><span class="kp">${s.done?'Today counts ✓':hm(STREAK_MIN-minsOn(today()))+' to go today'}</span><button class="tb" data-open="stkG">Rewards</button></div>`}
+function perkOn(k,best){return PERKS.find(p=>p.k===k&&p.id===EQUIP[k]&&p.d<=best)}
+/* runs on every redraw, so rewards appear as soon as the account has loaded */
+function applyPerks(){const best=st.ready?studyStreak().best:0,t=perkOn('train',best),w=perkOn('weather',best);$('tlTk').hidden=best<PERKS[PERKS.length-1].d;
+  if(G){const was=G.rain;G.setPerks(t?t.v:null,w?w.id:null);if(G.rain!==was){ambSet();segs()}}if(!$('stkG').hidden)drawStreak();badgeUI()}
+function usePerk(k,id){EQUIP={...EQUIP,[k]:id};write('meta','streak',EQUIP);applyPerks()}
+function drawStreak(){const s=studyStreak(),nx=PERKS.find(p=>p.d>s.best),had=document.activeElement&&document.activeElement.dataset.perk;
+  $('stkT').textContent=stkNew.length?'Reward unlocked: '+stkNew[stkNew.length-1].n:'Your study streak';
+  $('stkN').textContent=s.n;$('stkU').textContent=s.n===1?'day in a row':'days in a row';$('stkB').textContent='Longest: '+days_(s.best);$('stkS').textContent=streakLine(s);
+  $('stkP').style.width=nx?s.n/nx.d*100+'%':'100%';$('stkX').textContent=nx?`Next reward at ${nx.d} days: ${nx.n}`:'You have unlocked every reward.';
+  $('stkL').innerHTML=PERKS.map(p=>{const on=p.d<=s.best,use=on&&EQUIP[p.k]===p.id;
+    return `<li class="${on?'on':''}${stkNew.includes(p)?' new':''}"><span class="d">${p.d}</span><span class="t"><b>${p.n}</b><small>${p.t}</small></span>${!on?`<span class="w">${days_(p.d-s.n)} to go</span>`:p.k==='ticket'?'<span class="w">Yours</span>':`<button class="tb" data-perk="${p.id}" aria-pressed="${use}" aria-label="${p.n}: ${use?'on':'off'}">${use?'On':'Use'}</button>`}</li>`}).join('');
+  if(had){const b=$('stkL').querySelector(`[data-perk="${had}"]`);if(b)b.focus()}}
+$('stkL').onclick=e=>{const b=e.target.closest('[data-perk]');if(!b||!guard())return;const p=PERKS.find(x=>x.id===b.dataset.perk);blip(true);usePerk(p.k,EQUIP[p.k]===p.id?null:p.id)};
+/* after hours were added: celebrates a day that now counts, and switches a newly unlocked reward on */
+function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was.best&&p.d<=s.best);
+  if(got.length){const e={...EQUIP};got.forEach(p=>{if(p.k!=='ticket')e[p.k]=p.id});EQUIP=e;write('meta','streak',e);applyPerks();const p=got[got.length-1];
+    lower(p.d+'日連続 · ごほうび',(p.d+'-day streak · '+p.n+' unlocked').toUpperCase(),'#ffb627');melody();
+    if(show){stkNew=got;openHours('stkG')}else toast(p.n+' unlocked',true,p.d+'-day streak')}
+  else if(s.done&&!was.done)toast(s.n>1?'Study streak kept going':'Study streak started',true,'Day '+s.n)}
 
 /* ---------- creator dashboard ---------- */
 var RIDERS=[];
