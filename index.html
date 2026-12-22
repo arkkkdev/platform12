@@ -326,6 +326,28 @@ body.fbopen .fact{visibility:hidden}
 .dsearch{font:inherit;font-size:14px;padding:8px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);color:var(--ink);width:220px}
 @media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr);flex:none}.mapov.dash{overflow:auto}.dash .mh{flex-wrap:wrap;gap:10px}.dash .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile b{font-size:26px}.dsearch{width:100%}.dbox{max-height:none}.popr{grid-template-columns:100px minmax(0,1fr) 26px}}
 
+/* study hours + leaderboard */
+.hrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--ln);padding:10px 0 6px;font-size:13px;color:var(--mut)}
+.hrow b{color:var(--ink);font-family:var(--N);font-weight:500;font-size:14px;margin-right:auto}
+.hrow .tb{color:var(--ink)}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a3c;margin-right:7px;animation:lv 1.6s ease-in-out infinite}
+@keyframes lv{50%{opacity:.3}}
+.hcard{position:relative}.hcard .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px}
+.hcard h2{padding-right:36px}
+.hin{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hin input{width:100%;font-family:var(--N);font-size:24px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:20px 0 8px;text-align:center;font-size:12px;color:var(--mut)}
+.wk i{display:flex;align-items:flex-end;height:64px;border-radius:4px;background:rgba(255,255,255,.05);overflow:hidden;margin-bottom:6px}
+.wk i u{display:block;width:100%;background:#8fd3ff}.wk .now{color:var(--ink);font-weight:600}.wk .now u{background:var(--am)}
+.wk small{display:block;font-family:var(--N);font-size:11px}
+.lbl{list-style:none;margin:0 0 14px;padding:0;max-height:min(46vh,440px);overflow:auto}
+.lbl li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 10px;border-radius:6px}
+.lbl li.me{background:rgba(255,182,39,.12)}
+.lbl .p{font-family:var(--N);color:var(--mut)}.lbl .nm{font-weight:600;overflow-wrap:anywhere}.lbl .h{font-family:var(--N)}
+.lbl .b{grid-column:2/4;height:4px;border-radius:2px;background:rgba(255,255,255,.08)}.lbl .b u{display:block;height:100%;border-radius:2px;background:#8fd3ff}.lbl .me .b u{background:var(--am)}
+.lbl .emp{display:block;color:var(--mut);padding:14px 0}
+.lbhide{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:var(--mut);cursor:pointer}.lbhide input{width:18px;height:18px;accent-color:var(--am)}
+
 .gate2{overflow:auto;align-items:start}.gate2>.card{margin:auto 0;max-height:none}
 
 .bd{font-size:9.5px}
@@ -337,6 +359,7 @@ body.fbopen .fact{visibility:hidden}
   <a class="mark" href="#street"><span class="mk">12</span><span><b>PLATFORM 12</b><i>十二番線 · 12번 승강장</i></span></a>
   <nav class="lines" id="lines" aria-label="Lines"></nav>
   <div class="tools">
+    <button class="tb" data-open="lbG"><span class="live"></span>Leaderboard</button>
     <button class="tb" id="bMap"><span class="j">路線図</span>Map</button>
     <button class="tb" id="bFind"><span class="j">検索</span>Find</button>
     <button class="tb" id="bInst" hidden><span class="j">導入</span>Install app</button>
@@ -421,7 +444,7 @@ body.fbopen .fact{visibility:hidden}
       <div class="slotsEd" id="oSlots"></div>
       <button class="btn link" id="oAdd">+ Add a slot</button>
       <div class="fld" style="max-width:260px;margin-top:10px"><label for="oFin">Finish the whole syllabus by</label><input id="oFin" type="date"></div>
-      <p class="priv">Heads up: the creator of Platform 12 can see your name, your subjects and how much you've cleared, so they know who's riding. Your email and notes stay private.</p>
+      <p class="priv">Heads up: the creator of Platform 12 can see your name, your subjects and how much you've cleared, so they know who's riding. If you clock in study hours, other riders see your name and weekly hours on the leaderboard, and you can hide yourself there. Your email and notes stay private.</p>
       <div class="row2" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" id="o3Back">Back</button><button class="btn" id="o3Go">Board the first train →</button></div>
     </section>
   </div>
@@ -432,6 +455,16 @@ body.fbopen .fact{visibility:hidden}
   <div class="dbox fbox" id="dFbBox"><h3>FEEDBACK</h3><div id="dFb"></div></div>
   <div class="dgrid"><div class="dbox"><h3>MOST POPULAR SUBJECTS</h3><div id="dPop"></div></div><div class="dbox"><h3>RIDERS</h3><table class="utab"><thead><tr><th>Name</th><th>Subjects</th><th>Cleared</th><th>Joined</th><th>Last ride</th></tr></thead><tbody id="dRows"></tbody></table></div></div>
 </div>
+<div class="gate2" id="hrsG" role="dialog" aria-modal="true" aria-labelledby="hrsT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
+  <div class="kick">勉強時間 · STUDY HOURS</div><h2 id="hrsT">How long did you study today?</h2><p class="sub">Enter your total for the day. You can come back and change it until midnight.</p>
+  <form id="hrsF" novalidate><div class="hin"><div class="fld"><label for="hH">Hours</label><input id="hH" type="number" inputmode="decimal" min="0" max="24" step="any"></div><div class="fld"><label for="hM">Minutes</label><input id="hM" type="number" inputmode="numeric" min="0" max="59"></div></div>
+  <div class="row2"><button class="btn ghost" type="button" data-add="15">+15 min</button><button class="btn ghost" type="button" data-add="30">+30 min</button><button class="btn ghost" type="button" data-add="60">+1 hour</button></div>
+  <p class="err" id="hrsE" role="alert"></p><div class="row2"><button class="btn" type="submit">Clock in</button><button class="btn ghost" type="button" data-open="lbG">Live leaderboard</button></div></form>
+  <div class="wk" id="hrsW"></div><p class="priv" id="hrsP"></p></div></div>
+<div class="gate2" id="lbG" role="dialog" aria-modal="true" aria-labelledby="lbT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
+  <div class="kick"><span class="live"></span>今週 · THIS WEEK</div><h2 id="lbT">Live leaderboard</h2><p class="sub" id="lbS"></p>
+  <ol class="lbl" id="lbL"></ol><button class="btn" data-open="hrsG">Clock in today's hours</button>
+  <label class="lbhide"><input type="checkbox" id="lbH">Hide me from the leaderboard</label></div></div>
 <div class="tut" id="tut" role="dialog" aria-modal="true" aria-labelledby="tutH" aria-describedby="tutP" hidden><div class="hole" id="tutHole"></div><div class="tc" id="tutC"><h2 id="tutH"></h2><p id="tutP"></p><div class="tf"><span id="tutN"></span><button id="tutSkip">Skip</button><button id="tutBack">Back</button><button class="go" id="tutGo">Next</button></div></div></div>
 <section class="fbp" id="fbP" role="dialog" aria-labelledby="fbH" hidden>
   <div class="fh"><h2 id="fbH">How is Platform 12?</h2><button class="x" id="fbX" aria-label="Close">✕</button></div>
@@ -999,7 +1032,7 @@ function hud(){if(edit&&edit.box==='hud')return;const a=all(),t=target(),need=Ma
     <div class="rk"><b>${esc(r.name)} <span style="font-family:var(--J);color:var(--mut);font-size:12px;font-weight:500">${esc(r.jp)}</span></b><span>${x} XP</span></div>
     <div class="xp"><b style="width:${r.p*100}%"></b></div><p class="note" style="margin-top:6px">${r.next?`${r.need} XP to ${esc(r.next)}`:'Highest rank reached'}</p></div></div>
   <div class="pn"><div class="hd"><b><span class="j">本日の運行</span>Today's service</b><span>${esc(fmt(today()).toUpperCase())}</span></div><div class="bdy" style="padding-top:4px;padding-bottom:6px">
-    ${slotList(d)}
+    ${slotList(d)}${hoursRow()}
   </div></div>`}
 function led(){const t=target();const ex=D.map(s=>({s,d:daysTo(s.exam),p:sp(s).p})).filter(e=>e.d!==null&&e.d>=0);
   $('led').innerHTML=`<div class="lt"><span><span class="j">発車案内</span> &nbsp;DEPARTURES</span><span id="clock"></span></div>
@@ -1074,7 +1107,7 @@ function render(full){linesBar();const r=route(),q=$('q').value.trim();
 function titleUI(){if(edit&&edit.box==='tSlots')return;const d=daySlots();const a=all();
   document.querySelectorAll('#boardBtn .stripes i').forEach((el,k)=>{if(D.length)el.style.setProperty('--c',D[k%D.length].c)});
   $('tSlots').innerHTML=`<div class="hd"><b><span class="j">本日の運行</span>Today's service</b><span>${esc(fmt(today()).toUpperCase())}</span></div><div class="bdy">
-   ${slotList(d)}
+   ${slotList(d)}${hoursRow()}
    <div class="row" style="border-top:1px solid var(--ln);margin-top:4px;padding-top:10px">Syllabus cleared<b>${a.k} / ${a.n} · ${pct(a.p)}</b></div></div>`;
   const nx=D.filter(s=>s.exam&&daysTo(s.exam)>=0)[0];$('boardSub').textContent=(nx?daysTo(nx.exam)+' days to '+(nx.id==='english'?'English P1':nx.name)+'  ·  ':'')+'Press Enter';}
 if(G){G.onSettle=()=>render(false);G.onEgg=id=>egg(id)}
@@ -1202,7 +1235,7 @@ function egg(id){if(id==='cat'){meow();G.catBlink();eggFound('cat','にゃー. T
   else if(id==='cube'){cubeN++;blip(true);if(cubeN%12===0){G.spinCube();eggFound('cube','You found the control cube of Platform 12.')}else if(cubeN%12>8)toast('The cube hums… '+(12-cubeN%12)+' more')}}
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kI=0,typed='';
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
-const gated=()=>['authG','onbG','dashG'].some(id=>$(id)&&!$(id).hidden);
+const gated=()=>['authG','onbG','dashG','hrsG','lbG'].some(id=>$(id)&&!$(id).hidden);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1296,6 +1329,9 @@ const Store=CLOUD?(()=>{const F=window.FB;
     watch(col,cb,err){unsubs.push(F.onSnapshot(sub(col),sn=>{const m={};sn.forEach(d=>m[d.id]=d.data());cb(m,sn.metadata.fromCache)},err))},
     set:(col,id,body)=>F.setDoc(F.doc(sub(col),id),body),
     async listUsers(){const sn=await F.getDocs(F.collection(fs,'users'));const out=[];sn.forEach(d=>out.push(Object.assign({uid:d.id},d.data())));return out},
+    /* leaderboard/{Monday's date}/riders/{uid}: the only thing riders can read about each other (nickname + minutes) */
+    watchBoard:(wk,cb,err)=>F.onSnapshot(F.collection(fs,'leaderboard',wk,'riders'),sn=>{const l=[];sn.forEach(d=>l.push(Object.assign({},d.data(),{uid:d.id})));cb(l)},err),
+    setBoard:(wk,body)=>F.setDoc(F.doc(fs,'leaderboard',wk,'riders',uid),body),
     watchUsers(cb,err){unsubs.push(F.onSnapshot(F.collection(fs,'users'),sn=>{const out=[];sn.forEach(d=>out.push(Object.assign({uid:d.id},d.data())));cb(out)},err))},
     sendFeedback:(id,body)=>F.setDoc(uref(),{feedback:{[id]:body}},{merge:true}),
     uid:()=>uid,
@@ -1305,6 +1341,8 @@ const Store=CLOUD?(()=>{const F=window.FB;
     async getProfile(){return get('profile')},async saveProfile(p){put('profile',Object.assign(get('profile')||{},p))},
     watch(col,cb){subs[col]=cb;cb(get(col)||{},false)},
     async set(col,id,body){const m=get(col)||{};m[id]=body;put(col,m);subs[col]&&subs[col](m,false)},
+    uid:()=>'local',watchBoard(wk,cb){const f=()=>{const b=get('board:'+wk);cb(b?[Object.assign({uid:'local'},b)]:[])};subs.board=f;f();return()=>{delete subs.board}},
+    async setBoard(wk,b){put('board:'+wk,b);subs.board&&subs.board()},
     async listUsers(){const p=get('profile');return p?[Object.assign({uid:'local'},p)]:[]},
     watchUsers(cb){subs.users=cb;this.listUsers().then(cb)},
     async sendFeedback(id,body){const p=get('profile')||{};p.feedback=Object.assign({},p.feedback,{[id]:body});put('profile',p);if(subs.users)subs.users(await this.listUsers())},isCreator:()=>true}})();
@@ -1324,7 +1362,7 @@ function daySlots(){const saved=st.slots[today()],plan=(PROF&&PROF.slots)||[];if
   if(!plan.length)return saved;const by={};saved.slots.forEach(x=>{if(!(x.t in by))by[x.t]=x.status||'To do'});
   /* slots edited in settings show up today too; keep today's statuses, and keep old slots that were already marked */
   return Object.assign({},saved,{slots:plan.map(t=>({t,status:by[t]||'To do'})).concat(saved.slots.filter(x=>!plan.includes(x.t)&&x.status&&x.status!=='To do'))})}
-var profT;function syncSummary(){if(!PROF||!st.ready)return;clearTimeout(profT);profT=setTimeout(()=>{const a=all();Store.saveProfile({cleared:a.k,total:a.n,stations:a.d,xp:xp(),lastActive:new Date().toISOString()}).catch(()=>{})},2500)}
+var profT;function syncSummary(){if(!PROF||!st.ready)return;clearTimeout(profT);profT=setTimeout(()=>{const a=all();Store.saveProfile({cleared:a.k,total:a.n,stations:a.d,xp:xp(),lastActive:new Date().toISOString()}).catch(()=>{});syncBoard()},2500)}
 
 /* ---------- auth UI ---------- */
 let signUpMode=false;
@@ -1396,6 +1434,54 @@ document.addEventListener('submit',async e=>{if(!e.target||e.target.id!=='addCh'
   if(!n||!s.length){toast('Add a name and at least one subtopic');return}if(!guard())return;
   const list=(CUSTOM[sid]||[]).filter(c=>c.n!=='__').concat([{n:n.slice(0,80),s:s.slice(0,40).map(x=>x.slice(0,120))}]);
   try{await Store.set('custom',sid,{chapters:list});toast('New station added to the line',false,'+')}catch(x){toast("Couldn't save the station")}});
+
+/* ---------- study hours + live leaderboard ----------
+   Minutes sit in the rider's own days/{date} document next to the slot statuses. Only the week's total is shared. */
+var boardSent='',boardOff=null,boardRows=null,boardErr='',boardWk='',openFrom=null;
+function weekDays(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return[0,1,2,3,4,5,6].map(i=>{const x=new Date(d);x.setDate(d.getDate()+i);return ymd(x)})}
+function minsOn(day){const m=st.slots[day]&&st.slots[day].mins;return Number.isFinite(m)?Math.max(0,Math.min(1440,Math.round(m))):0}
+function weekMins(){return weekDays().reduce((a,d)=>a+minsOn(d),0)}
+function hm(m){const h=Math.floor(m/60),r=m%60;return h?(r?h+'h '+r+'m':h+'h'):r+'m'}
+function hoursRow(){const m=minsOn(today());return `<div class="hrow">Studied today<b>${hm(m)}</b><button class="tb" data-open="hrsG">${m?'Change':'Clock in'}</button><button class="tb" data-open="lbG"><span class="live"></span>Live leaderboard</button></div>`}
+/* publishes this week's total; skipped when nothing changed or there is nothing to show */
+function syncBoard(){if(!PROF||!PROF.nickname||!st.ready)return Promise.resolve();const wk=weekDays()[0],hide=!!PROF.boardHide,mins=hide?0:weekMins();
+  const body={name:hide?'':String(PROF.nickname).slice(0,24),mins},key=wk+JSON.stringify(body);
+  if(key===boardSent||(!mins&&!boardSent.startsWith(wk)))return Promise.resolve();
+  const was=boardSent;boardSent=key;return Store.setBoard(wk,body).catch(e=>{if(boardSent===key)boardSent=was;throw e})}
+const quietSync=()=>syncBoard().catch(()=>{});
+function drawWeek(){const ds=weekDays(),mx=Math.max(60,...ds.map(minsOn)),t=today();
+  $('hrsW').innerHTML=ds.map((d,i)=>`<div class="${d===t?'now':''}"><i><u style="height:${minsOn(d)/mx*100}%"></u></i>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]}<small>${minsOn(d)?hm(minsOn(d)):'–'}</small></div>`).join('');
+  $('hrsP').textContent=PROF&&PROF.boardHide?'You are hidden from the leaderboard, so only you see these hours.':'This week: '+hm(weekMins())+'. Other riders see your name and weekly total on the leaderboard, not your daily hours.'}
+function fillHours(m){$('hH').value=Math.floor(m/60);$('hM').value=m%60}
+function readHours(){const h=$('hH').value===''?0:+$('hH').value,m=$('hM').value===''?0:+$('hM').value;
+  if($('hH').validity.badInput||$('hM').validity.badInput||!(h>=0)||!(m>=0))return null;return Math.round(h*60+m)}
+function drawBoard(){if($('lbG').hidden)return;const L=$('lbL'),me=Store.uid();
+  $('lbS').textContent='Hours studied since Monday, '+fmt(boardWk)+'. Starts again every Monday.';$('lbH').checked=!!(PROF&&PROF.boardHide);
+  if(boardErr||!boardRows){L.innerHTML=`<li class="emp">${esc(boardErr||'Loading the leaderboard…')}</li>`;return}
+  const rs=boardRows.filter(r=>r.name&&Number.isFinite(r.mins)&&r.mins>0).sort((a,b)=>b.mins-a.mins||String(a.name).localeCompare(String(b.name)));
+  let p=0;rs.forEach((r,i)=>{if(!i||r.mins<rs[i-1].mins)p=i+1;r.p=p});const mine=rs.findIndex(r=>r.uid===me),show=rs.slice(0,50);if(mine>=50)show.push(rs[mine]);
+  L.innerHTML=show.map(r=>`<li${r.uid===me?' class="me"':''}><span class="p">${r.p}</span><span class="nm">${esc(r.name)}${r.uid===me?' (you)':''}</span><span class="h">${hm(r.mins)}</span><span class="b"><u style="width:${r.mins/rs[0].mins*100}%"></u></span></li>`).join('')||'<li class="emp">Nobody has clocked in yet this week. Be the first.</li>'}
+function boardStop(){if(boardOff){boardOff();boardOff=null}}
+function boardStart(){boardStop();boardRows=null;boardErr='';boardWk=weekDays()[0];
+  boardOff=Store.watchBoard(boardWk,l=>{boardRows=l;boardErr='';drawBoard()},e=>{boardOff=null;boardErr=e&&e.code==='permission-denied'?"The leaderboard isn't switched on yet. Your own hours are still saved.":"Couldn't load the leaderboard. Check your internet and open it again.";drawBoard()});drawBoard()}
+function shutHours(){const was=!$('hrsG').hidden||!$('lbG').hidden;$('hrsG').hidden=$('lbG').hidden=true;boardStop();return was}
+function openHours(id){if(!guard())return;if(edit)endEdit(true);shutHours();['pSet','pFind'].forEach(x=>$(x).hidden=true);$(id).hidden=false;
+  if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else{fillHours(minsOn(today()));$('hrsE').textContent='';drawWeek();$('hH').focus();$('hH').select()}}
+function closeHours(){if(!shutHours())return;const f=openFrom;openFrom=null;if(!f)return;const b=f.box?$(f.box).querySelector(`[data-open="${f.id}"]`):f.el;if(b)b.focus({preventScroll:true})}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');
+  if(o){if(!o.closest('#hrsG,#lbG')){const bx=o.closest('#hud,#tSlots');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}openHours(o.dataset.open);return}
+  if(e.target.closest('[data-shut]')||e.target.id==='hrsG'||e.target.id==='lbG')closeHours()});
+/* capture phase: Escape closes only this window, Tab stays inside it */
+addEventListener('keydown',e=>{const g=['hrsG','lbG'].map($).find(x=>!x.hidden);if(!g)return;
+  if(e.key==='Escape'){e.stopImmediatePropagation();closeHours()}
+  else if(e.key==='Tab'){const f=[...g.querySelectorAll('button,input')],a=document.activeElement,k=f.indexOf(a);if(k<0||(e.shiftKey?k===0:k===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}},true);
+$('hrsF').onclick=e=>{const b=e.target.closest('[data-add]');if(b){const m=readHours();fillHours(Math.min(1440,(m||0)+ +b.dataset.add));$('hrsE').textContent=''}};
+$('hrsF').onsubmit=e=>{e.preventDefault();if(!guard())return;const m=readHours();
+  if(m===null||m>1440){$('hrsE').textContent=m===null?'Enter the time as numbers, such as 2 hours 30 minutes.':'A day only has 24 hours.';return}
+  $('hrsE').textContent='';const day=today(),body={...daySlots(),mins:m};st.slots[day]=body;fillHours(m);render();drawWeek();blip(true);toast('Clocked in for today',false,hm(m));write('slots',day,body);quietSync()};
+$('lbH').onchange=async e=>{const hide=e.target.checked;if(!PROF)return;PROF.boardHide=hide;e.target.disabled=true;
+  try{await Store.saveProfile({boardHide:hide});await syncBoard();toast(hide?'You are hidden from the leaderboard':'You are back on the leaderboard')}
+  catch(x){toast("Couldn't change that. Try again.");PROF.boardHide=!hide;Store.saveProfile({boardHide:!hide}).catch(()=>{})}e.target.disabled=false;drawBoard()};
 
 /* ---------- creator dashboard ---------- */
 var RIDERS=[];
