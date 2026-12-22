@@ -5,8 +5,9 @@
 <title>Platform 12</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{color-scheme:dark;--ink:#f1f0ec;--mut:#a3a6ab;--dim:#6f747c;--pn:rgba(13,15,19,.74);--ln:rgba(255,255,255,.09);--am:#ffb627;--F:"IBM Plex Sans","IBM Plex Sans JP",system-ui,sans-serif;--J:"IBM Plex Sans JP","IBM Plex Sans",system-ui,sans-serif;--N:"IBM Plex Mono",ui-monospace,monospace}
+:root{color-scheme:dark;--ink:#f1f0ec;--mut:#a3a6ab;--dim:#6f747c;--pn:rgba(13,15,19,.86);--ln:rgba(255,255,255,.09);--am:#ffb627;--F:"IBM Plex Sans","IBM Plex Sans JP",system-ui,sans-serif;--J:"IBM Plex Sans JP","IBM Plex Sans",system-ui,sans-serif;--N:"IBM Plex Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
+/* No backdrop-filter on anything that sits over #gl: the canvas changes every frame, so the blur would be redone every frame. */
 [hidden]{display:none!important}
 html,body{height:100%;background:#05080b}
 body{margin:0;color:var(--ink);font:15px/1.5 var(--F);overflow:hidden}
@@ -37,7 +38,8 @@ button{font:inherit;color:inherit}
 .tb .j{font-family:var(--J);margin-right:6px;color:var(--dim)}
 :focus-visible{outline:2px solid #8fd3ff;outline-offset:2px}
 /* panels */
-.pn{background:var(--pn);backdrop-filter:blur(22px) saturate(120%);-webkit-backdrop-filter:blur(22px) saturate(120%);border:1px solid var(--ln);border-radius:8px}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:8px}
+.drw.pn,.pop.pn,.fact.pn{background:rgba(13,15,19,.97)} /* these open on top of other text */
 .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 16px 10px;border-bottom:1px solid var(--ln)}
 .hd b{font-weight:600;font-size:13px;letter-spacing:.06em}
 .hd b .j{font-family:var(--J);font-weight:500;color:var(--mut);margin-right:8px;letter-spacing:0}
@@ -156,13 +158,13 @@ textarea{width:100%;min-height:96px;font:inherit;font-size:16px;padding:10px 12p
 .seg button{border:0;background:none;padding:6px 12px;cursor:pointer;color:var(--mut);font-size:13px;min-height:36px}
 .seg button.on{background:rgba(255,255,255,.12);color:var(--ink)}
 /* map */
-.mapov{position:fixed;inset:0;z-index:8;background:rgba(5,7,10,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 22px) max(28px,env(safe-area-inset-right,0px)) 22px max(28px,env(safe-area-inset-left,0px))}
+.mapov{position:fixed;inset:0;z-index:8;background:rgba(5,7,10,.94);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 22px) max(28px,env(safe-area-inset-right,0px)) 22px max(28px,env(safe-area-inset-left,0px))}
 .mapov .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .mapov h2{margin:0;font-weight:600;font-size:22px}.mapov h2 .j{font-family:var(--J);color:var(--mut);font-weight:500;margin-right:10px}
 .mapw{flex:1;overflow:auto;background:#f3f2ee;border-radius:8px}
 .mapw svg{display:block;min-width:980px;width:100%;height:auto}
 /* lower third / toast */
-.lt3{position:fixed;left:max(28px,env(safe-area-inset-left,0px));top:84px;transform:translateY(-8px);z-index:6;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;background:rgba(8,10,13,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--ln);border-radius:6px;overflow:hidden;min-width:min(440px,calc(100vw - 56px))}
+.lt3{position:fixed;left:max(28px,env(safe-area-inset-left,0px));top:84px;transform:translateY(-8px);z-index:6;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;background:rgba(8,10,13,.9);border:1px solid var(--ln);border-radius:6px;overflow:hidden;min-width:min(440px,calc(100vw - 56px))}
 .lt3.show{opacity:1;transform:none}
 .lt3 i{display:block;height:3px;background:var(--c,#8fd3ff)}
 .lt3 div{padding:10px 18px 12px}
@@ -200,7 +202,7 @@ body.titlemode .top,body.titlemode .hud,body.titlemode .led,body.titlemode .drw{
 .tl-logo .tg{font-size:13px;color:var(--mut);margin:4px 0 0;letter-spacing:.08em}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;max-width:1100px;width:100%}
 .tcard .bdy{padding-top:6px;padding-bottom:8px}
-.board{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(10,12,16,.62);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);padding:22px 24px;cursor:pointer;overflow:hidden;min-height:220px;transition:transform .25s,border-color .25s,background .25s}
+.board{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(10,12,16,.8);padding:22px 24px;cursor:pointer;overflow:hidden;min-height:220px;transition:transform .25s,border-color .25s,background .25s}
 .board:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.4);background:rgba(14,17,22,.7)}
 .board .stripes{position:absolute;right:-30px;top:0;bottom:0;width:58%;display:flex;gap:10px;transform:skewX(-24deg);opacity:.9}
 .board .stripes i{flex:1;background:var(--c);opacity:.85;transition:transform .4s}
@@ -247,7 +249,7 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* ===== accounts, onboarding, creator dashboard ===== */
-.gate2{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:24px;background:radial-gradient(80% 70% at 50% 40%,rgba(4,6,9,.35),rgba(4,6,9,.85));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:auto}
+.gate2{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:24px;background:radial-gradient(80% 70% at 50% 40%,rgba(4,6,9,.5),rgba(4,6,9,.88));overflow:auto}
 .card{width:min(460px,100%);background:rgba(12,14,18,.86);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:28px 28px 24px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .card.wide{width:min(860px,100%)}
 .card .kick{font-family:var(--J);font-size:12px;color:var(--am);letter-spacing:.12em}
@@ -281,7 +283,31 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
 .slotsEd button{width:42px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:none;color:var(--mut);cursor:pointer}
 .priv{font-size:12.5px;color:var(--dim);border-top:1px solid rgba(255,255,255,.08);padding-top:12px;margin-top:8px}
 .mode{display:inline-block;font-family:var(--N);font-size:11px;padding:2px 8px;border-radius:4px;background:rgba(255,182,39,.15);color:var(--am);margin-left:8px;vertical-align:middle}
+/* feedback */
+.fbp{position:fixed;right:max(28px,env(safe-area-inset-right,0px));top:84px;z-index:7;width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 100px);overflow:auto;padding:16px 18px;border-radius:10px;background:#12151a;border:1px solid rgba(255,255,255,.2);box-shadow:0 20px 50px rgba(0,0,0,.6);animation:fbin .35s cubic-bezier(.2,.7,.2,1)}
+.fbp[hidden]{display:none}
+@keyframes fbin{from{transform:translateX(24px);opacity:0}}
+.fbp .fh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.fbp h2{margin:0;font-size:18px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.fbp .x{flex:none;width:44px;height:44px;margin:-10px -12px 0 0;border:0;background:none;color:var(--mut);font-size:15px;cursor:pointer}.fbp .x:hover{color:var(--ink)}
+.fbp label,.fbp .q{display:block;margin:10px 0 6px;font-size:14px;color:#d5d7da}
+.fbp textarea{display:block;width:100%;min-height:76px;resize:vertical;font:inherit;font-size:16px;padding:9px 11px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:var(--ink)}
+.fbp .stars{display:flex;margin:0 0 0 -8px}
+.fbp .stars button{width:48px;height:46px;border:0;background:none;color:rgba(255,255,255,.24);font-size:30px;line-height:1;cursor:pointer}
+.fbp .stars button.on{color:var(--am)}
+.fbp .fa{display:flex;gap:8px;margin-top:12px}.fbp .fa .btn{flex:1}
+.fbp .btn.am{background:var(--am)}
+#fbNew{z-index:13}
+body.drwopen #fbP{right:calc(min(560px,100vw - 460px) + 44px)}
+body.fbopen .fact{visibility:hidden}
+@media(max-width:820px){.fbp,body.drwopen #fbP{top:auto;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:auto}}
+.stz{color:var(--am);letter-spacing:.06em;white-space:nowrap}.stz i{font-style:normal;color:rgba(255,255,255,.2)}
 /* dashboard */
+.fbox{flex:none;max-height:34vh;margin-bottom:18px}
+.fbi{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}.fbi:last-child{border:0}
+.fbi .ft{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:14px}.fbi .ft time{margin-left:auto;font-family:var(--N);font-size:12.5px;color:var(--mut)}
+.fbi p{margin:4px 0 0;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.fbi .nw{padding:1px 7px;border-radius:4px;background:var(--am);color:#0b0d10;font-size:11.5px;font-weight:700}
 .dash .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
 .tile{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:14px 16px}
 .tile b{display:block;font:600 34px/1.1 var(--F)}
@@ -354,6 +380,7 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
   <div class="opt"><span>Signed in as</span><b id="acName" style="font-weight:600"></b></div>
   <div class="row2" style="margin:4px 0 10px;gap:6px"><button class="tb" id="acEdit">Edit subjects &amp; slots</button><button class="tb" id="acOut">Sign out</button></div>
   <button class="tb" id="bDash" hidden style="width:100%;margin-bottom:8px"><span class="j">運営</span>Creator dashboard</button>
+  <button class="tb" id="fbBtn" style="width:100%;margin-bottom:8px">Send feedback</button>
   <div class="opt"><span>Secrets found</span><span class="eggs" id="eggCount">0 / 5</span></div>
   <p class="note" style="margin-top:2px">Explore. Click things. Type things.</p>
   <button class="tb" id="tutBtn" style="width:100%;margin-top:10px">Show the tutorial again</button>
@@ -425,6 +452,7 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
 <div class="mapov dash" id="dashG" hidden>
   <div class="mh"><h2><span class="j">運営</span>Creator dashboard</h2><div class="row2"><input class="dsearch" id="dFind" placeholder="Search riders" aria-label="Search riders"><button class="tb" id="dRefresh">Refresh</button><button class="tb" id="dX">Close</button></div></div>
   <div class="tiles" id="dTiles"></div>
+  <div class="dbox fbox" id="dFbBox"><h3>FEEDBACK</h3><div id="dFb"></div></div>
   <div class="dgrid"><div class="dbox"><h3>MOST POPULAR SUBJECTS</h3><div id="dPop"></div></div><div class="dbox"><h3>RIDERS</h3><table class="utab"><thead><tr><th>Name</th><th>Subjects</th><th>Cleared</th><th>Joined</th><th>Last ride</th></tr></thead><tbody id="dRows"></tbody></table></div></div>
 </div>
 <div class="gate2" id="hrsG" role="dialog" aria-modal="true" aria-labelledby="hrsT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
@@ -438,6 +466,19 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
   <ol class="lbl" id="lbL"></ol><button class="btn" data-open="hrsG">Clock in today's hours</button>
   <label class="lbhide"><input type="checkbox" id="lbH">Hide me from the leaderboard</label></div></div>
 <div class="tut" id="tut" role="dialog" aria-modal="true" aria-labelledby="tutH" aria-describedby="tutP" hidden><div class="hole" id="tutHole"></div><div class="tc" id="tutC"><h2 id="tutH"></h2><p id="tutP"></p><div class="tf"><span id="tutN"></span><button id="tutSkip">Skip</button><button id="tutBack">Back</button><button class="go" id="tutGo">Next</button></div></div></div>
+<section class="fbp" id="fbP" role="dialog" aria-labelledby="fbH" hidden>
+  <div class="fh"><h2 id="fbH">How is Platform 12?</h2><button class="x" id="fbX" aria-label="Close">✕</button></div>
+  <div class="q" id="fbQ">Rate it out of 5</div>
+  <div class="stars" id="fbS" role="group" aria-labelledby="fbQ"></div>
+  <label for="fbT">Any changes you want?</label>
+  <textarea id="fbT" maxlength="500" placeholder="Type them here"></textarea>
+  <p class="note" style="margin-top:8px">The creator will see this with your name.</p>
+  <div class="fa"><button class="btn ghost" id="fbNo">Not today</button><button class="btn am" id="fbGo" disabled>Send</button></div>
+</section>
+<section class="fbp" id="fbNew" role="alertdialog" aria-labelledby="fnH" hidden>
+  <h2 id="fnH"></h2><p class="q" style="margin-bottom:0">Would you like to see?</p>
+  <div class="fa"><button class="btn ghost" id="fnNo">Not now</button><button class="btn am" id="fnGo">Show me</button></div>
+</section>
 <div class="toast" id="toast" aria-live="polite"></div>
 <div class="boot" id="boot"><div><b>PLATFORM 12</b><span>十二番線 · 終電まで勉強</span><u></u></div></div>
 
@@ -508,7 +549,8 @@ const G=(()=>{
 const T=window.THREE,cv=$('gl');
 if(!T||!T.EffectComposer||!T.Reflector)return null;
 let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'})}catch(e){return null}
-let quality=pref('q',(innerWidth<820||(navigator.deviceMemory||8)<4)?'low':'high');
+// 'q2' is the rider's own choice; 'qa2' is what perf() settled on for this device. Rename qa2 when the city gets cheaper, so devices are tried on High again.
+let quality=pref('q2',pref('qa2',(innerWidth<820||(navigator.deviceMemory||8)<4)?'low':'high'));
 let rainOn=pref('rain','on')==='on';
 R.outputEncoding=T.LinearEncoding;R.toneMapping=T.NoToneMapping;
 const sc=new T.Scene();sc.background=new T.Color(0x05090d);sc.fog=new T.FogExp2(0x0a1820,.016);
@@ -535,11 +577,13 @@ for(let y=0;y<4;y++)for(let x=0;x<4;x++){const v=50+rnd()*14;sX.fillStyle=`rgb($
 const walkM=new T.MeshStandardMaterial({map:tex(sC,true,[3,60]),normalMap:tex(normalFrom(sH,2),false,[3,60]),roughness:.35,metalness:.1,transparent:true,opacity:.82});
 /* ---------- ground + reflection ---------- */
 let refl=null;
-function makeRefl(){if(refl){sc.remove(refl);refl.getRenderTarget&&refl.getRenderTarget().dispose();refl=null}
-  if(quality!=='high')return;
-  const pr=Math.min(devicePixelRatio||1,1.5);
+function makeRefl(){if(refl){sc.remove(refl);refl.geometry.dispose();refl.dispose();refl=null}
+  lowGround.visible=quality!=='high';if(quality!=='high')return;
+  const pr=Math.min(devicePixelRatio||1,1);
   refl=new T.Reflector(new T.PlaneGeometry(60,260),{textureWidth:innerWidth*pr*.5,textureHeight:innerHeight*pr*.5,color:0x8a949e,clipBias:.003,multisample:0,shader:RSHADER});
-  refl.rotation.x=-Math.PI/2;refl.position.set(0,-.002,-90);sc.add(refl)}
+  refl.rotation.x=-Math.PI/2;refl.position.set(0,-.002,-90);sc.add(refl);
+  // The mirror redraws the whole city, so it is refreshed every other frame. In between, its matrix still matches its picture, so it stays in place.
+  const draw=refl.onBeforeRender;let odd=false;refl.onBeforeRender=function(r,s,c){odd=!odd;if(odd)draw.call(this,r,s,c)}}
 const RSHADER={uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},uTime:{value:0}},
  vertexShader:`uniform mat4 textureMatrix;varying vec4 vUv;varying vec2 vP;void main(){vUv=textureMatrix*vec4(position,1.0);vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
  fragmentShader:`uniform vec3 color;uniform sampler2D tDiffuse;uniform float uTime;varying vec4 vUv;varying vec2 vP;
@@ -576,6 +620,33 @@ function neonTex(txt,col,vert){const[c,x]=vert?cvs(128,64+txt.length*110):cvs(64
   if(vert){[...txt].forEach((ch,i)=>{x.fillStyle=col;x.fillText(ch,64,72+i*110);x.fillStyle='rgba(255,255,255,.85)';x.fillText(ch,64,72+i*110)})}
   else{x.fillStyle=col;x.fillText(txt,c.width/2,84);x.fillStyle='rgba(255,255,255,.8)';x.fillText(txt,c.width/2,84)}
   return{t:tex(c),w:c.width,h:c.height}}
+/* ---------- merge static meshes ----------
+   Joins every still mesh under root that shares a material into one draw call. Meshes marked userData.dyn (or under a parent marked so) are left alone:
+   use it for anything that moves, hides or swaps material on its own. Merged originals leave the scene but keep their matrixWorld, so click tests still work. */
+const MATTR=['position','normal','uv','color'];
+const matKey=m=>m.type+[m.color,m.emissive].map(c=>c?c.toArray():'')+[m.map,m.emissiveMap,m.normalMap,m.alphaMap,m.roughnessMap,m.metalnessMap,m.aoMap,m.bumpMap,m.envMap].map(t=>t?t.uuid:'')+[m.emissiveIntensity,m.envMapIntensity,m.roughness,m.metalness,m.opacity,m.transparent,m.side,m.blending,m.depthWrite,m.depthTest,m.fog,m.toneMapped,m.vertexColors,m.flatShading,m.wireframe,m.alphaTest];
+function mergeStatic(root,sameLook){root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),found=[],uses=new Map();
+  (function walk(o){if(o.userData.dyn||!o.visible)return;o.children.forEach(walk);
+    if(o===root||!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.isReflector||o.children.length||o.layers.mask!==1||o.renderOrder)return;
+    const a=o.geometry.attributes;if(!a.position||!a.normal||!a.uv||Object.keys(a).some(k=>!MATTR.includes(k)||a[k].isInterleavedBufferAttribute)||o.matrixWorld.determinant()<=0)return;
+    const ms=[].concat(o.material);if(ms.some(m=>!m||m.isShaderMaterial||m.userData.dyn))return;found.push(o);new Set(ms).forEach(m=>uses.set(m,(uses.get(m)||0)+1))})(root);
+  // sameLook also joins one-off materials with equal settings. Only for groups whose materials nothing changes later.
+  const sets=new Map();found.forEach(o=>{const g=o.geometry,ms=[].concat(o.material),full=g.index?g.index.count:g.attributes.position.count;
+    (Array.isArray(o.material)?g.groups:[{start:0,count:full,materialIndex:0}]).forEach(gr=>{const m=ms[gr.materialIndex];if(!m)return;
+      const k=(sameLook&&uses.get(m)===1?matKey(m):m.uuid)+'|'+(g.attributes.color?1:0);let s=sets.get(k);if(!s)sets.set(k,s={m,parts:[],objs:new Set()});s.parts.push([o,gr.start,Math.min(gr.count,full-gr.start)]);s.objs.add(o)})});
+  // a mesh is only taken out if all of its parts were merged; one that shares nothing stays as it is
+  const alone=new Set();found.forEach(o=>{let any=false;sets.forEach(s=>{if(s.objs.has(o)&&s.objs.size>1)any=true});if(!any)alone.add(o)});
+  const v=new T.Vector3(),nm=new T.Matrix3(),mx4=new T.Matrix4();
+  sets.forEach(s=>{const parts=s.parts.filter(p=>!alone.has(p[0]));if(!parts.length)return;const n=parts.reduce((a,p)=>a+p[2],0),hasC=!!parts[0][0].geometry.attributes.color;
+    const P=[],N=[],U=[],C=[],I=new Uint32Array(n);let ii=0;
+    parts.forEach(([o,st,ct])=>{const g=o.geometry,{position:p,normal:nn,uv,color}=g.attributes,seen=new Map();mx4.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(mx4);
+      for(let k=st;k<st+ct;k++){const q=g.index?g.index.getX(k):k;let j=seen.get(q);if(j===undefined){j=P.length/3;seen.set(q,j);
+        v.fromBufferAttribute(p,q).applyMatrix4(mx4);P.push(v.x,v.y,v.z);v.fromBufferAttribute(nn,q).applyMatrix3(nm).normalize();N.push(v.x,v.y,v.z);U.push(uv.getX(q),uv.getY(q));
+        if(hasC)C.push(color.getX(q),color.getY(q),color.getZ(q))}I[ii++]=j}});
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));
+    if(hasC)g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(new T.BufferAttribute(I,1));
+    const m=new T.Mesh(g,s.m);m.userData.dyn=true;m.matrixAutoUpdate=false;root.add(m)});
+  found.forEach(o=>{if(!alone.has(o))o.parent.remove(o)})}
 let city=null,signs=[],flick=[];
 const JPW={physics:['光学','電磁気','原子核','回路','波動','磁場','量子'],chemistry:['有機化学','電気化学','反応速度','錯体','溶液','生体分子','実験室'],maths:['微分','積分','確率','行列','関数','ベクトル','計算'],english:['文学','詩集','物語','作文','文法','書店','朗読'],bst:['経営','人事','金融','広告','市場','銀行','会議室']};
 function shade(hex,k){const c=new T.Color(hex);c.offsetHSL(0,0,k);return '#'+c.getHexString()}
@@ -629,7 +700,8 @@ function buildCity(key){disposeCity();curKey=key;reseed(key);city=new T.Group();
   const[skC,skX]=cvs(1024,256);const sg=skX.createLinearGradient(0,0,0,256);sg.addColorStop(0,'#03070b');sg.addColorStop(1,'#163444');skX.fillStyle=sg;skX.fillRect(0,0,1024,256);
   const sky=new T.Mesh(new T.PlaneGeometry(260,65),new T.MeshBasicMaterial({map:tex(skC),fog:true}));sky.position.set(0,30,-230);city.add(sky);
   if(s){chapterSigns(s);drawCube(LET[s.id],s.c);drawName(JP[s.id]+'駅',s.name+' Sta. · '+s.ch.length+' stations',s.c)}
-  else{drawCube('12','#1d76e0');drawName('十二番線駅','Platform 12 Sta. · 12번 승강장','#1f6fd1')}}
+  else{drawCube('12','#1d76e0');drawName('十二番線駅','Platform 12 Sta. · 12번 승강장','#1f6fd1')}
+  mergeStatic(city,true)}
 /* ---------- elevated viaduct (curved) ---------- */
 const VX=-6.6,VY=7.4;
 const TRK=new T.CatmullRomCurve3([[-6.6,70],[-6.6,22],[-6.6,-16],[-5.6,-40],[-2.4,-66],[1.0,-94],[1.5,-120],[-1.4,-148],[-5.4,-176],[-6.6,-210],[-6.6,-330]].map(([x,z])=>new T.Vector3(x,VY,z)),false,'centripetal');
@@ -798,7 +870,7 @@ cube.userData.egg='cube';eggHits.push(cube);
 const RN=4200,rg=new T.BufferGeometry(),rp=new Float32Array(RN*6),rv=new Float32Array(RN);
 for(let i=0;i<RN;i++){const x=(rnd()-.5)*30,y=rnd()*22,z=14-rnd()*70;rp.set([x,y,z,x+.04,y-.55,z+.02],i*6);rv[i]=14+rnd()*8}
 rg.setAttribute('position',new T.BufferAttribute(rp,3));
-const rain=new T.LineSegments(rg,new T.LineBasicMaterial({color:0x9fc4d8,transparent:true,opacity:.28,depthWrite:false}));rain.frustumCulled=false;sc.add(rain);
+const rain=new T.LineSegments(rg,new T.LineBasicMaterial({color:0x9fc4d8,transparent:true,opacity:.28,depthWrite:false}));rain.frustumCulled=false;rain.layers.set(1);cam.layers.enable(1);sc.add(rain); // layer 1: seen by the camera, left out of the floor mirror
 /* ---------- lights ---------- */
 sc.add(new T.HemisphereLight(0x3b6a80,0x080a0c,.55));
 
@@ -817,15 +889,21 @@ const GRADE={uniforms:{tDiffuse:{value:null},uTime:{value:0},uRes:{value:new T.V
 const ZOOM={uniforms:{tDiffuse:{value:null},uAmt:{value:0}},vertexShader:GRADE.vertexShader,
  fragmentShader:`uniform sampler2D tDiffuse;uniform float uAmt;varying vec2 vUv;void main(){vec2 dir=vUv-vec2(.62,.42);vec3 c=vec3(0.);for(int i=0;i<12;i++){float t=float(i)/11.;c+=texture2D(tDiffuse,vUv-dir*t*uAmt*.16).rgb;}gl_FragColor=vec4(c/12.,1.);}`};
 let comp,bloom,grade,zoom,PR=1,PRMAX=1;
-function buildPost(){PRMAX=Math.min(devicePixelRatio||1,quality==='high'?1.6:1);const pr=PR=PRMAX;R.setPixelRatio(pr);
-  const rt=new T.WebGLRenderTarget(innerWidth*pr,innerHeight*pr,{type:T.HalfFloatType,samples:quality==='high'?4:0});
+const freshPR=()=>Math.min(devicePixelRatio||1,1);
+function buildPost(){if(comp){comp.dispose();bloom.dispose();[zoom,grade].forEach(p=>p.material.dispose())}
+  PRMAX=Math.min(devicePixelRatio||1,quality==='high'?1.6:1);PR=freshPR();
+  const rt=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:quality==='high'?2:0});
   comp=new T.EffectComposer(R,rt);comp.addPass(new T.RenderPass(sc,cam));
-  bloom=new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.75,.55,.85);comp.addPass(bloom);zoom=new T.ShaderPass(ZOOM);zoom.enabled=false;comp.addPass(zoom);
+  bloom=new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.75,.55,.85);
+  // glow is soft, so it never needs more than about 1280 pixels across
+  const bs=bloom.setSize;bloom.setSize=function(w,h){const k=Math.min(1,1280/Math.max(w,h));bs.call(this,Math.max(32,w*k),Math.max(32,h*k))};
+  comp.addPass(bloom);zoom=new T.ShaderPass(ZOOM);zoom.enabled=false;comp.addPass(zoom);
   grade=new T.ShaderPass(GRADE);comp.addPass(grade);size()}
-function size(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;R.setSize(w,h,false);comp&&comp.setSize(w,h);grade&&grade.uniforms.uRes.value.set(w,h);
+// The canvas and the off-screen targets always share one pixel ratio, PR.
+function size(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;R.setPixelRatio(PR);R.setSize(w,h,false);if(comp){comp._pixelRatio=PR;comp.setSize(w,h)}grade&&grade.uniforms.uRes.value.set(w,h);
   cam.aspect=w/h;const narrow=innerWidth<820;cam.fov=narrow?62:48;cam.updateProjectionMatrix();base.set(narrow?1.8:2.6,1.65,narrow?16:14);look.set(narrow?-3:-2.6,narrow?6.4:6.2,-30)}
 const base=new T.Vector3(1.4,1.65,14),look=new T.Vector3(-1.6,4.1,-30);
-addEventListener('resize',()=>{size();if(refl)makeRefl()});
+let rszT=0;addEventListener('resize',()=>{size();clearTimeout(rszT);rszT=setTimeout(()=>{if(refl)makeRefl()},200)});
 let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
 // env map from HDRI
 try{new T.EXRLoader().load(HDR,t=>{const pm=new T.PMREMGenerator(R);envMap=pm.fromEquirectangular(t).texture;[steel,glassM,darkG,frameM,...carPaints].forEach(m=>{m.envMap=envMap;m.needsUpdate=true});t.dispose();pm.dispose()})}catch(e){}
@@ -855,11 +933,18 @@ function pickAt(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)
 cv.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY]});
 cv.addEventListener('pointerup',e=>{if(!downXY||camMode!=='street')return;if(Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])<6){const h=pickAt(e);if(h&&h.href){blip(true);location.hash=h.href}else if(h&&h.egg){api.onEgg&&api.onEgg(h.egg)}}downXY=null});
 cv.addEventListener('pointermove',e=>{const n=performance.now();if(n-hoverT<90)return;hoverT=n;const pk=camMode==='street'&&pickAt(e);cv.style.cursor=pk&&(pk.href||pk.egg)?'pointer':''});
-let fpsA=0,fpsN=0,perfStart=performance.now()+5000;
-function perf(dt,now){if(now<perfStart||(camMode!=='street'&&camMode!=='title'))return;fpsA+=dt;fpsN++;if(fpsA<2)return;const avg=fpsA/fpsN;fpsA=0;fpsN=0;
-  if(avg>.026&&PR>.7){PR=Math.max(.7,PR-.15);R.setPixelRatio(PR);comp.setPixelRatio(PR);size()}
-  else if(avg>.03&&quality==='high'){setQuality('low');toast('Switched to Low graphics to keep things smooth',false,'⚙');perfStart=now+4000}
-  else if(avg<.0125&&PR<PRMAX){PR=Math.min(PRMAX,PR+.1);R.setPixelRatio(PR);comp.setPixelRatio(PR);size()}}
+/* Keeps the city smooth: every 1.5 s it looks at the typical frame time and gives up resolution first, then the mirror (High to Low).
+   If going all the way down brings no gain, the browser itself is limiting the frame rate (battery saver does this), so the sharper picture comes back. */
+let fts=[],ftSum=0,perfStart=performance.now()+3000,slow0=0,wasQ='',capped=false,told=false;
+function setPR(p){PR=p;size()}
+function perf(ms,now){if(capped||now<perfStart||(camMode!=='street'&&camMode!=='title')){fts=[];ftSum=0;return}
+  fts.push(ms);ftSum+=ms;if(ftSum<1500)return;const med=fts.sort((a,b)=>a-b)[fts.length>>1];fts=[];ftSum=0;const floor=quality==='high'?.85:.6;
+  if(!told&&slow0&&wasQ==='high'&&quality==='low'&&med<slow0*.92){told=true;toast('Switched to Low graphics to keep things smooth',false,'⚙')}
+  if(med>19.5){if(!slow0){slow0=med;wasQ=quality}
+    if(PR>floor){setPR(Math.max(floor,PR-.15));perfStart=now+300}
+    else if(quality==='high'&&med>21){setQuality('low',true);perfStart=now+1500}
+    else if(slow0-med<slow0*.08){capped=true;if(wasQ!==quality)setQuality(wasQ,true);else setPR(freshPR())}}
+  else if(med<10&&PR<PRMAX)setPR(Math.min(PRMAX,PR+.1))}
 function arrive(color,jp,en,announceIt){
   const go=()=>{curColor=color;stripeM.color.set(color);drawDest(jp,en);
     if(reduce){tf=STOPD;anim=null;return}
@@ -867,9 +952,10 @@ function arrive(color,jp,en,announceIt){
   const busyT=tf<TL-130;if(!reduce&&busyT){anim={from:tf,to:-130,t0:performance.now(),dur:3600,e:ease.in,done:go}}else go();
   if(announceIt)setTimeout(()=>{lower('まもなく、12番線に '+jp+' がまいります',('Now arriving: '+en).toUpperCase(),color);melody()},reduce?0:(busyT?3400:600));
 }
-let clk=performance.now(),run=true,first=false,lastTf=tf;
-document.addEventListener('visibilitychange',()=>{run=!document.hidden;if(run){clk=performance.now();requestAnimationFrame(loop)}});
-function loop(now){if(!run)return;const dt=Math.min(.05,(now-clk)/1000);clk=now;const t=now/1000;
+// raf holds the one pending frame. Cancel it before asking for another, or two loops run side by side.
+let raf=0,clk=performance.now(),run=true,first=false,lastTf=tf;
+document.addEventListener('visibilitychange',()=>{run=!document.hidden;cancelAnimationFrame(raf);if(run){clk=performance.now();perfStart=Math.max(perfStart,clk+1000);raf=requestAnimationFrame(loop)}});
+function loop(now){if(!run)return;const ms=now-clk,dt=Math.max(0,Math.min(.05,ms/1000));clk=now;const t=now/1000;
   if(anim){const k=Math.max(0,Math.min(1,(now-anim.t0)/anim.dur));tf=anim.from+(anim.to-anim.from)*anim.e(k);placeTrain();if(k>=1){const d=anim.done;anim=null;d&&d()}}
   const sp=Math.abs(tf-lastTf)/Math.max(dt,.001);lastTf=tf;const fz=cars[0].position.z;rumbleSet(Math.min(1,sp/40)*(fz>-120&&fz<60?1:.3));
   const near=Math.max(0,1-Math.abs(tf-STOPD)/80);ils.forEach(l=>l.intensity=near*.7);
@@ -896,14 +982,16 @@ function loop(now){if(!run)return;const dt=Math.min(.05,(now-clk)/1000);clk=now;
     if(e>3.4&&pending)arriveAfterRide()}
   else{cam.position.set(base.x+mx*.6*s+Math.sin(t*.21)*.06*s,base.y-my*.25*s+Math.sin(t*.33)*.03*s,base.z);curLook.set(look.x+mx*1.1*s,look.y-my*.4*s,look.z);cam.lookAt(curLook);
     if(fadeT0>0){const f=(now-fadeT0)/1000;grade.uniforms.uFade.value=1-T.MathUtils.smoothstep(f,0,.9);zoom.uniforms.uAmt.value=Math.max(0,.9-f*1.2);zoom.enabled=zoom.uniforms.uAmt.value>.01;if(f>1)fadeT0=-1}}
-  rain.position.z=cam.position.z-14;rain.position.y=Math.max(0,cam.position.y-4);perf(dt,now);
+  rain.position.z=cam.position.z-14;rain.position.y=Math.max(0,cam.position.y-4);perf(ms,now);
   grade.uniforms.uTime.value=t;
   comp.render(dt);if(!first){first=true;G_ready=true;bootDone()}
-  requestAnimationFrame(loop)}
-function setQuality(q){quality=q;setPref('q',q);makeRefl();buildPost()}
+  raf=requestAnimationFrame(loop)}
+function setQuality(q,auto){quality=q;setPref(auto?'qa2':'q2',q);if(!auto){capped=false;slow0=0}makeRefl();buildPost()}
 function setRain(on){rainOn=on;setPref('rain',on?'on':'off')}
 buildPost();makeRefl();drawDest('各停','ALL LINES');buildCity('all');
-requestAnimationFrame(loop);
+[ped,cube,tail].forEach(o=>o.userData.dyn=true);[train,...traffic.map(c=>c.g)].forEach(g=>g.userData.dyn=true);
+mergeStatic(sc);[...cars,...traffic.map(c=>c.g)].forEach(g=>{g.userData.dyn=false;mergeStatic(g);g.userData.dyn=true});
+raf=requestAnimationFrame(loop);
 const api={arrive,travel,board,toTitle,updateSigns,rebuild(key){if(curKey===key&&camMode!=='ride')buildCity(key)},setQuality,setRain,onSettle:null,onEgg:null,fx,catBlink(){eyeM.color.setRGB(0,0,0);setTimeout(()=>eyeM.color.setRGB(1.8,3,1.2),180)},spinCube(){const t0=performance.now();const sp=()=>{const k=(performance.now()-t0)/1800;cube.rotation.x=k*Math.PI*4;cubeM.color.setHSL(k%1,.9,.6).multiplyScalar(2.4);if(k<1)requestAnimationFrame(sp);else{cube.rotation.x=0;cubeM.color.setScalar(2.4)}};sp()},konami(){fx.konami=performance.now()+25000;fx.konamiOn=true},lastTrain(){fx.last=performance.now()+20000},get busy(){return camMode==='ride'||camMode==='swoop'||!!pending},get mode(){return camMode},get quality(){return quality},get rain(){return rainOn}};return api;
 })();
 let booted=false;function bootDone(){if(booted)return;booted=true;setTimeout(()=>$('boot').classList.add('gone'),300)}
@@ -1243,6 +1331,8 @@ const Store=CLOUD?(()=>{const F=window.FB;
     /* leaderboard/{Monday's date}/riders/{uid}: the only thing riders can read about each other (nickname + minutes) */
     watchBoard:(wk,cb,err)=>F.onSnapshot(F.collection(fs,'leaderboard',wk,'riders'),sn=>{const l=[];sn.forEach(d=>l.push(Object.assign({},d.data(),{uid:d.id})));cb(l)},err),
     setBoard:(wk,body)=>F.setDoc(F.doc(fs,'leaderboard',wk,'riders',uid),body),
+    watchUsers(cb,err){unsubs.push(F.onSnapshot(F.collection(fs,'users'),sn=>{const out=[];sn.forEach(d=>out.push(Object.assign({uid:d.id},d.data())));cb(out)},err))},
+    sendFeedback:(id,body)=>F.setDoc(uref(),{feedback:{[id]:body}},{merge:true}),
     uid:()=>uid,
     isCreator:()=>!!(uid&&CFG.creatorUid&&uid===CFG.creatorUid)}})()
 :(()=>{const K='p12local:';const get=k=>{try{return JSON.parse(localStorage.getItem(K+k)||'null')}catch(e){return null}};const put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};const subs={};
@@ -1252,7 +1342,9 @@ const Store=CLOUD?(()=>{const F=window.FB;
     async set(col,id,body){const m=get(col)||{};m[id]=body;put(col,m);subs[col]&&subs[col](m,false)},
     uid:()=>'local',watchBoard(wk,cb){const f=()=>{const b=get('board:'+wk);cb(b?[Object.assign({uid:'local'},b)]:[])};subs.board=f;f();return()=>{delete subs.board}},
     async setBoard(wk,b){put('board:'+wk,b);subs.board&&subs.board()},
-    async listUsers(){const p=get('profile');return p?[Object.assign({uid:'local'},p)]:[]},isCreator:()=>true}})();
+    async listUsers(){const p=get('profile');return p?[Object.assign({uid:'local'},p)]:[]},
+    watchUsers(cb){subs.users=cb;this.listUsers().then(cb)},
+    async sendFeedback(id,body){const p=get('profile')||{};p.feedback=Object.assign({},p.feedback,{[id]:body});put('profile',p);if(subs.users)subs.users(await this.listUsers())},isCreator:()=>true}})();
 
 
 const ELECT=SYL.filter(s=>s.id!=='english'&&s.id!=='modeng');
@@ -1319,9 +1411,10 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
     let tutAsked=false;
     Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();
       NAMES=new Map(((m.slots&&m.slots.names)||[]).map(x=>[x.t,x.name]));render();
+      if(!cached)fbMeta(m);
       if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},
       /* the account's copy can't be read: fall back to what this browser remembers, so nobody misses the tutorial */
-      ()=>{if(!tutAsked){tutAsked=true;tutMaybe(pref(tutKey(),'')==='1')}})}
+      ()=>{fbMeta({});if(!tutAsked){tutAsked=true;tutMaybe(pref(tutKey(),'')==='1')}})}
   if(location.hash)location.hash='';lastKey='__';render(true)}
 if(Store.cloud){$('authG').hidden=false;$('authF').hidden=true;$('authT').textContent='Connecting to Platform 12…';$('authS').textContent='Checking your ticket.';setTimeout(()=>{if($('authF').hidden&&!$('authG').hidden)$('authS').textContent='Still connecting. Check your internet connection.'},12000)}
 window.__p12t0=performance.now();
@@ -1391,7 +1484,7 @@ $('lbH').onchange=async e=>{const hide=e.target.checked;if(!PROF)return;PROF.boa
 
 /* ---------- creator dashboard ---------- */
 var RIDERS=[];
-async function openDash(){$('dashG').hidden=false;$('dRows').innerHTML='<tr><td colspan="5">Loading riders…</td></tr>';
+async function openDash(){$('dashG').hidden=false;fbOpened();$('dRows').innerHTML='<tr><td colspan="5">Loading riders…</td></tr>';
   try{RIDERS=await Store.listUsers();drawDash()}catch(e){$('dRows').innerHTML='<tr><td colspan="5">Couldn\'t load riders. Check that your Firestore rules have your creator email.</td></tr>'}}
 function rel(iso){if(!iso)return '—';const d=(Date.now()-new Date(iso).getTime())/864e5;return d<1/24?'just now':d<1?Math.round(d*24)+'h ago':d<30?Math.round(d)+'d ago':new Date(iso).toLocaleDateString()}
 function drawDash(){const q=$('dFind').value.trim().toLowerCase();const all_=RIDERS.filter(r=>r.nickname||r.joinedAt);const rs=all_.filter(r=>r.nickname);const wk=all_.filter(r=>r.lastActive&&(Date.now()-new Date(r.lastActive))<7*864e5).length;
@@ -1400,11 +1493,65 @@ function drawDash(){const q=$('dFind').value.trim().toLowerCase();const all_=RID
   const cnt={},ecnt={};rs.forEach(r=>{const subs=Array.isArray(r.subjects)?r.subjects:[];[r.english||'english'].concat(subs).forEach(id=>cnt[id]=(cnt[id]||0)+1);subs.forEach(id=>ecnt[id]=(ecnt[id]||0)+1)});
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);const etop=Object.entries(ecnt).sort((a,b)=>b[1]-a[1]);const S=id=>SYL.find(s=>s.id===id)||{name:String(id),c:'#888',b:'?'};
   const pending=all_.length-rs.length;
-  $('dTiles').innerHTML=[[all_.length,'riders signed up'+(pending?' ('+pending+' still setting up)':'')],[wk,'rode in the last 7 days'],[avg+'%','average syllabus cleared'],[etop[0]?S(etop[0][0]).name:'—','most popular elective']].map(([b,s])=>`<div class="tile"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('dTiles').innerHTML=[[all_.length,'riders signed up'+(pending?' ('+pending+' still setting up)':'')],[wk,'rode in the last 7 days'],[avg+'%','average syllabus cleared'],[etop[0]?S(etop[0][0]).name:'—','most popular elective'],fbTile()].map(([b,s])=>`<div class="tile"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  drawFeedback(q);
   const mx=Math.max(1,...top.map(t=>t[1]));$('dPop').innerHTML=top.map(([id,n])=>{const s=S(id);return `<div class="popr" style="--c:${s.c}"><span>${esc(s.name)}</span><i style="width:${n/mx*100}%"></i><em>${n}</em></div>`}).join('')||'<p class="note">No riders yet.</p>';
   const nm=r=>r.nickname?String(r.nickname):'(still setting up)';
   $('dRows').innerHTML=all_.filter(r=>!q||nm(r).toLowerCase().includes(q)).sort((a,b)=>String(b.lastActive||b.joinedAt||'').localeCompare(String(a.lastActive||a.joinedAt||''))).map(r=>`<tr><td>${r.nickname?`<b>${esc(nm(r))}</b>`:`<span style="color:var(--mut)">${esc(nm(r))}</span>`}</td><td>${r.nickname?[r.english||'english'].concat(Array.isArray(r.subjects)?r.subjects:[]).map(id=>{const s=S(id);return `<span class="mini" style="--c:${s.c}" title="${esc(s.name)}">${esc(s.b)}</span>`}).join(''):'—'}</td><td class="num">${Math.round(frac(r)*100)}%</td><td class="num">${esc(r.joinedAt&&!isNaN(new Date(r.joinedAt))?new Date(r.joinedAt).toLocaleDateString():'—')}</td><td class="num">${esc(rel(r.lastActive))}</td></tr>`).join('')||`<tr><td colspan="5">${q?'No riders match that search.':'No riders yet. Share the app!'}</td></tr>`}
 $('dFind').oninput=drawDash;$('dRefresh').onclick=openDash;$('dX').onclick=()=>$('dashG').hidden=true;
+
+/* ---------- feedback ----------
+   Riders are asked once a day, after a minute in the app. Each answer is stored in the rider's own profile document
+   (users/{uid}.feedback), which only they and the creator can read. The creator's account watches the profiles live. */
+const FB_WAIT=60;
+let fbStar=0,fbDay=null,fbClear=0,fbSending=false,fbFrom=null;
+const fbKey=k=>k+':'+(Store.uid?Store.uid():'local');
+const starsHTML=n=>`<span class="stz" role="img" aria-label="${n} out of 5 stars">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`;
+$('fbS').innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}" aria-label="${n} star${n>1?'s':''}" aria-pressed="false">★</button>`).join('');
+function fbDraw(hover){const n=hover||fbStar;$('fbS').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',+b.dataset.n<=n);b.setAttribute('aria-pressed',String(+b.dataset.n===fbStar))});$('fbGo').disabled=fbSending||!(fbStar||$('fbT').value.trim())}
+function fbShow(byHand){fbFrom=byHand?$('bSet'):null;$('fbP').hidden=false;document.body.classList.add('fbopen');fbDraw();fbAsked();if(byHand)$('fbS').firstElementChild.focus()}
+function fbHide(){const had=$('fbP').contains(document.activeElement);$('fbP').hidden=true;document.body.classList.remove('fbopen');if(had){document.activeElement.blur();if(fbFrom)fbFrom.focus()}}
+/* remember today's ask in this browser and on the account, so another device doesn't ask again */
+function fbAsked(){const d=today();if(fbDay===d)return;fbDay=d;setPref(fbKey('fbDay'),d);if(st.ready)Store.set('meta','feedbackAsk',{day:d}).catch(()=>{})}
+$('fbS').onclick=e=>{const b=e.target.closest('button');if(b){fbStar=+b.dataset.n;fbDraw()}};
+$('fbS').onmouseover=e=>{const b=e.target.closest('button');if(b)fbDraw(+b.dataset.n)};$('fbS').onmouseleave=()=>fbDraw();
+$('fbT').oninput=()=>fbDraw();$('fbX').onclick=$('fbNo').onclick=fbHide;
+$('fbBtn').onclick=()=>{$('pSet').hidden=true;fbShow(true)};
+$('fbGo').onclick=async()=>{const text=$('fbT').value.trim().slice(0,500),at=new Date().toISOString();if(fbSending||!(fbStar||text))return;
+  fbSending=true;$('fbGo').textContent='Sending…';fbDraw();const slow=setTimeout(()=>toast('Still sending. Keep this page open until your internet is back.',true),8000);
+  try{await Store.sendFeedback('f'+Date.now(),{stars:fbStar,text,at});fbStar=0;$('fbT').value='';fbHide();toast('Thanks! Your feedback was sent.',true)}
+  catch(x){toast("Couldn't send your feedback. Try again.",true)}
+  clearTimeout(slow);fbSending=false;$('fbGo').textContent='Send';fbDraw()};
+/* typing or pressing Enter in here must not set off page shortcuts */
+['fbP','fbNew'].forEach(id=>$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'&&!e.isComposing)id==='fbP'?fbHide():$('fnNo').click()}));
+const fbBusy=()=>!st.ready||!booted||document.hidden||gated()||tutI>=0||!tutSeen||(G&&G.busy)||edit||typing()||['mapov','pSet','pFind'].some(x=>!$(x).hidden)||!newsP.hidden;
+setInterval(()=>{if(fbNote&&!fbBusy()&&$('fbP').hidden){fbNotify();return}
+  if(fbDay===null||fbDay===today()||Store.isCreator()||!$('fbP').hidden)return;
+  if(tutI>=0){fbClear=0;return}if(fbBusy())return;if(++fbClear>=FB_WAIT){fbClear=0;fbShow(false)}},1000);
+
+/* creator side. "told" = already announced in a pop-up, "read" = already seen in the dashboard; both hold the newest time per rider */
+let fbTold=null,fbRead={},fbNewIds=new Set(),fbNote=null;
+function fbMeta(m){const a=(m.feedbackAsk&&m.feedbackAsk.day)||'',b=pref(fbKey('fbDay'),'');const d=a>b?a:b;if(fbDay===null||d>fbDay)fbDay=d;
+  if(!Store.isCreator()||fbTold)return;let loc={};try{loc=JSON.parse(pref(fbKey('fbSeen'),'{}'))}catch(e){}
+  const s=m.feedbackSeen||loc;fbTold=Object.assign({},s.told);fbRead=Object.assign({},s.read);
+  Store.watchUsers(us=>{RIDERS=us;const open=!$('dashG').hidden;if(open)fbOpened();else fbFind();if(open)drawDash()},()=>{})}
+const fbList=()=>RIDERS.flatMap(r=>Object.entries(r.feedback&&typeof r.feedback==='object'?r.feedback:{}).filter(([,f])=>f&&!isNaN(new Date(f.at))).map(([id,f])=>({key:r.uid+'/'+id,uid:r.uid,name:String(r.nickname||'A rider'),stars:Math.max(0,Math.min(5,Math.round(+f.stars||0))),text:String(f.text||'').slice(0,500),at:String(f.at)}))).sort((a,b)=>b.at.localeCompare(a.at));
+function fbSaveSeen(){const s={told:fbTold,read:fbRead};setPref(fbKey('fbSeen'),JSON.stringify(s));Store.set('meta','feedbackSeen',s).catch(()=>{})}
+const fbMark=(map,l)=>{let ch=false;l.forEach(f=>{if(!(map[f.uid]>=f.at)){map[f.uid]=f.at;ch=true}});return ch};
+function fbFind(){const l=fbList().filter(f=>!(fbTold[f.uid]>=f.at));fbNote=l.length?l:null;if(!fbNote)$('fbNew').hidden=true;else if(!$('fbNew').hidden)fbNotify()}
+function fbNotify(){const names=[...new Map(fbNote.map(f=>[f.uid,f.name])).values()],n=names.length-1;
+  const t=names[0]+(n>0?` and ${n} other${n>1?'s':''} have`:' has')+' sent feedback';if($('fnH').textContent!==t)$('fnH').textContent=t;$('fbNew').hidden=false}
+function fbTell(){if(fbNote&&fbMark(fbTold,fbNote))fbSaveSeen();fbNote=null;$('fbNew').hidden=true}
+$('fnNo').onclick=fbTell;
+$('fnGo').onclick=()=>{fbTell();$('pSet').hidden=true;openDash();$('dFbBox').scrollTop=0;$('dFbBox').scrollIntoView({block:'nearest'})};
+/* the dashboard is open: everything in the catalogue counts as seen, and stays tagged New until it is closed */
+function fbOpened(){if(!fbTold)return;const l=fbList();l.forEach(f=>{if(!(fbRead[f.uid]>=f.at))fbNewIds.add(f.key)});const a=fbMark(fbRead,l),b=fbMark(fbTold,l);if(a||b)fbSaveSeen();fbNote=null;$('fbNew').hidden=true}
+new MutationObserver(()=>{if($('dashG').hidden)fbNewIds.clear()}).observe($('dashG'),{attributes:true,attributeFilter:['hidden']});
+/* average of each rider's latest rating, so one person rating daily doesn't count many times */
+function fbTile(){const last=new Map();fbList().forEach(f=>{if(f.stars&&!last.has(f.uid))last.set(f.uid,f.stars)});const v=[...last.values()];
+  return v.length?[(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)+' ★','average rating from '+v.length+' rider'+(v.length>1?'s':'')]:['—','no ratings yet']}
+function drawFeedback(q){const l=fbList().filter(f=>!q||f.name.toLowerCase().includes(q));
+  $('dFb').innerHTML=l.slice(0,300).map(f=>`<div class="fbi"><div class="ft"><b>${esc(f.name)}</b>${f.stars?starsHTML(f.stars):''}${fbNewIds.has(f.key)?'<span class="nw">New</span>':''}<time>${esc(new Date(f.at).toLocaleString([],{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</time></div>${f.text?`<p>${esc(f.text)}</p>`:'<p class="note">Rating only</p>'}</div>`).join('')||`<p class="note">${q?'No feedback matches that search.':'No feedback yet. Riders are asked once a day.'}</p>`}
 
 }
 </script>
