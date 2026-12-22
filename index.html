@@ -219,7 +219,6 @@ body.titlemode .top,body.titlemode .hud,body.titlemode .led,body.titlemode .drw{
 .tfact{max-width:1100px;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 16px}
 .tfact .lb{font-family:var(--J);font-size:12px;color:var(--am);white-space:nowrap}
 .tfact .tx{font-size:14px;color:#e6e6e2}
-.tfact .tx a{color:#8fd3ff}
 .tfact .tb{white-space:nowrap}
 .rcol{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:12px}
 .rideB{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 24px;text-align:left;cursor:pointer;border-color:rgba(255,182,39,.45);transition:border-color .2s,background .2s}
@@ -241,7 +240,6 @@ body.titlemode .top,body.titlemode .hud,body.titlemode .led,body.titlemode .drw{
 .fact.show{opacity:1;transform:none;pointer-events:auto}
 .fact .lb{font-size:11px;letter-spacing:.08em;color:var(--am);font-weight:600}.fact .lb .j{font-family:var(--J);margin-right:8px}
 .fact p{margin:6px 0 0;font-size:14px;line-height:1.5}
-.fact a{color:#8fd3ff}
 .fact .x{position:absolute;right:6px;top:6px;border:0;background:none;color:var(--dim);cursor:pointer;width:32px;height:32px;font-size:16px}
 body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
 .eggs{font-family:var(--N);font-size:12px;color:var(--mut)}
@@ -437,9 +435,9 @@ body.fbopen .fact{visibility:hidden}
     <button class="pn rideB" id="studyBtn"><span class="tx"><b>Study train</b>Walk around and study with other riders, live</span><span class="rg">Join <span aria-hidden="true">→</span></span></button>
     <button class="pn rideB" id="rideBtn"><span class="tx"><b>Ride the last train</b>Walk around and meet 16 passengers, aged 6 to 81</span><span class="rg">Ride <span aria-hidden="true">→</span></span></button></div>
   </div>
-  <div class="pn tfact"><span class="lb" id="tfLb">豆知識 · DID YOU KNOW</span><span class="tx" id="tfTx"></span><button class="tb" id="newsBtn"><span class="j">ニュース</span>Today's headlines</button></div>
+  <div class="pn tfact"><span class="lb">豆知識 · FUN FACT</span><span class="tx" id="tfTx"></span><button class="tb" id="factBtn"><span class="j">次</span>Another one</button></div>
 </section>
-<aside class="fact pn" id="fact" aria-live="polite"><button class="x" id="factX" aria-label="Close">✕</button><div class="lb" id="factLb"></div><p id="factTx"></p></aside>
+<aside class="fact pn" id="fact" aria-live="polite"><button class="x" id="factX" aria-label="Close">✕</button><div class="lb"><span class="j">豆知識</span>FUN FACT</div><p id="factTx"></p></aside>
 <div class="gate2" id="authG" hidden>
   <div class="card">
     <div class="kick">ようこそ · WELCOME ABOARD</div>
@@ -547,7 +545,6 @@ body.fbopen .fact{visibility:hidden}
 <script src="lib/three/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="lib/firebase/fb.js"></script>
 <script src="config.js"></script>
-<script src="web-feeds.js"></script>
 <script src="syllabus.js"></script>
 <script src="city.js"></script>
 <script src="rain.js"></script>
@@ -959,101 +956,96 @@ function titleUI(){if(edit&&edit.box==='tSlots')return;const d=daySlots();const 
   const nx=D.filter(s=>s.exam&&daysTo(s.exam)>=0)[0];$('boardSub').textContent=(nx?daysTo(nx.exam)+' days to '+(nx.id==='english'?'English P1':nx.name)+'  ·  ':'')+'Press Enter';}
 if(G){G.onSettle=()=>render(false);G.onEgg=id=>egg(id)}
 
-/* ---------------- fun facts + headlines ---------------- */
-const FACTS=["Shinjuku Station in Tokyo holds the Guinness World Record as the world's busiest railway station.","In 2017 a Tokyo rail company publicly apologised because a train left 20 seconds early.","Japan has roughly one vending machine for every 30 people.","Tokyo's Yamanote loop line takes about an hour to go all the way round.","Octopuses have three hearts and blue blood.","Bananas are botanically berries. Strawberries are not.","A day on Venus is longer than a year on Venus.","The Eiffel Tower grows about 15 cm taller in summer as the iron expands in the heat.","Sunlight takes about 8 minutes 20 seconds to reach Earth.","At its triple point, water can boil and freeze at the same time.","Your brain uses about 20% of your body's energy, despite being about 2% of its weight.","A teaspoon of neutron-star matter would weigh around a billion tonnes.","Sharks have existed for longer than trees.","There are more possible chess games than atoms in the observable universe.","Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid.","Wombat droppings are cube-shaped.","The Anglo-Zanzibar War of 1896 lasted under an hour, the shortest war on record.","0.999… repeating is exactly equal to 1.","The word 'algebra' comes from the Arabic 'al-jabr', from a 9th-century book by al-Khwarizmi.","Folding a sheet of paper 42 times would, in theory, make it thick enough to reach the Moon.","Helium was discovered in the Sun's spectrum in 1868, before it was found on Earth.","Lightning can be about five times hotter than the surface of the Sun.","Macbeth is Shakespeare's shortest tragedy.","Hangul, the Korean alphabet, was created in the 15th century under King Sejong.","Kongō Gumi, a Japanese temple builder founded in 578, ran for over 1,400 years.","Euler's identity, e^(iπ) + 1 = 0, links five of maths' most important numbers.","The speed of light is exactly 299,792,458 m/s, because the metre is defined by it.","Sound travels about four times faster in water than in air.","Diamond and graphite are both pure carbon, just arranged differently.","The Great Wall of China is not visible to the naked eye from the Moon.","Seoul's metro network is one of the longest in the world.","Japan's Shinkansen has carried billions of passengers since 1964 with no passenger deaths from derailments or collisions.","Your stomach lining replaces itself every few days so it doesn't digest itself.","The Moon is slowly drifting away from Earth, about 3.8 cm every year.","Honey found in ancient Egyptian tombs, thousands of years old, was still edible.","The human eye can distinguish roughly ten million colours."];
-let factI=Math.floor(Math.random()*FACTS.length),factT;const nextFact=()=>{factI=(factI+1)%FACTS.length;return FACTS[factI]};
-FACTS.push(
-"Light from the Sun takes about 8 minutes 20 seconds to reach Earth.",
-"Honey found in ancient Egyptian tombs was still edible after thousands of years.",
-"A teaspoon of neutron star material would weigh around a billion tonnes on Earth.",
-"Water expands by about 9% when it freezes, which is why ice floats.",
-"The number zero as a full number with its own rules was described by Brahmagupta in India in 628 CE.",
-"Srinivasa Ramanujan's 'taxicab number' 1729 is the smallest number that is a sum of two cubes in two different ways.",
-"The human body has about 37 trillion cells.",
-"Sound travels about four times faster in water than in air.",
-"Diamond and graphite are both pure carbon. Only the arrangement of atoms differs.",
-"Lightning heats the air around it to roughly 30,000 °C, about five times hotter than the Sun's surface.",
-"The Indian Railways network carries more than 20 million passengers on an average day.",
-"Mount Everest grows by a few millimetres every year as the Indian plate pushes north.",
-"A day on Earth was only about 22 hours long around 600 million years ago.",
-"Helium is the only element that won't freeze at normal pressure, even at absolute zero.",
-"Euler's identity, e^(iπ) + 1 = 0, links five of the most important numbers in maths.",
-"The Great Pacific Garbage Patch is roughly three times the size of France.",
-"Chandrayaan-3 made India the first country to land near the Moon's south pole, in August 2023.",
-"Seoul's subway is one of the longest metro systems in the world, with over 300 km of track.",
-"The shinkansen bullet trains have an average delay measured in seconds, not minutes.",
-"A single bolt of lightning carries enough energy to toast around 100,000 slices of bread.",
-"Glass is an amorphous solid. Its atoms are arranged randomly, like a frozen liquid.",
-"Your brain uses about 20% of your body's energy while making up only about 2% of its weight.",
-"There are more possible ways to shuffle a deck of 52 cards than there are atoms on Earth.",
-"The Sun makes up about 99.8% of the total mass of the Solar System.",
-"Hyderabad's Charminar was built in 1591.",
-"Sharks existed before trees. Sharks appeared about 450 million years ago, trees about 385 million.",
-"The Pythagorean theorem was known in ancient India: the Baudhayana Sulba Sutra states it centuries before Pythagoras.",
-"An electron in a hydrogen atom would orbit about 6.6 quadrillion times per second in the Bohr model.",
-"Venus spins backwards compared with most planets, so the Sun rises in the west there.",
-"Bamboo can grow almost a metre in a single day.",
-"A 'jiffy' is a real unit: in physics it is sometimes used for the time light takes to travel one centimetre.",
-"The Rubik's Cube has over 43 quintillion possible positions, but any can be solved in 20 moves or fewer.",
-"The speed of light in a vacuum is exactly 299,792,458 m/s. The metre is defined from it.",
-"Tokyo's rail network handles roughly 40 million passenger journeys a day.",
-"Octopuses can taste with their arms.",
+/* ---------------- fun facts ----------------
+   Light and silly, never textbook, but every one of them has to be true. They come up in a shuffled order, so nothing
+   repeats until a rider has seen the whole list. */
+const FACTS=[
+"Wombat poop is cube-shaped. Scientists have studied this. On purpose.",
+"In 1932 the Australian army went to war against emus. The emus won.",
+"Scotland's national animal is the unicorn. Nobody has had the heart to tell them.",
+"A penguin called Sir Nils Olav is a Major General in the Norwegian King's Guard. He lives in Edinburgh Zoo and yes, he inspects the troops.",
+"A cat called Tama was once the stationmaster of a real train station in Japan. She had her own little hat.",
+"An Alaskan town had a cat called Stubbs as its honorary mayor for about 20 years.",
 "A group of flamingos is called a flamboyance.",
-"The Indian Constitution is the longest written national constitution in the world.",
-"Water has its highest density at about 4 °C, not at 0 °C.",
-"Saturn would float in water if you could find a bathtub big enough. Its average density is less than water's.",
-"The first computer 'bug' was a real moth found in a Harvard computer in 1947.",
-"Wombat poop is cube-shaped.",
-"Pi has been calculated to more than 100 trillion digits.",
-"Kolkata's metro, opened in 1984, was India's first.",
-"Butterflies taste with their feet.",
-"The Moon is slowly drifting away from Earth, by about 3.8 cm a year.",
-"Adam Smith's 'The Wealth of Nations', the founding book of economics, came out in 1776, the same year as the US Declaration of Independence.",
-"An adult human skeleton has 206 bones, but a newborn has around 300.",
-"Snow can be blue, green or pink depending on the algae living in it.",
-"South Korea's KTX trains run at up to 305 km/h.",
-"The Chemistry Nobel winner Marie Curie is still the only person to win Nobel Prizes in two different sciences.",
-"Shakespeare invented or first recorded over 1,700 English words, including 'lonely' and 'bedroom'.",
-"A hummingbird's heart can beat over 1,200 times a minute.",
-"Mercury is the only metal that is liquid at room temperature. Bromine is the only liquid non-metal.",
-"The Golden Ratio, about 1.618, appears in the Fibonacci sequence: divide each term by the one before it.",
-"Indian chess player Gukesh Dommaraju became the youngest undisputed world champion in 2024, at 18.",
-"Your stomach gets a new lining every few days so it doesn't digest itself.",
-"Antarctica is technically a desert: it gets very little precipitation.",
-"Isaac Newton developed calculus partly while Cambridge was closed for the plague in 1665–66.",
-"The Eiffel Tower can be about 15 cm taller in summer because the metal expands in heat."
-);
-let LIVE={dyk:[],otd:[]};
-const _baseFact=nextFact;
-function liveOrBase(){const r=Math.random();if(LIVE.dyk.length&&r<.25){const t=LIVE.dyk[Math.floor(Math.random()*LIVE.dyk.length)];return t.replace(/^\.\.\.\s*/,'…')}
-  if(LIVE.otd.length&&r<.45){const o=LIVE.otd[Math.floor(Math.random()*LIVE.otd.length)];return 'On this day in '+o.year+': '+o.text}return _baseFact()}
-let news=[],newsI=0,newsMode=false,newsLoading=false;
-function setNewsText(el,n){el.textContent='';el.appendChild(document.createTextNode(n.headline+' '));if(/^https:\/\//.test(n.url||'')){const a=document.createElement('a');a.href=n.url;a.target='_blank';a.rel='noopener';a.textContent='('+(n.source||'source')+')';el.appendChild(a)}else if(n.source)el.appendChild(document.createTextNode('('+n.source+')'))}
-let tfFlip=false;
-function tfTick(){tfFlip=!tfFlip;if(news.length&&(newsMode||tfFlip)){$('tfLb').textContent='ニュース · HEADLINE';setNewsText($('tfTx'),news[newsI++%news.length])}else{const f=liveOrBase();$('tfLb').textContent=f.startsWith('On this day')?'今日 · ON THIS DAY':'豆知識 · DID YOU KNOW';$('tfTx').textContent=f}}
-setInterval(()=>{if(document.body.classList.contains('titlemode'))tfTick()},12000);
-function showFact(){const f=$('fact');if(news.length&&Math.random()<.4){$('factLb').innerHTML='<span class="j">ニュース</span>TODAY\'S HEADLINE';setNewsText($('factTx'),news[Math.floor(Math.random()*news.length)])}else{const t=liveOrBase();$('factLb').innerHTML=t.startsWith('On this day')?'<span class="j">今日</span>ON THIS DAY':'<span class="j">豆知識</span>DID YOU KNOW?';$('factTx').textContent=t}f.classList.add('show');clearTimeout(factT);factT=setTimeout(()=>f.classList.remove('show'),11000)}
+"Sea otters sometimes hold hands while they nap so they don't drift apart.",
+"Cows have best friends, and they get stressed when they are split up. Sit next to yours tomorrow.",
+"Octopuses sometimes punch fish while they hunt together. Scientists think it might occasionally just be spite.",
+"Crows remember the faces of people who were mean to them, and hold the grudge for years.",
+"Rats giggle when you tickle them. It is too high-pitched for us to hear.",
+"Goats can pick up an accent from the goats they hang out with.",
+"In Switzerland you are not allowed to keep just one guinea pig, because it would get lonely.",
+"Squirrels forget where they buried some of their nuts, and accidentally plant trees.",
+"Sloths climb down from their tree about once a week, just to poop.",
+"Gentoo penguins impress their crush with a nice pebble. Some of them steal it from the neighbours.",
+"Bees give each other directions by dancing. It is basically maps with more hip-shaking.",
+"Capybaras at some Japanese zoos get hot baths in winter, with fruit floating in the water. Goals.",
+"Dolphins have their own signature whistles, a bit like names, and answer when they hear theirs.",
+"Some pufferfish spend days drawing a giant pattern in the sand, just to impress a girl.",
+"Your cat can't taste sweet things. It is judging your dessert for other reasons.",
+"Butterflies taste with their feet. Imagine doing that on a train platform.",
+"Lots of white sandy beaches are partly parrotfish poop. Enjoy your holiday.",
+"Hippos make their own pink sunscreen.",
+"Baby elephants suck their trunks the way human babies suck their thumbs.",
+"Elephants are scared of bees. Some farmers keep them out with a fence made of beehives.",
+"There is a grumpy fish called the sarcastic fringehead. It settles arguments by mouth-wrestling.",
+"Baby puffins are called pufflings. In one Icelandic town, people rescue lost ones at night and throw them gently towards the sea.",
+"Lobsters send each other messages by peeing. From their faces.",
+"In 2009 a cheeky New Zealand parrot stole a tourist's passport and flew off into the bush with it.",
+"Monkeys at a temple in Bali steal phones and sunglasses, then hand them back in exchange for snacks.",
+"Some baby owls live underground, and hiss like a rattlesnake to make you go away.",
+"Wood frogs can freeze almost solid in winter, thaw out in spring and hop off like nothing happened.",
+"Japan has an island full of friendly wild rabbits who will mob you for food.",
+"In Nara, Japan, wild deer have learned to bow to people to get crackers.",
+"A Tokyo train once left 20 seconds early, and the company said sorry to everyone.",
+"KFC is a Christmas dinner in Japan. People order their bucket weeks ahead.",
+"Japan has had hundreds of KitKat flavours, including wasabi and soy sauce.",
+"South Korea has a theme park about toilets. The museum building is shaped like one.",
+"Delhi has a museum about toilets, and people come from all over the world to see it.",
+"In Kongthong, a village in Meghalaya, mothers give every baby their own tune, and people call each other by whistling or humming it.",
+"Snakes and ladders comes from India. It was made to teach good behaviour, so the snakes were your own fault.",
+"The word shampoo comes from Hindi. It first meant a head massage.",
+"There is a station in Odisha called Ib. That's it. That's the whole name.",
+"Andhra Pradesh has a station called Venkatanarasimharajuvaripeta. Your train may leave before you finish saying it.",
+"There is a village in Norway called Hell, and it freezes over most winters.",
+"Every year people in England chase a wheel of cheese down a very steep hill. The winner gets the cheese and usually some bruises.",
+"Finland hosts the Air Guitar World Championships. No guitar needed. Or allowed.",
+"In the 1700s pineapples were so fancy that people in Britain rented one to show off at parties.",
+"Ketchup was sold as medicine in the 1830s. Fries were sadly not part of the prescription.",
+"McDonald's once invented broccoli that tasted like bubblegum. The kids who tried it were just confused.",
+"The ice lolly was invented by an 11-year-old who forgot his drink outside on a freezing night.",
+"Carrots used to come mostly in purple and yellow. Orange ones showed up later.",
+"An astronaut once smuggled a corned beef sandwich into space in his pocket. He got told off for the crumbs.",
+"Astronauts try not to burp in space, because without gravity it isn't only air that comes up.",
+"The man who designed the Pringles can loved it so much that some of his ashes were buried in one.",
+"Play-Doh started out as a wallpaper cleaner.",
+"Bubble wrap was meant to be wallpaper. Imagine never getting anything done in that room.",
+"In 1992 thousands of rubber ducks and other bath toys fell off a ship. They kept turning up on beaches for years.",
+"Nintendo is older than sliced bread. It started in 1889, making playing cards.",
+"Mario's first name was Jumpman. His job description has not changed much.",
+"The T. rex roar in Jurassic Park is partly a baby elephant.",
+"Toy Story 2 was almost completely deleted by accident. A copy on someone's home computer saved it. Back up your notes.",
+"Bluetooth is named after a Viking king. Bluetooth was his actual nickname, probably thanks to one bad tooth.",
+"The man who invented the Rubik's Cube needed about a month to solve it.",
+"Einstein gave up on socks because his big toe kept making holes in them.",
+"A big American dictionary once included 'dord' for years before anyone noticed it wasn't a word.",
+"You can't hum while pinching your nose shut. You just tried it, didn't you?",
+"You can't tickle yourself. Your brain sees it coming.",
+"Just reading the word yawn can make you yawn. Sorry about that.",
+"You are a tiny bit taller in the morning than at bedtime.",
+"When your phone buzzes but it didn't, that's called phantom vibration. It was nobody. Back to your notes.",
+"Got a song stuck in your head? Scientists found that chewing gum can help get rid of it."];
+let factBag=[],factLast='',factT;
+function nextFact(){if(!factBag.length){factBag=FACTS.slice();for(let i=factBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[factBag[i],factBag[j]]=[factBag[j],factBag[i]]}
+    if(factBag[factBag.length-1]===factLast)factBag.reverse()}
+  return factLast=factBag.pop()}
+let tfT;
+function tfTick(){$('tfTx').textContent=nextFact();clearInterval(tfT);tfT=setInterval(()=>{if(document.body.classList.contains('titlemode'))tfTick()},12000)}
+function showFact(){const f=$('fact');$('factTx').textContent=nextFact();f.classList.add('show');clearTimeout(factT);factT=setTimeout(()=>f.classList.remove('show'),11000)}
 let nextPop=performance.now()+30000;
 setInterval(()=>{const now=performance.now();if(document.body.classList.contains('titlemode')||(G&&G.busy)||now<nextPop)return;nextPop=now+80000+Math.random()*40000;showFact()},2000);
 $('factX').onclick=()=>$('fact').classList.remove('show');
-/* headlines panel */
-const newsP=document.createElement('aside');newsP.className='pn newsP';newsP.id='newsP';newsP.hidden=true;newsP.setAttribute('aria-label',"Today's headlines");
-newsP.innerHTML='<div class="nh"><b><span class="j">ニュース</span>Today\'s headlines</b><span id="newsAt"></span><button class="tb" id="newsR">Refresh</button><button class="x" id="newsX" aria-label="Close">✕</button></div><ol id="newsL"></ol><p class="nf">Headlines from The Hindu, BBC News and Wikipedia. Opens in your browser.</p>';
-document.body.appendChild(newsP);
-const nst=document.createElement('style');nst.textContent='.newsP{position:fixed;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 32px));max-height:min(78vh,680px);overflow:auto;padding:18px 20px}.newsP[hidden]{display:none!important}.newsP .nh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.newsP .nh b{font-size:17px;flex:1}.newsP .nh b .j{font-family:var(--J);color:var(--am);margin-right:8px;font-size:13px}.newsP .nh span{font-size:11px;color:var(--mut)}.newsP .x{position:static}.newsP ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}.newsP li a{display:block;padding:10px 12px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14.5px;line-height:1.45}.newsP li a:hover{background:rgba(255,255,255,.06)}.newsP li small{display:block;margin-top:3px;font-size:11px;letter-spacing:.06em;color:var(--am);text-transform:uppercase}.newsP .nf{margin:12px 2px 0;font-size:11.5px;color:var(--mut)}';document.head.appendChild(nst);
-function drawNews(){const L=$('newsL');L.textContent='';if(!news.length){const li=document.createElement('li');li.textContent=newsLoading?'Loading headlines…':"Couldn't load headlines. Check your internet and press Refresh.";li.style.cssText='padding:12px;color:var(--mut)';L.appendChild(li);return}
-  news.forEach(n=>{const li=document.createElement('li'),a=document.createElement('a');a.href=n.url;a.target='_blank';a.rel='noopener';a.textContent=n.headline;const s=document.createElement('small');s.textContent=n.source;a.appendChild(s);li.appendChild(a);L.appendChild(li)})}
-function useFeed(f){news=(f.headlines||[]).filter(x=>x&&x.headline&&/^https:\/\//.test(x.url||'')).slice(0,16).map(x=>({headline:String(x.headline).slice(0,220),source:String(x.source||'').slice(0,40),url:String(x.url)}));
-  LIVE={dyk:(f.dyk||[]).map(String).filter(Boolean).slice(0,15),otd:(f.otd||[]).filter(o=>o&&o.text).slice(0,15)};
-  $('newsAt').textContent=f.at?'updated '+new Date(f.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';$('newsBtn').innerHTML='<span class="j">ニュース</span>'+(news.length?"Today's headlines ("+news.length+')':"Today's headlines");drawNews()}
-async function loadNews(force){if(newsLoading||!(window.p12&&window.p12.feeds))return;newsLoading=true;drawNews();
-  try{const f=await window.p12.feeds(!!force);if(f&&((f.headlines||[]).length||(f.dyk||[]).length)){useFeed(f);try{localStorage.setItem('p12feed',JSON.stringify(f))}catch(e){}}}catch(e){}
-  newsLoading=false;drawNews()}
-try{const c=JSON.parse(localStorage.getItem('p12feed')||'null');if(c&&c.at&&Date.now()-c.at<36*3600e3)useFeed(c)}catch(e){}
-if(window.p12&&window.p12.feeds){loadNews(false);setInterval(()=>loadNews(false),2*3600e3)}else $('newsBtn').hidden=true;
-$('newsBtn').onclick=()=>{newsP.hidden=!newsP.hidden;if(!newsP.hidden&&!news.length)loadNews(true)};
-$('newsX').onclick=()=>newsP.hidden=true;$('newsR').onclick=()=>loadNews(true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!newsP.hidden)newsP.hidden=true});
+$('factBtn').onclick=tfTick;
+try{localStorage.removeItem('p12feed')}catch(e){} /* headlines saved by older versions */
 tfTick();
 
 
@@ -1153,7 +1145,7 @@ function rideExam(){const s=D.filter(x=>x.exam&&daysTo(x.exam)>0).sort((a,b)=>da
   return{text:c?`The ${s.name} board is in ${n} day${n===1?'':'s'} and I've read this page six times. I'm on ${c.n}.`:"The boards are coming and I've read this page six times. It's all just shapes now."}}
 /* opens a full-screen train (metro.js or train.js), fetching its file the first time, and stops the city while it is on screen */
 function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
-  const go=()=>{rideLoad=null;if(gated())return;if(edit)endEdit(true);flushNotes();['pSet','pFind','mapov'].forEach(x=>$(x).hidden=true);$('newsP').hidden=true;ac();rumbleStart();
+  const go=()=>{rideLoad=null;if(gated())return;if(edit)endEdit(true);flushNotes();['pSet','pFind','mapov'].forEach(x=>$(x).hidden=true);ac();rumbleStart();
     const done=()=>{tutBehind(false);if(G)G.hold(false);ambSet()};tutBehind(true);
     const ok=window[name].open({reduce,high:!G||G.quality==='high',rumble:rumbleSet,onClose:done,play:(f,dl,d,v,ty)=>{if(sound&&ac())note(f,AC.currentTime+dl,d,v,ty)},...opts()});
     if(ok){if(G)G.hold(true)}else{done();toast("This ride needs 3D graphics, which this browser can't show")}};
@@ -1419,7 +1411,8 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    Every rider then gets a pop-up the next time they enter the city, listing only what they haven't seen yet. The newest
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen. */
 const UPDATES=[
-  {n:9,h:'Walk around the last train',p:'The Ride now moves like the study train, with W A S D and the mouse. There are three carriages and 16 passengers to meet.'},
+  {n:10,h:'Walk around the last train',p:'The Ride now moves like the study train, with W A S D and the mouse. There are three carriages and 16 passengers to meet.'},
+  {n:9,h:'Fun facts instead of news',p:'The daily headlines are gone. You now get silly but true facts instead. Press Another one on the title screen for more.'},
   {n:8,h:'Study with other riders',p:'Press Study train to walk around a live train and see who else is studying, and for how long.'},
   {n:7,h:'Study streaks and rewards',p:'Clock in 30 minutes a day to build a streak. It unlocks coloured trains, snow, cherry blossom and more.'},
   {n:6,h:'Study hours and leaderboard',p:'Clock in how long you studied each day and see how you rank this week.'},
@@ -1503,7 +1496,7 @@ $('fbGo').onclick=async()=>{const text=$('fbT').value.trim().slice(0,500),at=new
   clearTimeout(slow);fbSending=false;$('fbGo').textContent='Send';fbDraw()};
 /* typing or pressing Enter in here must not set off page shortcuts */
 ['fbP','fbNew'].forEach(id=>$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'&&!e.isComposing)id==='fbP'?fbHide():$('fnNo').click()}));
-const fbBusy=()=>!st.ready||!booted||document.hidden||gated()||tutI>=0||!tutSeen||(G&&G.busy)||edit||typing()||['mapov','pSet','pFind'].some(x=>!$(x).hidden)||!newsP.hidden;
+const fbBusy=()=>!st.ready||!booted||document.hidden||gated()||tutI>=0||!tutSeen||(G&&G.busy)||edit||typing()||['mapov','pSet','pFind'].some(x=>!$(x).hidden);
 setInterval(()=>{if(fbNote&&!fbBusy()&&$('fbP').hidden){fbNotify();return}
   if(fbDay===null||fbDay===today()||Store.isCreator()||!$('fbP').hidden)return;
   if(tutI>=0){fbClear=0;return}if(fbBusy())return;if(++fbClear>=FB_WAIT){fbClear=0;fbShow(false)}},1000);

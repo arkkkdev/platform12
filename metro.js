@@ -665,7 +665,7 @@ function start(ctx){
 
   /* ---- talking ---- */
   let typed=0,full='',lineI=0,node=null,waitC=false,relock=false;
-  function goTalk(p){if(talk||ended||paused||!(p.state==='seat'||p.state==='stand'))return;const c=p.c;me.sit=null;me.y=me.vy=0;stick=null;stickE.hidden=true;relock=locked()||relock;if(locked())document.exitPointerLock();
+  function goTalk(p){if(talk||ended||paused||frozen||!(p.state==='seat'||p.state==='stand'))return;const c=p.c;me.sit=null;me.y=me.vy=0;stick=null;stickE.hidden=true;relock=locked()||relock;if(locked())document.exitPointerLock();
     talk={p,t:0};if(p.st.sleep){p.st.sleep=0}const s=c.start(f);f.met[c.id]=true;label(p);say.style.setProperty('--c',c.col);say.innerHTML='<div class="nm"><span></span><small></small></div><p aria-live="polite"></p><div class="mt-ch"></div>';say.querySelector('.nm span').textContent=c.name;say.querySelector('.nm small').textContent=c.age+' · '+c.stage;say.hidden=false;setHint('');root.classList.add('talking');enter(s)}
   function enter(k){node=talk.p.c.n[k];lineI=0;if(node.fx)effect(node.fx);showLine()}
   function showLine(){full=val(node.t[lineI]);typed=0;waitC=false;say.querySelector('p').textContent='';say.querySelector('.mt-ch').innerHTML='';if(reduce)typed=full.length-1}
@@ -686,7 +686,7 @@ function start(ctx){
     [523,659,784,1047].forEach((q,i)=>ctx.play(q,i*.12,.6,.05,'triangle'));leaveTalk(talk.p);
     showCard(`<div class="mt-gift"><span style="--c:${b.color}">${b.icon}</span><div><h2>${b.name}</h2><p class="lead" style="margin:4px 0 0">${ctx.preview?'Preview only. You have to meet them on a real ride to keep this.':had?'You already have this badge. They were glad to see you again.':'A secret passenger gave you a badge. Very few riders have one.'}</p></div></div><p class="lead">${ctx.preview||had?'It comes with':'You also unlocked'} the <b>${st.name}</b> train style. Pick it when you start a ride. Your badges are in Settings.</p>`,[['Back to the ride',resume,1]],resume)}
   function effect(e){if(e==='sticker'){f.sticker=true;f.toy=2;quest='';ctx.play(1200,0,.2,.04)}if(e==='pen'&&!f.pen)f.pen=1;if(e==='bun'&&!f.bun)f.bun=1;if(e==='givebun')f.bun=2;if(e==='givepen')f.pen=2;if(e==='movebag')moveBag(true)}
-  function takeToy(){if(f.toy||talk||paused||!(by.tara.state==='seat'))return;f.toy=1;toy.visible=false;quest='You found the red train. Give it back to Tara.';setHint(quest);ctx.play(990,0,.15,.05);ctx.play(1320,.08,.2,.05)}
+  function takeToy(){if(f.toy||talk||paused||frozen||!(by.tara.state==='seat'))return;f.toy=1;toy.visible=false;quest='You found the red train. Give it back to Tara.';setHint(quest);ctx.play(990,0,.15,.05);ctx.play(1320,.08,.2,.05)}
   function moveBag(inTalk){if(!f.bag||(talk&&!inTalk))return;f.bag=false;bag.visible=false;ctx.play(180,0,.2,.06);const d=by.dsouza;if(d.state==='stand'){d.state='walk';d.path=[{x:-.55,z:1.3},{seat:1}]}else setHint('You put your bag on your lap.',3)}
   const headPos=(p,o)=>{o.set(0,p.headY(p.sit),0);o.x+=p.root.position.x-Math.sign(p.root.position.x)*p.sit*.05;o.z+=p.root.position.z;return o};
   const yawTo=p=>Math.atan2(-(p.root.position.x-cp.x),-(p.root.position.z-cp.z));
@@ -754,20 +754,21 @@ function start(ctx){
   let clack=0;function rails(dt){clack+=v*dt;if(clack>19){clack-=19;ctx.play(85,0,.09,.05,'sine');ctx.play(70,.13,.1,.04,'sine')}}
 
   /* ---- walking and camera ---- */
+  let frozen=false;/* an add-on can hold the player still, see live below */
   const hv=new T.Vector3();let bob=0,cy=-.32,cpit=-.08,target=null;
   function walk(dt){let a=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),b=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),run=keys.ShiftLeft||keys.ShiftRight;if(stick){a=-stick.y;b=stick.x;run=Math.hypot(a,b)>.95}
     const l=Math.hypot(a,b);if(l>1){a/=l;b/=l}
-    if(me.sit){if(l>.3&&!paused)stand();else{me.speed=0;return}}
-    const w=paused?0:run?3.7:2.2,sn=Math.sin(lookQ.yaw),cs=Math.cos(lookQ.yaw),k=Math.min(1,dt*12);me.vx=lerp(me.vx,(-sn*a+cs*b)*w,k);me.vz=lerp(me.vz,(-cs*a-sn*b)*w,k);
+    if(me.sit){if(l>.3&&!paused&&!frozen)stand();else{me.speed=0;return}}
+    const w=paused||frozen?0:run?3.7:2.2,sn=Math.sin(lookQ.yaw),cs=Math.cos(lookQ.yaw),k=Math.min(1,dt*12);me.vx=lerp(me.vx,(-sn*a+cs*b)*w,k);me.vz=lerp(me.vz,(-cs*a-sn*b)*w,k);
     const ox=me.x,oz=me.z,stuck=!free(me.x,me.z);if(stuck||free(me.x+me.vx*dt,me.z))me.x=clamp(me.x+me.vx*dt,-1.16,1.16);else me.vx=0;if(free(me.x,me.z+me.vz*dt))me.z+=me.vz*dt;else if(stuck)me.x+=(0-me.x)*Math.min(1,dt*6);else me.vz=0;
     people.forEach(p=>{if(p.state!=='stand')return;const dx=me.x-p.root.position.x,dz=me.z-p.root.position.z,q=Math.hypot(dx,dz)||1;if(q<.45){me.x+=dx/q*(.45-q);me.z+=dz/q*(.45-q)}});
     me.speed=Math.hypot(me.x-ox,me.z-oz)/Math.max(dt,.001);bob+=dt*me.speed*3.4;
     if(me.y>0||me.vy>0){me.vy-=8*JH/JUMP/JUMP*dt;me.y+=me.vy*dt;if(me.y<=0)me.y=me.vy=0}}
-  const jump=()=>{if(!paused&&!talk&&!me.sit&&!me.y)me.vy=4*JH/JUMP};
+  const jump=()=>{if(!paused&&!frozen&&!talk&&!me.sit&&!me.y)me.vy=4*JH/JUMP};
   function sitAt(q){me.sit=q;me.x=q.s*.62;me.z=q.z;me.y=me.vy=0;lookQ.yaw=q.s*Math.PI/2;lookQ.pitch=-.05;ctx.play(170,0,.12,.05)}
   function stand(){me.x=me.sit.s*.6;me.z=me.sit.z;me.sit=null}
   /* what E would do right now: the person or thing you are facing, or else the nearest free seat */
-  function facing(){if(talk||paused||ended)return null;const sn=-Math.sin(lookQ.yaw),cs=-Math.cos(lookQ.yaw);let b=null,bs=1e9;
+  function facing(){if(talk||paused||ended||frozen)return null;const sn=-Math.sin(lookQ.yaw),cs=-Math.cos(lookQ.yaw);let b=null,bs=1e9;
     const see=(x,z,max,min,o,bias)=>{const dx=x-cp.x,dz=z-cp.z,d=Math.hypot(dx,dz);if(d>max)return;const k=d<.35?1:(sn*dx+cs*dz)/d;if(k<min)return;const v=d-k*1.1+(bias||0);if(v<bs){bs=v;b=o}};
     people.forEach(p=>{if(p.state==='seat'||p.state==='stand')see(p.root.position.x,p.root.position.z,me.sit?2.6:2.3,me.sit?.8:.45,{t:'Talk to '+(f.met[p.c.id]?p.c.name:p.c.who.charAt(0).toLowerCase()+p.c.who.slice(1)),p,go:()=>goTalk(p)},got[p.c.id]!=null?.5:0)});
     if(toy.visible&&!f.toy&&by.tara.state==='seat')see(toy.position.x,toy.position.z,1.7,.4,{t:'Pick up the toy train',go:takeToy},-.6);
@@ -793,7 +794,7 @@ function start(ctx){
   function lock(){try{const q=cv.requestPointerLock&&cv.requestPointerLock();if(q&&q.catch)q.catch(()=>{})}catch(e){}}
   cv.onpointerdown=e=>{if(paused)return;if(talk){advance();return}if(e.pointerType==='mouse'){if(locked()){if(target&&target.t!=='Sit here'&&target.t!=='Stand up')target.go();return}lock();drag={id:e.pointerId,x:e.clientX,y:e.clientY};return}
     try{cv.setPointerCapture(e.pointerId)}catch(x){}if(e.clientX<innerWidth*.45&&sid===null){sid=e.pointerId;sx0=e.clientX;sy0=e.clientY;stick={x:0,y:0};stickE.style.left=sx0+'px';stickE.style.top=sy0+'px';stickE.firstChild.style.transform='';stickE.hidden=false}else drag={id:e.pointerId,x:e.clientX,y:e.clientY}};
-  const mv=e=>{if(paused||talk)return;if(locked()){if(skipM>0){skipM--;return}look(clamp(e.movementX,-200,200),clamp(e.movementY,-200,200),.0023);return}
+  const mv=e=>{if(paused||talk||frozen)return;if(locked()){if(skipM>0){skipM--;return}look(clamp(e.movementX,-200,200),clamp(e.movementY,-200,200),.0023);return}
       if(stick&&e.pointerId===sid){let x=(e.clientX-sx0)/48,y=(e.clientY-sy0)/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick={x,y};stickE.firstChild.style.transform=`translate(${x*42}px,${y*42}px)`;return}
       if(drag&&e.pointerId===drag.id){look(e.clientX-drag.x,e.clientY-drag.y,.0045);drag.x=e.clientX;drag.y=e.clientY}},
     up=e=>{if(e.pointerId===sid){sid=null;stick=null;stickE.hidden=true}if(drag&&e.pointerId===drag.id)drag=null},
@@ -824,9 +825,9 @@ function start(ctx){
     if(flick>0){flick-=dt;const q=flick>0&&Math.sin(t*47)+Math.sin(t*31)>.2?.35:1;mats.light.color.setRGB(...ST.light).multiplyScalar(q);hemi.intensity=.40*q;key.intensity=.80*q}
     people.forEach(p=>{if(!p.st||!p.root.visible)return;const far=Math.hypot(p.root.position.x-cp.x,p.root.position.z-cp.z);p.detail(far<5);if(far>30)return;const tk=talk&&talk.p===p;let tg=null;if(p.state!=='walk'&&(tk||(p.state!=='wait'&&!p.st.sleep&&Math.hypot(p.root.position.x-cp.x,p.root.position.z-cp.z)<1.5&&!talk)))tg=cam.position;p.pose(dt,t,p.sit,p.walk,tk&&!waitC?1:0,tg)});
     if(!reduce)swing(clamp(acc,-4,4)*.09,t,v/V);
-    placeTags();if(fr++%3===0)R.shadowMap.needsUpdate=true;R.render(sc,cam);
+    placeTags();for(const h of live.hooks)h(dt,t);if(fr++%3===0)R.shadowMap.needsUpdate=true;R.render(sc,cam);
     if(!document.hidden&&raw<.5&&t>T0+3){slowT+=raw;slowN++;if(slowT>2){const av=slowT/slowN;slowT=slowN=0;if(av>.03&&R.shadowMap.enabled){R.shadowMap.enabled=false;key.castShadow=false;sc.traverse(o=>{if(o.material)o.material.needsUpdate=true})}else if(av>.027&&PR>.65){PR=Math.max(.65,PR-.2);R.setPixelRatio(PR);size()}}}}
-  function close(again){if(!alive)return;alive=false;open=null;ctx.rumble(0);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('blur',blur);removeEventListener('resize',size);L.forEach(([o,n,g])=>o.removeEventListener(n,g));if(locked())document.exitPointerLock();
+  function close(again){if(!alive)return;alive=false;open=null;api.live=null;ctx.rumble(0);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('blur',blur);removeEventListener('resize',size);L.forEach(([o,n,g])=>o.removeEventListener(n,g));if(locked())document.exitPointerLock();
     const kill=()=>{root.remove();sc.traverse(o=>{if(o.geometry)o.geometry.dispose();[].concat(o.material||[]).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});for(const k in G0)delete G0[k];if(sc.environment)sc.environment.dispose();R.dispose();R.forceContextLoss()};
     if(again===true)kill();else{root.classList.remove('in');setTimeout(kill,600)}
     ctx.onClose();if(again!==true&&back&&back.isConnected&&back.focus)back.focus({preventScroll:true})}
@@ -842,6 +843,11 @@ function start(ctx){
     card.querySelectorAll('[data-sty]').forEach(b=>b.onclick=()=>{if(b.dataset.sty===ST.id)return;ctx.setStyle(b.dataset.sty);again({style:b.dataset.sty})});
     card.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>again({preview:ctx.preview===b.dataset.pre?null:b.dataset.pre}))}
   intro();
+  /* for add-ons in their own files: the scene, what the ride is doing, and hooks called with (dt, t) before each frame is drawn */
+  const live={T,scene:sc,camera:cam,renderer:R,root,ctx,hooks:[],lock(on){frozen=!!on;prompt()},
+    me:{get x(){return me.x},set x(v){me.x=v},get y(){return me.y},get z(){return me.z},set z(v){me.z=v},get sitting(){return!!me.sit},get yaw(){return lookQ.yaw},set yaw(v){lookQ.yaw=v},get pitch(){return lookQ.pitch},set pitch(v){lookQ.pitch=v}},
+    ride:{get stop(){return stop},get phase(){return phase},get moving(){return v>.05},get carriage(){return me.z<-F/2?0:me.z>F/2?2:1},get talking(){return!!talk},get paused(){return paused},get ended(){return ended},get seconds(){return Math.max(0,last/1000-T0)}}};
+  api.live=live;if(ctx.extra)ctx.extra(live);
   requestAnimationFrame(n=>{T0=n/1000;loop(n);root.classList.add('in')});return true}
-window.P12Metro={open:start,get running(){return !!open}};
+const api=window.P12Metro={open:start,live:null,get running(){return !!open}};
 })();
