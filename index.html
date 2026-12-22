@@ -225,6 +225,11 @@ body.titlemode .top,body.titlemode .hud,body.titlemode .led,body.titlemode .drw{
 .rideB{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 24px;text-align:left;cursor:pointer;border-color:rgba(255,182,39,.45);transition:border-color .2s,background .2s}
 .rideB:hover{border-color:var(--am);background:rgba(28,24,14,.8)}
 .rideB .tx{font-size:13px;line-height:1.4;color:#d5d7da}.rideB .tx b{display:block;font-weight:600;font-size:16px;color:var(--ink)}
+#badgeL section{margin-top:18px}#badgeL h3{margin:0 0 4px;font-size:15px;font-weight:600}#badgeL .note{color:var(--mut);font-size:14px}
+#badgeL ul{list-style:none;margin:10px 0 0;padding:0}#badgeL li{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--ln);color:var(--mut)}
+#badgeL li>span{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:22px;border:2px dashed rgba(255,255,255,.25)}
+#badgeL li.on{color:var(--ink)}#badgeL li.on>span{border:3px solid var(--c);background:rgba(255,255,255,.06)}
+#badgeL li b{display:block;font-size:15px;font-weight:600}#badgeL li small{font-size:13px;color:var(--mut)}
 .rideB .rg{flex:none;background:var(--am);color:#0b0d10;font-weight:600;font-size:14px;border-radius:6px;padding:9px 16px}
 /* the logo's auto margin keeps the cards at the bottom; when they don't all fit, the screen scrolls instead of losing the logo */
 .title>*{flex:none}
@@ -394,6 +399,7 @@ body.fbopen .fact{visibility:hidden}
   <div class="row2" style="margin:4px 0 10px;gap:6px"><button class="tb" id="acEdit">Edit subjects &amp; slots</button><button class="tb" id="acOut">Sign out</button></div>
   <button class="tb" id="bDash" hidden style="width:100%;margin-bottom:8px"><span class="j">運営</span>Creator dashboard</button>
   <button class="tb" id="fbBtn" style="width:100%;margin-bottom:8px">Send feedback</button>
+  <button class="tb" id="bBadge" style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span>Badges</span><span class="eggs" id="bBadgeN">0 / 5</span></button>
   <div class="opt"><span>Secrets found</span><span class="eggs" id="eggCount">0 / 5</span></div>
   <p class="note" style="margin-top:2px">Explore. Click things. Type things.</p>
   <button class="tb" id="tutBtn" style="width:100%;margin-top:10px">Show the tutorial again</button>
@@ -410,7 +416,7 @@ body.fbopen .fact{visibility:hidden}
       <span><span class="j">乗車 · 승차</span><b>Get On<br>Board</b></span>
       <span><span class="go"><span>→</span>Enter the city</span><span class="sub" id="boardSub"></span></span></button>
     <button class="pn rideB" id="studyBtn"><span class="tx"><b>Study train</b>Walk around and study with other riders, live</span><span class="rg">Join <span aria-hidden="true">→</span></span></button>
-    <button class="pn rideB" id="rideBtn"><span class="tx"><b>Ride the last train</b>A minigame: meet eight passengers, aged 6 to 81</span><span class="rg">Ride <span aria-hidden="true">→</span></span></button></div>
+    <button class="pn rideB" id="rideBtn"><span class="tx"><b>Ride the last train</b>Walk around and meet 16 passengers, aged 6 to 81</span><span class="rg">Ride <span aria-hidden="true">→</span></span></button></div>
   </div>
   <div class="pn tfact"><span class="lb" id="tfLb">豆知識 · DID YOU KNOW</span><span class="tx" id="tfTx"></span><button class="tb" id="newsBtn"><span class="j">ニュース</span>Today's headlines</button></div>
 </section>
@@ -476,6 +482,7 @@ body.fbopen .fact{visibility:hidden}
   <div class="row2"><button class="btn ghost" type="button" data-add="15">+15 min</button><button class="btn ghost" type="button" data-add="30">+30 min</button><button class="btn ghost" type="button" data-add="60">+1 hour</button></div>
   <p class="err" id="hrsE" role="alert"></p><div class="row2"><button class="btn" type="submit">Clock in</button><button class="btn ghost" type="button" data-open="lbG">Live leaderboard</button></div></form>
   <div class="wk" id="hrsW"></div><p class="priv" id="hrsP"></p></div></div>
+<div class="gate2" id="badgeG" role="dialog" aria-modal="true" aria-labelledby="badgeT" hidden><div class="card hcard"><button class="x" id="badgeX" aria-label="Close">✕</button><h2 id="badgeT">Badges</h2><div id="badgeL"></div></div></div>
 <div class="gate2" id="lbG" role="dialog" aria-modal="true" aria-labelledby="lbT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="kick"><span class="live"></span>今週 · THIS WEEK</div><h2 id="lbT">Live leaderboard</h2><p class="sub" id="lbS"></p>
   <ol class="lbl" id="lbL"></ol><button class="btn" data-open="hrsG">Clock in today's hours</button>
@@ -1028,7 +1035,7 @@ function egg(id){if(id==='cat'){meow();G.catBlink();eggFound('cat','にゃー. T
   else if(id==='cube'){cubeN++;blip(true);if(cubeN%12===0){G.spinCube();eggFound('cube','You found the control cube of Platform 12.')}else if(cubeN%12>8)toast('The cube hums… '+(12-cubeN%12)+' more')}}
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kI=0,typed='';
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
-const gated=()=>!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG'].some(id=>$(id)&&!$(id).hidden);
+const gated=()=>!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','badgeG'].some(id=>$(id)&&!$(id).hidden);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1069,6 +1076,24 @@ let nt;document.addEventListener('input',e=>{if(e.target.id==='q'){render(true);
     nt=setTimeout(()=>noteSave&&noteSave(),900)}});
 var noteSave=null;function flushNotes(){if(noteSave){clearTimeout(nt);noteSave()}}
 addEventListener('hashchange',()=>{if(edit)endEdit(true);flushNotes();$('q').value='';$('pFind').hidden=true;render(true)});
+/* ---------------- badges ----------------
+   The one place badges are listed. Saved in the rider's own meta/badges document as {got:{id:day}}. An entry with has() is
+   worked out instead of saved. A hidden one shows no name until it is found. */
+const BADGES=[
+  {id:'ride-cat',group:'ride',name:'Friend of the Stationmaster',how:'Met Stationmaster Mikan on the last train',icon:'🐾',color:'#ffb85c',hidden:true},
+  {id:'ride-robot',group:'ride',name:'Certified Human',how:'Met P-12 on its first day out',icon:'🤖',color:'#66e3ff',hidden:true},
+  {id:'ride-astro',group:'ride',name:'Back on Earth',how:'Met Commander Rao on her way home',icon:'🚀',color:'#c9d6ff',hidden:true},
+  {id:'ride-ghost',group:'ride',name:'Ticket from 1987',how:'Met the conductor of a train that no longer runs',icon:'🎫',color:'#a9f0dc',hidden:true},
+  {id:'ride-you',group:'ride',name:'See You Later',how:'Met somebody very familiar',icon:'🪞',color:'#ffd98a',hidden:true}];
+let GOT={};
+const hasBadge=id=>{const b=BADGES.find(x=>x.id===id);return!!(b&&(b.has?b.has():GOT[id]))};
+function awardBadge(id){if(GOT[id])return;GOT={...GOT,[id]:today()};write('meta','badges',{got:GOT});badgeUI()}
+const GROUPN={ride:['Secret passengers','Somebody rare is sometimes on the last train. Each one gives a badge and a train style.'],streak:['Study streaks','']};
+function badgeUI(){$('bBadgeN').textContent=BADGES.filter(b=>hasBadge(b.id)).length+' / '+BADGES.length;if($('badgeG').hidden)return;
+  $('badgeL').innerHTML=[...new Set(BADGES.map(b=>b.group))].map(g=>{const[t,p]=GROUPN[g]||[g,''];return `<section><h3>${esc(t)}</h3>${p?`<p class="note">${esc(p)}</p>`:''}<ul>${BADGES.filter(b=>b.group===g).map(b=>{const on=hasBadge(b.id),q=!on&&b.hidden;return `<li class="${on?'on':''}" style="--c:${b.color}"><span aria-hidden="true">${q?'?':esc(b.icon)}</span><div><b>${q?'Not found yet':esc(b.name)}</b><small>${q?'Very rare':esc(b.how)}${on&&GOT[b.id]?' · '+esc(fmt(GOT[b.id])):''}</small></div></li>`}).join('')}</ul></section>`}).join('')}
+function badgeOpen(on){$('badgeG').hidden=!on;$('pSet').hidden=true;badgeUI();(on?$('badgeX'):$('bSet')).focus({preventScroll:true})}
+$('bBadge').onclick=()=>badgeOpen(true);$('badgeX').onclick=()=>badgeOpen(false);
+$('badgeG').onclick=e=>{if(e.target===$('badgeG'))badgeOpen(false)};$('badgeG').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')badgeOpen(false);else if(e.key==='Tab'){e.preventDefault();$('badgeX').focus()}});
 /* ---------------- train minigame (metro.js, loaded the first time someone rides) ----------------
    The lines passengers have told this rider are kept in their own meta/metro document. */
 let METRO=[],rideLoad=null;
@@ -1082,7 +1107,8 @@ function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
     if(ok){if(G)G.hold(true)}else{done();toast("This ride needs 3D graphics, which this browser can't show")}};
   if(window[name])return go();if(rideLoad)return;toast('The train is coming…');
   rideLoad=document.createElement('script');rideLoad.src=src;rideLoad.onload=go;rideLoad.onerror=()=>{rideLoad.remove();rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")};document.head.appendChild(rideLoad)}
-const ride=()=>openTrain('metro.js','P12Metro',()=>({exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})}}));
+const ride=()=>openTrain('metro.js','P12Metro',()=>({exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
+  name:String(PROF.nickname||'').slice(0,24),badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator()}));
 $('rideBtn').onclick=$('bRide').onclick=ride;
 /* ---------------- live study train (train.js) ----------------
    Time on board becomes study hours only when the rider says so. A ride that ended without an answer (closed tab, lost
@@ -1231,7 +1257,7 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
     Store.watch('chapters',m=>{st.ch=m;a=true;ready();render()},()=>setStat("Couldn't load progress"));
     Store.watch('slots',m=>{st.slots=m;b=true;ready();render()},()=>{b=true;ready()});
     let tutAsked=false;
-    Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];
+    Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};badgeUI();
       NAMES=new Map(((m.slots&&m.slots.names)||[]).map(x=>[x.t,x.name]));render();
       if(!cached)fbMeta(m);
       if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},
