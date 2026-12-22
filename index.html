@@ -1172,14 +1172,14 @@ function tutShow(i){tutI=i;const s=tutS[i],last=i===tutS.length-1;$('tutH').text
   const el=s.at&&s.at();if(el)el.scrollIntoView({block:'center'});tutPlace();$('tutGo').focus({preventScroll:true})}
 const tutBehind=on=>document.querySelectorAll('.top,.ui,#title,#pSet,#pFind').forEach(e=>{e.inert=on});
 function tutStart(){if(edit)endEdit(true);['pSet','pFind','mapov'].forEach(x=>$(x).hidden=true);tutFrom=document.activeElement;tutS=TUT.filter(s=>!s.when||s.when());$('tut').hidden=false;tutBehind(true);tutShow(0)}
-function tutEnd(){tutI=-1;$('tut').hidden=true;tutBehind(false);if(!tutSeen){tutSeen=true;if(st.ready)Store.set('meta','tutorial',{seen:true}).catch(()=>{})}if(tutFrom&&tutFrom.isConnected&&tutFrom!==document.body)tutFrom.focus({preventScroll:true})}
+function tutEnd(){tutI=-1;$('tut').hidden=true;tutBehind(false);if(!tutSeen){tutSeen=true;setPref(tutKey(),'1');if(st.ready)Store.set('meta','tutorial',{seen:true}).catch(()=>{})}if(tutFrom&&tutFrom.isConnected&&tutFrom!==document.body)tutFrom.focus({preventScroll:true})}
 $('tutGo').onclick=()=>tutI<tutS.length-1?tutShow(tutI+1):tutEnd();$('tutBack').onclick=()=>tutShow(tutI-1);$('tutSkip').onclick=tutEnd;$('tutBtn').onclick=tutStart;
 /* capture phase, so page shortcuts (Enter, M, secrets) stay quiet while it is open */
 addEventListener('keydown',e=>{if(tutI<0)return;e.stopImmediatePropagation();if(e.key==='Escape')tutEnd();else if(e.key==='ArrowRight'&&tutI<tutS.length-1)tutShow(tutI+1);else if(e.key==='ArrowLeft'&&tutI)tutShow(tutI-1);
   else if(e.key==='Tab'){e.preventDefault();const b=[...document.querySelectorAll('#tut button')].filter(x=>!x.hidden),k=b.indexOf(document.activeElement);b[(k+(e.shiftKey?-1:1)+b.length)%b.length].focus()}},true);
 addEventListener('resize',tutPlace);document.addEventListener('scroll',tutPlace,true);
 /* called once the rider's account has loaded; waits for the loading screen, sign-in or setup screens, and any train ride */
-let tutSeen=true;
+let tutSeen=true;const tutKey=()=>'tut:'+(Store.uid?Store.uid():'local');
 function tutMaybe(seen){tutSeen=!!seen;if(seen)return;const w=setInterval(()=>{if(tutSeen||tutI>=0){clearInterval(w);return}
   if(!st.ready||!booted||gated()||(G&&G.busy)||edit||!$('mapov').hidden)return;clearInterval(w);tutStart()},400)}
 
@@ -1276,7 +1276,9 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
     let tutAsked=false;
     Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();
       NAMES=new Map(((m.slots&&m.slots.names)||[]).map(x=>[x.t,x.name]));render();
-      if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},()=>{})}
+      if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},
+      /* the account's copy can't be read: fall back to what this browser remembers, so nobody misses the tutorial */
+      ()=>{if(!tutAsked){tutAsked=true;tutMaybe(pref(tutKey(),'')==='1')}})}
   if(location.hash)location.hash='';lastKey='__';render(true)}
 if(Store.cloud){$('authG').hidden=false;$('authF').hidden=true;$('authT').textContent='Connecting to Platform 12…';$('authS').textContent='Checking your ticket.';setTimeout(()=>{if($('authF').hidden&&!$('authG').hidden)$('authS').textContent='Still connecting. Check your internet connection.'},12000)}
 window.__p12t0=performance.now();
