@@ -24,5 +24,10 @@ Riders keep the page open while a new version goes live, so old and new files me
 ## Emotes
 `emotes.js` holds the twelve emotes, their effects and sounds, and the wheel that opens with Q. Both trains attach it, and ride without it if it can't load. An emote is shared inside the heading of a rider's position, as three extra decimals, so it needs no database rule. Never change what a number in `LIST` means; add new emotes at the end. The pictures on the wheel are `emotes.webp`, four in a row, in the order of `LIST`. Raise `BUILD` in emotes.js with the other train files.
 
+## Ghost Hour
+`ghosthour.js` is an add-on for The Ride, loaded only while Scary surprises is on. `when(ms)` works out every hunt from the clock (one at a random minute in each 20), so all trains and the city agree without a server or a database rule. Riders share the state of a hunt in the thousands of the last number of their position (`code` and `read`), and the first rider by id moves the ghost for everyone. The light of a hunt is part of the carriage shaders in real.js (`uHunt`, `uHL`), so it needs no lights and no new shader mid-ride. The creator can start one for themselves on The Ride's first card.
+
+`ghosthour/` holds him (`man.bin`, `skin*.webp`), the pictures of the attack (`k*.webp`) and the sound (`s.mp3`, `x.mp3`, `c.mp3`). When one of those changes, raise `VER` in ghosthour.js. When ghosthour.js changes, raise its `?v=` in index.html. Limits that stay: nothing may flash more than three times a second, it stops while the page is out of sight or focus, it follows the Sound setting, and Scary surprises turns all of it off.
+
 ## Avatars
 A rider's avatar is a short code made from the lists in avatar.js. Only add to the end of those lists: reordering or removing an entry changes avatars people have saved. wardrobe.js builds the 3D parts and must use the materials passengers.js already has, so no train needs a new shader. When avatar.js or wardrobe.js changes, also raise their `?v=` in train.js.
