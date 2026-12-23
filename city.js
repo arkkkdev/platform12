@@ -4,7 +4,7 @@
    instanced, and the street lighting is a formula in the shader instead of real-time lights. */
 window.P12City = (T, ctx) => {
 'use strict';
-const { sc, cam, R, rnd, pick, cvs, tex, high } = ctx;
+const { sc, cam, rnd, pick, cvs, tex, high } = ctx;
 const V3 = (x, y, z) => new T.Vector3(x, y, z);
 const uT = { value: 0 }, uRain = { value: 1 };
 const TAU = Math.PI * 2;
@@ -618,7 +618,7 @@ function buildTrain(train, NCAR, gap) {
 
 /* ================= the city reflected in glass and metal ================= */
 const cubeCam = new T.CubeCamera(.3, 500, cubeRT); cubeCam.position.set(-.5, 2.2, -8); sc.add(cubeCam);
-function capture(hide) { const vis = hide.concat([rain, splash, flakes, steam, cones, ...pGeos, uMesh, sMesh, ...carMs, wheels, mirrors, cabSigns, pools, shade]).filter(o => o && o.visible); vis.forEach(o => o.visible = false); const lg = lowGround.visible; lowGround.visible = true; uEnv.value = null;
+function capture(R, hide) { const vis = hide.concat([rain, splash, flakes, steam, cones, ...pGeos, uMesh, sMesh, ...carMs, wheels, mirrors, cabSigns, pools, shade]).filter(o => o && o.visible); vis.forEach(o => o.visible = false); const lg = lowGround.visible; lowGround.visible = true; uEnv.value = null;
   try { cubeCam.update(R, sc) } finally { uEnv.value = cubeRT.texture; vis.forEach(o => o.visible = true); lowGround.visible = lg } }
 
 function finish() { const m = B.mesh(propM); m.renderOrder = -3; sc.add(m) } /* call once the viaduct is in */

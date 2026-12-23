@@ -44,9 +44,9 @@ const unpack=b=>window.createImageBitmap?createImageBitmap(b):new Promise((ok,no
 
 function attach(live,o){
   if(!live||!live.alone||!live.light||live.yoru)return;live.yoru=true;
-  const T=live.T,me=live.me,ride=live.ride,ctx=live.ctx,root=live.root,R=live.renderer,cam=live.camera,reduce=!!(o&&o.reduce);
+  const T=live.T,me=live.me,ride=live.ride,ctx=live.ctx,root=live.root,cam=live.camera,reduce=!!(o&&o.reduce);
   if(!document.getElementById('yrCss')){const s=document.createElement('style');s.id='yrCss';s.textContent=css;document.head.appendChild(s)}
-  const S={st:'idle',t:0,gone:0,gone0:0,hold:0,redo:false,scream:null,stare:0,away:0,k:1,done:false,dead:false,P:null,loading:false,E0:R.toneMappingExposure,nodes:[],step:0,lit:false};
+  const S={st:'idle',t:0,gone:0,gone0:0,hold:0,redo:false,scream:null,stare:0,away:0,k:1,done:false,dead:false,P:null,loading:false,E0:live.exposure,nodes:[],step:0,lit:false};
   const r0=ctx.rumble,p0=ctx.play;
   /* the train's own sounds go through here, so they can fall silent and come back */
   ctx.rumble=v=>r0(S.dead?v:v*S.k);ctx.play=(...a)=>{if(S.dead||S.k>.6)p0(...a)};
@@ -55,13 +55,13 @@ function attach(live,o){
   const hand=new T.Mesh(new T.PlaneGeometry(.27,.27),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
   hand.position.set(-.09,1.50,WALL-.014);hand.rotation.set(0,Math.PI,.09);hand.renderOrder=4;hand.visible=false;live.scene.add(hand);
   let gh=null,ref=null,tex=null;
-  function figures(p){tex=p.bb.map(im=>{const t=new T.Texture(im);t.encoding=T.sRGBEncoding;t.needsUpdate=true;if(R.initTexture)R.initTexture(t);return t});
+  function figures(p){tex=p.bb.map(im=>{const t=new T.Texture(im);t.encoding=T.sRGBEncoding;t.needsUpdate=true;if(live.renderer)live.renderer.initTexture(t);return t});
     hand.material.map=tex.pop();hand.material.needsUpdate=true;hand.visible=true;
     gh=new T.Mesh(new T.PlaneGeometry(1.05,2.1),new T.MeshBasicMaterial({map:tex[0],transparent:true,depthWrite:false,toneMapped:false}));gh.visible=false;gh.renderOrder=6;live.scene.add(gh);
     ref=new T.Mesh(new T.PlaneGeometry(.19,.38),new T.MeshBasicMaterial({map:tex[0],transparent:true,opacity:0,depthWrite:false,toneMapped:false}));ref.position.set(.10,1.47,WALL-.016);ref.rotation.y=Math.PI;ref.scale.x=-1;ref.renderOrder=5;live.scene.add(ref)}
 
   /* ---- light ---- */
-  let lv=1;function light(a,b,e){lv=a;live.light(a,b);R.toneMappingExposure=S.E0*e}
+  let lv=1;function light(a,b,e){lv=a;live.light(a,b);live.exposure=S.E0*e}
   const LIT=[.10,.17,.12],DARK=[0,0,.016];
 
   /* ---- sound ---- */
@@ -102,7 +102,7 @@ function attach(live,o){
   /* ---- only while the rider is here ----
      On another tab or in another window everything stops where it is, in silence. It goes on a moment after they are back,
      and if they left in the middle of the take they get it again from the start. */
-  const here=()=>!document.hidden&&document.hasFocus();
+  const here=()=>!document.hidden&&document.hasFocus()&&!!live.renderer;
   function level(v,s){if(!out||!ac)return;const g=out.gain,t=ac.currentTime;g.cancelScheduledValues(t);if(s){g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+s)}else g.setValueAtTime(v,t)}
   function leave(){if(S.gone||S.dead||here())return;S.gone=S.hold>0?S.gone0:now();S.gone0=S.gone;S.hold=0;S.stare=0;level(0,0);
     if(S.st==='hit'){if(S.scream){try{S.scream.stop()}catch(e){}S.scream=null}if(now()-S.T0<BLACK){S.redo=true;black()}}}
@@ -121,7 +121,7 @@ function attach(live,o){
   function cancel(){unthread();droneOff(1.5);setTimeout(()=>{if(S.st==='idle')hush()},1700);live.alone(false);root.classList.remove('yr');S.k=1;S.stare=0;if(ref)ref.material.opacity=0;go('idle')}
   function place(i){const d=STEPS[i][0];S.gz=Math.max(-WALL+1.2,S.z0-d);gh.material.map=tex[STEPS[i][3]];gh.position.set([.12,-.42,.40,-.36,.10][i],1.0,S.gz);S.tw=.5+Math.random()*(STEPS[i][1]-.9);S.cr=false}
   function hit(){if(S.st==='hit')return;go('hit');S.k=0;r0(0);droneOff(.05);live.lock(true);const tb=root.querySelector('.mt-top');if(tb)tb.inert=true;if(gh)gh.visible=false;
-    light(1,1,1);live.alone(false);screen();clunk(.4);S.lag=0;S.draw=R.render;R.render=()=>{};                              /* the train is covered up, so nothing is spent on drawing it */
+    light(1,1,1);live.alone(false);screen();clunk(.4);S.lag=0;live.cover(true);                              /* the train is covered up, so nothing is spent on drawing it */
     roll()}
   /* the take itself, from its first instant */
   function roll(){S.redo=false;S.scream=null;if(audio()&&out){level(1,0);S.scream=clip('scare',S.P.vol,0,0,S.P.on,GAP);S.lag=clamp(ac.outputLatency||ac.baseLatency||0,0,.08)}       /* the picture waits for the speakers */
@@ -146,7 +146,7 @@ function attach(live,o){
         if(t<0)black();
         else if(t<BLACK)film(t);
         else if(!S.blk){S.blk=true;black();unthread()}
-        if(t>WAKE){R.render=S.draw;S.st='after';S.t=0}}
+        if(t>WAKE){live.cover(false);S.st='after';S.t=0}}
       else{const u=(t-WAKE)/2.4;cv.style.opacity=1-sm(u);S.k=sm((t-WAKE)/3.5);
         if(u>=1&&cv.parentNode){cv.remove();live.lock(false);const tb=root.querySelector('.mt-top');if(tb)tb.inert=false;root.classList.remove('yr')}
         if(t>WAKE+3.6){S.k=1;end();S.st='gift';S.t=0}}
