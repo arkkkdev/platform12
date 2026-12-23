@@ -1,0 +1,79 @@
+// Friends and private chat (friends.js). Paste inside "match /databases/{database}/documents { ... }"
+// in Firebase console > Firestore Database > Rules, keeping everything already there. It uses riderListed() from firestore.riders.rules.
+// friends/{a_b} is one friendship, a and b being the two account ids in order. Only those two can open it, and its messages
+// open only while both are friends. A rider's block list is users/{uid}/blocks/{other}, which the users rules already keep private.
+function friendOther(u) {
+  return u[0] == request.auth.uid ? u[1] : u[0];
+}
+function friendBlocked(owner, id) {
+  return exists(/databases/$(database)/documents/users/$(owner)/blocks/$(id));
+}
+function friendShut(id) {
+  return exists(/databases/$(database)/documents/users/$(id)/meta/friends)
+    && get(/databases/$(database)/documents/users/$(id)/meta/friends).data.get('shut', false) == true;
+}
+function friendName(n) {
+  return n is string && n.size() > 0 && n.size() <= 24;
+}
+match /friends/{pair} {
+  allow read, delete: if request.auth != null && request.auth.uid in resource.data.u;
+  allow create: if request.auth != null
+    && request.resource.data.keys().hasOnly(['u', 'by', 'st', 't', 'n'])
+    && request.resource.data.keys().hasAll(['u', 'by', 'st', 't', 'n'])
+    && request.resource.data.u is list
+    && request.resource.data.u.size() == 2
+    && request.resource.data.u[0] < request.resource.data.u[1]
+    && pair == request.resource.data.u[0] + '_' + request.resource.data.u[1]
+    && request.auth.uid in request.resource.data.u
+    && request.resource.data.by == request.auth.uid
+    && request.resource.data.st == 'ask'
+    && request.resource.data.t == request.time
+    && request.resource.data.n.keys().hasOnly([request.auth.uid])
+    && friendName(request.resource.data.n[request.auth.uid])
+    && riderListed(friendOther(request.resource.data.u))
+    && !friendBlocked(friendOther(request.resource.data.u), request.auth.uid)
+    && !friendShut(friendOther(request.resource.data.u));
+  allow update: if request.auth != null
+    && request.auth.uid in resource.data.u
+    && ((
+      // saying yes: only the one who was asked
+      resource.data.st == 'ask'
+      && resource.data.by != request.auth.uid
+      && request.resource.data.st == 'ok'
+      && request.resource.data.t == request.time
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 't', 'n'])
+      && request.resource.data.n.diff(resource.data.n).affectedKeys().hasOnly([request.auth.uid])
+      && friendName(request.resource.data.n[request.auth.uid])
+    ) || (
+      // a message was sent: who and when, so the other rider sees there is something new
+      resource.data.st == 'ok'
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lt', 'lf'])
+      && request.resource.data.lt == request.time
+      && request.resource.data.lf == request.auth.uid
+      && (!('lt' in resource.data) || request.time > resource.data.lt + duration.value(1, 's'))
+    ) || (
+      // a new nickname
+      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n'])
+      && request.resource.data.n.diff(resource.data.n).affectedKeys().hasOnly([request.auth.uid])
+      && friendName(request.resource.data.n[request.auth.uid])
+    ));
+  match /msgs/{id} {
+    function friendship() {
+      return get(/databases/$(database)/documents/friends/$(pair)).data;
+    }
+    allow read: if request.auth != null && request.auth.uid in friendship().u && friendship().st == 'ok';
+    allow delete: if request.auth != null && request.auth.uid in friendship().u;
+    // every message goes together with the "sent" note above, which holds it to one a second
+    allow create: if request.auth != null
+      && request.auth.uid in friendship().u
+      && friendship().st == 'ok'
+      && getAfter(/databases/$(database)/documents/friends/$(pair)).data.lt == request.time
+      && getAfter(/databases/$(database)/documents/friends/$(pair)).data.lf == request.auth.uid
+      && request.resource.data.keys().hasOnly(['f', 'm', 't'])
+      && request.resource.data.f == request.auth.uid
+      && request.resource.data.m is string
+      && request.resource.data.m.size() > 0
+      && request.resource.data.m.size() <= 300
+      && request.resource.data.t == request.time;
+  }
+}
