@@ -46,7 +46,7 @@ function attach(live,o){
   if(!live||!live.alone||!live.light||live.yoru)return;live.yoru=true;
   const T=live.T,me=live.me,ride=live.ride,ctx=live.ctx,root=live.root,R=live.renderer,cam=live.camera,reduce=!!(o&&o.reduce);
   if(!document.getElementById('yrCss')){const s=document.createElement('style');s.id='yrCss';s.textContent=css;document.head.appendChild(s)}
-  const S={st:'idle',t:0,stare:0,away:0,k:1,done:false,dead:false,P:null,loading:false,E0:R.toneMappingExposure,nodes:[],step:0,lit:false};
+  const S={st:'idle',t:0,gone:0,gone0:0,hold:0,redo:false,scream:null,stare:0,away:0,k:1,done:false,dead:false,P:null,loading:false,E0:R.toneMappingExposure,nodes:[],step:0,lit:false};
   const r0=ctx.rumble,p0=ctx.play;
   /* the train's own sounds go through here, so they can fall silent and come back */
   ctx.rumble=v=>r0(S.dead?v:v*S.k);ctx.play=(...a)=>{if(S.dead||S.k>.6)p0(...a)};
@@ -99,6 +99,20 @@ function attach(live,o){
   function thread(){if(reel)return;const q=reel=[];S.P.img.reduce((p,b,i)=>p.then(()=>reel===q?unpack(b).then(m=>{if(reel===q)q[i]=m;else if(m.close)m.close()},()=>{}):0),Promise.resolve())}
   function unthread(){const q=reel;reel=null;if(q)q.forEach(m=>{if(m&&m.close)m.close()})}
 
+  /* ---- only while the rider is here ----
+     On another tab or in another window everything stops where it is, in silence. It goes on a moment after they are back,
+     and if they left in the middle of the take they get it again from the start. */
+  const here=()=>!document.hidden&&document.hasFocus();
+  function level(v,s){if(!out||!ac)return;const g=out.gain,t=ac.currentTime;g.cancelScheduledValues(t);if(s){g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+s)}else g.setValueAtTime(v,t)}
+  function leave(){if(S.gone||S.dead||here())return;S.gone=S.hold>0?S.gone0:now();S.gone0=S.gone;S.hold=0;S.stare=0;level(0,0);
+    if(S.st==='hit'){if(S.scream){try{S.scream.stop()}catch(e){}S.scream=null}if(now()-S.T0<BLACK){S.redo=true;black()}}}
+  function back(){S.gone=0;S.hold=1.4;if(S.st!=='hit')level(1,1.4)}
+  /* true while nothing may happen */
+  function waiting(dt){if(!here()){leave();return true}if(S.gone)back();if(!(S.hold>0))return false;S.hold-=dt;if(S.hold>0)return true;
+    if(S.st==='hit'){if(S.redo)roll();else S.T0=now()-WAKE}else if(S.st==='after')S.T0+=now()-S.gone0;
+    return false}
+  document.addEventListener('visibilitychange',leave);addEventListener('blur',leave);
+
   /* ---- what happens, in order ---- */
   const STEPS=[[26,3.3,.7,0],[15.5,2.7,.7,0],[9.6,2.3,.6,1],[5.7,1.8,.9,1],[3.0,1.15,1.7,2]];/* how far away she stands, seconds lit, seconds dark, which picture */
   const go=(st)=>{S.st=st;S.t=0};
@@ -108,7 +122,9 @@ function attach(live,o){
   function place(i){const d=STEPS[i][0];S.gz=Math.max(-WALL+1.2,S.z0-d);gh.material.map=tex[STEPS[i][3]];gh.position.set([.12,-.42,.40,-.36,.10][i],1.0,S.gz);S.tw=.5+Math.random()*(STEPS[i][1]-.9);S.cr=false}
   function hit(){if(S.st==='hit')return;go('hit');S.k=0;r0(0);droneOff(.05);live.lock(true);const tb=root.querySelector('.mt-top');if(tb)tb.inert=true;if(gh)gh.visible=false;
     light(1,1,1);live.alone(false);screen();clunk(.4);S.lag=0;S.draw=R.render;R.render=()=>{};                              /* the train is covered up, so nothing is spent on drawing it */
-    if(audio()&&out){clip('scare',S.P.vol,0,0,S.P.on,GAP);S.lag=clamp(ac.outputLatency||ac.baseLatency||0,0,.08)}       /* the picture waits for the speakers */
+    roll()}
+  /* the take itself, from its first instant */
+  function roll(){S.redo=false;S.scream=null;if(audio()&&out){level(1,0);S.scream=clip('scare',S.P.vol,0,0,S.P.on,GAP);S.lag=clamp(ac.outputLatency||ac.baseLatency||0,0,.08)}       /* the picture waits for the speakers */
     S.T0=now()+GAP+S.lag}
   /* one moment of the take. Between pictures the camera itself keeps moving, like something held in a hand */
   function film(t){let i=0;while(i<TL.length-1&&t>=TL[i+1])i++;
@@ -123,7 +139,7 @@ function attach(live,o){
   function end(){S.done=true;S.k=1;root.classList.remove('yr');light(1,1,1);hand.visible=false;if(ref)ref.visible=false;if(gh)gh.visible=false;setTimeout(hush,400);go('idle')}
 
   function update(dt){
-    if(S.dead)return;const st=S.st;
+    if(S.dead||waiting(dt))return;const st=S.st;
     if(st==='hit'||st==='after'){
       const t=now()-S.T0;
       if(st==='hit'){
@@ -169,7 +185,7 @@ function attach(live,o){
       return}
   }
   live.hooks.push(update);
-  const iv=setInterval(()=>{if(window.P12Metro&&window.P12Metro.live===live)return;clearInterval(iv);S.dead=true;unthread();hush();ctx.rumble=r0;ctx.play=p0},300);
+  const iv=setInterval(()=>{if(window.P12Metro&&window.P12Metro.live===live)return;clearInterval(iv);S.dead=true;document.removeEventListener('visibilitychange',leave);removeEventListener('blur',leave);unthread();hush();ctx.rumble=r0;ctx.play=p0},300);
   live.yoruState=S;
 }
 window.P12Yoru={attach};
