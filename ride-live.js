@@ -36,7 +36,7 @@ function attach(live,o){
   /* ---- what comes in ---- */
   const parse=s=>{const a=String(s).split(',').map(Number);return a.length===4&&a.every(Number.isFinite)?[clamp(a[0],-CW,CW),clamp(a[1],-END,END),a[2],a[3]]:null};
   function onRider(id,v){const q=parse(v.p);if(!q)return;let r=others.get(id);
-    if(!r){const b=K.rider(id,live.people),tag=$('div','rl-tag','<b></b><span></span>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.016;b.root.add(blob);live.scene.add(b.root);tags.appendChild(tag);if(ctx.flame)ctx.flame(id).then(h=>tag.insertAdjacentHTML('beforeend',h));
+    if(!r){const b=K.rider(id,live.people,false,v.a),tag=$('div','rl-tag','<b></b><span></span>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.016;b.root.add(blob);live.scene.add(b.root);tags.appendChild(tag);if(ctx.flame)ctx.flame(id).then(h=>tag.insertAdjacentHTML('beforeend',h));
       r={b,tag,blob,nm:tag.querySelector('b'),tm:tag.querySelector('span'),x:q[0],z:q[1],from:q,to:q,k:1,speed:0,aside:0};b.st.yaw=q[2];b.st.sit=q[3]===1?1:0;others.set(id,r);
       if(state==='live'&&performance.now()-liveAt>1500){live.tell(String(v.n)+' boarded the train.',4);ctx.play(784,0,.18,.03,'triangle');ctx.play(988,.12,.25,.03,'triangle')}}
     else{r.from=[r.x,r.z];r.k=0;if(Math.hypot(q[0]-r.x,q[1]-r.z)>3.5){r.x=q[0];r.z=q[1];r.k=1}if(q[3]===2&&r.to[3]!==2)r.b.st.jump=0;r.to=q}
@@ -56,7 +56,7 @@ function attach(live,o){
   const line=()=>[(me.sitting?Math.sign(me.x)*SEAT:me.x).toFixed(2),me.z.toFixed(2),(Math.round(turn0(me.yaw)*12)/12).toFixed(2),me.sitting?1:me.y>0?2:ride.talking?3:0].join(',');
   /* riders appear to each other once they press Start, not while they read the first card */
   function begin(){begun=true;slow=setTimeout(()=>{if(state==='wait')onState('lost')},9000);
-    K.loadLive().then(()=>{if(over)return;net=K.live({uid:o.uid,app:o.app,url:o.url,name:ctx.name||'Rider'},{state:onState,rider:onRider,gone:onGone,moved:()=>{if(voice){voice.stop();voice=null;live.voice=null}onState('moved')}},TRAINS);net.first(line());addVoice()}).catch(()=>onState('lost'))}
+    K.loadLive().then(()=>{if(over)return;net=K.live({uid:o.uid,app:o.app,url:o.url,name:ctx.name||'Rider',look:ctx.look},{state:onState,rider:onRider,gone:onGone,moved:()=>{if(voice){voice.stop();voice=null;live.voice=null}onState('moved')}},TRAINS);net.first(line());addVoice()}).catch(()=>onState('lost'))}
 
   /* voice chat (voice.js). It stays out of the way if it can't load. */
   function addVoice(){K.loadVoice().then(()=>{if(over||voice||state==='moved')return;live.voice=voice=window.P12Voice.attach({F:window.FBRT,net,root,uid:o.uid,me:()=>me,others,car:z=>z<-F/2?0:z>F/2?2:1,alone:()=>live.solo,

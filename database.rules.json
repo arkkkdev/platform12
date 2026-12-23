@@ -10,6 +10,7 @@
           "t": { ".validate": "newData.isNumber() && newData.val() <= now && newData.val() > now - 43200000" },
           "s": { ".validate": "newData.isString() && newData.val().length <= 12" },
           "p": { ".validate": "newData.isString() && newData.val().length <= 32" },
+          "a": { ".validate": "newData.isString() && newData.val().matches(/^[0-9a-z]{1,40}$/)" },
           "c": {
             ".validate": "newData.hasChildren(['m', 't'])",
             "m": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160" },

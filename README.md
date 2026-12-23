@@ -20,3 +20,6 @@ Time on board is the only source of study hours. `index.html` saves it during th
 
 ## Updating the trains
 Riders keep the page open while a new version goes live, so old and new files meet. Whenever passengers.js, real.js, metro.js or train.js changes, raise `BUILD` in metro.js and train.js, `.v` at the end of real.js and passengers.js, and `?v=` in index.html to the same number. The trains compare these and fetch the right files themselves.
+
+## Avatars
+A rider's avatar is a short code made from the lists in avatar.js. Only add to the end of those lists: reordering or removing an entry changes avatars people have saved. wardrobe.js builds the 3D parts and must use the materials passengers.js already has, so no train needs a new shader. When avatar.js or wardrobe.js changes, also raise their `?v=` in train.js.
