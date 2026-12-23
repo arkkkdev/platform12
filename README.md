@@ -14,3 +14,6 @@ Time on board is the only source of study hours. `index.html` saves it during th
 `friends.js` is the Friends window: requests, private chats, blocking and reporting. The access rules are in `firestore.friends.rules`; paste them in the Firebase console under Firestore Database > Rules, together with `firestore.riders.rules`, which they use.
 
 `lib/firebase/fb.js` is Firebase 10.12.5 (app, auth, firestore) bundled with esbuild into `window.FB`. To use another Firestore function, bundle it again with that function added to the list.
+
+## Updating the trains
+Riders keep the page open while a new version goes live, so old and new files meet. Whenever passengers.js, real.js, metro.js or train.js changes, raise `BUILD` in metro.js and train.js, `.v` at the end of real.js and passengers.js, and `?v=` in index.html to the same number. The trains compare these and fetch the right files themselves.
