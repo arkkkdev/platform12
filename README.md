@@ -18,6 +18,9 @@ Time on board is the only source of study hours. `index.html` saves it during th
 
 `lib/firebase/fb.js` is Firebase 10.12.5 (app, auth, firestore) bundled with esbuild into `window.FB`. To use another Firestore function, bundle it again with that function added to the list.
 
+## The guide
+`guide.js` is the illustrated guide. After each update it opens by itself in the city with only what the rider hasn't been shown, then leads into the update log. The last update it covered is kept in the rider's own `meta/guide`. Every new line in `UPDATES` (index.html) needs a step in `STEPS` (guide.js) in the same commit: a new one, or its number added to the step it changes. Raise `?v=` of guide.js in index.html each time, and `VER` in guide.js when a picture in `guide/` changes. Pictures are 1440 x 810 with made-up riders, and never show or hint at the hidden scares.
+
 ## Updating the trains
 Riders keep the page open while a new version goes live, so old and new files meet. Whenever passengers.js, real.js, metro.js, train.js or emotes.js changes, raise `BUILD` in metro.js, train.js and emotes.js, `.v` at the end of real.js and passengers.js, and `?v=` in index.html to the same number. The trains compare these and fetch the right files themselves.
 
