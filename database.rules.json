@@ -19,6 +19,39 @@
           "$other": { ".validate": false }
         }
       }
+    },
+    "voice": {
+      "$train": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('train/' + $train + '/' + $uid).exists())",
+          ".validate": "newData.hasChildren(['s', 'm'])",
+          "s": { ".validate": "newData.isString() && newData.val().length <= 12" },
+          "m": { ".validate": "newData.val() === 0 || newData.val() === 1" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "signal": {
+      "$train": {
+        "$to": {
+          ".read": "auth != null && auth.uid === $to",
+          ".write": "auth != null && auth.uid === $to && !newData.exists()",
+          "$from": {
+            ".write": "auth != null && ((auth.uid === $to && !newData.exists()) || (auth.uid === $from && (!newData.exists() || (root.child('voice/' + $train + '/' + $from).exists() && root.child('voice/' + $train + '/' + $to).exists()))))",
+            ".validate": "newData.hasChildren(['k', 'i', 's', 'd', 't'])",
+            "k": { ".validate": "newData.val() === 'o' || newData.val() === 'a'" },
+            "i": { ".validate": "newData.isString() && newData.val().length <= 12" },
+            "s": { ".validate": "newData.isString() && newData.val().length <= 12" },
+            "d": { ".validate": "newData.isString() && newData.val().length <= 8000" },
+            "t": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    },
+    "relay": {
+      ".read": "auth != null"
     }
   }
 }
