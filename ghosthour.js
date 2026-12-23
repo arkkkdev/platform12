@@ -11,7 +11,7 @@
    Files: ghosthour/, made by the scripts kept with the project. man.bin is him, k*.webp the attack, s.mp3 and x.mp3 the sound. */
 (function(){
 const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'')+'ghosthour/',VER='?v=1',PI=Math.PI;
-const SLOT=1200,WARN=40,LEN=300,SAFE=10,LIGHT=3,NZ=48;                       /* seconds. SAFE: nobody is caught right at the start. LIGHT: how long a lantern takes */
+const SLOT=1200,WARN=40,LEN=300,SAFE=10,LIGHT=2.6,NZ=48;                       /* seconds. SAFE: nobody is caught right at the start. LIGHT: how long a lantern takes */
 const WALK=0,LISTEN=1,RUSH=2,LEAN=3,CLIP=['walk','listen','rush','lean'];
 const SHOTS=58,SHOT=i=>i<30?i/30:i<50?1+(i-30)/20:2+(i-50)/24,FILM=2.34,BADGE='ride-hunt';
 const RULES='He has no eyes. He hears you. Light all six lanterns, and stand still when he is close.';
@@ -24,7 +24,7 @@ const get=(f,k)=>{const one=o=>fetch(BASE+f+VER,o).then(r=>{if(!r.ok)throw new E
 const unzip=async b=>{const h=new Uint8Array(b,0,2);if(h[0]!==31||h[1]!==139)return b;return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()};
 const css=`
 .gh{position:absolute;inset:0;pointer-events:none;z-index:2;font:500 15px/1.35 var(--F)}
-.gh-b{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 74px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:9px 16px;border-radius:8px;background:rgba(8,6,7,.8);color:#f0e9df;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gh-b{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:9px 16px;border-radius:8px;background:rgba(8,6,7,.8);color:#f0e9df;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gh-l{display:flex;gap:7px}.gh-l i{width:11px;height:15px;border-radius:4px 4px 3px 3px;border:1.5px solid #8d857a}.gh-l i.on{background:#ffb14d;border-color:#ffcf85;box-shadow:0 0 12px #ff9a2e}
 .gh-m{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:11px 18px;border-radius:8px;background:rgba(8,6,7,.84);color:#f6efe4;text-align:center;transition:opacity .5s}
 .gh-m:empty{display:none}.gh-m button{pointer-events:auto;display:block;margin:10px auto 2px;min-height:40px;padding:6px 16px;border-radius:7px;border:1px solid rgba(255,255,255,.35);background:none;color:inherit;font:600 14px/1.2 var(--F);cursor:pointer}
@@ -33,8 +33,8 @@ const css=`
 .gh-p{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;transform:rotate(-90deg)}.gh-p circle{fill:none;stroke:#ffb14d;stroke-width:5;stroke-linecap:round;stroke-dasharray:170;stroke-dashoffset:calc(170*(1 - var(--p,0)))}
 .gh-v{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,0,.92) 100%)}
 .gh-f{position:absolute;inset:0;width:100%;height:100%;z-index:9;background:#000}
-.mt.gh-on .mt-hint,.mt.gh-on .mt-b.gh-x{display:none}
-@media(max-width:640px){.gh-b{gap:10px;padding:8px 11px;font-size:13px;top:calc(env(safe-area-inset-top,0px) + 112px)}.gh-n{min-width:0}.gh-m{bottom:calc(150px + env(safe-area-inset-bottom,0px));font-size:14px}}`;
+.mt.gh-w .mt-hint,.mt.gh-on .mt-hint,.mt.gh-on .mt-b.gh-x,.gh [hidden]{display:none}
+@media(max-width:640px){.gh-b{gap:10px;padding:8px 11px;font-size:13px;top:calc(env(safe-area-inset-top,0px) + 148px)}.gh-n{min-width:0}.gh-m{bottom:calc(150px + env(safe-area-inset-bottom,0px));font-size:14px}}`;
 
 /* ================= HIM ================= */
 let raw=null;
@@ -53,7 +53,7 @@ function body(T,X,[buf,im,im2]){const hl=new DataView(buf).getUint32(0,true),h=J
   const m0=X.std('#ffffff',.52,0,{map,normalMap:nor}),m1=X.std('#ffffff',.8,0,{vertexColors:true});m0.normalScale.set(1.1,1.1);
   const bones=h.bones.map(()=>new T.Bone()),sk=new T.Skeleton(bones,bones.map(()=>new T.Matrix4())),mesh=new T.SkinnedMesh(g,[m0,m1]);mesh.bindMode='detached';mesh.bind(sk,new T.Matrix4());sk.update=()=>{if(sk.boneTexture)sk.boneTexture.needsUpdate=true};mesh.frustumCulled=false;mesh.scale.setScalar(h.scale);
   const at={};let o=0;for(const k in h.clips){at[k]=[o,h.clips[k]];o+=h.clips[k]}
-  const M=new Float32Array(NB*12),cur={},[ra,ta]=h.ms,HB=h.bones.indexOf('head'),WB=h.bones.indexOf('wrist.R'),jaw={v:-1},v3=new T.Vector3(),rot=new T.Matrix4(),eu=new T.Euler();
+  const M=new Float32Array(NB*12),cur={},[ra,ta]=h.ms,HB=h.bones.indexOf('head'),WB=h.bones.indexOf('wrist.R'),jaw={v:-1},rot=new T.Matrix4(),eu=new T.Euler();
   /* mix: [[clip, 0..1 through it, weight]…]. look: how far the head is turned towards what he hears */
   function pose(mix,yaw,pitch,open){M.fill(0);for(const [k,u,w] of mix){if(w<.001)continue;const [s,l]=at[k],loop=k!=='lean',f=loop?((u%1)+1)%1*l:clamp(u,0,1)*(l-1),i=Math.floor(f),a=s+Math.min(i,l-1),b=s+(loop?(i+1)%l:Math.min(i+1,l-1)),e=f-i;
       for(let j=0,A=a*NB*12,B=b*NB*12;j<NB*12;j++)M[j]+=(mx[A+j]*(1-e)+mx[B+j]*e)/32767*(j%4===3?ta:ra)*w}
@@ -107,19 +107,20 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
   const r0=ctx.rumble,p0=ctx.play,h0=ctx.hush;ctx.rumble=k=>r0(S.dead?k:k*S.k);ctx.play=(...a)=>{if(S.dead||S.k>.6)p0(...a)};
   const here=()=>!document.hidden&&document.hasFocus()&&!!live.renderer,scare=()=>!!live.scare||!!(live.yoruState&&!/^(idle|after)$/.test(live.yoruState.st));
 
+  const now=()=>live.now?live.now():Date.now(),clock=()=>(o&&o.when||when)(now());
+
   /* ---- between riders ---- */
   const others=()=>live.riders&&!own?live.riders.others:new Map();let myId='';/* ride-live.js may come later than this file */
   const read=G=>{if(!G)return null;const n=G-1,g=Math.floor(n/256);return{st:n%4,mask:(n>>2)%64,mode:g?(g-1)%4:0,z:g?((Math.floor((g-1)/4)%NZ)/(NZ-1)*2-1)*END:null}};
-  function code(){if(own||S.hidden||S.st!=='hunt'&&S.st!=='film')return 0;const st=!S.alive?2:S.strike>=0?1:S.loud>0?3:0;return 1+st+4*S.mask+256*(S.host?1+S.mode+4*Math.round((clamp(S.z,-END,END)/END+1)/2*(NZ-1))+4*NZ*(Math.floor(S.t)%2):0)}
+  function code(){if(own||S.hidden||!/hunt|film|won/.test(S.st))return 0;if(S.st==='won')return 1+4*63;/* so the others hear of the last lantern */const st=!S.alive?2:S.strike>=0?1:S.loud>0?3:0;return 1+st+4*S.mask+256*(S.host?1+S.mode+4*Math.round((clamp(S.z,-END,END)/END+1)/2*(NZ-1))+4*NZ*(Math.floor(S.t)%2):0)}
 
   /* ---- beginning and end ---- */
-  let need=false;
   const shots=()=>{if(!S.shots)S.shots=Array.from({length:SHOTS},(_,i)=>get('k'+String(i).padStart(2,'0')+'.webp','blob').catch(()=>null))};
   function warn(){S.st='warn';S.t=0;S.dip=0;S.rang=0;sounds();shots();root.classList.add('gh-w');say('The lamps are failing. This train will not be stopping. '+RULES,WARN+20,['Sit this one out',skip])}
   function skip(){S.over=S.id;msg.textContent='';finish(1);root.focus({preventScroll:true})}
-  function begin(at){S.st='hunt';S.t=at;S.alive=true;S.mask=0;S.strike=-1;S.loud=S.noise=0;S.host=false;S.lost=0;S.near=1;S.seen.clear();S.G={mode:WALK,t:0,goal:0,q:0};S.z=(me.z>0?-1:1)*(END-.6);S.x=0;S.face=S.z>0?PI:0;S.mode=WALK;S.vis=true;S.hit=0;S.jit=0;S.last=-1;
+  function begin(at){S.st='hunt';S.t=at;S.alive=true;S.mask=0;S.strike=-1;S.loud=S.noise=0;S.host=false;S.lost=0;S.near=1;S.seen.clear();S.G={mode:WALK,t:0,goal:0,q:0};S.z=(me.z>0?-1:1)*(END-.6);S.x=0;S.face=S.z>0?PI:0;S.mode=WALK;S.vis=true;S.hit=0;S.safe=at+SAFE;
     live.hunt={act,code,up,own};if(E&&E.stop)E.stop();live.alone(true);root.classList.remove('gh-w');root.classList.add('gh-on');bar.hidden=false;grp.visible=true;X.u.uSweep.value=0;live.light(0,0);play('dark',1,null,{raw:0});bed=play('bed',0,null,{loop:1});ten=play('tension',0,null,{loop:1});heart=play('heart',0,null,{loop:1});nodes.forEach(n=>n.hold=n===bed||n===ten||n===heart);
-    say(touch?'Walk to a lantern and tap to light it. '+RULES:'Stand by a lantern and hold E to light it. '+RULES,9);if(live.riders&&!own&&live.riders.others.size)S.seen=new Set()}
+    say(touch?'Walk to a lantern and tap to light it. '+RULES:'Stand by a lantern and hold E to light it. '+RULES,9)}
   const E=live.emotes;
   /* everything back as it was. k: seconds the lamps take */
   function finish(k){const was=S.st;S.st='back';S.t=0;S.back=k||1;S.vis=false;S.alive=false;live.hunt=null;live.lock(false);if(was!=='idle'&&live.solo)live.alone(false);root.classList.remove('gh-on','gh-w');bar.hidden=ring.hidden=true;vig.style.opacity=0;grp.visible=false;uH.value=0;X.u.uSweep.value=sweep0;hush(1.5);if(E)E.block=false;S.over=S.id}
@@ -149,10 +150,10 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
 
   /* ---- his mind. Only runs on one rider's page ---- */
   function heard(z,k){const g=S.G;if(S.mode===RUSH&&Math.abs(g.goal-z)<1)return;g.goal=clamp(z,-END+.5,END-.5);g.q=k;if(S.mode!==RUSH){S.mode=RUSH;g.t=0}}
-  function think(dt,list){const g=S.G;g.t+=dt;const live_=list.filter(r=>r.in);if(S.mode===LISTEN){if(g.t>g.w){S.mode=WALK;g.t=0;const r=live_[Math.floor(Math.random()*live_.length)],dark=LZ.filter((z,i)=>!(S.mask>>i&1));g.goal=r&&Math.random()<.62?clamp(r.z+rnd(-4,4),-END+.6,END-.6):dark.length?dark[Math.floor(Math.random()*dark.length)]:rnd(-END,END)}}
-    else if(S.mode===LEAN){if(g.t>3.6){S.mode=WALK;g.t=0;g.goal=clamp(S.z+(Math.random()<.5?-1:1)*rnd(9,20),-END+.6,END-.6)}}
-    else{const v=S.mode===RUSH?4.7:1.2+.07*pipsOn()+(g.q2>0?.45:0);g.q2=Math.max(0,(g.q2||0)-dt);const d=g.goal-S.z,s=v*dt;if(Math.abs(d)<=s){S.z=g.goal;S.mode=S.mode===RUSH?LEAN:LISTEN;g.t=0;g.w=rnd(1.8,3.8)}else S.z+=Math.sign(d)*s}
-    if(S.mode!==RUSH)for(const r of live_){if(r.loud){heard(r.z,1);break}if(r.soft&&Math.abs(r.z-S.z)<7&&S.mode!==LEAN){if(S.mode===LISTEN&&g.t>.5){S.mode=WALK;g.t=0}g.goal=clamp(r.z,-END+.5,END-.5);g.q2=1}}
+  function think(dt,list){const g=S.G;g.t+=dt;const live_=list.filter(r=>r.in);if(S.mode===LISTEN){if(g.t>g.w){S.mode=WALK;g.t=0;const r=live_[Math.floor(Math.random()*live_.length)],dark=LZ.filter((z,i)=>!(S.mask>>i&1));g.goal=r&&Math.random()<.4?clamp(r.z+rnd(-7,7),-END+.6,END-.6):dark.length?dark[Math.floor(Math.random()*dark.length)]:rnd(-END,END)}}
+    else if(S.mode===LEAN){if(g.t>2.8){S.mode=WALK;g.t=0;g.off=7;g.goal=clamp(S.z+(S.z>8||S.z>-8&&Math.random()<.5?-1:1)*rnd(12,26),-END+.6,END-.6)}}
+    else{const v=S.mode===RUSH?4.7:1.2+.07*pipsOn()+(g.q2>0?.45:g.off>0?.95:0);g.off=Math.max(0,(g.off||0)-dt);g.q2=Math.max(0,(g.q2||0)-dt);const d=g.goal-S.z,s=v*dt;if(Math.abs(d)<=s){S.z=g.goal;S.mode=S.mode===RUSH?LEAN:LISTEN;g.t=0;g.w=rnd(1.4,3)}else S.z+=Math.sign(d)*s}
+    if(S.mode!==RUSH)for(const r of live_){if(r.loud){heard(r.z,1);break}if(r.soft&&Math.abs(r.z-S.z)<6&&S.mode!==LEAN){if(S.mode===LISTEN&&g.t>.5){S.mode=WALK;g.t=0}g.goal=clamp(r.z,-END+.5,END-.5);g.q2=1}}
     else{const l=live_.find(r=>r.loud);if(l)g.goal=clamp(l.z,-END+.5,END-.5)}}
   const pipsOn=()=>{let n=0;for(let i=0;i<6;i++)n+=S.mask>>i&1;return n};
 
@@ -160,7 +161,10 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
   function listen(dt){const sp=Math.hypot(me.x-px,me.z-pz)/Math.max(dt,.001);px=me.x;pz=me.z;S.sp=lerp(S.sp||0,Math.min(sp,6),Math.min(1,dt*14));let n=S.sp>2.75?1:S.sp>.35?.42:0;if(me.y>.02)air=1;else if(air){air=0;n=1;S.thud=.25}if((S.thud=Math.max(0,(S.thud||0)-dt))>0)n=1;
     const e=E&&E.current;if(e)n=Math.max(n,e.loud?1:.1);const v=live.voice&&live.voice.test;if(v&&v.on&&!v.muted&&v.level>.22)n=1;if(S.strike>=0)n=Math.max(n,.3);S.noise=n>S.noise?n:Math.max(n,S.noise-dt*1.8);S.loud=n>=1?.6:Math.max(0,S.loud-dt)}
 
-  function hunt(dt,t){S.t+=dt;const on=here(),ot=others();myId=live.riders&&live.riders.uid||'';if(!on){S.away+=dt;S.hidden=true;S.k=0;if(out)out.gain.value=0;S.strike=-1;if(S.away>25){S.over=S.id;finish(1);say('Ghost Hour went on without you.',5)}return}if(S.hidden){S.hidden=false;if(out)out.gain.value=1;S.jit=0}S.away=0;
+  function hunt(dt,t){S.t+=dt;
+    /* the clock is the same for everybody, however slow a computer is or how long this page was out of sight */
+    if(!own){const c=clock();if(c.id!==S.id||c.t-S.t>25&&S.alive){S.over=S.id;finish(1);return say('Ghost Hour went on without you.',5)}if(c.t>S.t)S.t=c.t}
+    const on=here(),ot=others();myId=live.riders&&live.riders.uid||'';if(!on){S.away+=dt;S.hidden=true;S.k=0;if(out)out.gain.value=0;S.strike=-1;if(S.away>25){S.over=S.id;finish(1);say('Ghost Hour went on without you.',5)}return}if(S.hidden){S.hidden=false;if(out)out.gain.value=1}S.away=0;
     if(!S.alive){/* silence. Nothing on the screen gives it away */lights(dt,t);S.k=0;if(S.t-S.t0>S.hit&&(film.ok||0)>=(reduce?3:9)||S.t-S.t0>12){if((film.ok||0)<3){film=null;finish(2)}else strike()}return}
     if(!ride.paused)listen(dt);else S.noise=S.loud=0;
     /* everybody still in: what they have lit, and what he can hear of them */
@@ -177,7 +181,7 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
     const left=Math.max(0,LEN-S.t);set(tE,Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0'));pips.forEach((e,i)=>e.classList.toggle('on',!!(S.mask>>i&1)));const lab=pipsOn()+' of 6 lanterns lit';if(pipE.getAttribute('aria-label')!==lab)pipE.setAttribute('aria-label',lab);
     nE.style.setProperty('--n',S.noise.toFixed(2));nE.style.setProperty('--c',S.noise>.8?'#ff4a3d':S.noise>.35?'#ffb14d':'#9fb7a6');set(nT,S.noise>.8?'He hears you':S.noise>.25?'Quiet':'Silent');
     if(S.mask===63)return win();if(left<=0)return caught();
-    const d=Math.hypot(S.x-me.x,S.z-me.z);if(S.t>SAFE&&!ride.paused&&d<1.55&&(S.noise>.35||S.mode===RUSH&&S.noise>.2))caught()}
+    const d=Math.hypot(S.x-me.x,S.z-me.z);if(S.t>S.safe&&!ride.paused&&d<1.55&&(S.noise>.35||S.mode===RUSH&&S.noise>.2))caught()}
 
   /* ---- where he stands and how he moves ---- */
   function body3(dt,t){if(!man)return;const dz=S.z-(S.pz==null?S.z:S.pz);S.pz=S.z;const sp=Math.abs(dz)/Math.max(dt,.001);S.v=lerp(S.v||0,Math.min(sp,6),Math.min(1,dt*6));
@@ -191,7 +195,7 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
     man.mesh.position.set(S.x,0,S.z);man.mesh.rotation.y=S.face;man.mesh.updateMatrixWorld();man.pose(S.mix.map((m,i)=>[CLIP[i],i===LISTEN?S.lu:i===LEAN?S.le:S.u,m/sum]),S.yaw,S.pitch,Math.round(S.open*25)/25);shade.position.x=S.x;shade.position.z=S.z}
 
   /* ---- light. Slow on purpose: nothing here may flash ---- */
-  function lights(dt,t){S.lv=0;live.light(0,.0004);live.exposure=E0*1.18;uH.value=Math.min(1,uH.value+dt*2);const d=S.vis?Math.hypot(S.x-me.x,S.z-me.z):99;
+  function lights(dt,t){live.light(0,.0004);live.exposure=E0*1.18;uH.value=Math.min(1,uH.value+dt*2);const d=S.vis?Math.hypot(S.x-me.x,S.z-me.z):99;
     for(let i=0;i<6;i++){const on=S.mask>>i&1,l=S.strike===i?.22+.35*S.on/LIGHT:0,near=S.vis?smooth((5-Math.abs(S.z-LZ[i]))/3.5):0,aim=on?1.55*(1-.62*near)*(1+.05*Math.sin(t*5.1+i*2)+.04*Math.sin(t*8.3+i)):l;lamp[i]+=(aim-lamp[i])*Math.min(1,dt*3);uHL[i].set(lx(i),1.42,LZ[i],lamp[i])}
     let hx=0,hy=-9,hz=0;if(S.vis&&man){man.hand(w3);hx=w3.x+Math.sin(t*2.1)*.02;hy=w3.y-.2;hz=w3.z}lamp[6]+=((S.vis?1.5+.15*Math.sin(t*2.3)+(S.mode===RUSH?.6:0):0)-lamp[6])*Math.min(1,dt*(S.vis?2.5:12));lampAt(6,v.set(hx,hy,hz));uHL[6].set(hx,hy,hz,lamp[6]);lampF.instanceMatrix.needsUpdate=lampG.instanceMatrix.needsUpdate=true;
     if(man)man.mesh.visible=S.vis;shade.visible=S.vis;
@@ -201,8 +205,8 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
   /* ---- what you hear of him: his feet and keys, his breath, a tune he hums, and nothing at all when he is beside you ---- */
   let foot=0;function step(){const k=S.mode===RUSH;foot++;const n=play('step'+foot%4,k?1.15:.95,'him',{reach:k?13:8,rate:k?rnd(1.05,1.15):rnd(.94,1.02)});if(n)n.y=.1;if(!k&&foot%2)play('keys'+foot%3,.5,'him',{reach:4.5,rate:rnd(.94,1.05)});if(!k&&foot%5===0)play('creak',.4,'him',{reach:6,rate:rnd(.85,1.1)})}
   let tB=2,tH=9,tK=14,was=WALK;function voices(dt,t){const d=Math.hypot(S.x-me.x,S.z-me.z),rush=S.mode===RUSH,q=rush?1:smooth((d-1.5)/1.8);S.near+=(q-S.near)*Math.min(1,dt*(q<S.near?3.5:1.6));S.k=.42*S.near;if(ctx.hush)ctx.hush(0);
-    if(!ac||!out)return;const now=ac.currentTime;nodes=nodes.filter(n=>n.end>now);nodes.forEach(n=>n.at&&place(n));const g=(n,v)=>n&&n.g.gain.setTargetAtTime(v,now,.18);if(!bed&&bank.x){bed=play('bed',0,null,{loop:1});ten=play('tension',0,null,{loop:1});heart=play('heart',0,null,{loop:1})}
-    g(bed,.45*S.near);g(ten,(rush?.85:.7*smooth((11-d)/8))*S.near);g(heart,.9*smooth((8-d)/5)*(.35+.65*S.near));if(heart)heart.s.playbackRate.setTargetAtTime(rush?1.5:1+.35*smooth((6-d)/4),now,.4);
+    if(!ac||!out)return;const n0=ac.currentTime;nodes=nodes.filter(n=>n.end>n0);nodes.forEach(n=>n.at&&place(n));const g=(n,v)=>n&&n.g.gain.setTargetAtTime(v,n0,.18);if(!bed&&bank.x){bed=play('bed',0,null,{loop:1});ten=play('tension',0,null,{loop:1});heart=play('heart',0,null,{loop:1})}
+    g(bed,.45*S.near);g(ten,(rush?.85:.7*smooth((11-d)/8))*S.near);g(heart,.9*smooth((8-d)/5)*(.35+.65*S.near));if(heart)heart.s.playbackRate.setTargetAtTime(rush?1.5:1+.35*smooth((6-d)/4),n0,.4);
     vig.style.opacity=(.35+.55*smooth((7-d)/5.5)).toFixed(2);
     if(S.mode!==was){if(rush)play('shriek'+Math.floor(Math.random()*2),1.15,'him',{reach:16});else if(S.mode===LISTEN)play('sniff',.8,'him',{reach:5});else if(S.mode===LEAN)play('crack',.9,'him',{reach:7});was=S.mode}
     if((tB-=dt)<0&&!rush){if(d<9&&d>1.2)play('breath'+Math.floor(Math.random()*3),d<3?.75:.9,'him',{reach:3.2,rate:rnd(.92,1.04)});tB=rnd(2.6,3.6)}
@@ -220,7 +224,7 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
     if(S.gift>0&&(S.gift-=dt)<=0)reward();
     if(ride.ended)return;
     /* the clock. A preview has its own, which starts once the train is moving */
-    const ms=live.now?live.now():Date.now();let w;if(own){if(S.over===0)return;if(ride.phase==='cruise'&&!S.own0)S.own0=ms+16000;w={id:0,t:S.own0?(ms-S.own0)/1000:-999}}else w=(o&&o.when||when)(ms);
+    const ms=now();let w;if(own){if(S.over===0)return;if(ride.phase==='cruise'&&!S.own0)S.own0=ms+16000;w={id:0,t:S.own0?(ms-S.own0)/1000:-999}}else w=clock();
     if(w.id===S.over)return;S.id=w.id;const busy=scare()||ride.seconds<8;
     if(S.st==='idle'){if(w.t>=-WARN&&w.t<LEN*.55&&!busy&&!ride.paused){if(own&&w.t<-WARN)return;warn();S.rush=w.t>-6?6:0}else return}
     if(S.st==='warn'){S.t+=dt;if(scare()||w.t>LEN*.6){S.over=w.id;finish(1);msg.textContent='';return}
@@ -228,7 +232,7 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
       /* each dip takes two seconds or more, so this never flashes */
       S.dip-=dt;if(S.dip<=0){S.dip=rnd(5.5,8)-3*u;S.d0=0;S.deep=.35+.5*u;play('lampdie'+Math.floor(Math.random()*2),.35+.4*u,null)}S.d0=(S.d0||0)+dt;const e=S.d0<1.1?smooth(S.d0/1.1):1-smooth((S.d0-1.1)/1.4),b=(1-.45*u)*(1-S.deep*clamp(e,0,1));live.light(b,b);S.k=1-.5*u;
       if(!S.rang&&S.t>1.2){S.rang=1;play('chime',.8,null)}if(S.rang===1&&S.t>4.2){S.rang=2;play('speaker',.85,null)}if(S.rang===2&&u>.62){S.rang=3;play('hum',.5,[0,1.5,me.z>0?-END:END],{reach:30});bed=play('bed',0,null,{loop:1});if(bed)bed.g.gain.setTargetAtTime(.4,ac.currentTime,3)}
-      if(left<=0){if(ride.phase==='cruise'&&!ride.talking&&!ride.paused&&here()){hush(.2);msg.textContent='';begin(own||S.rush?0:Math.max(0,w.t))}}}}
+      if(left<=0){if(ride.phase==='cruise'&&!ride.talking&&!ride.paused&&here()){hush(.2);msg.textContent='';begin(own?0:Math.max(0,w.t))}}}}
   live.hooks.push(update);
   live.ends.push(()=>{S.dead=true;S.st='idle';live.hunt=null;hush(.2);uH.value=0;film&&film.im.forEach(m=>m&&m.close());film=null;if(ctx.hush)ctx.hush(1);if(man)man.free();[lampF,lampG,halo].forEach(e=>e.dispose());bin.forEach(e=>e.dispose())});
   live.ghostState=S}
