@@ -173,7 +173,7 @@ function live(ctx,on,o){
     say(m){return S.live?F.set(F.ref(db,'train/'+room+'/'+ctx.uid+'/c'),{m,t:F.serverTimestamp()}):Promise.reject(new Error('offline'))}}}
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 /* a page opened before avatars existed doesn't have their files: fetch them, but never let that keep anybody from riding */
-const dress=()=>Promise.race([Promise.all([window.P12Avatar||script('avatar.js?v=33'),window.P12Wardrobe||script('wardrobe.js?v=33')]).catch(()=>{}),new Promise(f=>setTimeout(f,4000))]);
+const dress=()=>Promise.race([Promise.all([window.P12Avatar||script('avatar.js?v=34'),window.P12Wardrobe||script('wardrobe.js?v=34')]).catch(()=>{}),new Promise(f=>setTimeout(f,4000))]);
 const loadLive=()=>Promise.all([window.FBRT||script('lib/firebase/rtdb.js'),dress()]);
 const loadVoice=()=>window.P12Voice?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='voice.js?v=16';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 
@@ -313,7 +313,7 @@ function start(ctx){
   const others=new Map(),V=new T.Vector3();let net=null,state='wait',t0=0;
   const parse=s=>{const a=String(s).split(',').map(Number);return a.length===4&&a.every(Number.isFinite)?[clamp(a[0],-HW,HW),clamp(a[1],-END,END),a[2],a[3]]:null};
   function onRider(id,v){const q=parse(v.p);if(!q)return;let o=others.get(id);
-    if(!o){const b=rider(id,PPL,true,v.a),tag=$('div','st-tag','<b></b><span></span><i class="st-m"><u></u></i>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.012;b.root.add(blob);sc.add(b.root);tags.appendChild(tag);
+    if(!o){const b=rider(id,PPL,true,v.a),tag=$('div','st-tag','<b></b><span></span><i class="st-m"><u></u></i>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.012;b.root.add(blob);sc.add(b.root);tags.appendChild(tag);if(ctx.flame)ctx.flame(id).then(h=>tag.insertAdjacentHTML('beforeend',h));
       o={id,b,tag,blob,nm:tag.querySelector('b'),tm:tag.querySelector('span'),bar:tag.querySelector('u'),x:q[0],z:q[1],yaw:q[2],from:[q[0],q[1]],to:q,k:1,speed:0,sit:q[3]===1};b.st.yaw=q[2];b.st.sit=o.sit?1:0;others.set(id,o);
       if(state==='live'&&performance.now()-liveAt>1500){setHint(String(v.n)+' boarded the train.',4);ctx.play(784,0,.18,.03,'triangle');ctx.play(988,.12,.25,.03,'triangle')}crowd()}
     else{const d=Math.hypot(q[0]-o.x,q[1]-o.z);o.from=[o.x,o.z];o.k=0;if(d>3.5){o.x=q[0];o.z=q[1];o.k=1}if(q[3]===2&&o.to[3]!==2)o.b.st.jump=0;o.to=q;o.sit=q[3]===1}
@@ -350,7 +350,7 @@ function start(ctx){
     show(`<h2>Study train</h2><p>A shared train for studying. Walk around, pick a seat, and stay as long as you like. Other riders are here live.</p>
       <p>Your time on board goes into your study hours by itself, even if you close the page.</p>
       <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd>':'<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Click the train first, press Esc to get your mouse back</dd><dt>E</dt><dd>Sit down or stand up</dd><dt>Space</dt><dd>Jump</dd><dt>T</dt><dd>Chat</dd>'}</dl>
-      <p>${ctx.app?'Riders on this train see your name <b class="nm"></b>, where you are, and how long you have been on board. You can chat with them. Messages are not saved.':''}</p>
+      <p>${ctx.app?'Riders on this train see your name <b class="nm"></b>, your login streak, where you are, and how long you have been on board. You can chat with them. Messages are not saved.':''}</p>
       <div class="st-row"><button class="st-b go" id="stGo"></button><button class="st-b" id="stNo">Not now</button></div>`,d=>{
       const nm=d.querySelector('.nm');if(nm)nm.textContent=ctx.name;goText();d.querySelector('#stGo').onclick=()=>{if(failed)load();else if(loaded)board()};d.querySelector('#stNo').onclick=()=>end()})}
   /* the carriages come from files. Boarding opens when they are here. */
@@ -436,7 +436,7 @@ function start(ctx){
 /* A page left open during an update holds older files than the ones it fetches next. They need not fit together, so the numbers are
    compared, and the right files fetched, before the ride opens. Raise BUILD here, in metro.js, real.js and passengers.js, and after ?v= in
    index.html, all together. */
-const BUILD=33;
+const BUILD=34;
 function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
   Promise.all(old.map(([,f])=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+BUILD;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))).catch(()=>{}).then(()=>{let ok=false;try{ok=start(ctx)}catch(e){console.error(e)}if(!ok)ctx.onClose()});return true}
 const api=window.P12Train={open:boarded,running:false,kit:{live,loadLive,loadVoice,rider,clock,chat,speech,mutes,words:{tidy,soften,contact:s=>CONTACT.test(s)},css:style}};

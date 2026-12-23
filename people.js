@@ -1,5 +1,5 @@
 /* Platform 12: Riders, the page that shows who else uses the site. An add-on for index.html: P12People.attach({...}) (see the end of this file).
-   What a rider shares is one small record, riders/{uid} in Firestore: {name, seen: last time here (ms), at: 'city' | 'study' | 'ride', mood, since: 'YYYY-MM', look: avatar, if they made one}.
+   What a rider shares is one small record, riders/{uid} in Firestore: {name, seen: last time here (ms), at: 'city' | 'study' | 'ride', mood, since: 'YYYY-MM', look: avatar, if they made one, days: login streak (streak.js), left out when 0}.
    It never holds progress, subjects, study hours or email. A hidden rider's record is blanked, and one who was never listed has none.
    A greeting is waves/{to}/from/{from}: {k: kind, t: ms}. Only the rider it was sent to can read it. There is no free text, so nothing needs moderating.
    The rules for both are in firestore.riders.rules. The rider's own choices are in their private meta/people document: {hide, mood, wseen, listed, ok}. */
@@ -54,7 +54,7 @@ const css=`
         at: ()=>'city' | 'study' | 'ride', open(), join(at), friend: {state(uid), add(uid, name), accept(uid), unblock(uid), open(uid)} from friends.js, toast(text, big, tag), sound()} */
 function attach(o){
   const S0={hide:false,mood:'',wseen:0,listed:false,ok:false},esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let S=null,skew=0,sent='',sentAt=0,busy=false,off=false,offList=null,offWaves=null,rows=null,err='',isOpen=false,only=false,q='',menu=null,waves=[],told=0,pillAt=0,fresh=0,plain=false;/* plain: the database's rules don't take avatars yet */
+  let S=null,skew=0,sent='',sentAt=0,busy=false,off=false,offList=null,offWaves=null,rows=null,err='',isOpen=false,only=false,q='',menu=null,waves=[],told=0,pillAt=0,fresh=0,plain=false;/* plain: the database's rules don't take avatars or login streaks yet */
   const looks=new Map();
   const names=new Map(),greeted=new Map(),cards=new Map(),now=()=>Date.now()+skew;
   if(!document.getElementById('ppCss')){const s=$('style');s.id='ppCss';s.textContent=css;document.head.appendChild(s)}
@@ -67,13 +67,13 @@ function attach(o){
 
   /* ---- my own record ---- */
   const keep=x=>{S={...S,...x};return o.store.set('meta','people',S)};
-  const body=()=>{const m=o.me();return{name:m.name,at:o.at(),mood:MOODS[S.mood]?S.mood:'',since:m.since,...(m.look&&!plain?{look:m.look}:{})}};
+  const body=()=>{const m=o.me();return{name:m.name,at:o.at(),mood:MOODS[S.mood]?S.mood:'',since:m.since,...(m.look&&!plain?{look:m.look}:{}),...(m.days&&!plain?{days:m.days}:{})}};
   function meta(m){const first=!S;S={...S0,hide:!!o.me().boardHide,...(m||{})};if(first){offWaves=o.store.watchWaves(onWaves,()=>{});beat();pill()}else if(isOpen)draw()}
   async function beat(){if(!S||busy||off||!o.me().name)return;const t=Date.now();
     if(S.hide){if(!S.listed)return;busy=true;try{await o.store.setRider({name:'',seen:now(),at:'city',mood:'',since:''});sent='';await keep({listed:false})}catch(e){}busy=false;return}
     if(!(S.ok||o.agreed())||(document.hidden&&o.at()==='city'))return;
     const b=body(),k=JSON.stringify(b);if(k===sent?t-sentAt<BEAT:t-sentAt<5e3)return;busy=true;const was=sent;sent=k;sentAt=t;
-    try{await o.store.setRider({...b,seen:now()});if(!S.listed&&!S.hide)await keep({listed:true})}catch(e){sent=was;if(e&&e.code==='permission-denied'){if(b.look)plain=true;else if(!was)off=true}}busy=false;if(S.hide&&S.listed)beat()}
+    try{await o.store.setRider({...b,seen:now()});if(!S.listed&&!S.hide)await keep({listed:true})}catch(e){sent=was;if(e&&e.code==='permission-denied'){if(b.look||b.days)plain=true;else if(!was)off=true}}busy=false;if(S.hide&&S.listed)beat()}
   setInterval(beat,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
 
   /* ---- greetings ---- */
@@ -96,7 +96,7 @@ function attach(o){
   const here=r=>now()-r.seen<HERE;
   const when=r=>{const d=(now()-r.seen)/DAY;if(here(r))return r.at==='study'?'On the study train now':r.at==='ride'?'On The Ride now':'Here now';return d<1/24?'Here a few minutes ago':d<1?'Here in the last day':d<7?'Here this week':d<31?'Here this month':'Away for a while'};
   const since=s=>/^\d{4}-(0[1-9]|1[0-2])$/.test(s||'')?'Riding since '+MON[+s.slice(5)-1]+' '+s.slice(0,4):'';
-  const clean=l=>{l.forEach(r=>{looks.set(r.uid,r.look);if(r.name)names.set(r.uid,String(r.name).slice(0,24));else names.set(r.uid,'')});return l.filter(r=>r.name&&typeof r.name==='string'&&typeof r.seen==='number')};
+  const clean=l=>{o.learn(l);l.forEach(r=>{looks.set(r.uid,r.look);if(r.name)names.set(r.uid,String(r.name).slice(0,24));else names.set(r.uid,'')});return l.filter(r=>r.name&&typeof r.name==='string'&&typeof r.seen==='number')};
   const count=l=>{const n=l.length,h=l.filter(here).length;return[n+(n===1?' rider':' riders'),h+' here now']};
   /* I always count as here on my own screen, unless hidden */
   const withMe=l=>{const m=o.me(),x=l.filter(r=>r.uid!==m.uid);return S.hide?x:x.concat([{uid:m.uid,name:m.name,seen:now(),at:'city',look:m.look}])};
@@ -105,11 +105,11 @@ function attach(o){
 <section class="pp-w" id="ppW" hidden><h3>They said hi to you</h3><ul></ul></section>
 <div class="pp-bar"><h3 id="ppC" aria-live="polite"></h3><input class="dsearch" id="ppQ" placeholder="Search names" aria-label="Search names"><div class="seg2" role="group" aria-label="Show"><button type="button" data-only="">Everyone</button><button type="button" data-only="1">Here now</button></div></div>
 <ul class="pp-l" id="ppL"></ul>
-<p class="priv">Other riders can see your nickname, your avatar, whether you are here, what you picked above and the month you joined. They can't see your progress, subjects, study hours or email here.</p>
+<p class="priv">Other riders can see your nickname, your avatar, your login streak, whether you are here, what you picked above and the month you joined. They can't see your progress, subjects, study hours or email here.</p>
 <label class="lbhide"><input type="checkbox" id="ppH">Hide me from this page</label>`;
   const by=id=>o.box.querySelector('#'+id);
   function draw(){if(!isOpen||!S)return;fresh=Date.now();const m=o.me();
-    const mk=m.uid+m.look;if(by('ppMe').dataset.id!==mk){by('ppMe').dataset.id=mk;by('ppMe').innerHTML=face(m.uid,m.look)}by('ppMe').classList.toggle('on',!S.hide);by('ppMn').textContent=m.name+' (you)';
+    const mk=m.uid+m.look;if(by('ppMe').dataset.id!==mk){by('ppMe').dataset.id=mk;by('ppMe').innerHTML=face(m.uid,m.look)}by('ppMe').classList.toggle('on',!S.hide);by('ppMn').innerHTML=esc(m.name)+' (you)'+window.P12Login.flame(m.days);
     by('ppMs').textContent=S.hide?'You are hidden. Nobody sees you here, and nobody can greet you.':'Pick what you are up to, and other riders will see it.';
     o.box.querySelectorAll('[data-mood]').forEach(b=>{b.setAttribute('aria-pressed',S.mood===b.dataset.mood);b.disabled=S.hide});by('ppH').checked=S.hide;
     o.box.querySelectorAll('[data-only]').forEach(b=>{b.classList.toggle('on',!!b.dataset.only===only);b.setAttribute('aria-pressed',!!b.dataset.only===only)});
@@ -124,9 +124,9 @@ function attach(o){
     if(!show.length){cards.clear();L.innerHTML=`<li class="emp">${q?'No rider with that name.':only?'Nobody else is here right now.':'Nobody else yet. Riders appear here the next time they open Platform 12.'}</li>`;return}
     L.querySelectorAll('.emp').forEach(e=>e.remove());const keepIds=new Set(show.map(r=>r.uid));cards.forEach((c,id)=>{if(!keepIds.has(id)){c.li.remove();cards.delete(id)}});
     const had=document.activeElement;show.forEach((r,i)=>{let c=cards.get(r.uid);if(!c){const li=$('li','',`<div class="pp-f"></div><div class="pp-t"></div><div class="pp-b"></div>`);c={li,k:''};cards.set(r.uid,c)}
-      const on=here(r),mu=mutes.has(r.uid),cl=cool(r.uid),fr=o.friend?o.friend.state(r.uid):'',mo=menu===r.uid&&!mu&&!cl&&!S.hide,nm=esc(r.name.slice(0,24)+(tw.has(r.uid)?' '+tw.get(r.uid):'')),k=[nm,r.look,when(r),r.mood,r.since,mu,cl,mo,S.hide,fr].join('|');
+      const on=here(r),mu=mutes.has(r.uid),cl=cool(r.uid),fr=o.friend?o.friend.state(r.uid):'',mo=menu===r.uid&&!mu&&!cl&&!S.hide,nm=esc(r.name.slice(0,24)+(tw.has(r.uid)?' '+tw.get(r.uid):'')),fl=window.P12Login.flame(o.streak(r.uid)),k=[nm,fl,r.look,when(r),r.mood,r.since,mu,cl,mo,S.hide,fr].join('|');
       if(c.k!==k){c.k=k;const f=c.li.contains(document.activeElement)&&document.activeElement.dataset.act,id=esc(r.uid);c.li.className=on?'on':'';c.li.firstChild.className='pp-f'+(on?' on':'');if(c.f!==(r.look||'-')){c.f=r.look||'-';c.li.firstChild.innerHTML=face(r.uid,r.look)}
-        c.li.children[1].innerHTML=`<b>${nm}</b><span class="s">${when(r)}</span>${on&&MOODS[r.mood]?`<span class="m">${MOODS[r.mood]}</span>`:since(r.since)?`<span>${since(r.since)}</span>`:''}`;
+        c.li.children[1].innerHTML=`<b>${nm}${fl}</b><span class="s">${when(r)}</span>${on&&MOODS[r.mood]?`<span class="m">${MOODS[r.mood]}</span>`:since(r.since)?`<span>${since(r.since)}</span>`:''}`;
         c.li.children[2].innerHTML=(on&&(r.at==='study'||r.at==='ride')?`<button type="button" class="tb" data-act="join" data-at="${r.at}" aria-label="Get on the ${r.at==='study'?'study train':'Ride'}">Get on too</button>`:'')+(FR[fr]?`<button type="button" class="tb" data-act="friend" data-id="${id}" aria-label="${FR[fr]}: ${nm}"${fr==='sent'?' disabled':''}>${FR[fr]}</button>`:'')+(fr==='blocked'?'':mu?`<button type="button" class="tb" data-act="unmute" data-id="${id}">Unmute</button>`:S.hide?'':`<button type="button" class="tb" data-act="hi" data-id="${id}" aria-expanded="${mo}" aria-label="${cl?'You greeted':'Say hi to'} ${nm}"${cl?' disabled':''}>${cl?'Sent':'Say hi'}</button>`);
         const old=c.li.querySelector('.pp-hi');if(old)old.remove();if(mo)c.li.appendChild($('div','pp-hi',Object.entries(HI).map(([k,v])=>`<button type="button" class="tb" data-act="send" data-id="${id}" data-k="${k}"><span aria-hidden="true">${v[0]}</span> ${v[1]}</button>`).join('')));
         if(f){const x=c.li.querySelector(`[data-act="${f}"]`);if(x)x.focus({preventScroll:true})}}

@@ -36,7 +36,7 @@ function attach(live,o){
   /* ---- what comes in ---- */
   const parse=s=>{const a=String(s).split(',').map(Number);return a.length===4&&a.every(Number.isFinite)?[clamp(a[0],-CW,CW),clamp(a[1],-END,END),a[2],a[3]]:null};
   function onRider(id,v){const q=parse(v.p);if(!q)return;let r=others.get(id);
-    if(!r){const b=K.rider(id,live.people,false,v.a),tag=$('div','rl-tag','<b></b><span></span>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.016;b.root.add(blob);live.scene.add(b.root);tags.appendChild(tag);
+    if(!r){const b=K.rider(id,live.people,false,v.a),tag=$('div','rl-tag','<b></b><span></span>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.016;b.root.add(blob);live.scene.add(b.root);tags.appendChild(tag);if(ctx.flame)ctx.flame(id).then(h=>tag.insertAdjacentHTML('beforeend',h));
       r={b,tag,blob,nm:tag.querySelector('b'),tm:tag.querySelector('span'),x:q[0],z:q[1],from:q,to:q,k:1,speed:0,aside:0};b.st.yaw=q[2];b.st.sit=q[3]===1?1:0;others.set(id,r);
       if(state==='live'&&performance.now()-liveAt>1500){live.tell(String(v.n)+' boarded the train.',4);ctx.play(784,0,.18,.03,'triangle');ctx.play(988,.12,.25,.03,'triangle')}}
     else{r.from=[r.x,r.z];r.k=0;if(Math.hypot(q[0]-r.x,q[1]-r.z)>3.5){r.x=q[0];r.z=q[1];r.k=1}if(q[3]===2&&r.to[3]!==2)r.b.st.jump=0;r.to=q}

@@ -184,5 +184,5 @@ function cat(vm){const root=new T.Group(),b=new T.Group(),head=new T.Group(),tai
 /* a ghost is see-through, and glows a little */
 function haunt(root){const m=new Map();root.traverse(e=>{if(!e.isMesh||e.material.isMeshBasicMaterial)return;if(!m.has(e.material)){const a=e.material,q=a.clone();q.onBeforeCompile=a.onBeforeCompile;q.customProgramCacheKey=a.customProgramCacheKey;q.transparent=true;q.opacity=.5;q.emissive=C('#2f8f78');q.emissiveIntensity=.7;m.set(a,q)}e.material=m.get(e.material)})}
 return{person,wears:true}};/* wears: person() can dress a rider from wardrobe.js */
-window.P12Passengers.v=33;/* see metro.js */
+window.P12Passengers.v=34;/* see metro.js */
 })();
