@@ -1,4 +1,4 @@
-/* Platform 12: Ghost Hour. An add-on for metro.js, loaded by index.html only while Scary surprises is on: P12Ghost.attach(live, {audio, reduce}).
+/* Platform 12: Ghost Hour. An add-on for metro.js, loaded by index.html only while Scary surprises is on: P12Ghost.attach(live, {audio, reduce, when: another clock, for tests}).
    About every twenty minutes the lamps on The Ride die and everybody on board is hunted together. The Conductor has no eyes: he listens.
    Six lanterns, two in each carriage, send him away once all of them burn. The rules riders are told are in RULES.
 
@@ -108,7 +108,7 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
   const here=()=>!document.hidden&&document.hasFocus()&&!!live.renderer,scare=()=>!!live.scare||!!(live.yoruState&&!/^(idle|after)$/.test(live.yoruState.st));
 
   /* ---- between riders ---- */
-  const others=()=>live.riders&&!own?live.riders.others:new Map(),myId=live.riders&&live.riders.uid||'';
+  const others=()=>live.riders&&!own?live.riders.others:new Map();let myId='';/* ride-live.js may come later than this file */
   const read=G=>{if(!G)return null;const n=G-1,g=Math.floor(n/256);return{st:n%4,mask:(n>>2)%64,mode:g?(g-1)%4:0,z:g?((Math.floor((g-1)/4)%NZ)/(NZ-1)*2-1)*END:null}};
   function code(){if(own||S.hidden||S.st!=='hunt'&&S.st!=='film')return 0;const st=!S.alive?2:S.strike>=0?1:S.loud>0?3:0;return 1+st+4*S.mask+256*(S.host?1+S.mode+4*Math.round((clamp(S.z,-END,END)/END+1)/2*(NZ-1))+4*NZ*(Math.floor(S.t)%2):0)}
 
@@ -133,8 +133,8 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
   function decodeShots(){if(film)return;shots();const f=film={im:[],i:-1,t:0,cv:null,snd:null};const n=reduce?[2,13,34]:[...Array(SHOTS).keys()];(async()=>{for(const i of n){if(film!==f)return;const b=await S.shots[i];if(b)try{f.im[i]=await createImageBitmap(b)}catch(e){}f.ok=(f.ok||0)+1}})()}
   function strike(){S.st='film';S.t=0;live.lock(true);if(E)E.block=true;msg.textContent='';bar.hidden=true;const c=film.cv=$('canvas','gh-f');c.width=Math.min(1600,innerWidth*Math.min(1.5,devicePixelRatio||1));c.height=c.width*innerHeight/innerWidth;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);root.appendChild(c);live.cover(true);root.querySelector('.mt-top').inert=true;film.lag=ac?clamp(ac.outputLatency||ac.baseLatency||0,0,.08):0;film.snd=play('attack',1,null,{raw:1});film.at=ac?ac.currentTime:0}
   function show(dt){const f=film,g=f.cv.getContext('2d'),W=f.cv.width,H=f.cv.height;if(!here()){if(f.snd){fadeOut(f.snd,.03);f.snd=null}if(S.t<FILM)f.redo=true;S.t=Math.max(S.t,FILM+.4);g.fillStyle='#000';g.fillRect(0,0,W,H);return}
-    S.t+=dt;if(f.snd&&S.t<FILM&&ac.state==='running')S.t=lerp(S.t,ac.currentTime-f.at-f.lag,.3);let i=0;while(i<SHOTS-1&&SHOT(i+1)<=S.t)i++;if(reduce)i=S.t<.4?2:S.t<1?13:34;
-    if(S.t<FILM){while(i>0&&!f.im[i])i--;const m=f.im[i];if(m){const p=reduce?0:S.t>.38&&S.t<1.9?1:0,z=1+(reduce?0:.03*p),k=Math.max(W/m.width,H/m.height)*z,x=(W-m.width*k)/2+p*Math.sin(S.t*61)*W*.006,y=(H-m.height*k)/2+p*Math.sin(S.t*47+1)*H*.008;g.drawImage(m,x,y,m.width*k,m.height*k)}}
+    S.t+=dt;if(f.snd&&S.t<FILM&&ac.state==='running')S.t+=clamp(ac.currentTime-f.at-f.lag-S.t,-.2,.2)*.1;let i=0;while(i<SHOTS-1&&SHOT(i+1)<=S.t)i++;if(reduce)i=S.t<.4?2:S.t<1?13:34;
+    if(S.t<FILM){while(i>0&&!f.im[i])i--;const m=f.im[i];if(m){const p=reduce?0:S.t>.38&&S.t<1.9?1:0,z=1.06+(reduce?0:.03*p+.24*smooth((S.t-.36)/.22)*(1-smooth((S.t-1.5)/.4))),k=Math.max(W/m.width,H/m.height)*z,x=(W-m.width*k)/2+p*Math.sin(S.t*61)*W*.006,y=(H-m.height*k)/2+p*Math.sin(S.t*47+1)*H*.008;g.drawImage(m,x,y,m.width*k,m.height*k)}}
     else if(!f.black){f.black=true;g.fillStyle='#000';g.fillRect(0,0,W,H);f.im.forEach(m=>m&&m.close());f.im=[]}
     if(S.t>5.4){const c=f.cv;film=null;live.cover(false);root.querySelector('.mt-top').inert=false;finish(2.5);setTimeout(()=>c.remove(),60);if(live.card)live.card('<h2>He heard you</h2><p class="lead">The Conductor has your ticket now. You are out until the next Ghost Hour, but you can stay on the train.</p>',[['Back to the ride',live.resume,1]],live.resume)}}
 
@@ -160,7 +160,7 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
   function listen(dt){const sp=Math.hypot(me.x-px,me.z-pz)/Math.max(dt,.001);px=me.x;pz=me.z;S.sp=lerp(S.sp||0,Math.min(sp,6),Math.min(1,dt*14));let n=S.sp>2.75?1:S.sp>.35?.42:0;if(me.y>.02)air=1;else if(air){air=0;n=1;S.thud=.25}if((S.thud=Math.max(0,(S.thud||0)-dt))>0)n=1;
     const e=E&&E.current;if(e)n=Math.max(n,e.loud?1:.1);const v=live.voice&&live.voice.test;if(v&&v.on&&!v.muted&&v.level>.22)n=1;if(S.strike>=0)n=Math.max(n,.3);S.noise=n>S.noise?n:Math.max(n,S.noise-dt*1.8);S.loud=n>=1?.6:Math.max(0,S.loud-dt)}
 
-  function hunt(dt,t){S.t+=dt;const on=here(),ot=others();if(!on){S.away+=dt;S.hidden=true;S.k=0;if(out)out.gain.value=0;S.strike=-1;if(S.away>25){S.over=S.id;finish(1);say('Ghost Hour went on without you.',5)}return}if(S.hidden){S.hidden=false;if(out)out.gain.value=1;S.jit=0}S.away=0;
+  function hunt(dt,t){S.t+=dt;const on=here(),ot=others();myId=live.riders&&live.riders.uid||'';if(!on){S.away+=dt;S.hidden=true;S.k=0;if(out)out.gain.value=0;S.strike=-1;if(S.away>25){S.over=S.id;finish(1);say('Ghost Hour went on without you.',5)}return}if(S.hidden){S.hidden=false;if(out)out.gain.value=1;S.jit=0}S.away=0;
     if(!S.alive){/* silence. Nothing on the screen gives it away */lights(dt,t);S.k=0;if(S.t-S.t0>S.hit&&(film.ok||0)>=(reduce?3:9)||S.t-S.t0>12){if((film.ok||0)<3){film=null;finish(2)}else strike()}return}
     if(!ride.paused)listen(dt);else S.noise=S.loud=0;
     /* everybody still in: what they have lit, and what he can hear of them */
@@ -202,7 +202,7 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
   let foot=0;function step(){const k=S.mode===RUSH;foot++;const n=play('step'+foot%4,k?1.15:.95,'him',{reach:k?13:8,rate:k?rnd(1.05,1.15):rnd(.94,1.02)});if(n)n.y=.1;if(!k&&foot%2)play('keys'+foot%3,.5,'him',{reach:4.5,rate:rnd(.94,1.05)});if(!k&&foot%5===0)play('creak',.4,'him',{reach:6,rate:rnd(.85,1.1)})}
   let tB=2,tH=9,tK=14,was=WALK;function voices(dt,t){const d=Math.hypot(S.x-me.x,S.z-me.z),rush=S.mode===RUSH,q=rush?1:smooth((d-1.5)/1.8);S.near+=(q-S.near)*Math.min(1,dt*(q<S.near?3.5:1.6));S.k=.42*S.near;if(ctx.hush)ctx.hush(0);
     if(!ac||!out)return;const now=ac.currentTime;nodes=nodes.filter(n=>n.end>now);nodes.forEach(n=>n.at&&place(n));const g=(n,v)=>n&&n.g.gain.setTargetAtTime(v,now,.18);if(!bed&&bank.x){bed=play('bed',0,null,{loop:1});ten=play('tension',0,null,{loop:1});heart=play('heart',0,null,{loop:1})}
-    g(bed,.55*S.near);g(ten,(rush?.85:.7*smooth((11-d)/8))*S.near);g(heart,.9*smooth((8-d)/5)*(.35+.65*S.near));if(heart)heart.s.playbackRate.setTargetAtTime(rush?1.5:1+.35*smooth((6-d)/4),now,.4);
+    g(bed,.45*S.near);g(ten,(rush?.85:.7*smooth((11-d)/8))*S.near);g(heart,.9*smooth((8-d)/5)*(.35+.65*S.near));if(heart)heart.s.playbackRate.setTargetAtTime(rush?1.5:1+.35*smooth((6-d)/4),now,.4);
     vig.style.opacity=(.35+.55*smooth((7-d)/5.5)).toFixed(2);
     if(S.mode!==was){if(rush)play('shriek'+Math.floor(Math.random()*2),1.15,'him',{reach:16});else if(S.mode===LISTEN)play('sniff',.8,'him',{reach:5});else if(S.mode===LEAN)play('crack',.9,'him',{reach:7});was=S.mode}
     if((tB-=dt)<0&&!rush){if(d<9&&d>1.2)play('breath'+Math.floor(Math.random()*3),d<3?.75:.9,'him',{reach:3.2,rate:rnd(.92,1.04)});tB=rnd(2.6,3.6)}
@@ -220,7 +220,7 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
     if(S.gift>0&&(S.gift-=dt)<=0)reward();
     if(ride.ended)return;
     /* the clock. A preview has its own, which starts once the train is moving */
-    const ms=live.now?live.now():Date.now();let w;if(own){if(S.over===0)return;if(ride.phase==='cruise'&&!S.own0)S.own0=ms+16000;w={id:0,t:S.own0?(ms-S.own0)/1000:-999}}else w=when(ms);
+    const ms=live.now?live.now():Date.now();let w;if(own){if(S.over===0)return;if(ride.phase==='cruise'&&!S.own0)S.own0=ms+16000;w={id:0,t:S.own0?(ms-S.own0)/1000:-999}}else w=(o&&o.when||when)(ms);
     if(w.id===S.over)return;S.id=w.id;const busy=scare()||ride.seconds<8;
     if(S.st==='idle'){if(w.t>=-WARN&&w.t<LEN*.55&&!busy&&!ride.paused){if(own&&w.t<-WARN)return;warn();S.rush=w.t>-6?6:0}else return}
     if(S.st==='warn'){S.t+=dt;if(scare()||w.t>LEN*.6){S.over=w.id;finish(1);msg.textContent='';return}
@@ -238,6 +238,6 @@ let far=null,farAt=0;
 function city(audio){const w=when(Date.now());if(!w.on||document.hidden||!document.hasFocus())return;const a=audio(),n=performance.now();if(!a||n<farAt)return;farAt=n+rnd(38000,65000);if(!far)far=get('c.mp3','arrayBuffer').then(b=>new Promise((ok,no)=>{const p=a.decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no)})).catch(()=>{far=null});
   far.then(b=>{if(!b)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=.5;s.connect(g).connect(a.destination);s.start()})}
 /* where each sound is: [file, start, length]. Written by sound7.py */
-const MARKS={/*MARKS*/};
+const MARKS={step0:['s',0.2,1.6],step1:['s',2.0,1.6],step2:['s',3.8,1.6],step3:['s',5.6,1.6],keys0:['s',7.4,1.15],keys1:['s',8.75,1.15],keys2:['s',10.1,1.15],creak:['s',11.45,1.6],sniff:['s',13.25,2.4],crack:['s',15.85,2.0],breath0:['s',18.05,2.85],breath1:['s',21.1,3.2],breath2:['s',24.5,3.55],shriek0:['s',28.25,3.0],shriek1:['s',31.45,3.0],whisper0:['s',34.65,3.7458],whisper1:['s',38.5958,3.1818],knock:['s',41.9776,3.2],drag:['s',45.3776,4.8],child:['s',50.3776,2.6541],match:['s',53.2318,1.5],bell:['s',54.9318,5.0],far:['s',60.1318,3.5],gone:['s',63.8318,6.2667],hum:['s',70.2984,14.6],attack:['x',0.2,5.6],dark:['x',6.0,4.2],surge:['x',10.4,5.8],chime:['x',16.4,4.7],speaker:['x',21.3,9.7789],lampdie0:['x',31.2789,3.0],lampdie1:['x',34.4789,3.0],bed:['x',37.7789,11.0],tension:['x',49.1789,7.0],heart:['x',56.5789,1.0]};
 window.P12Ghost={attach,when,city,LEN,WARN};
 })();
