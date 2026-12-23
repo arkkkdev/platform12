@@ -34,19 +34,22 @@ const css=`
 .fr-s{margin:8px 0 0;min-height:21px;font-size:14px;color:#ffcf6e}
 .fr-f{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--ln)}
 .fr-f input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;min-height:44px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:var(--ink)}
+.fr-ah{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border-bottom:1px solid var(--ln)}.fr-ah h3{margin:0;margin-right:auto;font-size:16px;font-weight:600}.fr-ah .dsearch{width:180px;min-height:44px}
+.fr-al{flex:1;min-height:0;overflow:auto;list-style:none;margin:0;padding:6px 0}.fr-al .pp-f{width:42px;height:42px}
 .fr-p{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--mut)}
 .fr-u{margin:4px 0 0;font-size:13.5px;color:var(--mut)}.fr-u summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.fr-u ul{list-style:none;margin:0;padding:0}.fr-u li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0;max-width:420px}.fr-u .tb{color:var(--ink);min-height:44px}
 .fr-pill{top:calc(env(safe-area-inset-top,0px) + 96px);min-height:48px;padding:8px 18px}.fr-pill b{display:inline}
 .fr-pill svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--am);stroke-width:1.8;stroke-linecap:round}
+@media(min-width:701px){.fr:not(.chat) [data-act=find]{display:none}}
 @media(max-width:820px){.fr-pill{top:calc(env(safe-area-inset-top,0px) + 78px)}}
-@media(max-width:700px){#frG{padding:10px}#frG .card{padding:20px 14px 14px}.fr{grid-template-columns:minmax(0,1fr);height:clamp(340px,calc(100dvh - 230px),640px)}.fr-l{border-right:0}.fr:not(.chat) .fr-c,.fr.chat .fr-l{display:none}.fr-back{display:block}}
+@media(max-width:700px){#frG{padding:10px}#frG .card{padding:20px 14px 14px}.fr{grid-template-columns:minmax(0,1fr);height:clamp(340px,calc(100dvh - 230px),640px)}.fr-l{border-right:0}.fr:not(.chat):not(.find) .fr-c,.fr.chat .fr-l,.fr.find .fr-l{display:none}.fr-back{display:block}}
 `;
 
 /* o = {store, box: the window's body, btn: the top bar button, title: the title screen, me: ()=>{uid, name}, learn(riders, true) and streak(uid) from streak.js, onTitle(), free(): nothing else is open,
-        show(): opens the window, riders(): opens the Riders page, words: ()=>promise of {tidy, contact, soften}, mute(uid, on), changed(): something on the Riders page may differ,
+        show(): opens the window, words: ()=>promise of {tidy, contact, soften}, mute(uid, on), changed(): something on the Riders page may differ,
         report(text)->promise, join('study' | 'ride'), toast(text, big, tag), sound()} */
 function attach(o){
-  let S={read:{},shut:false},ready=false,on=false,isOpen=false,rows=[],loaded=false,err='',cur=null,ask='',msgs=null,msgErr='',lim=PAGE,offMsgs=null,words=null,sentAt=-1e9,busy=false,seen=new Set(),first=true,saveT=0,infoAt=0;
+  let S={read:{},shut:false},ready=false,on=false,isOpen=false,rows=[],loaded=false,err='',cur=null,ask='',msgs=null,msgErr='',lim=PAGE,offMsgs=null,words=null,sentAt=-1e9,busy=false,seen=new Set(),first=true,saveT=0,infoAt=0,all=[],offFr=null,started=false,began=0,slow=false,people=null,pErr='',pAt=0,pBusy=false,find=false,q='';
   const blocked=new Map(),info=new Map(),drafts=new Map(),wait=new Set();
   if(!document.getElementById('frCss')){const s=$('style');s.id='frCss';s.textContent=css;document.head.appendChild(s)}
   const ms=t=>t&&t.toMillis?t.toMillis():0,me=()=>o.me().uid,other=r=>r.u[0]===me()?r.u[1]:r.u[0],pair=id=>[me(),id].sort().join('_');
@@ -54,28 +57,34 @@ function attach(o){
   const raw=id=>{const r=row(id),i=info.get(id);return String((r&&r.n&&r.n[id])||(i&&i.name)||blocked.get(id)||'A rider').slice(0,24)};
   /* two friends may share a nickname: they get the same small numbers as on the Riders page */
   const name=id=>{const t=window.P12People.twins(rows.map(r=>({uid:other(r),name:raw(other(r))})));return raw(id)+(t.has(id)?' '+t.get(id):'')};
-  const fresh=r=>r.st==='ok'&&r.lf&&r.lf!==me()&&ms(r.lt)>(S.read[r.id]||0);
+  const fresh=r=>ready&&r.st==='ok'&&r.lf&&r.lf!==me()&&ms(r.lt)>(S.read[r.id]||0);
   const denied=e=>!!e&&e.code==='permission-denied';
 
   /* ---- my own notes: what I have read, and whether riders can ask me ---- */
   const keep=()=>o.store.set('meta','friends',{read:S.read,shut:S.shut});
   function meta(m){m=m||{};const r={...(m.read||{})};for(const k in S.read)r[k]=Math.max(r[k]||0,S.read[k]);S={read:r,shut:ready&&saveT?S.shut:!!m.shut};
-    if(ready){draw();count();return}ready=true;start()}
-  function mark(r){const t=ms(r.lt);if(!t||t<=(S.read[r.id]||0))return;S.read[r.id]=t;clearTimeout(saveT);saveT=setTimeout(flush,2500)}
+    const was=ready;ready=true;draw();count();if(!was&&loaded)news()}
+  function mark(r){const t=ms(r.lt);if(!ready||!t||t<=(S.read[r.id]||0))return;S.read[r.id]=t;clearTimeout(saveT);saveT=setTimeout(flush,2500)}
   function flush(){if(!saveT)return;clearTimeout(saveT);saveT=0;const ids=new Set(rows.map(r=>r.id));if(loaded)for(const k in S.read)if(!ids.has(k))delete S.read[k];keep().catch(()=>{})}
   addEventListener('pagehide',flush);
-  async function start(){
-    try{(await o.store.listBlocks()).forEach(b=>{blocked.set(b.uid,String(b.n||'').slice(0,24));o.mute(b.uid,true)})}catch(e){}
-    o.store.watchFriends(l=>{const was=new Map(rows.map(r=>[r.id,r.st]));on=true;loaded=true;err='';rows=l.filter(r=>Array.isArray(r.u)&&r.u.length===2&&!blocked.has(other(r)));
+  /* The list, the blocks and the rider's own notes load side by side: none of them may keep the others waiting. */
+  function start(){if(started)return;started=true;pl.hidden=false;watch();blocks()}
+  function blocks(){o.store.listBlocks().then(l=>{l.forEach(b=>{blocked.set(b.uid,String(b.n||'').slice(0,24));o.mute(b.uid,true)});if(l.length){sift();draw();count();o.changed()}}).catch(()=>setTimeout(blocks,3e4))}
+  const sift=()=>{rows=all.filter(r=>!blocked.has(other(r)))};
+  function watch(){if(offFr)offFr();loaded=slow=false;err='';began=Date.now();
+    offFr=o.store.watchFriends((l,cached)=>{if(cached&&!l.length&&!loaded)return;/* "nothing" from a page that hasn't reached the database yet isn't an answer */
+      const was=new Map(rows.map(r=>[r.id,r.st]));on=loaded=true;slow=false;err='';all=l.filter(r=>Array.isArray(r.u)&&r.u.length===2);sift();
       const n=o.me().name;rows.forEach(r=>{if(n&&r.n&&r.n[me()]&&r.n[me()]!==n&&!wait.has(r.id+n)){wait.add(r.id+n);o.store.setFriend(r.id,{['n.'+me()]:n}).catch(()=>{})}
         if(was.get(r.id)==='ask'&&r.st==='ok'&&r.by===me())tell(name(other(r))+' is now your friend',r.id+'ok')});
       if(cur&&!(row(cur)&&row(cur).st==='ok'))leave(row(cur)?'':'You are not friends with this rider any more, so the chat is gone.');
-      sent().concat(asks()).forEach(r=>look(other(r)));draw();count();news();o.changed()},
-      e=>{loaded=true;err=denied(e)?"Friends aren't switched on yet.":"Couldn't load your friends. Check your internet and open Platform 12 again.";draw();o.changed()})}
+      sent().concat(asks()).forEach(r=>look(other(r)));draw();count();if(ready)news();o.changed()},
+      e=>{offFr=null;loaded=true;err=denied(e)?"Friends aren't switched on yet.":"Couldn't load your friends. Check your internet.";draw();o.changed()})}
+  /* a list that doesn't come is asked for again, and the rider is told */
+  setInterval(()=>{if(!started||loaded||document.hidden)return;const t=Date.now()-began;if(t>25e3){watch();slow=true}else if(t>8e3&&!slow){slow=true;draw()}},1000);
 
   /* ---- telling the rider ---- */
   function count(){const n=pals().filter(fresh).length+asks().length;[o.btn,pl].forEach(b=>{const x=b.querySelector('.pp-n');x.hidden=!n;x.textContent=n>9?'9+':n;x.setAttribute('aria-label',n+' new')});
-    const t=n?(asks().length?'Someone wants to be friends':'You have a new message'):'Add friends and chat';if(pl.querySelector('small').textContent!==t)pl.querySelector('small').textContent=t;pl.hidden=!on}
+    const t=n?(asks().length?'Someone wants to be friends':'You have a new message'):'Add friends and chat';if(pl.querySelector('small').textContent!==t)pl.querySelector('small').textContent=t}
   const later=[];
   function tell(t,k){if(seen.has(k))return;seen.add(k);later.push(t);say()}
   /* whatever arrives during a ride, or while another window is open, waits until the rider is back */
@@ -86,9 +95,14 @@ function attach(o){
     else if(first&&nw.length>1){nw.forEach(x=>seen.add(x[1]));later.push('You have '+nw.length+' new things in Friends');say()}else nw.forEach(x=>tell(x[0],x[1]));first=false}
   async function look(id,again){if(info.has(id)&&!again)return;info.set(id,info.get(id)||{});const r=await o.store.getRider(id).catch(()=>null);if(r){info.set(id,r);o.learn([{...r,uid:id}]);draw()}}
 
+  /* the riders this person could add, shown next to the friends list */
+  async function crowd(){if(pBusy)return;pBusy=true;pErr='';pAt=Date.now();let t;
+    try{const l=await Promise.race([o.store.listRiders(),new Promise((k,no)=>{t=setTimeout(()=>no(new Error('slow')),1e4)})]);people=l.filter(r=>r.name&&typeof r.name==='string'&&typeof r.seen==='number'&&r.uid!==me());people.forEach(r=>info.set(r.uid,r));o.learn(people)}
+    catch(e){if(!people)pErr="Couldn't load the other riders."}clearTimeout(t);pBusy=false;draw()}
+
   /* ---- asking, answering, removing, blocking ---- */
   const state=id=>{if(blocked.has(id))return'blocked';if(!on)return'';const r=row(id);return!r?'none':r.st==='ok'?'ok':r.by===me()?'sent':'ask'};
-  async function add(id,nm){if(wait.has(id))return;wait.add(id);info.set(id,{...(info.get(id)||{}),name:nm});
+  async function add(id,nm){if(wait.has(id))return;wait.add(id);info.set(id,{...(info.get(id)||{}),name:nm});draw();
     try{await o.store.askFriend(id,o.me().name);o.sound();o.toast('Friend request sent to '+nm,true)}
     catch(e){o.toast(denied(e)?nm+" can't get friend requests right now.":"Couldn't send that. Check your internet.",true)}wait.delete(id);o.changed();draw()}
   async function yes(id){const r=row(id);if(!r||wait.has(id))return;wait.add(id);const nm=raw(id);
@@ -105,7 +119,7 @@ function attach(o){
     const nm=raw(id);if(await block(id))note('Reported and blocked '+nm+'. The creator of Platform 12 will see your report.')}
 
   /* ---- one chat ---- */
-  function talk(id){const r=row(id);if(!r||r.st!=='ok')return;stopMsgs();cur=id;ask='';msgs=null;msgErr='';lim=PAGE;note('');shell();listen();look(id,true);draw();
+  function talk(id){const r=row(id);if(!r||r.st!=='ok')return;stopMsgs();cur=id;find=false;ask='';msgs=null;msgErr='';lim=PAGE;note('');shell();listen();look(id,true);draw();
     if(matchMedia('(min-width:701px)').matches)by('.fr-f input').focus({preventScroll:true});else by('.fr-back').focus({preventScroll:true});
     if(!words)o.words().then(w=>{words=w;drawMsgs()}).catch(()=>{msgErr="Couldn't load the chat. Check your internet and open it again.";drawMsgs()})}
   function listen(){const id=cur;if(offMsgs)offMsgs();offMsgs=o.store.watchMsgs(pair(id),lim,l=>{if(cur!==id)return;msgs=l;msgErr='';drawMsgs()},e=>{offMsgs=null;if(cur!==id)return;msgErr=denied(e)?'':"Couldn't load the chat. Check your internet and open it again.";drawMsgs()})}
@@ -121,8 +135,9 @@ function attach(o){
   /* ---- drawing ---- */
   const by=q=>o.box.querySelector(q);
   function note(t){by('.fr-s').textContent=t||''}
-  const fl=id=>window.P12Login.flame(o.streak(id));/* login streak, streak.js */
-  const face=id=>window.P12People.face(id,(info.get(id)||{}).look);
+  /* the flame (login streak, streak.js) and the face are extras: if one fails, the list must still show */
+  const fl=id=>{try{return window.P12Login.flame(o.streak(id))}catch(e){return''}};
+  const face=id=>{try{return window.P12People.face(id,(info.get(id)||{}).look)}catch(e){return''}};
   const here=id=>{const i=info.get(id);return!!(i&&i.name&&Math.abs(Date.now()-i.seen)<36e4)};
   const where=id=>{const i=info.get(id)||{};return here(id)?i.at==='study'?'On the study train now':i.at==='ride'?'On The Ride now':'Here now':'Not here right now'};
   o.box.innerHTML=`<div class="fr"><div class="fr-l"></div><div class="fr-c"></div></div>
@@ -130,12 +145,20 @@ function attach(o){
 <p class="fr-p">Only you and your friend can open a chat on this site. Messages are kept in Platform 12's database, which its creator runs, until one of you removes the other. If you report someone, the creator sees what they wrote.</p>
 <details class="fr-u"><summary>Requests and blocked riders</summary><label class="lbhide"><input type="checkbox" class="fr-shut">Don't let anyone send me friend requests</label><ul></ul></details>`;
   /* the right side is built when a chat opens or closes, so typing is never interrupted by news */
-  function shell(){const c=by('.fr-c'),id=cur;by('.fr').classList.toggle('chat',!!id);
-    if(!id){c.innerHTML='<p class="fr-e" style="margin:auto;text-align:center">Pick a friend to open your chat.</p>';return}
+  function shell(){const c=by('.fr-c'),id=cur;by('.fr').classList.toggle('chat',!!id);by('.fr').classList.toggle('find',!id&&find);
+    if(!id){c.innerHTML='<div class="fr-ah"><button type="button" class="tb fr-back" data-act="unfind">Back</button><h3>Add friends</h3><input class="dsearch" placeholder="Search names" aria-label="Search riders to add"></div><ul class="fr-al"></ul>';
+      const i=by('.fr-ah input');i.value=q;i.oninput=()=>{q=i.value.trim().toLowerCase();drawAdd()};drawAdd();return}
     c.innerHTML=`<div class="fr-h"><button type="button" class="tb fr-back" data-act="back">Back</button><div class="pp-f">${face(id)}</div><div class="fr-n"><b></b><span></span></div><button type="button" class="tb" data-act="join" hidden>Get on too</button><button type="button" class="tb" data-act="menu" aria-expanded="false">Options</button></div>
 <div class="fr-m" hidden></div><ol class="fr-g" role="log" tabindex="0" aria-label="Messages"></ol>
 <form class="fr-f"><input maxlength="${LINE}" placeholder="Write a message" autocomplete="off" enterkeyhint="send"><button class="tb go">Send</button></form>`;
     by('.fr-f input').value=drafts.get(id)||'';by('.fr-f').onsubmit=e=>{e.preventDefault();send()};head()}
+  const ADD={none:'Add friend','':'Add friend',sent:'Request sent',ask:'Accept'};
+  function drawAdd(){const L=by('.fr-al');if(!L)return;let h='';const again='<button type="button" class="tb" data-act="again">Try again</button>';
+    if(!people)h=`<li class="fr-e">${pErr?esc(pErr)+' Check your internet.'+again:'Looking for other riders…'}</li>`;
+    else{const tw=window.P12People.twins(people.concat([{uid:me(),name:o.me().name}])),l=people.filter(r=>!blocked.has(r.uid)&&state(r.uid)!=='ok'&&(!q||r.name.toLowerCase().includes(q))).sort((x,y)=>here(y.uid)-here(x.uid)||y.seen-x.seen).slice(0,100);
+      h=l.map(r=>{const id=esc(r.uid),k=state(r.uid),nm=esc(r.name.slice(0,24)+(tw.has(r.uid)?' '+tw.get(r.uid):''));return`<li class="fr-r"><div class="pp-f${here(r.uid)?' on':''}">${face(r.uid)}</div><div class="fr-n"><b>${nm}${fl(r.uid)}</b><span${here(r.uid)?' class="on"':''}>${where(r.uid)}</span></div><button type="button" class="tb${k==='ask'?' go':''}" data-act="${k==='ask'?'yes':'add'}" data-id="${id}" aria-label="${ADD[k]}: ${nm}"${k==='sent'||!k||wait.has(r.uid)?' disabled':''}>${ADD[k]}</button></li>`}).join('')
+        ||`<li class="fr-e">${q?'No rider with that name.':people.length?'Everyone listed here is already your friend or blocked.':'Nobody else is listed yet. Riders appear here after they open Platform 12, unless they hide themselves.'}</li>`}
+    if(L.dataset.k===h)return;L.dataset.k=h;const f=L.contains(document.activeElement)&&document.activeElement.dataset.id;L.innerHTML=h;if(f){const x=[...L.querySelectorAll('button')].find(e=>e.dataset.id===f&&!e.disabled)||by('.fr-ah input');x.focus({preventScroll:true})}}
   function head(){if(!cur||!by('.fr-h'))return;const nm=name(cur),h=by('.fr-h');h.querySelector('b').innerHTML=esc(nm)+fl(cur);const s=h.querySelector('.fr-n span');s.textContent=where(cur);s.className=here(cur)?'on':'';h.querySelector('.pp-f').innerHTML=face(cur);
     by('.fr-f input').setAttribute('aria-label','Message to '+nm);h.querySelector('[data-act=join]').hidden=!(here(cur)&&/^(study|ride)$/.test(info.get(cur).at))}
   const MENU={menu:['',[['ask-remove','Remove friend'],['ask-block','Block'],['ask-report','Report']]],
@@ -158,17 +181,18 @@ function attach(o){
   function seenNow(){const r=cur&&row(cur);if(r&&isOpen&&!document.hidden&&msgs&&fresh(r)){mark(r);draw();count()}}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else seenNow()});
   let last='';
-  function draw(){if(!isOpen)return;head();const r=cur&&row(cur);if(r&&msgs&&!document.hidden&&fresh(r)){mark(r);count()}
+  function draw(){if(!isOpen)return;head();drawAdd();const r=cur&&row(cur);if(r&&msgs&&!document.hidden&&fresh(r)){mark(r);count()}
     const L=by('.fr-l'),b=(id,a,t,c)=>`<button type="button" class="tb${c?' go':''}" data-act="${a}" data-id="${esc(id)}" aria-label="${t}: ${esc(name(id))}"${wait.has(id)?' disabled':''}>${t}</button>`;let h='';
-    if(err)h=`<p class="fr-e">${esc(err)}</p>`;else if(!loaded)h='<p class="fr-e">Looking for your friends…</p>';
+    const again='<button type="button" class="tb" data-act="retry">Try again</button>';
+    if(err)h=`<p class="fr-e">${esc(err)}${again}</p>`;else if(!loaded)h=slow?`<p class="fr-e">Your friends are taking a while to load. Check your internet.${again}</p>`:'<p class="fr-e">Looking for your friends…</p>';
     else{const a=asks(),s=sent(),p=pals().sort((x,y)=>fresh(y)-fresh(x)||here(other(y))-here(other(x))||(ms(y.lt)||ms(y.t))-(ms(x.lt)||ms(x.t)));
       if(a.length)h+=`<h3>Wants to be friends</h3><ul>${a.map(r=>{const id=other(r);return`<li class="fr-r"><div class="pp-f">${face(id)}</div><div class="fr-n"><b>${esc(name(id))}${fl(id)}</b></div><div class="fr-a">${b(id,'yes','Accept',1)}${b(id,'no','Decline')}${b(id,'no-block','Block')}</div></li>`}).join('')}</ul>`;
       h+=`<h3>${p.length?p.length+(p.length===1?' friend':' friends'):'Your friends'}</h3>`;
-      h+=p.length?`<ul>${p.map(r=>{const id=other(r),n=fresh(r);return`<li><button type="button" class="fr-o" data-act="talk" data-id="${esc(id)}" aria-current="${cur===id}"><div class="pp-f${here(id)?' on':''}">${face(id)}</div><div class="fr-n"><b>${esc(name(id))}${fl(id)}</b><span${here(id)||n?' class="on"':''}>${n?'New message':where(id)}</span></div>${n?'<span class="pp-n" aria-hidden="true">!</span>':''}</button></li>`}).join('')}</ul>`:'<p class="fr-e">No friends here yet. Open Riders, find someone you know and press Add friend. You can chat once they accept.</p>';
-      h+='<p class="fr-e" style="padding-top:8px"><button type="button" class="tb" data-act="riders" style="margin:0">Find riders to add</button></p>';
+      h+=p.length?`<ul>${p.map(r=>{const id=other(r),n=fresh(r);return`<li><button type="button" class="fr-o" data-act="talk" data-id="${esc(id)}" aria-current="${cur===id}"><div class="pp-f${here(id)?' on':''}">${face(id)}</div><div class="fr-n"><b>${esc(name(id))}${fl(id)}</b><span${here(id)||n?' class="on"':''}>${n?'New message':where(id)}</span></div>${n?'<span class="pp-n" aria-hidden="true">!</span>':''}</button></li>`}).join('')}</ul>`:'<p class="fr-e">No friends yet. Press Add friend next to someone you know. You can chat once they accept.</p>';
       if(s.length)h+=`<h3>Waiting for an answer</h3><ul>${s.map(r=>{const id=other(r);return`<li class="fr-r"><div class="pp-f">${face(id)}</div><div class="fr-n"><b>${esc(name(id))}${fl(id)}</b></div>${b(id,'no','Cancel')}</li>`}).join('')}</ul>`}
+    h+=`<p class="fr-e" style="padding-top:8px"><button type="button" class="tb" data-act="find" style="margin:0">Add friends</button></p>`;
     if(h!==last){last=h;const f=L.contains(document.activeElement)&&document.activeElement.dataset,y=L.scrollTop;L.innerHTML=h;L.scrollTop=y;if(f){const x=[...L.querySelectorAll('button')].find(e=>e.dataset.act===f.act&&e.dataset.id===f.id)||L.querySelector('button');if(x)x.focus({preventScroll:true})}}
-    by('.fr-shut').checked=S.shut;const u=by('.fr-u ul'),k=[...blocked].map(([id])=>`<li><span>${esc(raw(id))}</span><button type="button" class="tb" data-act="unblock" data-id="${esc(id)}" aria-label="Unblock ${esc(raw(id))}">Unblock</button></li>`).join('');if(u.dataset.k!==k){u.dataset.k=k;u.innerHTML=k}}
+    by('.fr-shut').checked=S.shut;by('.fr-shut').disabled=!ready;const u=by('.fr-u ul'),k=[...blocked].map(([id])=>`<li><span>${esc(raw(id))}</span><button type="button" class="tb" data-act="unblock" data-id="${esc(id)}" aria-label="Unblock ${esc(raw(id))}">Unblock</button></li>`).join('');if(u.dataset.k!==k){u.dataset.k=k;u.innerHTML=k}}
   o.box.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id||cur;
     if(a==='talk')talk(id);else if(a==='back'){leave('');const x=[...o.box.querySelectorAll('[data-act=talk]')].find(q=>q.dataset.id===id);if(x)x.focus()}
     else if(a==='yes')yes(id);else if(a==='no'){b.disabled=true;await remove(id);b.disabled=false}
@@ -176,7 +200,11 @@ function attach(o){
     else if(a==='unblock'){b.disabled=true;await unblock(id);b.disabled=false}
     else if(a==='menu')menu(ask?'':'menu',true);else if(a==='menu-off')menu('',true);else if(a.startsWith('ask-'))menu(a);
     else if(a==='more'){lim+=PAGE;listen()}
-    else if(a==='riders')o.riders();
+    else if(a==='find'){if(cur)leave('');find=true;shell();by('.fr-ah input').focus({preventScroll:true})}
+    else if(a==='unfind'){find=false;shell();const x=by('[data-act=find]');if(x)x.focus()}
+    else if(a==='add'){const p=(people||[]).find(r=>r.uid===id);if(p)add(id,p.name.slice(0,24))}
+    else if(a==='retry'){watch();draw()}
+    else if(a==='again'){crowd();drawAdd()}
     else if(a==='join')o.join(info.get(cur).at);
     else if(a==='remove'||a==='block'||a==='report'){o.box.querySelectorAll('.fr-m button').forEach(x=>x.disabled=true);const nm=raw(id);
       if(a==='remove'){if(await remove(id)){if(cur===id)leave('');note(nm+' is no longer your friend.')}}else if(a==='block'){if(await block(id))note(nm+' is blocked. You can undo it under Requests and blocked riders.')}else await report(id);
@@ -184,11 +212,12 @@ function attach(o){
   by('.fr-shut').addEventListener('change',async e=>{const v=e.target.checked;e.target.disabled=true;S.shut=v;try{await keep()}catch(x){S.shut=!v;note("Couldn't save that. Try again.")}e.target.disabled=false;draw()});
 
   /* ---- opening and closing the window ---- */
-  function open(id){isOpen=true;last='';later.length=0;note('');if(id&&state(id)==='ok')talk(id);else{cur=null;ask='';shell();draw()}
+  function open(id){isOpen=true;last='';later.length=0;note('');if(id&&state(id)==='ok')talk(id);else{cur=null;ask='';find=false;q='';shell();draw()}
+    if(Date.now()-pAt>3e4)crowd();if(!started||err)start(),err&&watch();
     if(Date.now()-infoAt>6e4){infoAt=Date.now();pals().slice(0,60).forEach(r=>look(other(r),true))}}
   setInterval(()=>{if(isOpen&&!document.hidden&&Date.now()-infoAt>12e4){infoAt=Date.now();pals().slice(0,60).forEach(r=>look(other(r),true))}},5000);
   function close(){if(!isOpen)return;stopMsgs();cur=null;msgs=null;shownFor='';isOpen=false;flush()}
   const pl=$('button','pn pp-pill fr-pill','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg><span><b>Friends</b><span class="pp-n" hidden></span><br><small></small></span>');pl.type='button';pl.hidden=true;pl.dataset.open='frG';o.title.appendChild(pl);
-  return{meta,open,close,state,add,accept:yes,unblock,get ready(){return on}}}
+  return{start,meta,open,close,state,add,accept:yes,unblock,get ready(){return on}}}
 window.P12Friends={attach};
 })();
