@@ -208,11 +208,13 @@ function live(ctx,on,o){
     /* after a dropped connection the original boarding time is kept, unless the ride is too old for the rules */
     try{await F.set(mine,val())}catch(e){if(!S.joined)throw e;await F.set(mine,val(true))}
     if(S.over){F.remove(mine).catch(()=>{});return}
-    if(!subs.room){subs.room=1;const q=F.ref(db,'train/'+room);
-      const got=sn=>{const v=sn.val();if(!v||S.over)return;if(sn.key===ctx.uid){if(v.s!==sid){stop(true);on.moved();return}if(typeof v.t==='number')S.joined=v.t;return}on.rider(sn.key,v)};
+    const back=!!subs.room;if(!back){subs.room=1;const q=F.ref(db,'train/'+room);
+      S.got=sn=>{const v=sn.val();if(!v||S.over)return;if(sn.key===ctx.uid){if(v.s!==sid){stop(true);on.moved();return}if(typeof v.t==='number')S.joined=v.t;return}on.rider(sn.key,v)};
       const err=e=>{S.live=false;on.state(why(e))};
-      subs.push(F.onChildAdded(q,got,err),F.onChildChanged(q,got,err),F.onChildRemoved(q,sn=>{if(S.over)return;if(sn.key===ctx.uid){if(S.live)F.set(mine,val()).catch(()=>{});return}on.gone(sn.key)},err))}
-    S.live=true;on.state('live')}
+      subs.push(F.onChildAdded(q,S.got,err),F.onChildChanged(q,S.got,err),F.onChildRemoved(q,sn=>{if(S.over)return;if(sn.key===ctx.uid){if(S.live)F.set(mine,val()).catch(()=>{});return}on.gone(sn.key)},err))}
+    S.live=true;on.state('live');
+    /* after a dropped connection the database only reports riders who changed meanwhile, so ask for everybody once */
+    if(back)F.get(F.ref(db,'train/'+room)).then(sn=>{if(S.live)sn.forEach(c=>{S.got(c)})}).catch(()=>{})}
   const why=e=>/permission/i.test((e&&(e.code||e.message))||'')?'off':'lost';
   subs.push(F.onValue(F.ref(db,'.info/serverTimeOffset'),s=>{S.offset=s.val()||0}));
   subs.push(F.onValue(F.ref(db,'.info/connected'),s=>{if(S.over)return;if(s.val())board().catch(e=>{if(!S.over)on.state(why(e))});else if(S.live){S.live=false;on.state('lost')}}));
