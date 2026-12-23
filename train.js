@@ -43,6 +43,11 @@ const css=`
 .st-b:hover{background:rgba(40,46,55,.95)}
 .st-b.go{background:var(--am);border-color:var(--am);color:#0b0d10}.st-b.go:hover{filter:brightness(1.1)}
 .st-hint{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:11px 18px;border-radius:8px;background:rgba(10,12,16,.84);font-size:15px;line-height:1.4;text-align:center;pointer-events:none;transition:opacity .3s}
+.st-tip{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(380px,calc(100vw - 32px));box-sizing:border-box;display:flex;gap:14px;align-items:center;padding:14px 14px 14px 18px;border-radius:10px;background:rgba(10,12,16,.94);border:1px solid rgba(255,207,110,.5);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.st-tip.on{opacity:1;visibility:visible}
+.st-tip div{flex:1;min-width:0}.st-tip b{display:block;font:600 16px/1.3 var(--F);color:#ffcf6e}.st-tip p{margin:4px 0 0;font-size:14px;line-height:1.45;color:#e4e6e8}
+@media(max-width:900px){.st-tip{top:calc(250px + env(safe-area-inset-top,0px))}}
+@media(max-width:900px) and (max-height:480px){.st-tip{top:58%;transform:translate(-50%,-50%)}}
 .st-dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.75);pointer-events:none}
 .st-card{position:absolute;inset:0;overflow:auto;display:grid;padding:20px 16px;background:rgba(5,7,10,.6);cursor:default}
 .st-card>div{margin:auto;width:min(500px,100%);background:#14171c;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:26px 28px}
@@ -289,6 +294,15 @@ function chat(root,o){
 /* what somebody says, shown above their name tag */
 function speech(tag,t){let p=tag.querySelector('.ch-say');if(!t){if(p)p.remove();return 0}if(!p){p=$('p','ch-say');tag.prepend(p)}p.textContent=t;return p.offsetHeight+6}
 
+/* ================= THE HONESTY REMINDER ================= */
+/* A small note that comes up now and then during a ride. It never pauses the ride, takes the mouse or changes anyone's study hours. */
+const TIPEVERY=25*6e4,TIPSTAY=15000;/* ms between two, and ms each one stays up */
+const TIPS=[
+  ['Keep it honest','Please stay on the study train only while you are studying. Your time here counts on the leaderboard.'],
+  ['No cheating, please','Hours only mean something if you really studied them. Taking a long break? Hop off and come back after.'],
+  ['This train is for studying','If you have stopped studying, please get off for now. There will always be a seat when you come back.'],
+  ['Be fair to the other riders','They are working for their hours too. If you are studying, great, keep going!']];
+
 /* ================= ON BOARD ================= */
 let open=null;
 const clock=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(s%60):m+':'+p(s%60)};
@@ -302,10 +316,10 @@ function start(ctx){
   seed=12;const reduce=ctx.reduce,back=document.activeElement,touch=matchMedia('(pointer:coarse)').matches;
   let PR=Math.min(devicePixelRatio||1,ctx.high?1.5:1);
   const root=$('div','st');root.tabIndex=-1;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Study train');
-  const tags=$('div','st-tags'),dot=$('div','st-dot'),top=$('div','st-top'),me=$('div','st-me'),hint=$('div','st-hint'),bLeave=$('button','st-b','Leave train'),bSit=$('button','st-b st-touch','Sit');dot.hidden=true;hint.setAttribute('aria-live','polite');
+  const tags=$('div','st-tags'),dot=$('div','st-dot'),top=$('div','st-top'),me=$('div','st-me'),hint=$('div','st-hint'),bLeave=$('button','st-b','Leave train'),bSit=$('button','st-b st-touch','Sit'),tip=$('div','st-tip','<div role="status"></div><button class="st-b" type="button">OK</button>');dot.hidden=true;hint.setAttribute('aria-live','polite');
   me.innerHTML='<div class="t"><span>0:00</span><small>on board</small></div><i class="st-m"><u></u></i><p class="s" role="status"></p><ul hidden></ul>';
   const myT=me.querySelector('.t span'),myBar=me.querySelector('u'),stat=me.querySelector('.s'),list=me.querySelector('ul');
-  const right=$('div','st-r');right.append(bLeave);top.append(me,right);root.append(cv,tags,dot,top,hint,bSit);document.body.appendChild(root);
+  const right=$('div','st-r');right.append(bLeave);top.append(me,right);root.append(cv,tags,dot,top,hint,bSit,tip);document.body.appendChild(root);
   const talk=chat(root,{touch,bar:right,me:ctx.name,now:()=>now(),send:t=>net?net.say(t):Promise.reject(new Error('offline')),report:ctx.report,bubble(id,t){const o=others.get(id);if(o)o.bh=speech(o.tag,t)}});
 
   /* ---- scene ---- */
@@ -385,11 +399,16 @@ function start(ctx){
     stat.classList.toggle('on',state==='live');const s=state==='live'?(others.size?`Live. ${others.size+1} riders on board`:"Live. You're the first on board"):TXT[state];if(stat.textContent!==s)stat.textContent=s;
     const rows=[...others.values()].sort((a,b)=>(a.t||0)-(b.t||0));list.hidden=!rows.length;while(list.children.length>rows.length)list.lastChild.remove();while(list.children.length<rows.length)list.appendChild($('li','','<b></b><span></span>'));
     rows.forEach((o,i)=>{const li=list.children[i],c='Carriage '+carOf(o.to[1]);if(li.firstChild.textContent!==o.name)li.firstChild.textContent=o.name;if(li.lastChild.textContent!==c)li.lastChild.textContent=c});
-    const m=new Date().toTimeString().slice(0,5);if(m!==minute){minute=m;screen()}}
+    const m=new Date().toTimeString().slice(0,5);if(m!==minute){minute=m;screen()}remind()}
   let tk=0,snd=0;
+  /* the honesty reminder. If it is due while the page is hidden, a card is up or the chat is open, it waits until the rider can see it. */
+  let tipAt=0,tipN=Math.floor(Math.random()*TIPS.length),tipT=0;
+  function tipOff(){clearTimeout(tipT);if(tip.contains(document.activeElement))root.focus({preventScroll:true});tip.classList.remove('on')}
+  function remind(){if(performance.now()<tipAt||document.hidden||paused||talk.open)return;tipAt=performance.now()+TIPEVERY;const[h,t]=TIPS[tipN++%TIPS.length];tip.firstChild.innerHTML='<b>'+h+'</b><p>'+t+'</p>';tip.classList.add('on');clearTimeout(tipT);tipT=setTimeout(tipOff,TIPSTAY)}
+  tip.lastChild.onclick=tipOff;
 
   /* ---- cards ---- */
-  function show(html,after){hideCard();talk.show(false);if(voice)voice.show(false);if(document.pointerLockElement)document.exitPointerLock();paused=true;for(const k in keys)keys[k]=false;stick=null;stickE.hidden=true;setHint('');card=$('div','st-card');const d=$('div');d.innerHTML=html;card.appendChild(d);root.appendChild(card);after(d);const b=d.querySelector('.go')||d.querySelector('button');b&&b.focus({preventScroll:true})}
+  function show(html,after){hideCard();tipOff();talk.show(false);if(voice)voice.show(false);if(document.pointerLockElement)document.exitPointerLock();paused=true;for(const k in keys)keys[k]=false;stick=null;stickE.hidden=true;setHint('');card=$('div','st-card');const d=$('div');d.innerHTML=html;card.appendChild(d);root.appendChild(card);after(d);const b=d.querySelector('.go')||d.querySelector('button');b&&b.focus({preventScroll:true})}
   function hideCard(){if(card){card.remove();card=null}}
   function resume(){hideCard();talk.show(true);if(voice)voice.show(true);paused=false;root.focus({preventScroll:true});clk=performance.now()}
   function intro(){
@@ -401,7 +420,7 @@ function start(ctx){
       const nm=d.querySelector('.nm');if(nm)nm.textContent=ctx.name;d.querySelector('#stGo').onclick=board;d.querySelector('#stNo').onclick=()=>end()})}
   const mins=(a,b)=>Math.floor((b-a)/6e4);
   let going=false;
-  function board(){if(going)return;going=true;t0=Date.now();resume();ctx.play(988,0,.35,.05,'triangle');ctx.play(784,.3,.6,.05,'triangle');ctx.rumble(.22);
+  function board(){if(going)return;going=true;t0=Date.now();tipAt=performance.now()+TIPEVERY;resume();ctx.play(988,0,.35,.05,'triangle');ctx.play(784,.3,.6,.05,'triangle');ctx.rumble(.22);
     if(!touch){lock();setHint('Move the mouse to look around. W A S D to walk, E to sit.',8)}else setHint('Drag on the left to walk, on the right to look around.',7);
     tk=setInterval(ticks,1000);
     if(!ctx.app){onState('solo');return}
@@ -468,13 +487,13 @@ function start(ctx){
   function hints(){if(hintT>0){hintT-=.5;if(hintT<=0)setHint('')}else if(!hint.textContent||hint.dataset.s){const s=!paused&&!p.seat&&p.speed<.3&&nearSeat();if(s&&!touch){hint.textContent='Press E to sit here';hint.dataset.s=1;hint.style.opacity=1}else if(hint.dataset.s){delete hint.dataset.s;setHint('')}}}
   const hk=setInterval(hints,500);
 
-  function end(why){if(!open)return;if(going){ctx.note(now());ctx.off();going=false}open=null;api.running=false;clearInterval(tk);clearInterval(snd);clearInterval(hk);clearTimeout(slow);cancelAnimationFrame(raf);if(voice)voice.stop();if(net)net.stop();talk.stop();
+  function end(why){if(!open)return;if(going){ctx.note(now());ctx.off();going=false}open=null;api.running=false;clearInterval(tk);clearInterval(snd);clearInterval(hk);clearTimeout(slow);clearTimeout(tipT);cancelAnimationFrame(raf);if(voice)voice.stop();if(net)net.stop();talk.stop();
     L.forEach(([o,n,f])=>o.removeEventListener(n,f));removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);if(locked())document.exitPointerLock();
     ctx.rumble(0);root.classList.remove('in');setTimeout(()=>{root.remove();sc.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m){if(m.map)m.map.dispose();if(m!==skinM)m.dispose()}});if(sc.environment)sc.environment.dispose();if(skinM){skinM.dispose();skinM=null}gfx.stop()},reduce?0:500);
     ctx.onClose(why);if(back&&back.isConnected&&back.focus)back.focus({preventScroll:true})}
   open={end};api.running=true;ready=true;rs();screen();onState('wait');stat.textContent='';draw(.016,0);intro();requestAnimationFrame(()=>root.classList.add('in'));raf=requestAnimationFrame(loop);
   /* for tests */
-  api.test={p,talk,voice:()=>voice,others,draw,free,seats:SEATS,sit,info:()=>R&&R.info.render,state:()=>state,stop:()=>cancelAnimationFrame(raf),get frames(){return frames},t0:()=>t0,back(ms){t0-=ms;if(net)net.S.joined-=ms}};
+  api.test={p,talk,voice:()=>voice,others,draw,free,seats:SEATS,sit,info:()=>R&&R.info.render,state:()=>state,stop:()=>cancelAnimationFrame(raf),get frames(){return frames},t0:()=>t0,tipDue(){tipAt=0},tipIn:()=>tipAt-performance.now(),back(ms){t0-=ms;if(net)net.S.joined-=ms}};
   return true}
 const api=window.P12Train={open:start,running:false,kit:{live,loadLive,loadVoice,rider,clock,chat,speech,mutes,css:style}};
 })();
