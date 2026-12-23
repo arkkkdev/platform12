@@ -221,10 +221,11 @@ function live(ctx,on,o){
     if(mine){if(taken)F.onDisconnect(mine).cancel().catch(()=>{}).then(off);else F.remove(mine).catch(()=>{}).then(off)}else off()}
   return{S,stop,now:()=>Date.now()+S.offset,
     send(p,crowd){last=p;const n=performance.now();if(!S.live||p===S.sent||n-S.at<(crowd>8?BEAT*1.6:BEAT)-10)return;S.sent=p;S.at=n;F.set(F.ref(db,'train/'+room+'/'+ctx.uid+'/p'),p).catch(()=>{})},
-    first(p){last=p},
+    first(p){last=p},db,get room(){return room},
     /* resolves once the database has taken the message, which every other rider then gets */
     say(m){return S.live?F.set(F.ref(db,'train/'+room+'/'+ctx.uid+'/c'),{m,t:F.serverTimestamp()}):Promise.reject(new Error('offline'))}}}
 const loadLive=()=>window.FBRT?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/firebase/rtdb.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
+const loadVoice=()=>window.P12Voice?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='voice.js?v=16';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 
 /* ================= CHAT ================= */
 /* Riders are students who don't know each other. So: no links, phone numbers, emails or usernames, swear words are starred out,
@@ -368,7 +369,8 @@ function start(ctx){
   function crowd(){screen();ticks()}
   let liveAt=0;
   const TXT={wait:'Connecting to other riders…',lost:"Can't reach other riders right now. You're riding solo, and your time still counts.",off:"Live riders aren't switched on yet. You're riding solo.",solo:"You're riding solo on this computer."};
-  function onState(s){const was=state;state=s;if(s==='live'){if(was!=='live')liveAt=performance.now()}else if(s!=='wait')[...others.keys()].forEach(onGone);talk.ready(s==='live');crowd()}
+  let voice=null;
+  function onState(s){const was=state;state=s;if(s==='live'){if(was!=='live')liveAt=performance.now()}else if(s!=='wait')[...others.keys()].forEach(onGone);talk.ready(s==='live');if(voice&&s==='live')voice.up();crowd()}
   const now=()=>net?net.now():Date.now(),since=()=>{if(net&&net.S.joined)t0=net.S.joined;return now()-t0};
   const carOf=z=>CARS.findIndex(c=>Math.abs(c-z)<=STEP/2)+1||1;
   /* once a second: clocks and meters. The bar fills up over each hour. */
@@ -382,9 +384,9 @@ function start(ctx){
   let tk=0,snd=0;
 
   /* ---- cards ---- */
-  function show(html,after){hideCard();talk.show(false);if(document.pointerLockElement)document.exitPointerLock();paused=true;for(const k in keys)keys[k]=false;stick=null;stickE.hidden=true;setHint('');card=$('div','st-card');const d=$('div');d.innerHTML=html;card.appendChild(d);root.appendChild(card);after(d);const b=d.querySelector('.go')||d.querySelector('button');b&&b.focus({preventScroll:true})}
+  function show(html,after){hideCard();talk.show(false);if(voice)voice.show(false);if(document.pointerLockElement)document.exitPointerLock();paused=true;for(const k in keys)keys[k]=false;stick=null;stickE.hidden=true;setHint('');card=$('div','st-card');const d=$('div');d.innerHTML=html;card.appendChild(d);root.appendChild(card);after(d);const b=d.querySelector('.go')||d.querySelector('button');b&&b.focus({preventScroll:true})}
   function hideCard(){if(card){card.remove();card=null}}
-  function resume(){hideCard();talk.show(true);paused=false;root.focus({preventScroll:true});clk=performance.now()}
+  function resume(){hideCard();talk.show(true);if(voice)voice.show(true);paused=false;root.focus({preventScroll:true});clk=performance.now()}
   function intro(){const u=ctx.unsaved;
     show(`<h2>Study train</h2><p>A shared train for studying. Walk around, pick a seat, and stay as long as you like. Other riders are here live.</p>
       ${u?'<div class="st-old"><p></p><div class="st-row"><button class="st-b" id="stOldY">Add it to my hours</button><button class="st-b" id="stOldN">Don\'t add it</button></div></div>':''}
@@ -399,12 +401,14 @@ function start(ctx){
     if(!touch){lock();setHint('Move the mouse to look around. W A S D to walk, E to sit.',8)}else setHint('Drag on the left to walk, on the right to look around.',7);
     tk=setInterval(ticks,1000);
     if(!ctx.app){onState('solo');return}
-    onState('wait');loadLive().then(()=>{if(!open)return;net=live(ctx,{state:onState,rider:onRider,gone:onGone,moved});net.first(line());snd=setInterval(()=>net.send(line(),others.size),50);ticks()}).catch(()=>onState('lost'));
+    onState('wait');loadLive().then(()=>{if(!open)return;net=live(ctx,{state:onState,rider:onRider,gone:onGone,moved});net.first(line());addVoice();snd=setInterval(()=>net.send(line(),others.size),50);ticks()}).catch(()=>onState('lost'));
     slow=setTimeout(()=>{if(state==='wait')onState('lost')},9000)}
   let slow=0;
+  /* voice chat (voice.js). It stays out of the way if it can't load. */
+  function addVoice(){const n=net;loadVoice().then(()=>{if(!open||net!==n||voice||!going)return;voice=window.P12Voice.attach({F:window.FBRT,net,root,uid:ctx.uid,me:()=>p,others,car:carOf,audio:ctx.audio,mutes,bar:right,touch,report:ctx.report,play:ctx.play,tell:setHint});if(card)voice.show(false);if(state==='live')voice.up()}).catch(()=>{})}
   const line=()=>[p.x.toFixed(2),p.z.toFixed(2),(Math.round(turn(0,p.yaw)*12)/12).toFixed(2),p.seat?1:p.y>0?2:0].join(',');
   /* the same account boarded in another window: that one carries on, this one stops */
-  function moved(){talk.ready(false);clearInterval(tk);clearInterval(snd);going=false;[...others.keys()].forEach(onGone);
+  function moved(){talk.ready(false);if(voice){voice.stop();voice=null}clearInterval(tk);clearInterval(snd);going=false;[...others.keys()].forEach(onGone);
     show('<h2>You boarded in another window</h2><p>Your ride carries on there, so this one has stopped.</p><div class="st-row"><button class="st-b go">Close</button></div>',d=>{d.querySelector('button').onclick=()=>end()})}
   function askLeave(){if(!going){end();return}if(card)return;since();const a=t0,b=now(),m=mins(a,b);if(m<1){ctx.clear();end();return}
     show(`<h2>You were on board for ${ctx.hm(m)}</h2><p>Add this time to your study hours? It also counts towards the leaderboard. Skip it if you already clocked in for this time.</p><div class="st-row"><button class="st-b go" id="stAdd">Add ${ctx.hm(m)} and leave</button><button class="st-b" id="stSkip">Leave without adding</button><button class="st-b" id="stStay">Stay on board</button></div>`,d=>{
@@ -424,14 +428,14 @@ function start(ctx){
     up=e=>{if(e.pointerId===sid){sid=null;stick=null;stickE.hidden=true}if(drag&&e.pointerId===drag.id)drag=null},
     lk=()=>{dot.hidden=!locked();if(!locked()&&!paused&&!touch&&!talk.open)setHint('Click the train to look around again.',5)},
     blur=()=>{for(const k in keys)keys[k]=false},
-    kd=e=>{if(talk.key(e,!card)){blur();return}const b=e.target&&e.target.closest&&e.target.closest('button');
+    kd=e=>{if(talk.key(e,!card)){blur();return}if(!card&&voice&&voice.key(e,true)){e.stopImmediatePropagation();return}const b=e.target&&e.target.closest&&e.target.closest('button');
       if(e.key==='Tab'){const f=[...(card||root).querySelectorAll('button')].filter(x=>x.offsetParent),i=f.indexOf(document.activeElement);if(f.length&&(i<0||(e.shiftKey?i===0:i===f.length-1))){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}e.stopImmediatePropagation();return}
       e.stopImmediatePropagation();if(e.ctrlKey||e.metaKey||e.altKey)return;
       if(e.key==='Escape'){e.preventDefault();if(card){if(going)resume();else end()}else askLeave();return}
       if(card||(b&&(e.code==='Space'||e.code==='Enter')))return;
       if(/^(Key[WASD]|Arrow|Shift)/.test(e.code)){keys[e.code]=true;if(/^Arrow/.test(e.code))e.preventDefault();return}
       if(e.repeat)return;if(e.code==='KeyE')sit();if(e.code==='Space'){e.preventDefault();jump()}},
-    ku=e=>{keys[e.code]=false},
+    ku=e=>{keys[e.code]=false;if(voice)voice.key(e,false)},
     rs=()=>{const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;cam.aspect=w/h;cam.fov=w<h?84:70;cam.updateProjectionMatrix();if(R)R.setSize(w,h,false)},
     vis=()=>{cancelAnimationFrame(raf);if(!document.hidden){clk=performance.now();slowT=0;ticks();raf=requestAnimationFrame(loop)}},
     /* closing the tab: remember the ride so it can still be added next time */
@@ -462,13 +466,13 @@ function start(ctx){
   function hints(){if(hintT>0){hintT-=.5;if(hintT<=0)setHint('')}else if(!hint.textContent||hint.dataset.s){const s=!paused&&!p.seat&&p.speed<.3&&nearSeat();if(s&&!touch){hint.textContent='Press E to sit here';hint.dataset.s=1;hint.style.opacity=1}else if(hint.dataset.s){delete hint.dataset.s;setHint('')}}}
   const hk=setInterval(hints,500);
 
-  function end(why){if(!open)return;open=null;api.running=false;clearInterval(tk);clearInterval(snd);clearInterval(hk);clearTimeout(slow);cancelAnimationFrame(raf);if(net)net.stop();talk.stop();
+  function end(why){if(!open)return;open=null;api.running=false;clearInterval(tk);clearInterval(snd);clearInterval(hk);clearTimeout(slow);cancelAnimationFrame(raf);if(voice)voice.stop();if(net)net.stop();talk.stop();
     L.forEach(([o,n,f])=>o.removeEventListener(n,f));removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);if(locked())document.exitPointerLock();
     ctx.rumble(0);root.classList.remove('in');setTimeout(()=>{root.remove();sc.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m){if(m.map)m.map.dispose();if(m!==skinM)m.dispose()}});if(sc.environment)sc.environment.dispose();if(skinM){skinM.dispose();skinM=null}gfx.stop()},reduce?0:500);
     ctx.onClose(why);if(back&&back.isConnected&&back.focus)back.focus({preventScroll:true})}
   open={end};api.running=true;ready=true;rs();screen();onState('wait');stat.textContent='';draw(.016,0);intro();requestAnimationFrame(()=>root.classList.add('in'));raf=requestAnimationFrame(loop);
   /* for tests */
-  api.test={p,talk,others,draw,free,seats:SEATS,sit,info:()=>R&&R.info.render,state:()=>state,stop:()=>cancelAnimationFrame(raf),get frames(){return frames},t0:()=>t0,back(ms){t0-=ms;if(net)net.S.joined-=ms}};
+  api.test={p,talk,voice:()=>voice,others,draw,free,seats:SEATS,sit,info:()=>R&&R.info.render,state:()=>state,stop:()=>cancelAnimationFrame(raf),get frames(){return frames},t0:()=>t0,back(ms){t0-=ms;if(net)net.S.joined-=ms}};
   return true}
-const api=window.P12Train={open:start,running:false,kit:{live,loadLive,rider,clock,chat,speech,mutes,css:style}};
+const api=window.P12Train={open:start,running:false,kit:{live,loadLive,loadVoice,rider,clock,chat,speech,mutes,css:style}};
 })();

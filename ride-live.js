@@ -31,7 +31,7 @@ function attach(live,o){
   K.css();
   const touch=matchMedia('(pointer:coarse)').matches,talk=K.chat(root,{touch,bar:root.querySelector('.mt-btns'),me:ctx.name||'Rider',now:()=>now(),send:t=>net?net.say(t):Promise.reject(new Error('offline')),report:ctx.report,
     bubble(id,t){const r=others.get(id);if(r)r.bh=K.speech(r.tag,t)},sound(){ctx.play(1175,0,.12,.02,'triangle')}});live.chat=talk;
-  const others=new Map(),V=new T.Vector3();let net=null,state='wait',begun=false,over=false,liveAt=0,secs=0,slow=0;
+  const others=new Map(),V=new T.Vector3();let net=null,voice=null,state='wait',begun=false,over=false,liveAt=0,secs=0,slow=0;
 
   /* ---- what comes in ---- */
   const parse=s=>{const a=String(s).split(',').map(Number);return a.length===4&&a.every(Number.isFinite)?[clamp(a[0],-CW,CW),clamp(a[1],-END,END),a[2],a[3]]:null};
@@ -43,7 +43,7 @@ function attach(live,o){
     r.name=String(v.n||'Rider').slice(0,24);r.nm.textContent=r.name;if(typeof v.t==='number')r.t=v.t;talk.got(id,r.name,v.c);ticks()}
   function drop(id){const r=others.get(id);if(!r)return null;live.scene.remove(r.b.root);r.b.dispose();r.tag.remove();others.delete(id);return r}
   function onGone(id){const r=drop(id);if(r&&state==='live')live.tell(r.name+' got off the train.',3);ticks()}
-  function onState(s){if(over)return;if(s==='live'&&state!=='live')liveAt=performance.now();state=s;if(s!=='live'&&s!=='wait')[...others.keys()].forEach(drop);talk.ready(s==='live');ticks()}
+  function onState(s){if(over)return;if(s==='live'&&state!=='live')liveAt=performance.now();state=s;if(s!=='live'&&s!=='wait')[...others.keys()].forEach(drop);talk.ready(s==='live');if(voice&&s==='live')voice.up();ticks()}
   const now=()=>net?net.now():Date.now(),set=(e,t)=>{if(e.textContent!==t)e.textContent=t};
   /* once a second, and when somebody gets on or off */
   function ticks(){const n=now();others.forEach(r=>set(r.tm,r.to[3]===3?'Talking to a passenger':K.clock(r.t?n-r.t:0)+' on board'));
@@ -56,13 +56,17 @@ function attach(live,o){
   const line=()=>[(me.sitting?Math.sign(me.x)*SEAT:me.x).toFixed(2),me.z.toFixed(2),(Math.round(turn0(me.yaw)*12)/12).toFixed(2),me.sitting?1:me.y>0?2:ride.talking?3:0].join(',');
   /* riders appear to each other once they press Start, not while they read the first card */
   function begin(){begun=true;slow=setTimeout(()=>{if(state==='wait')onState('lost')},9000);
-    K.loadLive().then(()=>{if(over)return;net=K.live({uid:o.uid,app:o.app,url:o.url,name:ctx.name||'Rider'},{state:onState,rider:onRider,gone:onGone,moved:()=>onState('moved')},TRAINS);net.first(line())}).catch(()=>onState('lost'))}
+    K.loadLive().then(()=>{if(over)return;net=K.live({uid:o.uid,app:o.app,url:o.url,name:ctx.name||'Rider'},{state:onState,rider:onRider,gone:onGone,moved:()=>{if(voice){voice.stop();voice=null;live.voice=null}onState('moved')}},TRAINS);net.first(line());addVoice()}).catch(()=>onState('lost'))}
+
+  /* voice chat (voice.js). It stays out of the way if it can't load. */
+  function addVoice(){K.loadVoice().then(()=>{if(over||voice||state==='moved')return;live.voice=voice=window.P12Voice.attach({F:window.FBRT,net,root,uid:o.uid,me:()=>me,others,car:z=>z<-F/2?0:z>F/2?2:1,alone:()=>live.solo,
+    audio:ctx.audio,mutes:K.mutes,bar:root.querySelector('.mt-btns'),touch,report:ctx.report,play:ctx.play,tell:(t,s)=>live.tell(t,s)});if(state==='live')voice.up()}).catch(()=>{})}
 
   /* ---- each frame ---- */
   function frame(dt,t){if(!begun){if(ride.paused)return;begin()}
     if(net)net.send(line(),others.size);
     if((secs+=dt)>=1){secs=0;ticks()}
-    talk.show(!(live.solo||live.frozen||ride.talking||ride.paused));const hide=live.solo,W=root.clientWidth,H=root.clientHeight;
+    const clear=!(live.solo||live.frozen||ride.talking||ride.paused);talk.show(clear);if(voice)voice.show(clear);const hide=live.solo,W=root.clientWidth,H=root.clientHeight;
     others.forEach(r=>{const q=r.to,a=r.k<1?Math.min(1,r.k+dt/.24):1;if(r.k<1){r.k=a;r.x=lerp(r.from[0],q[0],a);r.z=lerp(r.from[1],q[1],a)}
       const ts=r.k<1?Math.hypot(q[0]-r.from[0],q[1]-r.from[1])/.24:0;r.speed+=(ts-r.speed)*Math.min(1,dt*8);
       /* on this screen a passenger may be in their seat: then they stand in front of it */
@@ -75,7 +79,7 @@ function attach(live,o){
       if(r.on!==on){r.on=on;r.tag.style.display=on?'':'none'}if(!on)return;
       const k=clamp(1.18-d*.055,.55,1.1),y=Math.max((1-V.y)/2*H,(60+(r.bh||0))*k);r.tag.style.transform=`translate(${((V.x+1)/2*W).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(3)})`;const zi=Math.round(1000-d*10);if(r.zi!==zi){r.zi=zi;r.tag.style.zIndex=zi}})}
   live.taken=(s,z)=>[...others.values()].some(r=>r.to[3]===1&&Math.sign(r.to[0])===s&&Math.abs(r.to[1]-z)<.35);
-  live.hooks.push(frame);live.ends.push(()=>{over=true;clearTimeout(slow);if(net)net.stop();talk.stop()});
+  live.hooks.push(frame);live.ends.push(()=>{over=true;clearTimeout(slow);if(voice)voice.stop();if(net)net.stop();talk.stop()});
   /* not everybody starts on the same spot */
   me.x=(Math.random()-.5)*.8;me.z=.9+Math.random();
   live.riders={others,state:()=>state};ticks()}
