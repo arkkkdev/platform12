@@ -1191,15 +1191,17 @@ function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
     const ok=window[name].open({reduce,high:!G||G.quality==='high',rumble:rumbleSet,hush:k=>{if(amb)amb.bg.hush(k)},onClose:done,play:(f,dl,d,v,ty)=>{if(sound&&ac())note(f,AC.currentTime+dl,d,v,ty)},...opts()});
     if(ok){if(G)G.hold(true)}else{done();toast('The train needs 3D graphics, and your browser has them off right now. Try again in two minutes.')}};
   if(window[name])return go();if(rideLoad)return;toast('The train is coming…');
-  rideLoad=document.createElement('script');rideLoad.src=src;rideLoad.onload=go;rideLoad.onerror=()=>{rideLoad.remove();rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")};document.head.appendChild(rideLoad)}
+  /* real.js and passengers.js are what both trains are drawn with */
+  rideLoad=Promise.all([window.P12Passengers||addScript('passengers.js?v=26'),window.P12Real||addScript('real.js?v=26'),addScript(src)]);
+  rideLoad.then(go,()=>{rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")})}
 /* a reported chat message reaches the creator as feedback */
 const chatReport=text=>Store.sendFeedback('f'+Date.now(),{stars:0,text:text.slice(0,500),at:new Date().toISOString()});
-const ride=()=>openTrain('metro.js?v=16','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
+const ride=()=>openTrain('metro.js?v=26','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
   name:String(PROF.nickname||'').slice(0,24),badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),online:!!Store.app,report:chatReport,extra:rideExtra}));
 /* other riders, live: ride-live.js, which shares its connection code with the study train (train.js) */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 function rideRiders(live){if(!Store.app)return;
-  Promise.all([window.P12Train||addScript('train.js?v=24'),window.P12Riders||addScript('ride-live.js?v=16')]).then(()=>{if(window.P12Metro.live===live)P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL})}).catch(()=>{})}
+  Promise.all([window.P12Train||addScript('train.js?v=26'),window.P12Riders||addScript('ride-live.js?v=26')]).then(()=>{if(window.P12Metro.live===live)P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL})}).catch(()=>{})}
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null;
 function rideExtra(live){rideRiders(live);if(!scary)return;const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{audio:()=>sound?ac():null,reduce})};
@@ -1238,7 +1240,7 @@ function rideOff(){if(!rideOn)return;rideFlush();rideOn=false;if(rideSum){toast(
 document.addEventListener('visibilitychange',()=>{if(document.hidden)rideFlush()});addEventListener('pagehide',rideFlush);
 /* once the account's days have arrived: add what the last ride left behind */
 function rideSettle(){if(rideOn)return;rideSegs=rideLeft();const m=rideCredit();if(m)toast('Your last ride was added to your study hours',false,hm(m))}
-const studyTrain=()=>openTrain('train.js?v=24','P12Train',()=>({audio:ac,name:String(PROF.nickname).slice(0,24),uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,off:rideOff}));
+const studyTrain=()=>openTrain('train.js?v=26','P12Train',()=>({audio:ac,name:String(PROF.nickname).slice(0,24),uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,off:rideOff}));
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')){closeHours();studyTrain()}});
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
 /* ---------------- tutorial ----------------
@@ -1495,6 +1497,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    Every rider then gets a pop-up the next time they enter the city, listing only what they haven't seen yet. The newest
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen. */
 const UPDATES=[
+  {n:26,h:'All new trains',p:'The Ride is now a cozy old-time train with polished wood, brass, curtains and warm lamps, plus live screens and phone sockets. The study train is bigger and has new light and reflections. Outside both, a neon city moves past in real 3D. Everything adjusts itself to run smoothly on your device.'},
   {n:24,h:'A little honesty reminder',p:'Every 25 minutes on the study train, a small note reminds everyone to stay on board only while they are studying. It goes away by itself and never stops your time.'},
   {n:23,h:'Same name, different rider',p:'When two riders have the same nickname, the leaderboard and the Riders page now show a small number after each name, so you can tell who is who. To change your nickname, open Settings (⚙) and press Edit subjects & slots.'},
   {n:21,h:'Scary surprises got much worse',p:'If you have already met the hidden scare in Platform 12, you have not seen all of it. It is now different every time. It is very loud and very frightening. You can turn it off with Scary surprises in Settings.'},
