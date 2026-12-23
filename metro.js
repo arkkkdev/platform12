@@ -345,7 +345,7 @@ li.yes .mt-st{border:3px solid #b5371f;color:#b5371f;transform:rotate(-9deg)}
 const C=h=>new T.Color(h).convertSRGBToLinear();
 const M=(h,r,m,o)=>new T.MeshStandardMaterial(Object.assign({color:C(h),roughness:r==null?.7:r,metalness:m||0},o));
 const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
-const tex=(c,rx,ry)=>{const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;if(rx){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry)}return t};
+const tex=(c,rx,ry)=>{const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;if(rx){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry)}return window.P12GL.keep(t)};
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const pick=a=>a[Math.floor(rnd()*a.length)];
 function rbox(w,h,d,r){r=Math.min(r,w/2-.001,h/2-.001,d/2-.001);const s=new T.Shape(),a=w/2-r,b=h/2-r;s.moveTo(-a,-b);s.lineTo(a,-b);s.lineTo(a,b);s.lineTo(-a,b);s.closePath();
   const g=new T.ExtrudeGeometry(s,{depth:d-2*r,bevelEnabled:true,bevelSize:r,bevelThickness:r,bevelSegments:4,curveSegments:4});g.translate(0,0,-(d-2*r)/2);return g}
@@ -556,12 +556,14 @@ function skyline(kind){const W=2048,H=512,[c,x]=cvs(W,H);let X=0;const neon=['#f
 let open=null;
 function start(ctx){
   if(open)return true;if(!T||!T.CapsuleGeometry)return false;
-  const cv=$('canvas');let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){return false}
+  let cv=$('canvas'),R=null,ready=false,easy=0,covered=false,exposure=.98;
+  /* gl.js replaces the renderer and its canvas whenever the browser takes the graphics away. R is null until the next one is there, and the ride waits. */
+  const gfx=window.P12GL({canvas:cv,opts:{antialias:true,powerPreference:'high-performance'},down(){R=null},up(r,c){R=r;cv=c;if(ready)dress()}});
+  if(!gfx||!gfx.R){if(gfx)gfx.stop();return false}
   if(!document.getElementById('mtCss')){const s=$('style');s.id='mtCss';s.textContent=css;document.head.appendChild(s)}
   const touch=matchMedia('(pointer:coarse)').matches,badges=ctx.badges(),owned=STYLES.filter(q=>!q.badge||badges[q.badge]),ST=owned.find(q=>q.id===ctx.style)||STYLES[0];
   seed=7;const reduce=ctx.reduce,back=document.activeElement;
-  let PR=Math.min(devicePixelRatio||1,ctx.high?1.5:1);R.setPixelRatio(PR);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.98;
-  R.shadowMap.enabled=!!ctx.high;R.shadowMap.type=T.PCFSoftShadowMap;
+  let PR=Math.min(devicePixelRatio||1,ctx.high?1.5:1);let shadows=!!ctx.high;
   const root=$('div','mt');root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','The Last Train, a first-person train ride');
   const fade=$('div','fade'),tags=$('div'),topB=$('div','mt-top'),line=$('div','mt-line'),btns=$('div','mt-btns'),hint=$('div','mt-hint'),say=$('div','mt-say');say.hidden=true;hint.setAttribute('aria-live','polite');
   const dot=$('div','mt-dot'),act=$('button','mt-act','<kbd>E</kbd><span></span>'),stickE=$('div','mt-stick','<i></i>'),bNext=$('button','mt-b','Next stop'),bTick=$('button','mt-b'),bQuit=$('button','mt-b','Leave');btns.append(bNext,bTick,bQuit);topB.append(line,btns);dot.hidden=act.hidden=stickE.hidden=true;root.append(cv,tags,dot,fade,topB,hint,act,stickE,say);document.body.appendChild(root);
@@ -571,7 +573,10 @@ function start(ctx){
   /* ---- scene ---- */
   const sc=new T.Scene();sc.background=C('#0a1420');const cam=new T.PerspectiveCamera(70,1,.05,400);cam.rotation.order='YXZ';
   /* soft reflections for metal, from a tiny room with two light strips */
-  {const e=new T.Scene();e.background=new T.Color(.06,.07,.09);const lm=new T.MeshBasicMaterial();lm.color.setScalar(7);[-1,1].forEach(s=>{const b=new T.Mesh(new T.BoxGeometry(.5,.1,9),lm);b.position.set(s*1.4,2.6,0);e.add(b)});const wl=new T.MeshBasicMaterial({color:new T.Color(.27,.25,.22),side:T.BackSide});const w=new T.Mesh(new T.BoxGeometry(8,6,12),wl);e.add(w);const pm=new T.PMREMGenerator(R);sc.environment=pm.fromScene(e,.03).texture;pm.dispose()}
+  function mirror(){const e=new T.Scene();e.background=new T.Color(.06,.07,.09);const lm=new T.MeshBasicMaterial();lm.color.setScalar(7);[-1,1].forEach(s=>{const b=new T.Mesh(new T.BoxGeometry(.5,.1,9),lm);b.position.set(s*1.4,2.6,0);e.add(b)});const wl=new T.MeshBasicMaterial({color:new T.Color(.27,.25,.22),side:T.BackSide});const w=new T.Mesh(new T.BoxGeometry(8,6,12),wl);e.add(w);const pm=new T.PMREMGenerator(R);sc.environment=pm.fromScene(e,.03).texture;pm.dispose()}
+  /* everything a new renderer needs. The shadows are redrawn by hand, see the loop. */
+  function dress(){R.setPixelRatio(PR);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=exposure;R.shadowMap.enabled=shadows;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;mirror();easy=performance.now()/1000+3;if(ready)size()}
+  dress();
   const [fc,fx]=cvs(512,512);fx.fillStyle='#676c73';fx.fillRect(0,0,512,512);for(let i=0;i<9000;i++){const v=pick([70,95,150,175,190]);fx.fillStyle=`rgba(${v},${v+3},${v+8},.5)`;fx.fillRect(rnd()*512,rnd()*512,2,2)}
   const [qc,qx]=cvs(128,128);qx.fillStyle=ST.seat[0];qx.fillRect(0,0,128,128);for(let y=0;y<8;y++)for(let x=0;x<8;x++){qx.fillStyle=(x+y)%2?'rgba(255,255,255,.07)':'rgba(0,0,0,.10)';qx.fillRect(x*16,y*16,16,16);if(!ST.paw&&!ST.lily&&(x*3+y)%8===0){qx.fillStyle=ST.seat[1];qx.fillRect(x*16+6,y*16+6,4,4)}}
   if(ST.lily){qx.strokeStyle=ST.seat[1];qx.lineWidth=1.6;qx.lineCap='round';[[34,44],[98,104]].forEach(([a,b])=>{for(let i=0;i<9;i++){const an=-Math.PI/2+(i-4)*.36,r=19+(i%2)*5;qx.beginPath();qx.moveTo(a,b);qx.quadraticCurveTo(a+Math.cos(an)*r*.9,b+Math.sin(an)*r*1.25,a+Math.cos(an)*r*1.25-Math.sign(i-4)*5,b+Math.sin(an)*r*.55);qx.stroke()}qx.beginPath();qx.moveTo(a,b);qx.lineTo(a+2,b+20);qx.stroke()})}
@@ -815,12 +820,13 @@ function start(ctx){
     if(ev.code==='KeyE'){if(target)target.go()}else if(ev.code==='Space'){ev.preventDefault();jump()}};
   const ku=ev=>{keys[ev.code]=false;ev.stopImmediatePropagation()},blur=()=>{for(const k in keys)keys[k]=false};
   addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);addEventListener('blur',blur);
-  function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+  function size(){if(R)R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();ready=true;
 
   /* ---- loop ---- (shadows are redrawn every third frame, which nobody can see and saves a third of the work) */
-  R.shadowMap.autoUpdate=false;let fr=0;
+  let fr=0;
   let alive=true,last=0,slowT=0,slowN=0,T0=0,said=0;
   function loop(now){if(!alive)return;requestAnimationFrame(loop);const raw=last?(now-last)/1000:.016;last=now;const dt=clamp(raw,0,.05),t=now/1000;
+    if(!R){ctx.rumble(0);slowT=slowN=0;for(const h of live.hooks)h(dt,t);return}
     if(!paused){train(dt);rails(dt);walkers(dt);
       if(talk&&!waitC){typed+=dt*46;const n=Math.floor(typed);if(n>=full.length)lineDone();else{say.querySelector('p').textContent=full.slice(0,n);if(n-said>4||n<said){said=n;if(/\w/.test(full[n]||''))ctx.play(talk.p.c.voice*(.94+Math.random()*.14),0,.05,.018,'triangle')}}}
       if(hintT>0){hintT-=dt;if(hintT<=0)setHint(quest)}
@@ -829,10 +835,10 @@ function start(ctx){
     if(flick>0){flick-=dt;const q=flick>0&&Math.sin(t*47)+Math.sin(t*31)>.2?.35:1;mats.light.color.setRGB(...ST.light).multiplyScalar(q);hemi.intensity=.40*q;key.intensity=.80*q}
     people.forEach(p=>{if(!p.st||!p.root.visible)return;const far=Math.hypot(p.root.position.x-cp.x,p.root.position.z-cp.z);p.detail(far<5);if(far>30)return;const tk=talk&&talk.p===p;let tg=null;if(p.state!=='walk'&&(tk||(p.state!=='wait'&&!p.st.sleep&&Math.hypot(p.root.position.x-cp.x,p.root.position.z-cp.z)<1.5&&!talk)))tg=cam.position;p.pose(dt,t,p.sit,p.walk,tk&&!waitC?1:0,tg)});
     if(!reduce)swing(clamp(acc,-4,4)*.09,t,v/V);
-    placeTags();for(const h of live.hooks)h(dt,t);if(fr++%3===0)R.shadowMap.needsUpdate=true;R.render(sc,cam);
-    if(!document.hidden&&raw<.5&&t>T0+3){slowT+=raw;slowN++;if(slowT>2){const av=slowT/slowN;slowT=slowN=0;if(av>.03&&R.shadowMap.enabled){R.shadowMap.enabled=false;key.castShadow=false;sc.traverse(o=>{if(o.material)o.material.needsUpdate=true})}else if(av>.027&&PR>.65){PR=Math.max(.65,PR-.2);R.setPixelRatio(PR);size()}}}}
+    placeTags();for(const h of live.hooks)h(dt,t);if(fr++%3===0)R.shadowMap.needsUpdate=true;if(!covered)R.render(sc,cam);
+    if(!document.hidden&&raw<.5&&t>T0+3&&t>easy){slowT+=raw;slowN++;if(slowT>2){const av=slowT/slowN;slowT=slowN=0;if(av>.03&&shadows){shadows=R.shadowMap.enabled=false;key.castShadow=false;sc.traverse(o=>{if(o.material)o.material.needsUpdate=true})}else if(av>.027&&PR>.65){PR=Math.max(.65,PR-.2);R.setPixelRatio(PR);size()}}}}
   function close(again){if(!alive)return;alive=false;open=null;api.live=null;ctx.rumble(0);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('blur',blur);removeEventListener('resize',size);L.forEach(([o,n,g])=>o.removeEventListener(n,g));if(locked())document.exitPointerLock();
-    const kill=()=>{root.remove();sc.traverse(o=>{if(o.geometry)o.geometry.dispose();[].concat(o.material||[]).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});for(const k in G0)delete G0[k];if(sc.environment)sc.environment.dispose();R.dispose();R.forceContextLoss()};
+    const kill=()=>{root.remove();sc.traverse(o=>{if(o.geometry)o.geometry.dispose();[].concat(o.material||[]).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});for(const k in G0)delete G0[k];if(sc.environment)sc.environment.dispose();gfx.stop()};
     if(again===true)kill();else{root.classList.remove('in');setTimeout(kill,600)}
     ctx.onClose();if(again!==true&&back&&back.isConnected&&back.focus)back.focus({preventScroll:true})}
   open={close};root.tabIndex=-1;tick();sign(0);pf.visible=true;pDist=0;phase='intro';head('Now at',STOPS[0]);bNext.hidden=true;paused=false;
@@ -848,7 +854,9 @@ function start(ctx){
     card.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>again({preview:ctx.preview===b.dataset.pre?null:b.dataset.pre}))}
   intro();
   /* for add-ons in their own files: the scene, what the ride is doing, and hooks called with (dt, t) before each frame is drawn */
-  const live={T,scene:sc,camera:cam,renderer:R,root,ctx,hooks:[],lock(on){frozen=!!on;prompt()},
+  const live={T,scene:sc,camera:cam,get renderer(){return R},root,ctx,
+    /* exposure: how bright the picture is. cover(true): something else fills the screen, so the train is not drawn */
+    get exposure(){return exposure},set exposure(v){exposure=v;if(R)R.toneMappingExposure=v},cover(on){covered=!!on},hooks:[],lock(on){frozen=!!on;prompt()},
     /* alone(true): nobody on board to see or talk to, and no stop comes up. light(strips, fill): 1 is normal, 0 is off. card and resume: the ride's own pop-up */
     alone(on){solo=!!on;people.forEach(p=>{if(!p.st)return;if(solo){if(p.root.visible){p.hid=true;p.root.visible=false}}else if(p.hid){p.hid=false;p.root.visible=true}});prompt()},
     light(a,b){mats.light.color.setRGB(...ST.light).multiplyScalar(a);hemi.intensity=.40*b;key.intensity=.80*b},card:showCard,resume,

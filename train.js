@@ -58,7 +58,7 @@ const css=`
 const C=h=>new T.Color(h).convertSRGBToLinear();
 const M=(h,r,m,o)=>new T.MeshStandardMaterial(Object.assign({color:C(h),roughness:r==null?.7:r,metalness:m||0},o));
 const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
-const tex=(c,rx,ry)=>{const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;if(rx){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry)}return t};
+const tex=(c,rx,ry)=>{const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;if(rx){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry)}return window.P12GL.keep(t)};
 let seed=12;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const pick=a=>a[Math.floor(rnd()*a.length)];
 const JF='"IBM Plex Sans JP","Noto Sans JP",sans-serif',EF='"IBM Plex Sans",sans-serif';
 function rbox(w,h,d,r){r=Math.min(r,w/2-.001,h/2-.001,d/2-.001);const s=new T.Shape(),a=w/2-r,b=h/2-r;s.moveTo(-a,-b);s.lineTo(a,-b);s.lineTo(a,b);s.lineTo(-a,b);s.closePath();
@@ -198,10 +198,13 @@ let open=null;
 const clock=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(s%60):m+':'+p(s%60)};
 function start(ctx){
   if(open)return true;if(!T||!T.ExtrudeGeometry)return false;
-  const cv=$('canvas');let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){return false}
+  let cv=$('canvas'),R=null,ready=false,easy=0;
+  /* gl.js replaces the renderer and its canvas whenever the browser takes the graphics away. The ride and its clock go on meanwhile. */
+  const gfx=window.P12GL({canvas:cv,opts:{antialias:true,powerPreference:'high-performance'},down(){R=null},up(r,c){R=r;cv=c;if(ready)dress()}});
+  if(!gfx||!gfx.R){if(gfx)gfx.stop();return false}
   if(!document.getElementById('stCss')){const s=$('style');s.id='stCss';s.textContent=css;document.head.appendChild(s)}
   seed=12;const reduce=ctx.reduce,back=document.activeElement,touch=matchMedia('(pointer:coarse)').matches;
-  let PR=Math.min(devicePixelRatio||1,ctx.high?1.5:1);R.setPixelRatio(PR);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;
+  let PR=Math.min(devicePixelRatio||1,ctx.high?1.5:1);
   const root=$('div','st');root.tabIndex=-1;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Study train');
   const tags=$('div','st-tags'),dot=$('div','st-dot'),top=$('div','st-top'),me=$('div','st-me'),hint=$('div','st-hint'),bLeave=$('button','st-b','Leave train'),bSit=$('button','st-b st-touch','Sit');dot.hidden=true;hint.setAttribute('aria-live','polite');
   me.innerHTML='<div class="t"><span>0:00</span><small>on board</small></div><i class="st-m"><u></u></i><p class="s" role="status"></p><ul hidden></ul>';
@@ -210,7 +213,10 @@ function start(ctx){
 
   /* ---- scene ---- */
   const sc=new T.Scene();sc.background=C('#0a1420');const cam=new T.PerspectiveCamera(70,1,.06,400);cam.rotation.order='YXZ';
-  {const e=new T.Scene(),lm=new T.MeshBasicMaterial();lm.color.setRGB(6,5.2,4);[-1,1].forEach(s=>{const b=new T.Mesh(new T.BoxGeometry(.3,.1,9),lm);b.position.set(s*1.2,2.6,0);e.add(b)});e.add(new T.Mesh(new T.BoxGeometry(8,6,12),new T.MeshBasicMaterial({color:new T.Color(.24,.20,.16),side:T.BackSide})));const pm=new T.PMREMGenerator(R);sc.environment=pm.fromScene(e,.03).texture;pm.dispose()}
+  function mirror(){const e=new T.Scene(),lm=new T.MeshBasicMaterial();lm.color.setRGB(6,5.2,4);[-1,1].forEach(s=>{const b=new T.Mesh(new T.BoxGeometry(.3,.1,9),lm);b.position.set(s*1.2,2.6,0);e.add(b)});e.add(new T.Mesh(new T.BoxGeometry(8,6,12),new T.MeshBasicMaterial({color:new T.Color(.24,.20,.16),side:T.BackSide})));const pm=new T.PMREMGenerator(R);sc.environment=pm.fromScene(e,.03).texture;pm.dispose()}
+  /* everything a new renderer needs */
+  function dress(){R.setPixelRatio(PR);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;mirror();easy=performance.now()+3000;if(ready)rs()}
+  dress();
   sc.add(new T.HemisphereLight(C('#ffe6c4'),C('#5a4c42'),.42));const key=new T.DirectionalLight(C('#ffe3bd'),.62);key.position.set(.8,5,1.4);sc.add(key);
   /* floors, with soft shade painted under the seats instead of real shadows */
   const floor=(a,b,lounge)=>{const[c,x]=cvs(512,2176),px=128;for(let i=0;i<16;i++){const w=32;for(let y=-rnd()*300;y<2176;){const l=200+rnd()*260;x.fillStyle=pick(a);x.fillRect(i*w,y,w-1,l-1);x.fillStyle='rgba(0,0,0,.05)';for(let k=0;k<4;k++)x.fillRect(i*w+rnd()*28,y,1,l);y+=l}}
@@ -335,13 +341,12 @@ function start(ctx){
       if(/^(Key[WASD]|Arrow|Shift)/.test(e.code)){keys[e.code]=true;if(/^Arrow/.test(e.code))e.preventDefault();return}
       if(e.repeat)return;if(e.code==='KeyE')sit();if(e.code==='Space'){e.preventDefault();jump()}},
     ku=e=>{keys[e.code]=false},
-    rs=()=>{const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;cam.aspect=w/h;cam.fov=w<h?84:70;cam.updateProjectionMatrix();R.setSize(w,h,false)},
+    rs=()=>{const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;cam.aspect=w/h;cam.fov=w<h?84:70;cam.updateProjectionMatrix();if(R)R.setSize(w,h,false)},
     vis=()=>{cancelAnimationFrame(raf);if(!document.hidden){clk=performance.now();slowT=0;ticks();raf=requestAnimationFrame(loop)}},
     /* closing the tab: remember the ride so it can still be added next time */
     bye=()=>{if(going)ctx.note(t0,now())};
   const L=[[window,'pointermove',mv],[window,'pointerup',up],[window,'pointercancel',up],[document,'pointerlockchange',lk],[window,'blur',blur],[window,'resize',rs],[document,'visibilitychange',vis],[window,'pagehide',bye]];L.forEach(([o,n,f])=>o.addEventListener(n,f));
   addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);
-  cv.addEventListener('webglcontextlost',e=>{if(!open)return;e.preventDefault();if(going)ctx.note(t0,now());end('lost')});
 
   /* ---- each frame ---- */
   let raf=0,clk=performance.now(),dist=0,skip=false,slowT=0,slowN=0,frames=0;
@@ -349,7 +354,7 @@ function start(ctx){
     /* nothing but the view outside is moving: draw every other frame, so a long study session stays cool and quiet */
     const calm=n-wokeAt>1500;if(calm&&(skip=!skip))return;
     const gap=n-clk,dt=clamp(gap/1000,0,.05);clk=n;
-    if(!calm){slowT+=gap;slowN++;if(slowT>2500){const av=slowT/slowN;if(av>26&&PR>.65&&slowN>20){PR=Math.max(.65,PR*.82);R.setPixelRatio(PR);rs()}slowT=slowN=0}}else slowT=slowN=0;
+    if(!calm&&n>easy){slowT+=gap;slowN++;if(slowT>2500){const av=slowT/slowN;if(av>26&&PR>.65&&slowN>20){PR=Math.max(.65,PR*.82);if(R)R.setPixelRatio(PR);rs()}slowT=slowN=0}}else slowT=slowN=0;
     draw(dt,n/1000)}
   function draw(dt,t){frames++;step(dt);if(p.speed>.05||p.y>0)wokeAt=performance.now();
     const eye=p.seat?1.36:1.55;p.eye+=(eye-p.eye)*Math.min(1,dt*9);p.bob+=dt*p.speed*3.4;
@@ -358,7 +363,7 @@ function start(ctx){
     others.forEach(o=>{if(o.k<1){const a=Math.min(1,o.k+dt/.24),nx=lerp(o.from[0],o.to[0],a),nz=lerp(o.from[1],o.to[1],a);o.k=a;o.x=nx;o.z=nz}
       const ts=o.k<1?Math.hypot(o.to[0]-o.from[0],o.to[1]-o.from[1])/.24:0;o.speed+=(ts-o.speed)*Math.min(1,dt*8);
       o.b.root.position.set(o.x,0,o.z);o.b.pose(dt,t,{sit:o.sit,speed:o.sit?0:o.speed,bodyYaw:o.seat?o.seat.yaw:o.to[2],headYaw:o.to[2]});o.blob.visible=!o.sit});
-    place();R.render(sc,cam)}
+    place();if(R)R.render(sc,cam)}
   /* the name and time above each head */
   let W=1,H=1;
   function place(){W=root.clientWidth;H=root.clientHeight;cam.updateMatrixWorld();others.forEach(o=>{V.set(o.x,o.b.top()+.12,o.z).project(cam);const d=Math.hypot(o.x-cam.position.x,o.z-cam.position.z),v=V.z<1&&V.z>-1&&Math.abs(V.x)<1.15&&V.y>-1.2;
@@ -368,11 +373,11 @@ function start(ctx){
 
   function end(why){if(!open)return;open=null;api.running=false;clearInterval(tk);clearInterval(snd);clearInterval(hk);clearTimeout(slow);cancelAnimationFrame(raf);if(net)net.stop();
     L.forEach(([o,n,f])=>o.removeEventListener(n,f));removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);if(locked())document.exitPointerLock();
-    ctx.rumble(0);root.classList.remove('in');setTimeout(()=>{root.remove();sc.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m){if(m.map)m.map.dispose();if(m!==skinM)m.dispose()}});if(sc.environment)sc.environment.dispose();if(skinM){skinM.dispose();skinM=null}R.dispose();R.forceContextLoss&&why!=='lost'&&R.forceContextLoss()},reduce?0:500);
+    ctx.rumble(0);root.classList.remove('in');setTimeout(()=>{root.remove();sc.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m){if(m.map)m.map.dispose();if(m!==skinM)m.dispose()}});if(sc.environment)sc.environment.dispose();if(skinM){skinM.dispose();skinM=null}gfx.stop()},reduce?0:500);
     ctx.onClose(why);if(back&&back.isConnected&&back.focus)back.focus({preventScroll:true})}
-  open={end};api.running=true;rs();screen();onState('wait');stat.textContent='';draw(.016,0);intro();requestAnimationFrame(()=>root.classList.add('in'));raf=requestAnimationFrame(loop);
+  open={end};api.running=true;ready=true;rs();screen();onState('wait');stat.textContent='';draw(.016,0);intro();requestAnimationFrame(()=>root.classList.add('in'));raf=requestAnimationFrame(loop);
   /* for tests */
-  api.test={p,others,draw,free,seats:SEATS,sit,info:()=>R.info.render,state:()=>state,stop:()=>cancelAnimationFrame(raf),get frames(){return frames},t0:()=>t0,back(ms){t0-=ms;if(net)net.S.joined-=ms}};
+  api.test={p,others,draw,free,seats:SEATS,sit,info:()=>R&&R.info.render,state:()=>state,stop:()=>cancelAnimationFrame(raf),get frames(){return frames},t0:()=>t0,back(ms){t0-=ms;if(net)net.S.joined-=ms}};
   return true}
 const api=window.P12Train={open:start,running:false};
 })();

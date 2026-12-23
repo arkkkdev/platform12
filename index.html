@@ -547,7 +547,9 @@ body.fbopen .fact{visibility:hidden}
 <script src="lib/firebase/fb.js"></script>
 <script src="config.js"></script>
 <script src="syllabus.js"></script>
-<script src="city.js"></script>
+<!-- ?v= goes up when these files change together, so nobody gets a new page with an old file from their browser's memory -->
+<script src="gl.js?v=12"></script>
+<script src="city.js?v=12"></script>
 <script src="rain.js"></script>
 <script>
 {
@@ -598,22 +600,25 @@ let ltT;function lower(j,e,c){const l=$('lt3');l.style.setProperty('--c',c);$('l
 
 /* ================= 3D CITY ================= */
 const G=(()=>{
-const T=window.THREE,cv=$('gl');
+const T=window.THREE;let cv=$('gl');
 if(!T||!T.EffectComposer||!T.Reflector)return null;
-let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'})}catch(e){return null}
+/* gl.js replaces the renderer and its canvas whenever the browser takes the graphics away. R is null until the next one is there. */
+let R=null,ready=false;
+const view=window.P12GL({canvas:cv,opts:{antialias:false,powerPreference:'high-performance'},down(){R=null},
+  up(r,c){R=r;cv=c;R.outputEncoding=T.LinearEncoding;R.toneMapping=T.NoToneMapping;if(ready)redo()}});
+if(!view)return null;
 // 'q2' is the rider's own choice; 'qa4' is what perf() settled on for this device. Rename qa4 when the city gets cheaper, so devices are tried on High again.
 let quality=pref('q2',pref('qa4',(innerWidth<820||(navigator.deviceMemory||8)<4)?'low':'high'));
 let rainOn=pref('rain','on')==='on';
-R.outputEncoding=T.LinearEncoding;R.toneMapping=T.NoToneMapping;
 const sc=new T.Scene();sc.background=new T.Color(0x05090d);
 const cam=new T.PerspectiveCamera(50,1,.1,600);
 let RS=1234567;const rnd=()=>((RS=Math.imul(RS^RS>>>15,2246822507)^Math.imul(RS^RS>>>13,3266489909))>>>0)/4294967296;const reseed=k=>{let h=2166136261;for(const ch of String(k)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}RS=h>>>0||1};
 const pick=a=>a[Math.floor(rnd()*a.length)];
 const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
-const tex=(c,srgb=true,rep)=>{const t=new T.CanvasTexture(c);if(srgb)t.encoding=T.sRGBEncoding;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t};
+const tex=(c,srgb=true,rep)=>{const t=new T.CanvasTexture(c);if(srgb)t.encoding=T.sRGBEncoding;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return window.P12GL.keep(t)};
 /* ---------- scenery ----------
    Buildings, ground, props, crowd, cars, rain and the street lighting are in city.js. Materials there light themselves, so the scene needs no point lights. */
-const C=window.P12City(T,{sc,cam,R,rnd,pick,cvs,tex,high:quality==='high'});
+const C=window.P12City(T,{sc,cam,rnd,pick,cvs,tex,high:quality==='high'});
 const{lowGround,rain,cube,cubeM,drawCube,drawName,vendHits,eggHits,eyeM,tail,crowd,drive}=C;
 /* ---------- ground + reflection ---------- */
 let refl=null;
@@ -736,7 +741,7 @@ function buildPost(){if(comp){comp.dispose();bloom.dispose();[zoom,grade].forEac
   comp.addPass(bloom);zoom=new T.ShaderPass(ZOOM);zoom.enabled=false;comp.addPass(zoom);
   grade=new T.ShaderPass(GRADE);comp.addPass(grade);size()}
 // The canvas and the off-screen targets always share one pixel ratio, PR.
-function size(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;R.setPixelRatio(PR);R.setSize(w,h,false);if(comp){comp._pixelRatio=PR;comp.setSize(w,h)}grade&&grade.uniforms.uRes.value.set(w,h);
+function size(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(R){R.setPixelRatio(PR);R.setSize(w,h,false)}if(comp){comp._pixelRatio=PR;comp.setSize(w,h)}grade&&grade.uniforms.uRes.value.set(w,h);
   cam.aspect=w/h;const narrow=innerWidth<820;cam.fov=narrow?62:48;cam.updateProjectionMatrix();base.set(narrow?1.8:2.6,1.65,narrow?16:14);look.set(narrow?-3:-2.6,narrow?6.4:6.2,-30)}
 const base=new T.Vector3(1.4,1.65,14),look=new T.Vector3(-1.6,4.1,-30);
 let rszT=0;addEventListener('resize',()=>{size();clearTimeout(rszT);rszT=setTimeout(()=>{if(refl)makeRefl()},200)});
@@ -764,15 +769,15 @@ function arriveAfterRide(){const p=pending;pending=null;buildCity(p.key);curColo
 const curLook=new T.Vector3();let G_ready=false;
 const ray=new T.Raycaster(),ndc=new T.Vector2();let downXY=null,hoverT=0;
 function pickAt(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);const h=ray.intersectObjects(hits.concat(eggHits,vendHits),false)[0];return h&&h.distance<70?h.object.userData:null}
-cv.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY]});
-cv.addEventListener('pointerup',e=>{if(!downXY||camMode!=='street')return;if(Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])<6){const h=pickAt(e);if(h&&h.href){blip(true);location.hash=h.href}else if(h&&h.egg){api.onEgg&&api.onEgg(h.egg)}}downXY=null});
-cv.addEventListener('pointermove',e=>{const n=performance.now();if(n-hoverT<90)return;hoverT=n;const pk=camMode==='street'&&pickAt(e);cv.style.cursor=pk&&(pk.href||pk.egg)?'pointer':''});
+cv.onpointerdown=e=>{downXY=[e.clientX,e.clientY]};
+cv.onpointerup=e=>{if(!downXY||camMode!=='street')return;if(Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])<6){const h=pickAt(e);if(h&&h.href){blip(true);location.hash=h.href}else if(h&&h.egg){api.onEgg&&api.onEgg(h.egg)}}downXY=null};
+cv.onpointermove=e=>{const n=performance.now();if(n-hoverT<90)return;hoverT=n;const pk=camMode==='street'&&pickAt(e);cv.style.cursor=pk&&(pk.href||pk.egg)?'pointer':''};
 /* Keeps the city smooth: every 1.5 s it looks at the typical frame time and gives up resolution first, then the mirror (High to Low).
    tried holds each step and its frame time. At the bottom it goes back to the sharpest step that was just as fast,
    because some browsers cap the frame rate themselves (battery saver does) and a blurrier picture gains nothing there. */
 let fts=[],ftSum=0,perfStart=performance.now()+3000,tried=[],settled=false;
 function setPR(p){PR=p;size()}
-function perf(ms,now){if(settled||now<perfStart||(camMode!=='street'&&camMode!=='title')){fts=[];ftSum=0;return}
+function perf(ms,now){if(!R||settled||now<perfStart||(camMode!=='street'&&camMode!=='title')){fts=[];ftSum=0;return}
   fts.push(ms);ftSum+=ms;if(ftSum<1500)return;const med=fts.sort((a,b)=>a-b)[fts.length>>1];fts=[];ftSum=0;const floor=quality==='high'?.85:.6;
   if(med<=19.5){if(med<10&&PR<PRMAX)setPR(Math.min(PRMAX,PR+.1));else if(tried.length&&tried[0].q!==quality){tried=[];toast('Switched to Low graphics to keep things smooth',false,'⚙')}return}
   tried.push({q:quality,pr:PR,med});
@@ -818,15 +823,19 @@ function loop(now){if(!run)return;const ms=now-clk,dt=Math.max(0,Math.min(.05,ms
     if(fadeT0>0){const f=(now-fadeT0)/1000;grade.uniforms.uFade.value=1-T.MathUtils.smoothstep(f,0,.9);zoom.uniforms.uAmt.value=Math.max(0,.9-f*1.2);zoom.enabled=zoom.uniforms.uAmt.value>.01;if(f>1)fadeT0=-1}}
   perf(ms,now);
   grade.uniforms.uTime.value=t;
-  if(envStale){envStale=false;C.capture([refl])}
-  comp.render(dt);if(!first){first=true;G_ready=true;bootDone()}
+  if(R){if(envStale){envStale=false;C.capture(R,[refl])}comp.render(dt)}if(!first){first=true;G_ready=true;bootDone()}
   raf=requestAnimationFrame(loop)}
 function setQuality(q,auto){quality=q;setPref(auto?'qa4':'q2',q);if(!auto){settled=false;tried=[]}makeRefl();buildPost()}
 function setRain(on){rainOn=on;setPref('rain',on?'on':'off')}
 buildPost();makeRefl();drawDest('各停','ALL LINES');buildCity('all');
 crowd(0);drive(0);mergeStatic(sc);
 raf=requestAnimationFrame(loop);
-const api={hold(on){held=on;wake()},arrive,travel,board,toTitle,updateSigns,rebuild(key){if(curKey===key&&camMode!=='ride')buildCity(key)},setQuality,setRain,onSettle:null,onEgg:null,fx,catBlink(){eyeM.color.setRGB(0,0,0);setTimeout(()=>eyeM.color.setRGB(1,1.6,.7),180)},spinCube(){const t0=performance.now();const sp=()=>{const k=(performance.now()-t0)/1800;cube.rotation.x=k*Math.PI*4;cubeM.color.setHSL(k%1,.9,.6).multiplyScalar(1.6);if(k<1)requestAnimationFrame(sp);else{cube.rotation.x=0;cubeM.color.setScalar(1.35)}};sp()},konami(){fx.konami=performance.now()+25000;fx.konamiOn=true},lastTrain(){fx.last=performance.now()+20000},get busy(){return camMode==='ride'||camMode==='swoop'||!!pending},get mode(){return camMode},get quality(){return quality},get rain(){return rainOn&&!fall},setPerks};return api;
+/* a new renderer starts empty: scenery and textures load by themselves, but the reflection of the city has to be taken again */
+function redo(){comp.renderer=R;size();envStale=true;perfStart=Math.max(perfStart,performance.now()+3000)}
+ready=true;if(R)redo();
+/* While a train covers the city, the city gives its graphics back. That leaves more for the train, and only one view to lose. */
+let restT=0;
+const api={hold(on){held=on;wake();clearTimeout(restT);if(on)restT=setTimeout(view.rest,1000);else view.wake()},arrive,travel,board,toTitle,updateSigns,rebuild(key){if(curKey===key&&camMode!=='ride')buildCity(key)},setQuality,setRain,onSettle:null,onEgg:null,fx,catBlink(){eyeM.color.setRGB(0,0,0);setTimeout(()=>eyeM.color.setRGB(1,1.6,.7),180)},spinCube(){const t0=performance.now();const sp=()=>{const k=(performance.now()-t0)/1800;cube.rotation.x=k*Math.PI*4;cubeM.color.setHSL(k%1,.9,.6).multiplyScalar(1.6);if(k<1)requestAnimationFrame(sp);else{cube.rotation.x=0;cubeM.color.setScalar(1.35)}};sp()},konami(){fx.konami=performance.now()+25000;fx.konamiOn=true},lastTrain(){fx.last=performance.now()+20000},get busy(){return camMode==='ride'||camMode==='swoop'||!!pending},get mode(){return camMode},get quality(){return quality},get rain(){return rainOn&&!fall},setPerks};return api;
 })();
 let booted=false;function bootDone(){if(booted)return;booted=true;setTimeout(()=>$('boot').classList.add('gone'),300)}
 setTimeout(bootDone,G?3000:200);
@@ -1151,15 +1160,15 @@ function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
   const go=()=>{rideLoad=null;if(gated())return;if(edit)endEdit(true);flushNotes();['pSet','pFind','mapov'].forEach(x=>$(x).hidden=true);ac();rumbleStart();
     const done=()=>{tutBehind(false);if(G)G.hold(false);ambSet()};tutBehind(true);
     const ok=window[name].open({reduce,high:!G||G.quality==='high',rumble:rumbleSet,onClose:done,play:(f,dl,d,v,ty)=>{if(sound&&ac())note(f,AC.currentTime+dl,d,v,ty)},...opts()});
-    if(ok){if(G)G.hold(true)}else{done();toast("This ride needs 3D graphics, which this browser can't show")}};
+    if(ok){if(G)G.hold(true)}else{done();toast('The train needs 3D graphics, and your browser has them off right now. Try again in two minutes.')}};
   if(window[name])return go();if(rideLoad)return;toast('The train is coming…');
   rideLoad=document.createElement('script');rideLoad.src=src;rideLoad.onload=go;rideLoad.onerror=()=>{rideLoad.remove();rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")};document.head.appendChild(rideLoad)}
-const ride=()=>openTrain('metro.js','P12Metro',()=>({exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
+const ride=()=>openTrain('metro.js?v=12','P12Metro',()=>({exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
   name:String(PROF.nickname||'').slice(0,24),badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),extra:rideExtra}));
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null;
 function rideExtra(live){if(!scary)return;const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{audio:()=>sound?ac():null,reduce})};
-  if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
+  if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=12';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
   yoruLoad.then(go,()=>{})}
 $('rideBtn').onclick=$('bRide').onclick=ride;
 /* ---------------- live study train (train.js) ----------------
@@ -1172,7 +1181,7 @@ function addRide(t0,t1){const was=studyStreak();let a=t0,sum=0;t1=Math.min(t1,t0
   while(a<t1){const d=new Date(a),day=ymd(d),b=Math.min(t1,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()),m=Math.floor((b-a)/6e4);a=b;if(!m)continue;
     const body={...(day===today()?daySlots():st.slots[day]||{date:day,slots:[]}),mins:Math.min(1440,minsOn(day)+m)};sum+=m;st.slots[day]=body;write('slots',day,body)}
   setPref(rideKey(),'null');render();if(sum)toast('Added to your study hours',false,hm(sum));quietSync();streakMoved(was,false)}
-const studyTrain=()=>openTrain('train.js','P12Train',()=>({name:String(PROF.nickname).slice(0,24),uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,unsaved:rideLeft(),
+const studyTrain=()=>openTrain('train.js?v=12','P12Train',()=>({name:String(PROF.nickname).slice(0,24),uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,unsaved:rideLeft(),
   note:(a,b)=>setPref(rideKey(),JSON.stringify([a,b])),clear:()=>setPref(rideKey(),'null'),add:addRide}));
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
 /* ---------------- tutorial ----------------
@@ -1419,6 +1428,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    Every rider then gets a pop-up the next time they enter the city, listing only what they haven't seen yet. The newest
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen. */
 const UPDATES=[
+  {n:12,h:'No more white screen',p:'If your browser drops the 3D picture while you are on another tab, the city and both trains now bring it back by themselves.'},
   {n:11,h:'Scary surprises',p:'Platform 12 now has something frightening and loud hidden in it. Nobody will tell you where. It only happens while you are on the page. If you would rather not meet it, turn off Scary surprises in Settings.'},
   {n:10,h:'Walk around the last train',p:'The Ride now moves like the study train, with W A S D and the mouse. There are three carriages and 16 passengers to meet.'},
   {n:9,h:'Fun facts instead of news',p:'The daily headlines are gone. You now get silly but true facts instead. Press Another one on the title screen for more.'},
