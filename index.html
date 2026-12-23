@@ -321,7 +321,7 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
 #fbNew{z-index:13}
 body.drwopen #fbP,body.drwopen #stI{right:calc(min(560px,100vw - 460px) + 44px)}
 body.fbopen .fact,body.stopen .fact{visibility:hidden}
-@media(min-width:821px){body.titlemode #stI{top:28px}}
+#stI .fa{flex-wrap:wrap}#stI .btn[hidden]{display:none}#stI.two #stNo{order:1;flex-basis:100%}
 #stI h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px;background:#5fdc93}
 @media(max-width:820px){.fbp,body.drwopen #fbP,body.drwopen #stI{top:auto;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:auto}}
 .stz{color:var(--am);letter-spacing:.06em;white-space:nowrap}.stz i{font-style:normal;color:rgba(255,255,255,.2)}
@@ -546,7 +546,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 </section>
 <section class="fbp" id="stI" role="region" aria-labelledby="stH" hidden>
   <h2 id="stH" aria-live="polite"></h2><p class="q" style="margin-bottom:0">Wanna join?</p>
-  <div class="fa"><button class="btn ghost" id="stNo">Not now</button><button class="btn am" id="stGo">Join</button></div>
+  <div class="fa"><button class="btn ghost" id="stNo">Not now</button><button class="btn am" id="stGo">Join</button><button class="btn am" id="stRide">Join</button></div>
 </section>
 <div class="toast" id="toast" aria-live="polite"></div>
 <div class="boot" id="boot"><div><b>PLATFORM 12</b><span>十二番線 · 終電まで勉強</span><u></u></div></div>
@@ -1498,6 +1498,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen. */
 const UPDATES=[
   {n:26,h:'All new trains',p:'The Ride is now a cozy old-time train with polished wood, brass, curtains and warm lamps, plus live screens and phone sockets. The study train is bigger and has new light and reflections. Outside both, a neon city moves past in real 3D. Everything adjusts itself to run smoothly on your device.'},
+  {n:25,h:'See when others are on The Ride',p:'The small pop-up that tells you who is on the study train now does the same for The Ride. If both have people on board, you can pick which one to join.'},
   {n:24,h:'A little honesty reminder',p:'Every 25 minutes on the study train, a small note reminds everyone to stay on board only while they are studying. It goes away by itself and never stops your time.'},
   {n:23,h:'Same name, different rider',p:'When two riders have the same nickname, the leaderboard and the Riders page now show a small number after each name, so you can tell who is who. To change your nickname, open Settings (⚙) and press Edit subjects & slots.'},
   {n:21,h:'Scary surprises got much worse',p:'If you have already met the hidden scare in Platform 12, you have not seen all of it. It is now different every time. It is very loud and very frightening. You can turn it off with Scary surprises in Settings.'},
@@ -1601,29 +1602,40 @@ setInterval(()=>{if(fbNote&&!fbBusy()&&$('fbP').hidden){fbNotify();return}
   if(fbDay===null||fbDay===today()||Store.isCreator()||!$('fbP').hidden)return;
   if(tutI>=0){fbClear=0;return}if(fbBusy())return;if(++fbClear>=FB_WAIT){fbClear=0;fbShow(false)}},1000);
 
-/* ---------- study train invite ----------
-   "There are 3 people studying on the study train. Wanna join?", on the title screen and in the city, while nothing else is open.
+/* ---------- train invite ----------
+   "There are 3 people studying on the study train. Wanna join?", and the same for The Ride, on the title screen and in the city,
+   while nothing else is open. When both trains have people, one pop-up names both and has a button for each. "Not now" is for both.
    The count is a plain web request that brings back only the riders' ids. It opens no live connection, so people in the city
    don't use up the free plan's 100. It is asked once a minute, and only while the invite could be shown. */
-const INV_EVERY=6e4,INV_LATER=30*6e4,INV_AFTER=10*6e4;/* ms: between counts, after "Not now", and after getting off the train */
-let invN=0,invAt=0,invBusy=false,invOff=0;
+const INV_EVERY=6e4,INV_LATER=30*6e4,INV_AFTER=10*6e4;/* ms: between counts, after "Not now", and after getting off a train */
+const INV_STUDY=[1,40,16],INV_RIDE=[51,90,8];/* first train, last train, riders per train: the same as live() in train.js and TRAINS in ride-live.js */
+let invN=[0,0],invAt=0,invBusy=false,invOff=0;/* invN: people on the study train, people on The Ride */
 const invKey=()=>'invite:'+(Store.uid?Store.uid():'local');
 /* trains fill up in order (board() in train.js), so the first one with a free place is the last one to count */
-async function invCount(){const tk=await Store.token(),me=Store.uid();let n=0;
-  for(let r=1;r<=40;r++){const u=new URL(CFG.firebase.databaseURL);u.pathname='/train/'+r+'.json';u.searchParams.set('shallow','true');u.searchParams.set('auth',tk);
-    const a=await fetch(u,{cache:'no-store'});if(!a.ok)throw new Error('count '+a.status);const k=Object.keys(await a.json()||{}).filter(x=>x!==me).length;n+=k;if(k<16)break}
+async function invCount([from,to,full]){const tk=await Store.token(),me=Store.uid();let n=0;
+  for(let r=from;r<=to;r++){const u=new URL(CFG.firebase.databaseURL);u.pathname='/train/'+r+'.json';u.searchParams.set('shallow','true');u.searchParams.set('auth',tk);
+    const a=await fetch(u,{cache:'no-store'});if(!a.ok)throw new Error('count '+a.status);const k=Object.keys(await a.json()||{}).filter(x=>x!==me).length;n+=k;if(k<full)break}
   return n}
-function invShow(on){const p=$('stI');if(on){const t=invN===1?'There is 1 person studying on the study train':`There are ${invN} people studying on the study train`;if($('stH').textContent!==t)$('stH').textContent=t}
-  if(p.hidden===!on)return;if(!on&&p.contains(document.activeElement))document.activeElement.blur();p.hidden=!on;document.body.classList.toggle('stopen',on)}
-function invLater(ms){setPref(invKey(),Date.now()+ms);invN=0;invShow(false)}
+function invText([s,r]){const n=s||r,are=n===1?'There is 1 person':`There are ${n} people`;
+  return s&&r?`${are} on the study train and ${r} on The Ride`:s?are+' studying on the study train':are+' on The Ride'}
+function invShow(on){const p=$('stI');if(on){const[s,r]=invN,t=invText(invN);if($('stH').textContent!==t)$('stH').textContent=t;
+    $('stGo').hidden=!s;$('stRide').hidden=!r;$('stGo').textContent=s&&r?'Study train':'Join';$('stRide').textContent=s&&r?'The Ride':'Join';p.classList.toggle('two',!!(s&&r))}
+  if(on)invPlace();if(p.hidden===!on)return;if(!on&&p.contains(document.activeElement))document.activeElement.blur();p.hidden=!on;document.body.classList.toggle('stopen',on)}
+/* on the title screen of a computer it stands to the left of the Riders button, or under it when the logo leaves no room */
+function invPlace(){const p=$('stI'),b=onTitle()&&innerWidth>820&&document.querySelector('.title .pp-pill:not([hidden])'),h=document.querySelector('.title h1');let r='',t='',w='';
+  if(b){const q=b.getBoundingClientRect(),room=q.left-12-340>h.getBoundingClientRect().right+12;r=innerWidth-(room?q.left-12:q.right)+'px';t=(room?28:q.bottom+12)+'px';w=room?'':'300px'}
+  if(p.style.right!==r)p.style.right=r;if(p.style.top!==t)p.style.top=t;if(p.style.width!==w)p.style.width=w}
+function invLater(ms){setPref(invKey(),Date.now()+ms);invN=[0,0];invShow(false)}
 /* the other pop-ups go first: missed you, what's new (which waits for the city) and feedback */
 setInterval(()=>{if(!Store.app||!CFG.firebase.databaseURL)return;const now=Date.now();
-  if(window.P12Train&&P12Train.running){invOff=now+INV_AFTER;invN=0}
+  if((window.P12Train&&P12Train.running)||(window.P12Metro&&P12Metro.running)){invOff=now+INV_AFTER;invN=[0,0]}
   if(fbBusy()||now<invOff||now<(+pref(invKey(),0)||0)||awayMs||upSeen===null||(!onTitle()&&upSeen<UPDATES[0].n)||!$('fbP').hidden||!$('fbNew').hidden){invShow(false);return}
-  if(!invBusy&&now-invAt>=INV_EVERY){invBusy=true;invAt=now;const me=Store.uid();invCount().then(n=>{invN=Store.uid()===me?n:0},()=>{invN=0}).then(()=>{invBusy=false})}
-  invShow(invN>0)},500);
+  if(!invBusy&&now-invAt>=INV_EVERY){invBusy=true;invAt=now;const me=Store.uid();
+    Promise.all([INV_STUDY,INV_RIDE].map(t=>invCount(t).catch(()=>0))).then(n=>{invN=Store.uid()===me?n:[0,0];invBusy=false})}
+  invShow(invN[0]+invN[1]>0)},500);
 $('stNo').onclick=()=>invLater(INV_LATER);
 $('stGo').onclick=()=>{invShow(false);studyTrain()};
+$('stRide').onclick=()=>{invShow(false);ride()};
 $('stI').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')invLater(INV_LATER)});
 
 /* creator side. "told" = already announced in a pop-up, "read" = already seen in the dashboard; both hold the newest time per rider */
