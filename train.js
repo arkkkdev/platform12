@@ -77,7 +77,7 @@ const css=`
 .ch-b kbd{font:600 13px/1 var(--F);margin-left:8px;padding:3px 7px;border-radius:5px;background:var(--am);color:#0b0d10}
 .ch>.ch-b{align-self:flex-start}
 .ch-say{margin:0 0 6px;padding:0 0 6px;border-bottom:1px solid rgba(255,255,255,.2);font:500 15px/1.35 var(--F);color:#fff;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-@media(pointer:coarse){.ch.open{left:12px;right:12px;width:auto;top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;z-index:2}.ch.open ol{max-height:22vh}.ch-b.sm{min-height:44px}}
+@media(pointer:coarse){.ch.open{background:rgba(10,12,16,.97);left:12px;right:12px;width:auto;top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;z-index:2}.ch.open ol{max-height:22vh}.ch-b.sm{min-height:44px}}
 @media(max-height:480px){.ch:not(.open) ol{max-height:64px}}
 `;
 
