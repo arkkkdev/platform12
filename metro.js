@@ -565,6 +565,11 @@ function start(ctx){
 
   /* ---- walking and camera ---- */
   let frozen=false,solo=false;/* an add-on can hold the player still, or empty the train for a while: see live below */
+  /* emotes (emotes.js). The ride works the same without them */
+  let E=null;try{E=window.P12Emotes&&window.P12Emotes.attach({T,people:PPL,scene:sc,camera:cam,root,bar:btns,btn:'mt-b',touch,reduce,uid:ctx.uid,look:ctx.look,ceil:CH,half:CW-.72,
+    fits:(x,z)=>{const lz=Math.abs(z-CARS.reduce((a,c)=>Math.abs(c-z)<Math.abs(a-z)?c:a));return Math.abs(z)<END&&Math.abs(x)<(lz>CL/2-.35?.5:CW-.3)&&Math.hypot(x,lz-3.3)>.14},
+    me:()=>({x:me.sit?seatX(me.sit.s):me.x,z:me.z,y:me.y,yaw:lookQ.yaw,sit:!!me.sit,seat:me.sit&&me.sit.s*Math.PI/2,speed:me.speed}),stand,can:()=>!paused&&!talk&&!frozen&&!solo&&!ended&&!(live.chat&&live.chat.open),hunt:()=>!!live.hunt,crowd:()=>people.filter(p=>p.st&&p.root.visible&&/seat|stand/.test(p.state)),
+    now:()=>live.now?live.now():Date.now(),audio:ctx.sfx,play:ctx.play,locked:()=>locked(),tell:setHint})}catch(e){console.warn('Platform 12: no emotes',e)}
   const hv=new T.Vector3();let bob=0,cy=-.32,cpit=-.08,target=null;
   function walk(dt){let a=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),b=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),run=keys.ShiftLeft||keys.ShiftRight;if(stick){a=-stick.y;b=stick.x;run=Math.hypot(a,b)>.95}
     const l=Math.hypot(a,b);if(l>1){a/=l;b/=l}
@@ -578,7 +583,7 @@ function start(ctx){
   function sitAt(q){me.sit=q;me.x=q.s*(CW-.80);me.z=q.z;me.y=me.vy=0;lookQ.yaw=q.s*Math.PI/2;lookQ.pitch=-.05;ctx.play(170,0,.12,.05)}
   function stand(){me.x=me.sit.s*(CW-.82);me.z=me.sit.z;me.sit=null}
   /* what E would do right now: the person or thing you are facing, or else the nearest free seat */
-  function facing(){if(talk||paused||ended||frozen||solo)return null;const sn=-Math.sin(lookQ.yaw),cs=-Math.cos(lookQ.yaw);let b=null,bs=1e9;
+  function facing(){if(talk||paused||ended||frozen||solo||(E&&E.busy))return null;const sn=-Math.sin(lookQ.yaw),cs=-Math.cos(lookQ.yaw);let b=null,bs=1e9;
     const see=(x,z,max,min,o,bias)=>{const dx=x-cp.x,dz=z-cp.z,d=Math.hypot(dx,dz);if(d>max)return;const k=d<.35?1:(sn*dx+cs*dz)/d;if(k<min)return;const v=d-k*1.1+(bias||0);if(v<bs){bs=v;b=o}};
     people.forEach(p=>{if(p.state==='seat'||p.state==='stand')see(p.root.position.x,p.root.position.z,me.sit?2.6:2.3,me.sit?.8:.45,{t:'Talk to '+(f.met[p.c.id]?p.c.name:p.c.who.charAt(0).toLowerCase()+p.c.who.slice(1)),p,go:()=>goTalk(p)},got[p.c.id]!=null?.5:0)});
     if(toy.visible&&!f.toy&&by.tara.state==='seat')see(toy.position.x,toy.position.z,1.7,.4,{t:'Pick up the toy train',go:takeToy},-.6);
@@ -601,7 +606,7 @@ function start(ctx){
 
   /* ---- input: the same as the study train ---- */
   let drag=null,sid=null,sx0=0,sy0=0,skipM=0;/* browsers can report one big jump just after the mouse is captured */
-  const look=(dx,dy,k)=>{lookQ.yaw-=dx*k;lookQ.pitch=clamp(lookQ.pitch-dy*k,-1.25,1.2)},locked=()=>document.pointerLockElement===cv;
+  const look=(dx,dy,k)=>{if(E&&E.look(dx*k,dy*k))return;lookQ.yaw-=dx*k;lookQ.pitch=clamp(lookQ.pitch-dy*k,-1.25,1.2)},locked=()=>document.pointerLockElement===cv;
   function lock(){try{const q=cv.requestPointerLock&&cv.requestPointerLock();if(q&&q.catch)q.catch(()=>{})}catch(e){}}
   cv.onpointerdown=e=>{if(paused)return;if(talk){advance();return}if(e.pointerType==='mouse'){if(locked()){if(target&&target.t!=='Sit here'&&target.t!=='Stand up')target.go();return}lock();drag={id:e.pointerId,x:e.clientX,y:e.clientY};return}
     try{cv.setPointerCapture(e.pointerId)}catch(x){}if(e.clientX<innerWidth*.45&&sid===null){sid=e.pointerId;sx0=e.clientX;sy0=e.clientY;stick={x:0,y:0};stickE.style.left=sx0+'px';stickE.style.top=sy0+'px';stickE.firstChild.style.transform='';stickE.hidden=false}else drag={id:e.pointerId,x:e.clientX,y:e.clientY}};
@@ -612,7 +617,7 @@ function start(ctx){
     lk=()=>{dot.hidden=!locked();skipM=2;if(!locked()&&!paused&&!talk&&!touch&&!(live.chat&&live.chat.open))setHint('Click the train to look around again.',5)};
   const L=[[window,'pointermove',mv],[window,'pointerup',up],[window,'pointercancel',up],[document,'pointerlockchange',lk]];L.forEach(([o,n,g])=>o.addEventListener(n,g));
   /* capture phase, so the site's own shortcuts stay quiet during a ride */
-  const kd=ev=>{if(live.chat&&live.chat.key(ev,!card&&!talk&&!frozen&&!solo)){blur();return}if(!card&&!talk&&live.voice&&live.voice.key(ev,true)){ev.stopImmediatePropagation();return}if(ev.ctrlKey||ev.metaKey||ev.altKey)return;ev.stopImmediatePropagation();const k=ev.key.toLowerCase();
+  const kd=ev=>{if(live.chat&&live.chat.key(ev,!card&&!talk&&!frozen&&!solo)){blur();return}if(!card&&!talk&&live.voice&&live.voice.key(ev,true)){ev.stopImmediatePropagation();return}if(!card&&!talk&&E&&E.key(ev,!frozen&&!solo)){ev.stopImmediatePropagation();return}if(ev.ctrlKey||ev.metaKey||ev.altKey)return;ev.stopImmediatePropagation();const k=ev.key.toLowerCase();
     if(k==='tab'){const b=[...(card||root).querySelectorAll('button')].filter(x=>!x.disabled&&!x.closest('[hidden]')&&!x.closest('[inert]'));if(b.length){ev.preventDefault();const i=b.indexOf(document.activeElement);b[(i+(ev.shiftKey?-1:1)+b.length)%b.length].focus()}return}
     if(k==='escape'){if(card){card.close&&card.close()}else if(talk){advance()}else bQuit.click();return}
     if(card)return;
@@ -620,7 +625,7 @@ function start(ctx){
     if(/^(Key[WASD]|Arrow|Shift)/.test(ev.code)){keys[ev.code]=true;if(/^Arrow/.test(ev.code))ev.preventDefault();return}
     const ob=ev.target&&ev.target.closest&&ev.target.closest('button');if(ev.repeat||(ob&&(k===' '||k==='enter')))return;
     if(ev.code==='KeyE'){if(target)target.go()}else if(ev.code==='Space'){ev.preventDefault();jump()}};
-  const ku=ev=>{keys[ev.code]=false;if(live.voice)live.voice.key(ev,false);ev.stopImmediatePropagation()},blur=()=>{for(const k in keys)keys[k]=false};
+  const ku=ev=>{keys[ev.code]=false;if(E)E.keyup(ev);if(live.voice)live.voice.key(ev,false);ev.stopImmediatePropagation()},blur=()=>{for(const k in keys)keys[k]=false};
   addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);addEventListener('blur',blur);
   function size(){if(R)R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();ready=true;
 
@@ -632,13 +637,13 @@ function start(ctx){
       if(talk&&!waitC){typed+=dt*46;const n=Math.floor(typed);if(n>=full.length)lineDone();else{say.querySelector('p').textContent=full.slice(0,n);if(n-said>4||n<said){said=n;if(/\w/.test(full[n]||''))ctx.play(talk.p.c.voice*(.94+Math.random()*.14),0,.05,.018,'triangle')}}}
       if(hintT>0){hintT-=dt;if(hintT<=0)setHint(quest)}
     }else ctx.rumble(v/V*.35);
-    view(dt,t);prompt();
+    view(dt,t);if(E)E.view(dt);prompt();
     if(flick>0){flick-=dt;const q=flick>0&&Math.sin(t*47)+Math.sin(t*31)>.2?.35:1;flash(q,q)}
     people.forEach(p=>{if(!p.st||!p.root.visible)return;const far=Math.hypot(p.root.position.x-cp.x,p.root.position.z-cp.z);p.detail(far<3.6);if(far>30)return;const tk=talk&&talk.p===p;let tg=null;if(p.state!=='walk'&&(tk||(p.state!=='wait'&&!p.st.sleep&&Math.hypot(p.root.position.x-cp.x,p.root.position.z-cp.z)<1.5&&!talk)))tg=cam.position;beyond(p);p.pose(dt,t,p.sit,p.walk,tk&&!waitC?1:0,tg)});
     if(!reduce)swing(clamp(acc,-4,4)*.09,t,v/V);
-    placeTags();for(const h of live.hooks)h(dt,t);if(!covered&&loaded){city.move(dist,paused?0:dt,t,v/V);cam.updateMatrixWorld();X.see(cam.position.z);city.draw(R,cam,pf.visible?sc:null);R.render(sc,cam)}
+    placeTags();for(const h of live.hooks)h(dt,t);if(E)E.frame(dt,t);if(!covered&&loaded){city.move(dist,paused?0:dt,t,v/V);cam.updateMatrixWorld();X.see(cam.position.z);city.draw(R,cam,pf.visible?sc:null);R.render(sc,cam)}
     if(!document.hidden&&loaded&&!covered&&t>T0+2&&t>easy)pace.frame(raw*1000);else pace.rest()}
-  function close(again){if(!alive)return;alive=false;open=null;api.live=null;live.ends.forEach(h=>h());ctx.rumble(0);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('blur',blur);removeEventListener('resize',size);L.forEach(([o,n,g])=>o.removeEventListener(n,g));if(locked())document.exitPointerLock();
+  function close(again){if(!alive)return;alive=false;open=null;api.live=null;live.ends.forEach(h=>h());if(E)E.end();ctx.rumble(0);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('blur',blur);removeEventListener('resize',size);L.forEach(([o,n,g])=>o.removeEventListener(n,g));if(locked())document.exitPointerLock();
     const kill=()=>{root.remove();sc.traverse(o=>{if(o.geometry)o.geometry.dispose();[].concat(o.material||[]).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});X.dispose();city.dispose();if(drop)drop();gfx.stop()};
     if(again===true)kill();else{root.classList.remove('in');setTimeout(kill,600)}
     ctx.onClose();if(again!==true&&back&&back.isConnected&&back.focus)back.focus({preventScroll:true})}
@@ -651,7 +656,7 @@ function start(ctx){
   function intro(){const rest=STYLES.length-owned.length;
     showCard(`<h2>The Last Train</h2><p class="lead">The night line from Platform 12 to the harbour. Sixteen passengers, aged 6 to 81, get on and off in three carriages. Walk up and talk to them before their stop, and each one stamps your ticket. Very rarely, somebody else is on board too.</p>
       ${ctx.online?'<p class="sm">Other riders are on this train live. They see your name, where you are, and how long you have been on board. You can chat with them, and messages are not saved. Everyone gets their own stops and passengers.</p>':''}
-      <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd><dt>Button</dt><dd>Talk, pick up, or sit down</dd>':`<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Press Esc to get your mouse back</dd><dt>E</dt><dd>Talk, pick up, or sit down</dd><dt>Space</dt><dd>Jump</dd>${ctx.online?'<dt>T</dt><dd>Chat with other riders</dd>':''}`}</dl>
+      <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd><dt>Button</dt><dd>Talk, pick up, or sit down</dd>':`<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Press Esc to get your mouse back</dd><dt>E</dt><dd>Talk, pick up, or sit down</dd><dt>Space</dt><dd>Jump</dd><dt>Q</dt><dd>Emotes: wave, dance, high five and more</dd>${ctx.online?'<dt>T</dt><dd>Chat with other riders</dd>':''}`}</dl>
       ${owned.length>1?`<h3>Train style</h3><div class="mt-sty">${owned.map(q=>`<button data-sty="${q.id}" aria-pressed="${q===ST}" style="--c:${q.seat[0]}"><i></i>${q.name}</button>`).join('')}</div><p class="sm">${rest?rest+' more to find.':'You have them all.'}</p>`:''}
       ${ctx.creator?`<h3>Creator only: preview a secret passenger</h3><div class="mt-sty">${SECRET.map(q=>`<button data-pre="${q.id}" aria-pressed="${ctx.preview===q.id}" style="--c:${q.col}"><i></i>${typeof q.name==='string'?q.name:'Older you'}</button>`).join('')}</div><p class="sm">They get on within the first three stops. Previews don't give the badge.</p>`:''}`,[['Start the ride',go,1],['Not now',()=>close()]],()=>close());
     const again=o=>{const c2=Object.assign({},ctx,o,{heard:[...heard]}),oc=ctx.onClose;ctx.onClose=()=>{};close(true);ctx.onClose=oc;start(c2)};
@@ -663,7 +668,7 @@ function start(ctx){
     /* exposure: how bright the picture is. cover(true): something else fills the screen, so the train is not drawn */
     get exposure(){return exposure},set exposure(v){exposure=v;if(R)R.toneMappingExposure=v},cover(on){covered=!!on},hooks:[],/* ends: called once when the ride closes */ends:[],
     /* taken(side, z), set by an add-on: somebody it added sits there. used(side, z): a passenger or your bag is there. tell: the line of text at the bottom */
-    taken:null,/* chat: the riders' chat, set by ride-live.js. frozen: lock(true) is on */chat:null,/* voice: their voice chat (voice.js), too */voice:null,get frozen(){return frozen},used:(s,z)=>(f.bag&&s<0&&Math.abs(z-1.3)<.3)||people.some(p=>p.c.side===s&&Math.abs(p.c.z-z)<.3&&/seat|walk/.test(p.state)&&!p.leaving&&p.root.visible),tell(t,s){if(!talk&&!paused&&!solo)setHint(t,s)},lock(on){frozen=!!on;prompt()},
+    taken:null,/* chat: the riders' chat, set by ride-live.js. frozen: lock(true) is on */chat:null,/* emotes: emotes.js, or null */emotes:E,/* voice: their voice chat (voice.js), too */voice:null,get frozen(){return frozen},used:(s,z)=>(f.bag&&s<0&&Math.abs(z-1.3)<.3)||people.some(p=>p.c.side===s&&Math.abs(p.c.z-z)<.3&&/seat|walk/.test(p.state)&&!p.leaving&&p.root.visible),tell(t,s){if(!talk&&!paused&&!solo)setHint(t,s)},lock(on){frozen=!!on;prompt()},
     /* alone(true): nobody on board to see or talk to, and no stop comes up. light(strips, fill): 1 is normal, 0 is off. card and resume: the ride's own pop-up */
     get solo(){return solo},alone(on){solo=!!on;people.forEach(p=>{if(!p.st)return;if(solo){if(p.root.visible){p.hid=true;p.root.visible=false}}else if(p.hid){p.hid=false;p.root.visible=true}});prompt()},
     people:PPL,size:{F,CL,CW,CH},light:flash,card:showCard,resume,
@@ -674,8 +679,8 @@ function start(ctx){
 /* A page left open during an update holds older files than the ones it fetches next. They need not fit together, so the numbers are
    compared, and the right files fetched, before the ride opens. Raise BUILD here, in train.js, real.js and passengers.js, and after ?v= in
    index.html, all together. */
-const BUILD=34;
-function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
+const BUILD=35;
+function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js'],['P12Emotes','emotes.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
   Promise.all(old.map(([,f])=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+BUILD;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))).catch(()=>{}).then(()=>{let ok=false;try{ok=start(ctx)}catch(e){console.error(e)}if(!ok)ctx.onClose()});return true}
 const api=window.P12Metro={open:boarded,live:null,get running(){return !!open}};
 })();
