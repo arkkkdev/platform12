@@ -3,7 +3,7 @@
    A rider here is {n: name, t: time boarded, s: window, p: "x,z,heading,pose"}, c: {latest chat message}, pose 0 standing, 1 sitting, 2 jumping, 3 talking to a passenger.
    Only the riders are shared. Stops, passengers and conversations are each rider's own, so nobody has to wait for anybody. */
 (function(){
-const TRAINS={from:51,to:90,full:8},PI=Math.PI;
+const TRAINS={from:51,to:90,full:8},PI=Math.PI,F=15.6,CW=1.42,SEAT=CW-.33;/* F, CW: the carriage sizes in metro.js */
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k;
 const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const css=`
@@ -22,7 +22,7 @@ const css=`
 `;
 const TXT={wait:'Connecting to other riders…',lost:"Can't reach other riders right now. You're riding solo.",off:"Live riders aren't switched on yet. You're riding solo.",moved:'You boarded in another window, so other riders see you there.'};
 function attach(live,o){
-  const T=live.T,K=window.P12Train.kit,root=live.root,cam=live.camera,me=live.me,ride=live.ride,ctx=live.ctx,{F,CL,CW}=live.size,SEAT=CW-.33,END=F+CL/2-.3;
+  const T=live.T,K=window.P12Train.kit,root=live.root,cam=live.camera,me=live.me,ride=live.ride,ctx=live.ctx,END=F+7.2;
   if(!document.getElementById('rlCss')){const s=$('style');s.id='rlCss';s.textContent=css;document.head.appendChild(s)}
   const tags=$('div','rl-tags'),stat=$('p','rl-s'),list=$('ul','rl-l');stat.setAttribute('role','status');list.hidden=true;root.insertBefore(tags,root.querySelector('.mt-dot'));root.querySelector('.mt-line').append(stat,list);
   /* a soft round shade under each rider's feet */
@@ -36,7 +36,7 @@ function attach(live,o){
   /* ---- what comes in ---- */
   const parse=s=>{const a=String(s).split(',').map(Number);return a.length===4&&a.every(Number.isFinite)?[clamp(a[0],-CW,CW),clamp(a[1],-END,END),a[2],a[3]]:null};
   function onRider(id,v){const q=parse(v.p);if(!q)return;let r=others.get(id);
-    if(!r){const b=K.rider(id,live.people),tag=$('div','rl-tag','<b></b><span></span>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.016;b.root.add(blob);live.scene.add(b.root);tags.appendChild(tag);
+    if(!r){const b=K.rider(id),tag=$('div','rl-tag','<b></b><span></span>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.016;b.root.add(blob);live.scene.add(b.root);tags.appendChild(tag);
       r={b,tag,blob,nm:tag.querySelector('b'),tm:tag.querySelector('span'),x:q[0],z:q[1],from:q,to:q,k:1,speed:0,aside:0};b.st.yaw=q[2];b.st.sit=q[3]===1?1:0;others.set(id,r);
       if(state==='live'&&performance.now()-liveAt>1500){live.tell(String(v.n)+' boarded the train.',4);ctx.play(784,0,.18,.03,'triangle');ctx.play(988,.12,.25,.03,'triangle')}}
     else{r.from=[r.x,r.z];r.k=0;if(Math.hypot(q[0]-r.x,q[1]-r.z)>3.5){r.x=q[0];r.z=q[1];r.k=1}if(q[3]===2&&r.to[3]!==2)r.b.st.jump=0;r.to=q}
@@ -70,12 +70,12 @@ function attach(live,o){
     others.forEach(r=>{const q=r.to,a=r.k<1?Math.min(1,r.k+dt/.24):1;if(r.k<1){r.k=a;r.x=lerp(r.from[0],q[0],a);r.z=lerp(r.from[1],q[1],a)}
       const ts=r.k<1?Math.hypot(q[0]-r.from[0],q[1]-r.from[1])/.24:0;r.speed+=(ts-r.speed)*Math.min(1,dt*8);
       /* on this screen a passenger may be in their seat: then they stand in front of it */
-      const s=Math.sign(q[0])||1,sit=q[3]===1&&!live.used(s,q[1]),x=q[3]===1&&!sit?s*(CW-.92):r.x;
+      const s=Math.sign(q[0])||1,sit=q[3]===1&&!live.used(s,q[1]),x=q[3]===1&&!sit?s*.5:r.x;
       /* two riders can stand in the same spot, for one when talking to the same passenger: keep an arm's length on screen */
       const dx=x-cam.position.x,dz=r.z-cam.position.z,near=!sit&&Math.hypot(dx,dz)<.62;r.aside+=((near?(dz<0?-.62:.62)-dz:0)-r.aside)*Math.min(1,dt*8);
       const z=r.z+r.aside;r.b.root.visible=!hide;r.b.root.position.set(x,0,z);r.blob.visible=!sit;
       if(!hide)r.b.pose(dt,t,{sit,speed:sit?0:r.speed,bodyYaw:q[3]===1?s*PI/2:q[2],headYaw:q[2]});
-      V.set(x,r.b.top()+.12,z).project(cam);const d=Math.hypot(x-cam.position.x,z-cam.position.z),on=!hide&&V.z<1&&V.z>-1&&Math.abs(V.x)<1.15&&V.y>-1.2;r.b.detail(d<4.5);
+      V.set(x,r.b.top()+.12,z).project(cam);const d=Math.hypot(x-cam.position.x,z-cam.position.z),on=!hide&&V.z<1&&V.z>-1&&Math.abs(V.x)<1.15&&V.y>-1.2;
       if(r.on!==on){r.on=on;r.tag.style.display=on?'':'none'}if(!on)return;
       const k=clamp(1.18-d*.055,.55,1.1),y=Math.max((1-V.y)/2*H,(60+(r.bh||0))*k);r.tag.style.transform=`translate(${((V.x+1)/2*W).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(3)})`;const zi=Math.round(1000-d*10);if(r.zi!==zi){r.zi=zi;r.tag.style.zIndex=zi}})}
   live.taken=(s,z)=>[...others.values()].some(r=>r.to[3]===1&&Math.sign(r.to[0])===s&&Math.abs(r.to[1]-z)<.35);
