@@ -158,6 +158,12 @@ textarea{width:100%;min-height:96px;font:inherit;font-size:16px;padding:10px 12p
 .seg{display:flex;border:1px solid var(--ln);border-radius:6px;overflow:hidden}
 .seg button{border:0;background:none;padding:6px 12px;cursor:pointer;color:var(--mut);font-size:13px;min-height:36px}
 .seg button.on{background:rgba(255,255,255,.12);color:var(--ink)}
+/* background sounds, in Settings */
+#pSet{max-height:calc(100vh - 88px);max-height:calc(100dvh - 88px);overflow:auto}
+.sndb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0}.sndb b{font-weight:600;color:var(--ink)}
+.sndl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 4px}.sndl[hidden]{display:none}
+.sndl .tb{text-align:left;min-height:44px}.sndl .tb[aria-pressed=true]{color:var(--ink);border-color:var(--am);background:rgba(255,182,39,.12)}
+.opt input[type=range]{all:revert;width:140px;height:32px;margin:0;accent-color:var(--am);cursor:pointer}
 /* map */
 .mapov{position:fixed;inset:0;z-index:8;background:rgba(5,7,10,.94);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 22px) max(28px,env(safe-area-inset-right,0px)) 22px max(28px,env(safe-area-inset-left,0px))}
 .mapov .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
@@ -257,6 +263,7 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
  .drw{display:none}.drw.open{display:flex}
  .led{display:block}
  .pop{left:16px;right:16px;width:auto;top:110px}
+ #pSet{max-height:calc(100vh - 126px);max-height:calc(100dvh - 126px)}
  .ui{display:flex;flex-direction:column}.drw.open{order:-1}
  .ledrow{grid-template-columns:2.8em 2.6em minmax(0,1fr) 2.6em 4.4em;gap:6px;padding:7px 10px;font-size:14px}.ledrow .ty{font-size:11px}
  body.drwopen .fact,.fact{right:16px;left:16px;width:auto}
@@ -312,9 +319,11 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
 .fbp .fa{display:flex;gap:8px;margin-top:12px}.fbp .fa .btn{flex:1}
 .fbp .btn.am{background:var(--am)}
 #fbNew{z-index:13}
-body.drwopen #fbP{right:calc(min(560px,100vw - 460px) + 44px)}
-body.fbopen .fact{visibility:hidden}
-@media(max-width:820px){.fbp,body.drwopen #fbP{top:auto;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:auto}}
+body.drwopen #fbP,body.drwopen #stI{right:calc(min(560px,100vw - 460px) + 44px)}
+body.fbopen .fact,body.stopen .fact{visibility:hidden}
+@media(min-width:821px){body.titlemode #stI{top:28px}}
+#stI h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px;background:#5fdc93}
+@media(max-width:820px){.fbp,body.drwopen #fbP,body.drwopen #stI{top:auto;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:auto}}
 .stz{color:var(--am);letter-spacing:.06em;white-space:nowrap}.stz i{font-style:normal;color:rgba(255,255,255,.2)}
 /* dashboard */
 .fbox{flex:none;max-height:34vh;margin-bottom:18px}
@@ -410,7 +419,10 @@ body.fbopen .fact{visibility:hidden}
 <div class="pop pn" id="pSet" hidden>
   <div class="opt"><span>Graphics</span><div class="seg" id="segQ"><button data-q="high">High</button><button data-q="low">Low</button></div></div>
   <div class="opt"><span>Sound</span><div class="seg" id="segS"><button data-s="on">On</button><button data-s="off">Off</button></div></div>
-  <div class="opt"><span>Rain</span><div class="seg" id="segR"><button data-r="on">On</button><button data-r="off">Off</button></div></div>
+  <button class="tb sndb" id="sndBtn" aria-expanded="false" aria-controls="sndL"><span>Background sound</span><b id="sndN"></b></button>
+  <div class="sndl" id="sndL" role="group" aria-label="Background sound" hidden></div>
+  <div class="opt"><label for="sndV">Background volume</label><input type="range" id="sndV" min="0" max="100" step="5"></div>
+  <div class="opt"><span>Falling rain</span><div class="seg" id="segR"><button data-r="on">On</button><button data-r="off">Off</button></div></div>
   <div class="opt"><span>Scary surprises</span><div class="seg" id="segH"><button data-h="on">On</button><button data-h="off">Off</button></div></div>
   <button class="tb" id="inst" hidden style="width:100%;margin-top:8px"></button>
   <div class="opt"><span>Signed in as</span><b id="acName" style="font-weight:600"></b></div>
@@ -536,6 +548,10 @@ body.fbopen .fact{visibility:hidden}
   <h2 id="fnH"></h2><p class="q" style="margin-bottom:0">Would you like to see?</p>
   <div class="fa"><button class="btn ghost" id="fnNo">Not now</button><button class="btn am" id="fnGo">Show me</button></div>
 </section>
+<section class="fbp" id="stI" role="region" aria-labelledby="stH" hidden>
+  <h2 id="stH" aria-live="polite"></h2><p class="q" style="margin-bottom:0">Wanna join?</p>
+  <div class="fa"><button class="btn ghost" id="stNo">Not now</button><button class="btn am" id="stGo">Join</button></div>
+</section>
 <div class="toast" id="toast" aria-live="polite"></div>
 <div class="boot" id="boot"><div><b>PLATFORM 12</b><span>十二番線 · 終電まで勉強</span><u></u></div></div>
 
@@ -553,8 +569,9 @@ body.fbopen .fact{visibility:hidden}
 <!-- ?v= goes up when these files change together, so nobody gets a new page with an old file from their browser's memory -->
 <script src="gl.js?v=13"></script>
 <script src="city.js?v=13"></script>
-<script src="rain.js"></script>
-<script src="people.js?v=17"></script>
+<script src="rain.js?v=18"></script>
+<script src="sounds.js?v=18"></script>
+<script src="people.js?v=19"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -1065,14 +1082,19 @@ tfTick();
 
 /* ---------------- ambience ---------------- */
 let amb=null;
-/* Rain is built drop by drop in rain.js. The city underneath is a low, slowly changing hum of traffic. */
+/* The background is one of the sounds in sounds.js, picked in Settings. Rain and thunder also get the city: a low, slowly
+   changing hum of traffic and a crossing signal. Until a rider picks a sound, it follows the weather: rain, or none if it
+   is not raining. The choice and its volume stay in this browser and carry on in both trains. */
+const SNDS=window.P12Sounds.LIST,sndOf=id=>SNDS.find(x=>x.id===id);
+let sndPick=sndOf(pref('amb',''))?pref('amb',''):'',sndVol=Math.max(0,Math.min(100,+pref('ambvol',50)||0));
+const sndNow=()=>sndPick||(!G||G.rain?'rain':'none'),cityOn=()=>!sndPick||!!sndOf(sndPick).city,sndLevel=()=>Math.pow(sndVol/100,1.6);
 function ambStart(){const a=ac();if(!a||amb)return;const len=a.sampleRate*8,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.004;d[i]=l*2.2}
   const X=a.sampleRate>>1;for(let i=0;i<X;i++){const k=i/X;d[len-X+i]=d[len-X+i]*(1-k)+d[i]*k} // blend the end into the start so the loop has no click
   const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;s.loop=true;s.loopStart=.5;f.type='lowpass';f.frequency.value=170;g.gain.value=0;s.connect(f).connect(g).connect(a.destination);s.start();
-  amb={rain:window.P12Rain(a),city:g};ambSet()}
-function ambSet(){if(!amb||!AC)return;const street=!document.body.classList.contains('titlemode'),wet=!G||G.rain;amb.rain.gain.setTargetAtTime(sound&&wet?(street?.42:.24):0,AC.currentTime,.4);amb.city.gain.setTargetAtTime(sound&&street?.16:0,AC.currentTime,.6)}
+  amb={bg:window.P12Sounds.create(a),city:g};ambSet()}
+function ambSet(){if(!amb||!AC)return;const street=!document.body.classList.contains('titlemode'),v=sound?sndLevel():0;amb.bg.set(sndNow(),v*(street?1:.6));amb.city.gain.setTargetAtTime(street&&cityOn()?.3*v:0,AC.currentTime,.6)}
 function chirp(){const a=ac();if(!a||!sound)return;const t0=a.currentTime;for(let i=0;i<2;i++){const s=t0+i*.22,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(3000,s);o.frequency.exponentialRampToValueAtTime(2200,s+.12);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.022,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+.14);o.connect(g).connect(a.destination);o.start(s);o.stop(s+.16)}}
-setInterval(()=>{if(amb&&!document.body.classList.contains('titlemode')&&!(G&&G.busy)&&Math.random()<.45)chirp()},7000);
+setInterval(()=>{if(amb&&cityOn()&&sndVol&&!document.body.classList.contains('titlemode')&&!(G&&G.busy)&&Math.random()<.45)chirp()},7000);
 addEventListener('pointerdown',()=>ambStart(),{once:true});
 function enterCity(){ac();rumbleStart();ambStart();blip(true);location.hash='street'}
 $('boardBtn').onclick=enterCity;
@@ -1103,7 +1125,13 @@ function togglePop(id){['pFind','pSet'].forEach(p=>{if(p!==id)$(p).hidden=true})
 $('bFind').onclick=()=>togglePop('pFind');$('bSet').onclick=()=>togglePop('pSet');
 $('bMap').onclick=()=>{$('mapov').hidden=false;$('mapw').innerHTML=mapSVG()};$('mapX').onclick=()=>$('mapov').hidden=true;
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('mapov').hidden=true;$('pFind').hidden=true;$('pSet').hidden=true}if(e.key==='Escape'&&$('dashG'))$('dashG').hidden=true;if((e.key==='m'||e.key==='M')&&!typing()&&!gated()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){$('mapov').hidden=!$('mapov').hidden;if(!$('mapov').hidden)$('mapw').innerHTML=mapSVG()}});
-function segs(){document.querySelectorAll('#segQ button').forEach(b=>b.classList.toggle('on',G&&b.dataset.q===G.quality));document.querySelectorAll('#segS button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='on')===sound));document.querySelectorAll('#segR button').forEach(b=>b.classList.toggle('on',G&&(b.dataset.r==='on')===G.rain));document.querySelectorAll('#segH button').forEach(b=>b.classList.toggle('on',(b.dataset.h==='on')===scary))}
+function sndUI(){const n=sndNow();$('sndN').textContent=sndOf(n).name+($('sndL').hidden?' ▾':' ▴');$('sndV').value=sndVol;$('sndL').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.snd===n))}
+$('sndL').innerHTML=SNDS.map(x=>`<button class="tb" data-snd="${x.id}">${x.name}</button>`).join('');
+$('sndBtn').onclick=()=>{const l=$('sndL');l.hidden=!l.hidden;$('sndBtn').setAttribute('aria-expanded',!l.hidden);sndUI()};
+/* picking a sound is asking to hear it, so it also turns Sound on, and the volume up from nothing */
+$('sndL').onclick=e=>{const b=e.target.closest('button');if(!b)return;sndPick=b.dataset.snd;setPref('amb',sndPick);if(sndPick!=='none'){if(!sound){sound=true;setPref('snd','on')}if(!sndVol){sndVol=50;setPref('ambvol',50)}}ac();ambStart();ambSet();segs()};
+$('sndV').oninput=e=>{sndVol=+e.target.value;setPref('ambvol',sndVol);ambSet()};
+function segs(){sndUI();document.querySelectorAll('#segQ button').forEach(b=>b.classList.toggle('on',G&&b.dataset.q===G.quality));document.querySelectorAll('#segS button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='on')===sound));document.querySelectorAll('#segR button').forEach(b=>b.classList.toggle('on',G&&(b.dataset.r==='on')===G.rain));document.querySelectorAll('#segH button').forEach(b=>b.classList.toggle('on',(b.dataset.h==='on')===scary))}
 $('segQ').onclick=e=>{const b=e.target.closest('button');if(b&&G){G.setQuality(b.dataset.q);segs()}};
 $('segS').onclick=e=>{const b=e.target.closest('button');if(b){sound=b.dataset.s==='on';setPref('snd',b.dataset.s);if(!sound)rumbleSet(0);ambSet();segs()}};
 $('segR').onclick=e=>{const b=e.target.closest('button');if(b&&G){if(EQUIP.weather)usePerk('weather',null);G.setRain(b.dataset.r==='on');ambSet();segs()}};
@@ -1162,8 +1190,8 @@ function rideExam(){const s=D.filter(x=>x.exam&&daysTo(x.exam)>0).sort((a,b)=>da
 /* opens a full-screen train (metro.js or train.js), fetching its file the first time, and stops the city while it is on screen */
 function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
   const go=()=>{rideLoad=null;if(gated())return;if(edit)endEdit(true);flushNotes();['pSet','pFind','mapov'].forEach(x=>$(x).hidden=true);ac();rumbleStart();
-    const done=()=>{tutBehind(false);if(G)G.hold(false);ambSet()};tutBehind(true);
-    const ok=window[name].open({reduce,high:!G||G.quality==='high',rumble:rumbleSet,onClose:done,play:(f,dl,d,v,ty)=>{if(sound&&ac())note(f,AC.currentTime+dl,d,v,ty)},...opts()});
+    const done=()=>{tutBehind(false);if(amb)amb.bg.hush(1);if(G)G.hold(false);ambSet()};tutBehind(true);
+    const ok=window[name].open({reduce,high:!G||G.quality==='high',rumble:rumbleSet,hush:k=>{if(amb)amb.bg.hush(k)},onClose:done,play:(f,dl,d,v,ty)=>{if(sound&&ac())note(f,AC.currentTime+dl,d,v,ty)},...opts()});
     if(ok){if(G)G.hold(true)}else{done();toast('The train needs 3D graphics, and your browser has them off right now. Try again in two minutes.')}};
   if(window[name])return go();if(rideLoad)return;toast('The train is coming…');
   rideLoad=document.createElement('script');rideLoad.src=src;rideLoad.onload=go;rideLoad.onerror=()=>{rideLoad.remove();rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")};document.head.appendChild(rideLoad)}
@@ -1174,7 +1202,7 @@ const ride=()=>openTrain('metro.js?v=16','P12Metro',()=>({audio:ac,exam:rideExam
 /* other riders, live: ride-live.js, which shares its connection code with the study train (train.js) */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 function rideRiders(live){if(!Store.app)return;
-  Promise.all([window.P12Train||addScript('train.js?v=16'),window.P12Riders||addScript('ride-live.js?v=16')]).then(()=>{if(window.P12Metro.live===live)P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL})}).catch(()=>{})}
+  Promise.all([window.P12Train||addScript('train.js?v=18'),window.P12Riders||addScript('ride-live.js?v=16')]).then(()=>{if(window.P12Metro.live===live)P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL})}).catch(()=>{})}
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null;
 function rideExtra(live){rideRiders(live);if(!scary)return;const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{audio:()=>sound?ac():null,reduce})};
@@ -1191,7 +1219,7 @@ function addRide(t0,t1){const was=studyStreak();let a=t0,sum=0;t1=Math.min(t1,t0
   while(a<t1){const d=new Date(a),day=ymd(d),b=Math.min(t1,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()),m=Math.floor((b-a)/6e4);a=b;if(!m)continue;
     const body={...(day===today()?daySlots():st.slots[day]||{date:day,slots:[]}),mins:Math.min(1440,minsOn(day)+m)};sum+=m;st.slots[day]=body;write('slots',day,body)}
   setPref(rideKey(),'null');render();if(sum)toast('Added to your study hours',false,hm(sum));quietSync();streakMoved(was,false)}
-const studyTrain=()=>openTrain('train.js?v=16','P12Train',()=>({audio:ac,name:String(PROF.nickname).slice(0,24),uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,unsaved:rideLeft(),
+const studyTrain=()=>openTrain('train.js?v=18','P12Train',()=>({audio:ac,name:String(PROF.nickname).slice(0,24),uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,unsaved:rideLeft(),
   note:(a,b)=>setPref(rideKey(),JSON.stringify([a,b])),clear:()=>setPref(rideKey(),'null'),add:addRide}));
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
 /* ---------------- tutorial ----------------
@@ -1259,7 +1287,7 @@ const Store=CLOUD?(()=>{const F=window.FB;
     watchWaves(cb,err){const f=F.onSnapshot(F.collection(fs,'waves',uid,'from'),sn=>{const l=[];sn.forEach(d=>l.push({...d.data(),uid:d.id}));cb(l)},err);unsubs.push(f);return f},
     watchUsers(cb,err){unsubs.push(F.onSnapshot(F.collection(fs,'users'),sn=>{const out=[];sn.forEach(d=>out.push(Object.assign({uid:d.id},d.data())));cb(out)},err))},
     sendFeedback:(id,body)=>F.setDoc(uref(),{feedback:{[id]:body}},{merge:true}),
-    uid:()=>uid,
+    uid:()=>uid,token:()=>auth.currentUser?auth.currentUser.getIdToken():Promise.reject(new Error('signed out')),
     isCreator:()=>!!(uid&&CFG.creatorUid&&uid===CFG.creatorUid)}})()
 :(()=>{const K='p12local:';const get=k=>{try{return JSON.parse(localStorage.getItem(K+k)||'null')}catch(e){return null}};const put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};const subs={};
   return{cloud:false,init(cb){setTimeout(()=>cb({uid:'local',email:null}),0)},signUp(){},signIn(){},signOut(){},reset(){},
@@ -1455,7 +1483,9 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    Every rider then gets a pop-up the next time they enter the city, listing only what they haven't seen yet. The newest
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen. */
 const UPDATES=[
-  {n:17,riders:1,h:'See who else rides Platform 12',p:'Press Riders to see everyone here, who is on right now, and say hi. You are on the page too, with your nickname only. Nobody can see your progress. To leave it, tick Hide me at the bottom of Riders.'},
+  {n:19,riders:1,h:'See who else rides Platform 12',p:'Press Riders to see everyone here, who is on right now, and say hi. You are on the page too, with your nickname only. Nobody can see your progress. To leave it, tick Hide me at the bottom of Riders.'},
+  {n:18,h:'Choose your background sound',p:'Tired of the rain? Open Settings (⚙) and press Background sound for lo-fi beats, soft piano, ocean waves, a fireplace and more. The rain is quieter now, and there is a volume slider.'},
+  {n:17,h:'See when others are studying',p:'When people are on the study train, a small pop-up now tells you how many. Press Join to go and study with them.'},
   {n:16,h:'Talk to riders near you',p:'Both trains now have voice chat. Stand close to someone to hear them clearly, and walk away to let their voice fade. Press V or the Voice chat button to start. It is off until you turn it on.'},
   {n:15,h:'Chat on both trains',p:'You can now chat with the other riders on the study train and The Ride. Press T, or the Chat button on a phone. Press a name to mute or report someone. You can also turn chat off.'},
   {n:14,h:'Scary surprises got scarier',p:'The hidden scare in Platform 12 now looks worse and comes for you sooner. It is still a secret where. You can turn it off with Scary surprises in Settings.'},
@@ -1551,6 +1581,31 @@ const fbBusy=()=>!st.ready||!booted||document.hidden||gated()||tutI>=0||!tutSeen
 setInterval(()=>{if(fbNote&&!fbBusy()&&$('fbP').hidden){fbNotify();return}
   if(fbDay===null||fbDay===today()||Store.isCreator()||!$('fbP').hidden)return;
   if(tutI>=0){fbClear=0;return}if(fbBusy())return;if(++fbClear>=FB_WAIT){fbClear=0;fbShow(false)}},1000);
+
+/* ---------- study train invite ----------
+   "There are 3 people studying on the study train. Wanna join?", on the title screen and in the city, while nothing else is open.
+   The count is a plain web request that brings back only the riders' ids. It opens no live connection, so people in the city
+   don't use up the free plan's 100. It is asked once a minute, and only while the invite could be shown. */
+const INV_EVERY=6e4,INV_LATER=30*6e4,INV_AFTER=10*6e4;/* ms: between counts, after "Not now", and after getting off the train */
+let invN=0,invAt=0,invBusy=false,invOff=0;
+const invKey=()=>'invite:'+(Store.uid?Store.uid():'local');
+/* trains fill up in order (board() in train.js), so the first one with a free place is the last one to count */
+async function invCount(){const tk=await Store.token(),me=Store.uid();let n=0;
+  for(let r=1;r<=40;r++){const u=new URL(CFG.firebase.databaseURL);u.pathname='/train/'+r+'.json';u.searchParams.set('shallow','true');u.searchParams.set('auth',tk);
+    const a=await fetch(u,{cache:'no-store'});if(!a.ok)throw new Error('count '+a.status);const k=Object.keys(await a.json()||{}).filter(x=>x!==me).length;n+=k;if(k<16)break}
+  return n}
+function invShow(on){const p=$('stI');if(on){const t=invN===1?'There is 1 person studying on the study train':`There are ${invN} people studying on the study train`;if($('stH').textContent!==t)$('stH').textContent=t}
+  if(p.hidden===!on)return;if(!on&&p.contains(document.activeElement))document.activeElement.blur();p.hidden=!on;document.body.classList.toggle('stopen',on)}
+function invLater(ms){setPref(invKey(),Date.now()+ms);invN=0;invShow(false)}
+/* the other pop-ups go first: missed you, what's new (which waits for the city) and feedback */
+setInterval(()=>{if(!Store.app||!CFG.firebase.databaseURL)return;const now=Date.now();
+  if(window.P12Train&&P12Train.running){invOff=now+INV_AFTER;invN=0}
+  if(fbBusy()||now<invOff||now<(+pref(invKey(),0)||0)||awayMs||upSeen===null||(!onTitle()&&upSeen<UPDATES[0].n)||!$('fbP').hidden||!$('fbNew').hidden){invShow(false);return}
+  if(!invBusy&&now-invAt>=INV_EVERY){invBusy=true;invAt=now;const me=Store.uid();invCount().then(n=>{invN=Store.uid()===me?n:0},()=>{invN=0}).then(()=>{invBusy=false})}
+  invShow(invN>0)},500);
+$('stNo').onclick=()=>invLater(INV_LATER);
+$('stGo').onclick=()=>{invShow(false);studyTrain()};
+$('stI').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')invLater(INV_LATER)});
 
 /* creator side. "told" = already announced in a pop-up, "read" = already seen in the dashboard; both hold the newest time per rider */
 let fbTold=null,fbRead={},fbNewIds=new Set(),fbNote=null;
