@@ -183,5 +183,5 @@ function cat(vm){const root=new T.Group(),b=new T.Group(),head=new T.Group(),tai
   return{root,st,head,H:.3,headY:()=>.90,detail(){},pose(dt,t,sit,walk,talk,target){let ty=Math.sin(t*.4)*.4,tp=0;if(target){wv.copy(target);b.worldToLocal(wv);wv.sub(head.position);ty=clamp(Math.atan2(wv.x,wv.z),-1.2,1.2);tp=clamp(-Math.atan2(wv.y,Math.hypot(wv.x,wv.z)),-.7,.4)}const k=1-Math.exp(-dt*4);st.yaw+=(ty-st.yaw)*k;st.pitch+=(tp-st.pitch)*k;head.rotation.set(st.pitch,st.yaw,talk?Math.sin(t*3)*.05:0);tail.rotation.y=Math.sin(t*1.3)*.45;tail.rotation.z=Math.sin(t*.9)*.2;b.scale.y=1+Math.sin(t*1.8)*.008}}}
 /* a ghost is see-through, and glows a little */
 function haunt(root){const m=new Map();root.traverse(e=>{if(!e.isMesh||e.material.isMeshBasicMaterial)return;if(!m.has(e.material)){const a=e.material,q=a.clone();q.onBeforeCompile=a.onBeforeCompile;q.customProgramCacheKey=a.customProgramCacheKey;q.transparent=true;q.opacity=.5;q.emissive=C('#2f8f78');q.emissiveIntensity=.7;m.set(a,q)}e.material=m.get(e.material)})}
-return{person}};
+return{person,wears:true}};/* wears: person() can dress a rider from wardrobe.js */
 })();

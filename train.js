@@ -119,7 +119,14 @@ const BRIGHT={booth:5.38,lounge:4.6};/* what white in real/<name>_lm.webp stands
 /* ================= RIDERS ================= */
 /* Everyone looks the way they chose in the avatar editor. avatar.js turns their code into a look, and gives riders without one a look from their account id.
    PPL: passengers.js. desk: they sit at a table and write, otherwise their hands rest in their lap */
-function rider(id,PPL,desk,code){const A=window.P12Avatar.look(id,code),P=PPL.person(null,A,true),root=P.root,L=P.look,st={sit:0,yaw:0,jump:1};
+/* The look from the account id alone. Also what a rider gets when the avatar files are missing: a page that was open during an update can hold a mix of old and new files, and must still show everybody. */
+const TOPS=['#e2483d','#2f7fd6','#2f9d6a','#f0a429','#8a5bd6','#e0669b','#2aa5b5','#d8d9dc','#4a5568','#c2703d'],LEGS=['#26365c','#37404d','#4a3b2f','#23262c','#5b6675'],SKIN=['#c68a62','#a96f4b','#d9a17c','#8d5a3b','#edc3a0','#6f4630'],HAIR=['#17110f','#2b1c15','#4a2f20','#1d1a22','#6b4a33'],
+  STYLE=['short','bob','bun','pony','short'],CLOTH=['hoodie','plain','stripes','shirt','sweater','hoodie','cardigan'],EYES=['#4a2c1a','#2c1b12','#5a6b3a','#3d5f7a'];
+const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const plain=id=>{const h=hash(id),at=(a,k)=>a[Math.floor(h/k)%a.length],k=Math.floor(h/2011)%5;return{h:.98+(h%9)*.01,skin:at(SKIN,67),hair:at(HAIR,401),style:STYLE[k],hat:k===4,phones:k!==4&&Math.floor(h/10007)%3===0,top:at(TOPS,1),leg:at(LEGS,11),shoe:'#e9e7e1',cloth:at(CLOTH,97),eye:at(EYES,31),pose:'lap'}};
+function build(id,PPL,code){if(PPL.wears&&window.P12Avatar&&window.P12Wardrobe)try{const A=window.P12Avatar.look(id,code);return[A,PPL.person(null,A,true)]}catch(e){}
+  const A=plain(id);return[A,PPL.person(null,A,true)]}
+function rider(id,PPL,desk,code){const[A,P]=build(id,PPL,code),root=P.root,L=P.look,st={sit:0,yaw:0,jump:1};
   /* bodyYaw: way the body points. headYaw: way the rider looks. Both in the camera's convention, so the model turns half a circle. */
   function pose(dt,t,o){st.sit+=((o.sit?1:0)-st.sit)*Math.min(1,dt*9);st.yaw+=turn(st.yaw,o.bodyYaw)*Math.min(1,dt*12);root.rotation.y=st.yaw+PI;if(st.jump<1)st.jump=Math.min(1,st.jump+dt/JUMP);
     L.yaw=clamp(turn(st.yaw,o.headYaw),-1.2,1.2);L.up=4*JH*st.jump*(1-st.jump);L.desk=desk?1:0;P.pose(dt,t,st.sit,o.speed>.06?clamp(o.speed/1.5,.35,1.5):0,0,null)}
@@ -164,7 +171,10 @@ function live(ctx,on,o){
     skip(ms){if(!S.joined)return;S.joined=Math.min(Date.now()+S.offset,S.joined+ms);if(S.live)F.set(F.ref(db,'train/'+room+'/'+ctx.uid+'/t'),S.joined).catch(()=>{})},
     /* resolves once the database has taken the message, which every other rider then gets */
     say(m){return S.live?F.set(F.ref(db,'train/'+room+'/'+ctx.uid+'/c'),{m,t:F.serverTimestamp()}):Promise.reject(new Error('offline'))}}}
-const loadLive=()=>window.FBRT?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/firebase/rtdb.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
+const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
+/* a page opened before avatars existed doesn't have their files: fetch them, but never let that keep anybody from riding */
+const dress=()=>Promise.race([Promise.all([window.P12Avatar||script('avatar.js?v=33'),window.P12Wardrobe||script('wardrobe.js?v=33')]).catch(()=>{}),new Promise(f=>setTimeout(f,4000))]);
+const loadLive=()=>Promise.all([window.FBRT||script('lib/firebase/rtdb.js'),dress()]);
 const loadVoice=()=>window.P12Voice?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='voice.js?v=16';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 
 /* ================= CHAT ================= */
