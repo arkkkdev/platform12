@@ -8,7 +8,7 @@
    The Realtime Database only carries the introductions (rules: database.rules.json):
      voice/{train}/{uid} = {s: this window, m: 1 while muted}          riders who have voice on
      signal/{train}/{to}/{from} = {k: 'o' offer or 'a' answer, i: call, s: sender's window, d: description, t: time}   deleted once read
-     relay/ice = the relay's servers, as a JSON list. Set by hand in the Firebase console. While it is missing, voice chat is hidden.
+     relay/ice = the relay's servers, as a JSON list or the relay dashboard's own snippet. Set by hand in the Firebase console. While it is missing, voice chat is hidden.
 
    o = {root, F: FBRT, net: the live connection, uid, me: ()=>({x,z,yaw}), others: Map id -> {name, tag, to:[x,z,..]}, car: z => carriage number,
         alone: ()=>true while other riders are out of sight, audio: ()=>AudioContext, mutes: the list shared with the chat (train.js, kit.mutes),
@@ -61,8 +61,11 @@ const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4
 const strength=d=>{const u=clamp((d-NEAR)/(FAR-NEAR),0,1);return Math.pow(NEAR/Math.max(d,NEAR),.85)*(1-u*u)};
 /* What the other browser is told: only relay addresses, and speech settings that send almost nothing during silence */
 const clean=s=>{const pt=(/a=rtpmap:(\d+) opus/i.exec(s)||[])[1];
-  return s.split('\r\n').filter(l=>!/^a=candidate/.test(l)||/ typ relay/.test(l)).map(l=>/^a=candidate/.test(l)?l.replace(/ raddr \S+ rport \d+/,' raddr 0.0.0.0 rport 0'):pt&&l.startsWith('a=fmtp:'+pt+' ')?`a=fmtp:${pt} minptime=10;useinbandfec=1;usedtx=1;stereo=0;maxaveragebitrate=32000`:l).join('\r\n')};
+  return s.split('\r\n').filter(l=>!/^a=candidate/.test(l)||/ typ relay/.test(l)).map(l=>/^a=candidate/.test(l)?l.replace(/ raddr \S+ rport \d+/,' raddr 0.0.0.0 rport 0'):pt&&l.startsWith('a=fmtp:'+pt+' ')?`a=fmtp:${pt} minptime=10;useinbandfec=1;usedtx=1;stereo=0;maxaveragebitrate=24000\r\na=ptime:40`:l).join('\r\n')};
 const relayed=s=>{const c=s.split(/\r?\n/).filter(l=>/^a=candidate/.test(l));return c.length>0&&c.every(l=>/ typ relay/.test(l))};
+
+/* The relay's servers, read from a JSON list or from the code snippet its dashboard gives, pasted as it is. Only relay (turn:) entries count. */
+function servers(v){const l=[];for(const b of String(v||'').match(/\{[^{}]*\}/g)||[]){const f=k=>(new RegExp('["\']?\\b'+k+'["\']?\\s*:\\s*\\[?\\s*(["\'`])(.*?)\\1').exec(b)||[])[2],u=f('urls?'),n=f('username'),c=f('credential');if(/^turns?:/.test(u||'')&&n&&c)l.push({urls:u,username:n,credential:c})}return l.length?l:null}
 
 /* the sound of the inside of a carriage: a short, soft, slightly dull echo */
 function carriage(ac){const n=Math.floor(ac.sampleRate*.55),b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let l=0;for(let i=0;i<n;i++){const t=i/n;l+=((Math.random()*2-1)-l)*(.65-.5*t);d[i]=l*Math.pow(1-t,3.2)*(i<ac.sampleRate*.006?0:1)}}
@@ -78,7 +81,7 @@ function attach(o){
   bSet.setAttribute('aria-label','Voice chat settings');bSet.setAttribute('aria-expanded','false');panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Voice chat');dock.hidden=true;dock.append(bMic,bSet);if(o.touch){dock.classList.add('t');o.bar.append(dock)}else root.append(dock);root.append(panel);
 
   /* ---- is there a relay? ---- */
-  subs.push(F.onValue(F.ref(db,'relay/ice'),s=>{try{const l=JSON.parse(s.val());ice=Array.isArray(l)&&l.length?l:null}catch(e){ice=null}if(!ice&&on)leave();seen()},()=>{}));
+  subs.push(F.onValue(F.ref(db,'relay/ice'),s=>{ice=servers(s.val());if(!ice&&on)leave();seen()},()=>{}));
 
   let shown=true;function seen(){const h=!ice||!shown||!window.RTCPeerConnection;dock.hidden=h;if(h&&!panel.hidden)open(false)}
 
@@ -102,7 +105,7 @@ function attach(o){
     cp.connect(tx);micSrc.tail=cp;return true}
   function closeMic(){clearTimeout(micOff);micAsk++;if(!mic)return;mic.getTracks().forEach(t=>{t.onended=null;t.stop()});micSrc.disconnect();micSrc.tail&&micSrc.tail.disconnect();if(gate){gate.port.onmessage=null;gate.disconnect()}mic=micSrc=gate=null;level=0}
   const talking=()=>on&&!!mic&&!muted&&(!hold||held);
-  function send(){if(!tx)return;const t=talking();tx.gain.cancelScheduledValues(ac.currentTime);tx.gain.setTargetAtTime(t?1:0,ac.currentTime+(t||muted?0:.16),t?.008:.04);draw()}
+  function send(){if(!tx)return;const t=talking();tx.gain.cancelScheduledValues(ac.currentTime);tx.gain.setTargetAtTime(t?1:0,ac.currentTime+(t||muted?0:.16),t?.008:.04);if(t)peers.forEach(feed);draw()}
   /* muted: silent at once. The microphone itself is let go a little later, so unmuting again is instant. */
   async function setMuted(m){if(!on)return;if(!m){muted=false;draw();const ok=await openMic();if(!on)return;if(!ok){muted=true;if(err)open(true)}}else{muted=true;held=false;clearTimeout(micOff);micOff=setTimeout(closeMic,15e3)}
     send();tellMute()}
@@ -131,11 +134,13 @@ function attach(o){
       p.el=new Audio();p.el.muted=true;p.el.srcObject=st;p.el.play().catch(()=>{});/* Chrome only passes a remote voice on while an audio element holds it */
       p.src=ac.createMediaStreamSource(st);p.an=ac.createAnalyser();p.an.fftSize=512;p.buf=new Float32Array(512);p.lp=ac.createBiquadFilter();p.lp.type='lowpass';p.lp.Q.value=.4;p.g=ac.createGain();p.g.gain.value=0;p.wet=ac.createGain();p.wet.gain.value=0;
       p.pan=ac.createPanner();p.pan.panningModel='HRTF';p.pan.distanceModel='linear';p.pan.rolloffFactor=0;p.src.connect(p.an);p.src.connect(p.lp);p.lp.connect(p.g).connect(p.pan).connect(bus);p.lp.connect(p.wet).connect(echo);mix()};
-    pc.onconnectionstatechange=()=>{if(peers.get(id)!==p)return;const s=pc.connectionState;clearTimeout(p.lost);if(s==='connected'){p.ok=true;wait.delete(id);const q=pc.getSenders()[0],a=q&&q.getParameters();if(a&&a.encodings&&a.encodings[0]){a.encodings[0].maxBitrate=32000;a.encodings[0].networkPriority='high';q.setParameters(a).catch(()=>{})}}
+    pc.onconnectionstatechange=()=>{if(peers.get(id)!==p)return;const s=pc.connectionState;clearTimeout(p.lost);if(s==='connected'){p.ok=true;wait.delete(id);const q=pc.getSenders()[0],a=q&&q.getParameters();if(a&&a.encodings&&a.encodings[0]){a.encodings[0].maxBitrate=24000;a.encodings[0].networkPriority='high';q.setParameters(a).catch(()=>{}).then(()=>{p.set=true;p.open=true;feed(p)})}}
       else if(s==='failed')again(id);else if(s==='disconnected')p.lost=setTimeout(()=>again(id),5000)};
     pc.addTrack(out.stream.getAudioTracks()[0],out.stream);return p}
   function hang(id){const p=peers.get(id);if(!p)return;peers.delete(id);clearTimeout(p.lost);p.pc.onconnectionstatechange=p.pc.ontrack=null;p.pc.close();
     if(p.src){const t=ac.currentTime;p.g.gain.cancelScheduledValues(t);p.g.gain.setTargetAtTime(0,t,.03);p.wet.gain.setTargetAtTime(0,t,.03);setTimeout(()=>{[p.src,p.lp,p.g,p.wet,p.pan].forEach(n=>n.disconnect());p.el.srcObject=null},250)}}
+  /* the relay's free allowance is small: send a rider nothing at all while I am silent by choice, or they are too far away to hear me */
+  function feed(p){const r=others.get(p.id),y=talking()&&!!r&&dist(r)<FAR+1;if(!p.set||p.open===y)return;p.open=y;const q=p.pc.getSenders()[0],a=q&&q.getParameters();if(a&&a.encodings&&a.encodings[0]){a.encodings[0].active=y;q.setParameters(a).catch(()=>{p.open=!y})}}
   /* a call that didn't work is tried again after 3, 6, 12 ... up to 60 seconds */
   function again(id){hang(id);const n=(wait.get(id)||{n:0}).n+1;wait.set(id,{n,t:performance.now()+Math.min(60e3,1500*2**n)})}
   const gathered=pc=>new Promise((ok,no)=>{const has=()=>/ typ relay/.test((pc.localDescription||{}).sdp||'');let t1=0;const end=()=>{clearTimeout(t1);clearTimeout(t2);pc.onicecandidate=pc.onicegatheringstatechange=null;has()?ok():no(new Error('relay'))},t2=setTimeout(end,8000);
@@ -150,7 +155,7 @@ function attach(o){
     if(v.k!=='o'||!(id<o.uid)||!r||dist(r)>DROP+1||(!peers.has(id)&&peers.size>=MAX+3))return;
     hang(id);const p=peer(id,v.i),alive=()=>peers.get(id)===p;try{await p.pc.setRemoteDescription({type:'offer',sdp:v.d});await p.pc.setLocalDescription(await p.pc.createAnswer());await gathered(p.pc);if(alive())await post(id,'a',v.i,clean(p.pc.localDescription.sdp))}catch(e){if(alive())hang(id)}}
   /* twice a second: connect to riders who come close, let go of those who walk away */
-  function calls(){if(!on)return;const n=performance.now(),l=[];others.forEach((r,id)=>{if(who.has(id)&&!o.mutes.has(id))l.push([dist(r),id])});l.sort((a,b)=>a[0]-b[0]);
+  function calls(){if(!on)return;peers.forEach(feed);const n=performance.now(),l=[];others.forEach((r,id)=>{if(who.has(id)&&!o.mutes.has(id))l.push([dist(r),id])});l.sort((a,b)=>a[0]-b[0]);
     const keep=new Set();l.forEach(([d,id],i)=>{const have=peers.has(id);if(d<(have?DROP:DIAL)&&i<(have?MAX+3:MAX)){keep.add(id);if(!have&&o.uid<id&&net.S.live&&n>((wait.get(id)||{}).t||0))dial(id)}});
     [...peers.values()].forEach(p=>{if(!keep.has(p.id)&&!(p.at>n-3000&&others.has(p.id)&&!o.mutes.has(p.id)))hang(p.id);else if(!p.ok&&n-p.at>15e3)again(p.id)})}
 
@@ -168,7 +173,7 @@ function attach(o){
   const set=(e,t)=>{if(e.textContent!==t)e.textContent=t};
   function tags(){others.forEach((r,id)=>{const w=on&&who.get(id),bl=w&&o.mutes.has(id);if(!w||bl){if(r.vc){r.vc.remove();r.vc=null}return}
       if(!r.vc||!r.tag.contains(r.vc)){r.vc=$('i','vc-t','<u></u><u></u><u></u><em></em>');r.tag.appendChild(r.vc)}
-      const p=peers.get(id),far=!p||!p.ok||!p.hear,m=!!w.m,c='vc-t'+(m?' m':far?' f':'');if(r.vc.className!==c)r.vc.className=c;set(r.vc.lastChild,m?'Muted':far?'Too far to hear':'');
+      const p=peers.get(id),far=!p||!p.ok||!p.hear,m=!!w.m,c='vc-t'+(m?' m':far?' f':'');if(r.vc.className!==c)r.vc.className=c;set(r.vc.lastChild,m?'Muted':far?(r.to&&dist(r)<FAR-.5&&!(p&&p.ok)?'Connecting':'Too far to hear'):'');
       const l=(m||far?0:p.lvl).toFixed(2);if(r.vl!==l){r.vl=l;r.vc.style.setProperty('--l',l)}})}
   function draw(){const s=!on?'off':muted?'muted':'live';dock.dataset.s=s;const t=!on?'Voice chat':muted?'Muted':hold&&!held?'Hold to talk':'Mic on';set(bMic.querySelector('span'),t);bMic.setAttribute('aria-label',!on?'Turn on voice chat':muted?'Unmute your microphone':hold?'Hold to talk':'Mute your microphone');if(!panel.hidden)fill()}
   const away=d=>d<2.5?'Right next to you':d<6?'Close by':d<FAR?'Just in earshot':'Too far to hear';
@@ -217,5 +222,5 @@ function attach(o){
     stop(){if(over)return;leave();over=true;clearInterval(fast);clearInterval(slow);removeEventListener('blur',lost);if(navigator.mediaDevices&&navigator.mediaDevices.removeEventListener)navigator.mediaDevices.removeEventListener('devicechange',devs);subs.forEach(f=>f());dock.remove();panel.remove();if(bus)setTimeout(()=>{bus.disconnect();echo.disconnect()},400)},
     /* for tests */
     test:{peers,who,join,setMuted,get on(){return on},get muted(){return muted},get level(){return level},mix}}}
-window.P12Voice={attach,strength};
+window.P12Voice={attach,strength,servers};
 })();
