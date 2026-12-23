@@ -1168,7 +1168,7 @@ const ride=()=>openTrain('metro.js?v=12','P12Metro',()=>({exam:rideExam,heard:ME
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null;
 function rideExtra(live){if(!scary)return;const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{audio:()=>sound?ac():null,reduce})};
-  if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=12';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
+  if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=13';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
   yoruLoad.then(go,()=>{})}
 $('rideBtn').onclick=$('bRide').onclick=ride;
 /* ---------------- live study train (train.js) ----------------
@@ -1428,6 +1428,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    Every rider then gets a pop-up the next time they enter the city, listing only what they haven't seen yet. The newest
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen. */
 const UPDATES=[
+  {n:13,h:'Scary surprises got scarier',p:'The hidden scare in Platform 12 now looks worse and comes for you sooner. It is still a secret where. You can turn it off with Scary surprises in Settings.'},
   {n:12,h:'No more white screen',p:'If your browser drops the 3D picture while you are on another tab, the city and both trains now bring it back by themselves.'},
   {n:11,h:'Scary surprises',p:'Platform 12 now has something frightening and loud hidden in it. Nobody will tell you where. It only happens while you are on the page. If you would rather not meet it, turn off Scary surprises in Settings.'},
   {n:10,h:'Walk around the last train',p:'The Ride now moves like the study train, with W A S D and the mouse. There are three carriages and 16 passengers to meet.'},

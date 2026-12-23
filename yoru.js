@@ -14,6 +14,8 @@ const BADGE='ride-yoru';
 /* the close-up is one take of 35 pictures. When each one goes up, in seconds; the sound was cut to exactly these times.
    She snaps between four poses instead of thrashing: that keeps it under three flashes a second anywhere on the screen (WCAG 2.3.1) */
 const TL=[0,.46,.54,.585,.65,1.02,1.2,1.265,1.6,1.68,1.86,1.894,1.927,1.96,1.994,2.036,2.086,2.128,2.186,2.228,2.278,2.37,2.487,2.529,2.579,2.621,2.688,2.73,2.83,2.872,2.922,2.98,3.03,3.08,3.122];
+const STARE=5,HUSH=1.6;                                           /* seconds of looking until the lights go out, and how far into them the train falls silent */
+const SLAPS=[.40,.56,.68,.77,.85,.91];                            /* when each new hand lands, as a share of those seconds: the same times are drawn into handt.webp */
 const HIT=1.86,BLACK=3.164,WAKE=7.0,GAP=.3;                       /* she comes for you, she is gone, the ride fades back in; and the dark before it all */
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 const now=()=>performance.now()/1000;
@@ -29,7 +31,7 @@ function load(ac){
   const raw=u=>fetch(BASE+u).then(r=>{if(!r.ok)throw 0;return r.blob()});
   const pic=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>ok(i));i.onerror=no;i.src=BASE+u});
   const snd=ac?fetch(BASE+'v.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>null):Promise.resolve(null);
-  pack=Promise.all([Promise.all(TL.map((_,i)=>raw('f'+String(i).padStart(2,'0')+'.webp'))),Promise.all(['s0','s1','s2','h'].map(n=>pic(n+'.webp'))),snd]).then(([img,bb,buf])=>{
+  pack=Promise.all([Promise.all(TL.map((_,i)=>raw('f'+String(i).padStart(2,'0')+'.webp'))),Promise.all(['s0','s1','s2','hand','handt'].map(n=>pic(n+'.webp'))),snd]).then(([img,bb,buf])=>{
     let on=SND.scare[0],vol=1;
     if(buf){/* the encoder shifts things by a few milliseconds: find the true first instant of the scream, after its bit of silence */
       const sr=buf.sampleRate,d=buf.getChannelData(0),h=SND.scare[0]+HIT,a=Math.floor((h-.06)*sr),b=Math.floor((h+.12)*sr);
@@ -46,17 +48,24 @@ function attach(live,o){
   if(!live||!live.alone||!live.light||live.yoru)return;live.yoru=true;
   const T=live.T,me=live.me,ride=live.ride,ctx=live.ctx,root=live.root,cam=live.camera,reduce=!!(o&&o.reduce);
   if(!document.getElementById('yrCss')){const s=document.createElement('style');s.id='yrCss';s.textContent=css;document.head.appendChild(s)}
-  const S={st:'idle',t:0,gone:0,gone0:0,hold:0,redo:false,scream:null,stare:0,away:0,k:1,done:false,dead:false,P:null,loading:false,E0:live.exposure,nodes:[],step:0,lit:false};
+  const S={st:'idle',t:0,gone:0,gone0:0,hold:0,redo:false,scream:null,stare:0,seen:0,slap:0,s0:0,away:0,k:1,done:false,dead:false,P:null,loading:false,E0:live.exposure,nodes:[],step:0,lit:false};
   const r0=ctx.rumble,p0=ctx.play;
   /* the train's own sounds go through here, so they can fall silent and come back */
   ctx.rumble=v=>r0(S.dead?v:v*S.k);ctx.play=(...a)=>{if(S.dead||S.k>.6)p0(...a)};
 
-  /* ---- a mark on the glass at the very back ---- */
-  const hand=new T.Mesh(new T.PlaneGeometry(.27,.27),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
-  hand.position.set(-.09,1.50,WALL-.014);hand.rotation.set(0,Math.PI,.09);hand.renderOrder=4;hand.visible=false;live.scene.add(hand);
+  /* ---- a mark on the glass at the very back ----
+     One picture of the finished glass, and one that says when each bit of it appears (red) and where the glass is misted (green).
+     seen goes from 0 to 1 while the rider looks. */
+  const handU={map:{value:null},when:{value:null},seen:{value:0},fade:{value:0}};
+  const hand=new T.Mesh(new T.PlaneGeometry(.6,.8),new T.ShaderMaterial({uniforms:handU,transparent:true,depthWrite:false,toneMapped:false,
+    vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec2 v;uniform sampler2D map,when;uniform float seen,fade;
+void main(){vec4 b=texture2D(map,v);vec2 w=texture2D(when,v).rg;float on=b.a*smoothstep(0.,.02,seen+.021-w.r),mist=w.g*.3*(1.-on),a=on+mist;
+gl_FragColor=vec4((b.rgb*on+vec3(.588,.635,.667)*mist)/max(a,.001),a*fade);}`}));
+  hand.position.set(0,1.45,WALL-.014);hand.rotation.y=Math.PI;hand.renderOrder=4;hand.visible=false;live.scene.add(hand);
   let gh=null,ref=null,tex=null;
-  function figures(p){tex=p.bb.map(im=>{const t=new T.Texture(im);t.encoding=T.sRGBEncoding;t.needsUpdate=true;if(live.renderer)live.renderer.initTexture(t);return t});
-    hand.material.map=tex.pop();hand.material.needsUpdate=true;hand.visible=true;
+  function figures(p){tex=p.bb.map((im,i)=>{const t=new T.Texture(im);if(i<3)t.encoding=T.sRGBEncoding;else t.anisotropy=8;t.needsUpdate=true;if(live.renderer)live.renderer.initTexture(t);return t});
+    handU.when.value=tex.pop();handU.map.value=tex.pop();hand.visible=true;
     gh=new T.Mesh(new T.PlaneGeometry(1.05,2.1),new T.MeshBasicMaterial({map:tex[0],transparent:true,depthWrite:false,toneMapped:false}));gh.visible=false;gh.renderOrder=6;live.scene.add(gh);
     ref=new T.Mesh(new T.PlaneGeometry(.19,.38),new T.MeshBasicMaterial({map:tex[0],transparent:true,opacity:0,depthWrite:false,toneMapped:false}));ref.position.set(.10,1.47,WALL-.016);ref.rotation.y=Math.PI;ref.scale.x=-1;ref.renderOrder=5;live.scene.add(ref)}
 
@@ -69,9 +78,9 @@ function attach(live,o){
   const audio=()=>{const a=o&&o.audio?o.audio():null;return a&&a.state!=='closed'?a:null};
   function sndOn(){ac=audio();if(!ac)return;out=ac.createGain();out.connect(ac.destination)}
   function keep(n){S.nodes.push(n);return n}
-  function drone(){if(!ac)return;const t=ac.currentTime,g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+7);g.connect(out);
+  function drone(){if(!ac)return;const t=ac.currentTime,g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+STARE-HUSH);g.connect(out);
     [[46,.10],[49.6,.09],[92.7,.035]].forEach(([f,v])=>{const q=keep(ac.createOscillator()),a=ac.createGain();q.frequency.value=f;a.gain.value=v;q.connect(a).connect(g);q.start()});
-    const hi=ac.createGain();hi.gain.setValueAtTime(.0001,t);hi.gain.exponentialRampToValueAtTime(.007,t+9);hi.connect(g);
+    const hi=ac.createGain();hi.gain.setValueAtTime(.0001,t);hi.gain.exponentialRampToValueAtTime(.007,t+STARE-HUSH+1);hi.connect(g);
     [2960,3118,4431].forEach((f,i)=>{const q=keep(ac.createOscillator());q.frequency.value=f;q.frequency.linearRampToValueAtTime(f*1.035,t+40);const a=ac.createGain();a.gain.value=i<2?1:.5;q.connect(a).connect(hi);q.start()});
     const len=ac.sampleRate*2,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
     const n=keep(ac.createBufferSource());n.buffer=b;n.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=230;f.Q.value=1.1;const a=ac.createGain();a.gain.value=.05;n.connect(f).connect(a).connect(g);n.start();
@@ -79,6 +88,10 @@ function attach(live,o){
   function droneOff(s){if(!dr||!ac)return;const t=ac.currentTime;dr.g.gain.cancelScheduledValues(t);dr.g.gain.setValueAtTime(dr.g.gain.value,t);dr.g.gain.linearRampToValueAtTime(0,t+s);dr=null}
   function clunk(v){if(!ac)return;const t=ac.currentTime,q=ac.createOscillator(),g=ac.createGain();q.frequency.setValueAtTime(74,t);q.frequency.exponentialRampToValueAtTime(36,t+.14);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22);q.connect(g).connect(out);q.start(t);q.stop(t+.25);
     const len=Math.floor(ac.sampleRate*.07),b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**2;const n=ac.createBufferSource();n.buffer=b;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const a=ac.createGain();a.gain.value=v*.7;n.connect(f).connect(a).connect(out);n.start(t)}
+  /* a wet hand on the other side of the glass */
+  function slap(v,pan){if(!ac||!out)return;const t=ac.currentTime,m=ac.createGain();m.gain.value=v;let h=m;if(ac.createStereoPanner){h=ac.createStereoPanner();h.pan.value=pan;m.connect(h)}h.connect(out);
+    const q=ac.createOscillator(),g=ac.createGain();q.frequency.setValueAtTime(128,t);q.frequency.exponentialRampToValueAtTime(58,t+.12);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.0001,t+.26);q.connect(g).connect(m);q.start(t);q.stop(t+.3);
+    const len=Math.floor(ac.sampleRate*.12),b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**4;const n=ac.createBufferSource();n.buffer=b;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1700;n.connect(f).connect(m);n.start(t)}
   function clip(name,vol,pan,lp,at,wait){if(!ac||!S.P||!S.P.buf)return null;const n=keep(ac.createBufferSource());n.buffer=S.P.buf;const g=ac.createGain();g.gain.value=vol;let h=n;
     if(lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;h.connect(f);h=f}
     if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;h.connect(p);h=p}
@@ -117,7 +130,7 @@ function attach(live,o){
   const STEPS=[[26,3.3,.7,0],[15.5,2.7,.7,0],[9.6,2.3,.6,1],[5.7,1.8,.9,1],[3.0,1.15,1.7,2]];/* how far away she stands, seconds lit, seconds dark, which picture */
   const go=(st)=>{S.st=st;S.t=0};
   const facingBack=()=>me.z>WALL-1.95&&Math.abs(me.x)<.55&&-Math.cos(me.yaw)>.9&&Math.abs(me.pitch)<.42;
-  function begin(){sndOn();drone();thread();live.alone(true);root.classList.add('yr');S.away=0;go('omen')}
+  function begin(){sndOn();drone();thread();live.alone(true);root.classList.add('yr');S.away=0;S.s0=S.stare;go('omen')}
   function cancel(){unthread();droneOff(1.5);setTimeout(()=>{if(S.st==='idle')hush()},1700);live.alone(false);root.classList.remove('yr');S.k=1;S.stare=0;if(ref)ref.material.opacity=0;go('idle')}
   function place(i){const d=STEPS[i][0];S.gz=Math.max(-WALL+1.2,S.z0-d);gh.material.map=tex[STEPS[i][3]];gh.position.set([.12,-.42,.40,-.36,.10][i],1.0,S.gz);S.tw=.5+Math.random()*(STEPS[i][1]-.9);S.cr=false}
   function hit(){if(S.st==='hit')return;go('hit');S.k=0;r0(0);droneOff(.05);live.lock(true);const tb=root.querySelector('.mt-top');if(tb)tb.inert=true;if(gh)gh.visible=false;
@@ -155,16 +168,19 @@ function attach(live,o){
     S.t+=dt;
     if(st==='gift'){if(S.t>.9&&!ride.paused&&!ride.talking){go('idle');gift()}return}
     if(st==='idle'){
-      if(S.done||ride.ended){hand.material.opacity=0;return}
+      if(S.done||ride.ended){handU.fade.value=0;return}
       if(!S.loading&&me.z>F+4.2){S.loading=true;load(audio()).then(p=>{if(S.dead)return;S.P=p;figures(p)},()=>{setTimeout(()=>{S.loading=false},20000)})}
-      hand.material.opacity=.13+.10*sm(S.stare/2);
+      if(S.P)handU.fade.value=Math.min(1,handU.fade.value+dt/1.2);
       const ok=facingBack()&&ride.phase==='cruise'&&ride.moving&&!ride.talking&&!ride.paused&&!me.sitting;
-      S.stare=ok?S.stare+dt:Math.max(0,S.stare-dt*2);
-      if(S.stare>2.4&&S.P&&gh)begin();return}
+      S.stare=ok&&gh?S.stare+dt:Math.max(0,S.stare-dt*2);
+      /* what has run stays while they can see it. Look away, and the next look finds only the first hand */
+      if(-Math.cos(me.yaw)<.1){S.seen=0;S.slap=0}else S.seen=Math.max(S.seen,S.stare/STARE);
+      handU.seen.value=S.seen;if(S.stare>=HUSH&&gh)begin();return}
     if(st==='omen'){
-      S.k=1-sm(S.t/4.5);hand.material.opacity=.22+.26*sm(S.t/5);ref.material.opacity=.26*sm((S.t-1.6)/4.2);
-      S.away=facingBack()?0:S.away+dt;if(S.away>1.3&&S.t<5.2){cancel();return}
-      if(S.t>7){light(...DARK);clunk(.5);hand.visible=false;ref.visible=false;S.z0=me.z;S.step=0;S.lit=false;go('stalk');S.t=-1.5}return}
+      const T5=S.s0+S.t;S.k=1-sm(S.t/2.4);handU.fade.value=1;handU.seen.value=S.seen=Math.max(S.seen,Math.min(1,T5/STARE));ref.material.opacity=.30*sm((S.t-.8)/2.4);
+      while(S.slap<SLAPS.length&&T5/STARE>=SLAPS[S.slap]){slap(.30+.09*S.slap,[.5,.4,-.5,-.6,0,0][S.slap]);S.slap++}
+      S.away=facingBack()?0:S.away+dt;if(S.away>1&&T5<STARE-1){cancel();return}
+      if(T5>=STARE){light(...DARK);clunk(.5);hand.visible=false;ref.visible=false;S.z0=me.z;S.step=0;S.lit=false;go('stalk');S.t=-1.5}return}
     if(st==='stalk'){
       S.k=0;const sp=STEPS[S.step];
       if(!S.lit){if(S.t>=0){/* the lights come back, and she is nearer */
