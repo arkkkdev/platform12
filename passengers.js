@@ -165,7 +165,7 @@ function person(id,look,bare){if(id==='cat')return cat(vm);const o=look||LOOK[id
     browG.position.y=st.mouth*.004;if(led)led.scale.y=.25+st.mouth*1.6}
   const face=[mo,smile,browG,...eyes.map(e=>e.lid)];let near=true;
   if(o.ghost)haunt(root);
-  return{root,pose,st,head,look:body2,H:S,headY:sit=>(lerp(LH,(SEAT+.055)/S,sit)+.565+.13*hs)*S,detail(n){if(n===near)return;near=n;face.forEach(e=>{if(!n)e.layers.disable(0);else e.layers.enable(0)})}}}
+  return{root,pose,st,head,look:body2,H:S,/* the joints, for emotes.js */bones:{hips,body,head,arms,legs,mo,smile,browG,eyes},headY:sit=>(lerp(LH,(SEAT+.055)/S,sit)+.565+.13*hs)*S,detail(n){if(n===near)return;near=n;face.forEach(e=>{if(!n)e.layers.disable(0);else e.layers.enable(0)})}}}
 /* joins the parts of each limb into one mesh with the colours stored in it, so a person costs about 20 draw calls and not 60 */
 function fuse(root,vm,keep){const groups=[];root.traverse(o=>{if(o.isGroup)groups.push(o)});groups.forEach(g=>{const ms=g.children.filter(e=>e.isMesh&&!keep.includes(e)&&!e.userData.standOnly&&!e.userData.sitOnly&&e.material.isMeshStandardMaterial&&!e.material.map&&!e.material.side);if(!ms.length)return;
   const gs=ms.map(e=>{e.updateMatrix();const q=e.geometry.index?e.geometry.toNonIndexed():e.geometry.clone();q.applyMatrix4(e.matrix);return[q,e.material.color,e.material.userData.k||0]}),n=gs.reduce((a,[q])=>a+q.attributes.position.count,0),p=new Float32Array(n*3),nr=new Float32Array(n*3),cl=new Float32Array(n*3),kd=new Float32Array(n);let i=0;
@@ -184,5 +184,5 @@ function cat(vm){const root=new T.Group(),b=new T.Group(),head=new T.Group(),tai
 /* a ghost is see-through, and glows a little */
 function haunt(root){const m=new Map();root.traverse(e=>{if(!e.isMesh||e.material.isMeshBasicMaterial)return;if(!m.has(e.material)){const a=e.material,q=a.clone();q.onBeforeCompile=a.onBeforeCompile;q.customProgramCacheKey=a.customProgramCacheKey;q.transparent=true;q.opacity=.5;q.emissive=C('#2f8f78');q.emissiveIntensity=.7;m.set(a,q)}e.material=m.get(e.material)})}
 return{person,wears:true}};/* wears: person() can dress a rider from wardrobe.js */
-window.P12Passengers.v=34;/* see metro.js */
+window.P12Passengers.v=35;/* see metro.js */
 })();
