@@ -12,8 +12,8 @@ p12-fl i{margin-left:-.42em;padding-top:.2em;letter-spacing:-.02em;-webkit-text-
 .st-tag p12-fl,.rl-tag p12-fl{position:absolute;top:auto;left:100%;bottom:9px;margin-left:-11px;font-size:19px}
 .flb{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;padding:0 8px 0 2px;border:0;background:none;cursor:pointer;vertical-align:middle;border-radius:8px}
 .flb p12-fl{font-size:19px;transition:transform .18s}.flb:hover p12-fl{transform:scale(1.12) rotate(-3deg)}.flb[hidden]{display:none}
-.toast div:has(p12-fl){display:flex;align-items:center}
-.toast p12-fl{margin:0 10px 0 0;font-size:26px;animation:flIn .55s cubic-bezier(.2,1.7,.4,1) both}
+.toast div:has(p12-fl){display:flex;align-items:center;white-space:nowrap}
+.toast p12-fl{flex:none;margin:0 10px 0 0;font-size:26px;animation:flIn .55s cubic-bezier(.2,1.7,.4,1) both}
 @keyframes flIn{from{transform:scale(.2) rotate(-25deg)}}
 #logG .card{background:#101317}
 .lg-n{display:flex;align-items:center;gap:18px;margin:10px 0 4px}.lg-n p12-fl{margin:0;font-size:58px;padding:.25em 0}.lg-n b{display:block;font-size:20px}.lg-n span{display:block;margin-top:2px;font-size:14px;color:var(--mut)}

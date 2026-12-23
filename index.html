@@ -476,7 +476,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <div class="mapov" id="mapov" hidden><div class="mh"><h2><span class="j">路線図</span>Route map</h2><button class="tb" id="mapX">Close</button></div><div class="mapw" id="mapw"></div></div>
 <div class="lt3" id="lt3"><i></i><div><div class="j" id="lt3j">まもなく、12番線に電車がまいります</div><div class="e" id="lt3e">NOW ARRIVING AT PLATFORM 12</div></div></div>
 <section class="title" id="title" aria-label="Title screen">
-  <div class="tl-logo"><span class="mk">12</span><div><h1>PLATFORM 12</h1><p class="j">十二番線 · 終電まで、もう一駅。</p><p class="tg">ONE MORE STATION BEFORE THE LAST TRAIN</p><p style="margin:16px 0 0;font-size:16px;font-weight:500;color:#f1f0ec" id="tlHiP"><span id="tlHi"></span><span style="white-space:nowrap"><span id="tlNm" style="white-space:normal"></span><button class="flb" id="tlFl" data-open="logG" hidden></button></span></p><p id="tlTk" hidden>Golden ticket holder</p></div></div>
+  <div class="tl-logo"><span class="mk">12</span><div><h1>PLATFORM 12</h1><p class="j">十二番線 · 終電まで、もう一駅。</p><p class="tg">ONE MORE STATION BEFORE THE LAST TRAIN</p><p style="margin:16px 0 0;font-size:16px;font-weight:500;color:#f1f0ec" id="tlHiP"><span id="tlHi"></span><span style="white-space:nowrap"><span id="tlNm"></span><button class="flb" id="tlFl" data-open="logG" hidden></button></span></p><p id="tlTk" hidden>Golden ticket holder</p></div></div>
   <div class="split">
     <div class="pn tcard" id="tSlots"></div>
     <div class="rcol"><button class="board" id="boardBtn"><span class="stripes"><i style="--c:#e6261f"></i><i style="--c:#00a05a"></i><i style="--c:#7b3fe4"></i><i style="--c:#0a5cff"></i><i style="--c:#f29100"></i></span>
@@ -1533,7 +1533,7 @@ $('lbH').onchange=async e=>{const hide=e.target.checked;if(!PROF)return;PROF.boa
 Login=window.P12Login.attach({store:Store,today,dayNum,ymd,uid:()=>Store.uid(),free:()=>booted&&!gated(),
   changed(){const n=Login?Login.mine():0,b=$('tlFl');b.hidden=!n;b.innerHTML=window.P12Login.flame(n);b.setAttribute('aria-label',n+'-day login streak. See more');$('acFl').innerHTML=window.P12Login.flame(n);
     if(PROF&&st.ready)hud();if(!$('logG').hidden)Login.draw($('logB'));People.refresh()},
-  up(n){toast(n===1?'Your login streak starts today':n+' days in a row. Welcome back!',true);$('toast').lastChild.insertAdjacentHTML('afterbegin',window.P12Login.flame(n));blip(true)}});
+  up(n){toast(n===1?'Your login streak starts today':n+' days in a row!',true);$('toast').lastChild.insertAdjacentHTML('afterbegin',window.P12Login.flame(n));blip(true)}});
 
 /* ---------- riders page (people.js) ----------
    A rider is listed only after they were told: by the what's new entry marked riders, by the last sign-up step, or by opening the page. */
