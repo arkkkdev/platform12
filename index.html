@@ -348,8 +348,6 @@ body.fbopen .fact{visibility:hidden}
 @keyframes lv{50%{opacity:.3}}
 .hcard{position:relative}.hcard .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px}
 .hcard h2{padding-right:36px}
-.hin{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.hin input{width:100%;font-family:var(--N);font-size:24px}
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:20px 0 8px;text-align:center;font-size:12px;color:var(--mut)}
 .wk i{display:flex;align-items:flex-end;height:64px;border-radius:4px;background:rgba(255,255,255,.05);overflow:hidden;margin-bottom:6px}
 .wk i u{display:block;width:100%;background:#8fd3ff}.wk .now{color:var(--ink);font-weight:600}.wk .now u{background:var(--am)}
@@ -483,7 +481,7 @@ body.fbopen .fact{visibility:hidden}
       <div class="slotsEd" id="oSlots"></div>
       <button class="btn link" id="oAdd">+ Add a slot</button>
       <div class="fld" style="max-width:260px;margin-top:10px"><label for="oFin">Finish the whole syllabus by</label><input id="oFin" type="date"></div>
-      <p class="priv">Heads up: the creator of Platform 12 can see your name, your subjects and how much you've cleared, so they know who's riding. If you clock in study hours, other riders see your name and weekly hours on the leaderboard, and you can hide yourself there. On the study train and The Ride, riders in the same train see your name, where you are, how long you've been on board and what you write in the chat. If you turn on voice chat, riders near you can hear you. Your email and notes stay private.</p>
+      <p class="priv">Heads up: the creator of Platform 12 can see your name, your subjects and how much you've cleared, so they know who's riding. Your time on the study train counts as study hours. Other riders see your name and weekly hours on the leaderboard, and you can hide yourself there. On the study train and The Ride, riders in the same train see your name, where you are, how long you've been on board and what you write in the chat. If you turn on voice chat, riders near you can hear you. Your email and notes stay private.</p>
       <div class="row2" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" id="o3Back">Back</button><button class="btn" id="o3Go">Board the first train →</button></div>
     </section>
   </div>
@@ -495,27 +493,25 @@ body.fbopen .fact{visibility:hidden}
   <div class="dgrid"><div class="dbox"><h3>MOST POPULAR SUBJECTS</h3><div id="dPop"></div></div><div class="dbox"><h3>RIDERS</h3><table class="utab"><thead><tr><th>Name</th><th>Subjects</th><th>Cleared</th><th>Joined</th><th>Last ride</th></tr></thead><tbody id="dRows"></tbody></table></div></div>
 </div>
 <div class="gate2" id="hrsG" role="dialog" aria-modal="true" aria-labelledby="hrsT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
-  <div class="kick">勉強時間 · STUDY HOURS</div><h2 id="hrsT">How long did you study today?</h2><p class="sub">Enter your total for the day. You can come back and change it until midnight.</p>
-  <form id="hrsF" novalidate><div class="hin"><div class="fld"><label for="hH">Hours</label><input id="hH" type="number" inputmode="decimal" min="0" max="24" step="any"></div><div class="fld"><label for="hM">Minutes</label><input id="hM" type="number" inputmode="numeric" min="0" max="59"></div></div>
-  <div class="row2"><button class="btn ghost" type="button" data-add="15">+15 min</button><button class="btn ghost" type="button" data-add="30">+30 min</button><button class="btn ghost" type="button" data-add="60">+1 hour</button></div>
-  <p class="err" id="hrsE" role="alert"></p><div class="row2"><button class="btn" type="submit">Clock in</button><button class="btn ghost" type="button" data-open="lbG">Live leaderboard</button></div></form>
-  <p class="hrsK" id="hrsK"></p><div class="wk" id="hrsW"></div><p class="priv" id="hrsP"></p></div></div>
+  <div class="kick">勉強時間 · STUDY HOURS</div><h2 id="hrsT">Your study hours</h2><p class="sub">Your time on the study train is added here by itself, even if you close the page.</p>
+  <p class="hrsK" id="hrsK"></p><div class="wk" id="hrsW"></div><p class="priv" id="hrsP"></p>
+  <div class="row2"><button class="btn" data-board>Board the study train</button><button class="btn ghost" data-open="lbG">Live leaderboard</button></div></div></div>
 <div class="gate2" id="stkG" role="dialog" aria-modal="true" aria-labelledby="stkT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="kick">連続記録 · STUDY STREAK</div><h2 id="stkT">Your study streak</h2>
   <div class="skn"><b id="stkN"></b><span id="stkU"></span><em id="stkB"></em></div><p class="sub" id="stkS" style="margin:0"></p>
   <div class="skd"><u id="stkP"></u></div><p class="note" id="stkX"></p>
   <ul class="skl" id="stkL"></ul>
-  <p class="priv">A day counts once you clock in 30 minutes or more. Rewards you unlock are yours to keep, even if the streak ends. Only you see them.</p>
-  <button class="btn" data-open="hrsG">Clock in today's hours</button></div></div>
+  <p class="priv">A day counts once you spend 30 minutes or more on the study train. Rewards you unlock are yours to keep, even if the streak ends. Only you see them.</p>
+  <button class="btn" data-board>Board the study train</button></div></div>
 <div class="gate2" id="badgeG" role="dialog" aria-modal="true" aria-labelledby="badgeT" hidden><div class="card hcard"><button class="x" id="badgeX" aria-label="Close">✕</button><h2 id="badgeT">Badges</h2><div id="badgeL"></div><button class="btn" id="badgeS" data-open="stkG">Switch streak rewards on</button></div></div>
 <div class="gate2" id="lbG" role="dialog" aria-modal="true" aria-labelledby="lbT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="kick"><span class="live"></span>今週 · THIS WEEK</div><h2 id="lbT">Live leaderboard</h2><p class="sub" id="lbS"></p>
-  <ol class="lbl" id="lbL"></ol><button class="btn" data-open="hrsG">Clock in today's hours</button>
+  <ol class="lbl" id="lbL"></ol><button class="btn" data-board>Board the study train</button>
   <label class="lbhide"><input type="checkbox" id="lbH">Hide me from the leaderboard</label></div></div>
 <div class="gate2" id="awayG" role="dialog" aria-modal="true" aria-labelledby="awT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="kick" id="awK"></div><h2 id="awT"></h2><p class="sub" id="awS" style="font-size:15px"></p>
   <p class="adv" id="awA"></p><p class="note" id="awN" style="margin-bottom:16px"></p>
-  <div class="row2"><button class="btn" id="awGo" data-shut>Back to studying</button><button class="btn ghost" data-open="hrsG">I already studied today</button></div></div></div>
+  <div class="row2"><button class="btn" id="awGo" data-shut>Back to studying</button><button class="btn ghost" data-board>Board the study train</button></div></div></div>
 <div class="gate2" id="newG" role="dialog" aria-modal="true" aria-labelledby="newT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="kick">お知らせ · WHAT'S NEW</div><h2 id="newT">New on Platform 12</h2><p class="sub" id="newS"></p>
   <ul class="upl" id="newL" tabindex="0" aria-labelledby="newT"></ul><button class="btn" data-shut>Got it</button></div></div>
@@ -1108,8 +1104,9 @@ $('toTitle').onclick=()=>{$('pSet').hidden=true;location.hash=''};
 segs();if(!G){$('segQ').parentElement.hidden=true;$('segR').parentElement.hidden=true}
 
 const queue={};
-function write(col,id,body){if(!st.ready){toast('Still loading your account…');return}
-  queue[col+id]=(queue[col+id]||Promise.resolve()).then(()=>Store.set(col,id,body)).then(syncSummary).catch(e=>toast("Couldn't save ("+(e&&e.code||'error')+")"))}
+/* resolves to true once saved, false if that failed */
+function write(col,id,body){if(!st.ready){toast('Still loading your account…');return Promise.resolve(false)}
+  queue[col+id]=(queue[col+id]||Promise.resolve()).then(()=>Store.set(col,id,body)).then(()=>{syncSummary();return true}).catch(e=>{toast("Couldn't save ("+(e&&e.code||'error')+")");return false});return queue[col+id]}
 function guard(){if(!st.ready){toast('Still connecting…');return false}return true}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-close]'))$('mapov').hidden=true;
@@ -1170,7 +1167,7 @@ const ride=()=>openTrain('metro.js?v=16','P12Metro',()=>({audio:ac,exam:rideExam
 /* other riders, live: ride-live.js, which shares its connection code with the study train (train.js) */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 function rideRiders(live){if(!Store.app)return;
-  Promise.all([window.P12Train||addScript('train.js?v=16'),window.P12Riders||addScript('ride-live.js?v=16')]).then(()=>{if(window.P12Metro.live===live)P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL})}).catch(()=>{})}
+  Promise.all([window.P12Train||addScript('train.js?v=17'),window.P12Riders||addScript('ride-live.js?v=16')]).then(()=>{if(window.P12Metro.live===live)P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL})}).catch(()=>{})}
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null;
 function rideExtra(live){rideRiders(live);if(!scary)return;const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{audio:()=>sound?ac():null,reduce})};
@@ -1178,17 +1175,39 @@ function rideExtra(live){rideRiders(live);if(!scary)return;const go=()=>{if(wind
   yoruLoad.then(go,()=>{})}
 $('rideBtn').onclick=$('bRide').onclick=ride;
 /* ---------------- live study train (train.js) ----------------
-   Time on board becomes study hours only when the rider says so. A ride that ended without an answer (closed tab, lost
-   internet) is remembered in this browser and offered again at the next boarding. */
+   Time on board is the only way to earn study hours, and it is saved without asking: every few minutes during a ride, when
+   the page goes out of sight, and on leaving. What a closed tab, crash or lost connection cut off is kept in this browser
+   and added the next time the site opens.
+   Nothing is counted twice, because each day's document holds upto, the moment its train time has been counted up to. It is
+   saved together with mins, and only time after it is ever added, whichever tab or device adds it. */
+const RIDE_SAVE=5*6e4,RIDE_GAP=15e4;/* a longer silence than RIDE_GAP means the device slept or froze the page: not counted */
 const rideKey=()=>'train:'+Store.uid();
-function rideLeft(){try{const u=JSON.parse(pref(rideKey(),'null'));return Array.isArray(u)&&u[1]-u[0]>=6e4&&Date.now()-u[1]<3*864e5?u:null}catch(e){return null}}
-/* adds a ride to the day it happened on; one that runs past midnight is split between both days */
-function addRide(t0,t1){const was=studyStreak();let a=t0,sum=0;t1=Math.min(t1,t0+864e5);
-  while(a<t1){const d=new Date(a),day=ymd(d),b=Math.min(t1,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()),m=Math.floor((b-a)/6e4);a=b;if(!m)continue;
-    const body={...(day===today()?daySlots():st.slots[day]||{date:day,slots:[]}),mins:Math.min(1440,minsOn(day)+m)};sum+=m;st.slots[day]=body;write('slots',day,body)}
-  setPref(rideKey(),'null');render();if(sum)toast('Added to your study hours',false,hm(sum));quietSync();streakMoved(was,false)}
-const studyTrain=()=>openTrain('train.js?v=16','P12Train',()=>({audio:ac,name:String(PROF.nickname).slice(0,24),uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,unsaved:rideLeft(),
-  note:(a,b)=>setPref(rideKey(),JSON.stringify([a,b])),clear:()=>setPref(rideKey(),'null'),add:addRide}));
+let rideOn=false,rideSegs=[],rideKept=0,rideSaved=0,rideSum=0,rideWas=null,ridePend=0,daysLive=false;
+/* rides not yet confirmed as saved, as [from, to]. Older versions kept a single unanswered ride: it counts only if that day has no hours yet. */
+function rideLeft(){try{const u=JSON.parse(pref(rideKey(),'null'));if(!Array.isArray(u))return[];
+  const l=typeof u[0]==='number'?(minsOn(ymd(new Date(u[0])))?[]:[u]):u;return l.filter(r=>Array.isArray(r)&&r[1]>=r[0]&&Date.now()-r[1]<14*864e5)}catch(e){return[]}}
+const rideKeep=()=>setPref(rideKey(),JSON.stringify(rideSegs));
+/* adds whatever is not counted yet to the day it happened on; a ride past midnight is split between both days. Returns the minutes added. */
+function rideCredit(){if(!st.ready||!daysLive||!rideSegs.length)return 0;const was=studyStreak(),days=new Set(),end=Math.max(...rideSegs.map(r=>r[1]));let sum=0;
+  rideSegs.forEach(([a,to])=>{while(a<to){const d=new Date(a),day=ymd(d),b=Math.min(to,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()),old=st.slots[day],from=Math.max(a,(old&&+old.upto)||0),m=Math.floor((b-from)/6e4);a=b;if(m<1)continue;
+    st.slots[day]={...(day===today()?daySlots():old||{date:day,slots:[]}),mins:Math.min(1440,minsOn(day)+m),upto:from+m*6e4};sum+=m;days.add(day)}});
+  ridePend++;Promise.all([...days].map(d=>write('slots',d,st.slots[d]))).then(ok=>{ridePend--;if(ridePend||!ok.every(Boolean))return;
+    /* saved for certain: forget it here, except the stretch still being ridden */
+    if(!rideOn)rideSegs=rideLeft();rideSegs=rideSegs.filter((r,i)=>r[1]>end||(rideOn&&i===rideSegs.length-1));rideKeep()});
+  /* the train covers the page, so a streak that moves during a ride is celebrated on leaving */
+  if(sum){render();quietSync();if(!rideOn)streakMoved(was,false)}return sum}
+/* the train calls this every second with the time now. Returns how long the device was asleep, if it was. */
+function rideNote(t){let skip=0;const first=!rideOn;if(first){rideSegs=rideLeft();rideSum=rideKept=0;rideSaved=t;rideWas=studyStreak();rideOn=true}
+  const r=rideSegs[rideSegs.length-1];if(!first&&t>=r[1]&&t-r[1]<=RIDE_GAP)r[1]=t;else{if(!first)skip=Math.max(0,t-r[1]);rideSegs.push([t,t])}
+  if(skip||Math.abs(t-rideKept)>=15e3){rideKept=t;rideKeep()}
+  if(Math.abs(t-rideSaved)>=RIDE_SAVE){rideSaved=t;rideSum+=rideCredit()}return skip}
+function rideFlush(){if(!rideOn)return;rideKeep();rideSum+=rideCredit()}
+function rideOff(){if(!rideOn)return;rideFlush();rideOn=false;if(rideSum){toast('Added to your study hours',false,hm(rideSum));streakMoved(rideWas,false)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)rideFlush()});addEventListener('pagehide',rideFlush);
+/* once the account's days have arrived: add what the last ride left behind */
+function rideSettle(){if(rideOn)return;rideSegs=rideLeft();const m=rideCredit();if(m)toast('Your last ride was added to your study hours',false,hm(m))}
+const studyTrain=()=>openTrain('train.js?v=17','P12Train',()=>({audio:ac,name:String(PROF.nickname).slice(0,24),uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,off:rideOff}));
+document.addEventListener('click',e=>{if(e.target.closest('[data-board]')){closeHours();studyTrain()}});
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
 /* ---------------- tutorial ----------------
    Opens by itself once for each account (remembered in the rider's own meta/tutorial document) and again from Settings. */
@@ -1320,10 +1339,10 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
   $('tlHi').textContent=(isNew?'Welcome aboard, ':'お帰りなさい · Welcome back, ')+p.nickname;
   $('acName').textContent=p.nickname;$('bDash').hidden=!Store.isCreator();
   awayStart(isNew);
-  if(!watching){watching=true;let a=false,b=false,c=false;const ready=()=>{if(a&&b&&c&&!st.ready){st.ready=true;setStat(Store.cloud?'Online · progress syncs to your account':'Local mode · progress saved on this computer');render(true);syncSummary()}};
+  if(!watching){watching=true;let a=false,b=false,c=false;const ready=()=>{if(a&&b&&c&&!st.ready){st.ready=true;setStat(Store.cloud?'Online · progress syncs to your account':'Local mode · progress saved on this computer');render(true);syncSummary();settle()}};let settled=false;const settle=()=>{if(settled||!st.ready||!daysLive)return;settled=true;rideSettle()};
     Store.watch('custom',m=>{CUSTOM={};Object.keys(m).forEach(k=>CUSTOM[k]=m[k].chapters||[]);applyProfile(PROF);c=true;ready();render();const r=route();if(G&&r.s)G.rebuild(r.s.id)},()=>{c=true;ready()});
     Store.watch('chapters',m=>{st.ch=m;a=true;ready();render()},()=>setStat("Couldn't load progress"));
-    Store.watch('slots',m=>{st.slots=m;b=true;ready();render()},()=>{b=true;ready()});
+    Store.watch('slots',(m,cached)=>{st.slots=m;b=true;ready();render();if(!cached)daysLive=true;settle()},()=>{b=true;ready()});
     let tutAsked=false;
     Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();
       NAMES=new Map(((m.slots&&m.slots.names)||[]).map(x=>[x.t,x.name]));render();
@@ -1357,7 +1376,7 @@ function weekDays(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate(
 function minsOn(day){const m=st.slots[day]&&st.slots[day].mins;return Number.isFinite(m)?Math.max(0,Math.min(1440,Math.round(m))):0}
 function weekMins(){return weekDays().reduce((a,d)=>a+minsOn(d),0)}
 function hm(m){const h=Math.floor(m/60),r=m%60;return h?(r?h+'h '+r+'m':h+'h'):r+'m'}
-function hoursRow(){const m=minsOn(today());return `<div class="hrow">Studied today<b>${hm(m)}</b><button class="tb" data-open="hrsG">${m?'Change':'Clock in'}</button><button class="tb" data-open="lbG"><span class="live"></span>Live leaderboard</button></div>${streakRow()}`}
+function hoursRow(){const m=minsOn(today());return `<div class="hrow">Studied today<b>${hm(m)}</b><button class="tb" data-open="hrsG">This week</button><button class="tb" data-open="lbG"><span class="live"></span>Live leaderboard</button></div>${streakRow()}`}
 /* publishes this week's total; skipped when nothing changed or there is nothing to show */
 function syncBoard(){if(!PROF||!PROF.nickname||!st.ready)return Promise.resolve();const wk=weekDays()[0],hide=!!PROF.boardHide,mins=hide?0:weekMins();
   const body={name:hide?'':String(PROF.nickname).slice(0,24),mins},key=wk+JSON.stringify(body);
@@ -1367,21 +1386,18 @@ const quietSync=()=>syncBoard().catch(()=>{});
 function drawWeek(){$('hrsK').textContent=streakLine(studyStreak());const ds=weekDays(),mx=Math.max(60,...ds.map(minsOn)),t=today();
   $('hrsW').innerHTML=ds.map((d,i)=>`<div class="${d===t?'now':''}"><i><u style="height:${minsOn(d)/mx*100}%"></u></i>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]}<small>${minsOn(d)?hm(minsOn(d)):'–'}</small></div>`).join('');
   $('hrsP').textContent=PROF&&PROF.boardHide?'You are hidden from the leaderboard, so only you see these hours.':'This week: '+hm(weekMins())+'. Other riders see your name and weekly total on the leaderboard, not your daily hours.'}
-function fillHours(m){$('hH').value=Math.floor(m/60);$('hM').value=m%60}
-function readHours(){const h=$('hH').value===''?0:+$('hH').value,m=$('hM').value===''?0:+$('hM').value;
-  if($('hH').validity.badInput||$('hM').validity.badInput||!(h>=0)||!(m>=0))return null;return Math.round(h*60+m)}
 function drawBoard(){if($('lbG').hidden)return;const L=$('lbL'),me=Store.uid();
   $('lbS').textContent='Hours studied since Monday, '+fmt(boardWk)+'. Starts again every Monday.';$('lbH').checked=!!(PROF&&PROF.boardHide);
   if(boardErr||!boardRows){L.innerHTML=`<li class="emp">${esc(boardErr||'Loading the leaderboard…')}</li>`;return}
   const rs=boardRows.filter(r=>r.name&&Number.isFinite(r.mins)&&r.mins>0).sort((a,b)=>b.mins-a.mins||String(a.name).localeCompare(String(b.name)));
   let p=0;rs.forEach((r,i)=>{if(!i||r.mins<rs[i-1].mins)p=i+1;r.p=p});const mine=rs.findIndex(r=>r.uid===me),show=rs.slice(0,50);if(mine>=50)show.push(rs[mine]);
-  L.innerHTML=show.map(r=>`<li${r.uid===me?' class="me"':''}><span class="p">${r.p}</span><span class="nm">${esc(r.name)}${r.uid===me?' (you)':''}</span><span class="h">${hm(r.mins)}</span><span class="b"><u style="width:${r.mins/rs[0].mins*100}%"></u></span></li>`).join('')||'<li class="emp">Nobody has clocked in yet this week. Be the first.</li>'}
+  L.innerHTML=show.map(r=>`<li${r.uid===me?' class="me"':''}><span class="p">${r.p}</span><span class="nm">${esc(r.name)}${r.uid===me?' (you)':''}</span><span class="h">${hm(r.mins)}</span><span class="b"><u style="width:${r.mins/rs[0].mins*100}%"></u></span></li>`).join('')||'<li class="emp">Nobody has ridden the study train yet this week. Be the first.</li>'}
 function boardStop(){if(boardOff){boardOff();boardOff=null}}
 function boardStart(){boardStop();boardRows=null;boardErr='';boardWk=weekDays()[0];
   boardOff=Store.watchBoard(boardWk,l=>{boardRows=l;boardErr='';drawBoard()},e=>{boardOff=null;boardErr=e&&e.code==='permission-denied'?"The leaderboard isn't switched on yet. Your own hours are still saved.":"Couldn't load the leaderboard. Check your internet and open it again.";drawBoard()});drawBoard()}
 function shutHours(){const was=HWIN.some(x=>!$(x).hidden);HWIN.forEach(x=>$(x).hidden=true);boardStop();return was}
 function openHours(id){if(!guard())return;if(edit)endEdit(true);shutHours();['pSet','pFind'].forEach(x=>$(x).hidden=true);$(id).hidden=false;
-  if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else if(id==='stkG'){drawStreak();$('stkG').querySelector('[data-shut]').focus()}else if(id==='awayG'){$('awGo').focus()}else if(id==='newG'){$('newL').focus();$('newL').scrollTop=0}else{fillHours(minsOn(today()));$('hrsE').textContent='';drawWeek();$('hH').focus();$('hH').select()}}
+  if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else if(id==='stkG'){drawStreak();$('stkG').querySelector('[data-shut]').focus()}else if(id==='awayG'){$('awGo').focus()}else if(id==='newG'){$('newL').focus();$('newL').scrollTop=0}else{drawWeek();$('hrsG').querySelector('[data-board]').focus()}}
 function closeHours(){if(!$('newG').hidden)upSaw();stkNew=[];if(!shutHours())return;const f=openFrom;openFrom=null;if(!f)return;const b=f.box?$(f.box).querySelector(`[data-open="${f.id}"]`):f.el;if(b)b.focus({preventScroll:true})}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');
   if(o){if(o.id==='newBtn')upDraw(0);if(!o.closest('#hrsG,#lbG,#stkG,#awayG')){const bx=o.closest('#hud,#tSlots');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}stkNew=[];openHours(o.dataset.open);return}
@@ -1390,24 +1406,20 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');
 addEventListener('keydown',e=>{const g=HWIN.map($).find(x=>!x.hidden);if(!g)return;
   if(e.key==='Escape'){e.stopImmediatePropagation();closeHours()}
   else if(e.key==='Tab'){const f=[...g.querySelectorAll('button,input')],a=document.activeElement,k=f.indexOf(a);if(k<0||(e.shiftKey?k===0:k===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}},true);
-$('hrsF').onclick=e=>{const b=e.target.closest('[data-add]');if(b){const m=readHours();fillHours(Math.min(1440,(m||0)+ +b.dataset.add));$('hrsE').textContent=''}};
-$('hrsF').onsubmit=e=>{e.preventDefault();if(!guard())return;const m=readHours();
-  if(m===null||m>1440){$('hrsE').textContent=m===null?'Enter the time as numbers, such as 2 hours 30 minutes.':'A day only has 24 hours.';return}
-  $('hrsE').textContent='';const day=today(),was=studyStreak(),body={...daySlots(),mins:m};st.slots[day]=body;fillHours(m);render();drawWeek();blip(true);toast('Clocked in for today',false,hm(m));write('slots',day,body);quietSync();streakMoved(was,true)};
 $('lbH').onchange=async e=>{const hide=e.target.checked;if(!PROF)return;PROF.boardHide=hide;e.target.disabled=true;
   try{await Store.saveProfile({boardHide:hide});await syncBoard();toast(hide?'You are hidden from the leaderboard':'You are back on the leaderboard')}
   catch(x){toast("Couldn't change that. Try again.");PROF.boardHide=!hide;Store.saveProfile({boardHide:!hide}).catch(()=>{})}e.target.disabled=false;drawBoard()};
 
 /* ---------- study streak + rewards ----------
    Nothing about the streak itself is stored: it is worked out from the minutes in days/{date}, so it can't drift from the
-   hours the rider clocked in. Rewards follow the longest streak ever, so they stay after a streak ends.
+   hours the rider studied. Rewards follow the longest streak ever, so they stay after a streak ends.
    Which rewards are switched on is kept in the rider's own meta/streak document. */
 /* n: current streak, best: longest ever, done: today already counts. A streak is still alive while today is unfinished. */
 function studyStreak(){const t=dayNum(today()),ds=Object.keys(st.slots).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&minsOn(d)>=STREAK_MIN).map(dayNum).sort((a,b)=>a-b);
   let run=0,best=0;ds.forEach((d,i)=>{run=i&&d===ds[i-1]+1?run+1:1;best=Math.max(best,run)});
   return{n:ds.length&&ds[ds.length-1]>=t-1?run:0,best,done:minsOn(today())>=STREAK_MIN}}
 function streakLine(s){const left=hm(STREAK_MIN-Math.min(STREAK_MIN,minsOn(today())));
-  return s.done?`Today counts. Study ${STREAK_MIN} minutes tomorrow for day ${s.n+1}.`:s.n?`Clock in ${left} more today to keep your ${s.n}-day streak.`:`Clock in ${left}${minsOn(today())?' more':''} today to start a streak.`}
+  return s.done?`Today counts. Ride ${STREAK_MIN} minutes tomorrow for day ${s.n+1}.`:s.n?`Spend ${left} more on the study train today to keep your ${s.n}-day streak.`:`Spend ${left}${minsOn(today())?' more':''} on the study train today to start a streak.`}
 function streakRow(){const s=studyStreak();return `<div class="hrow skrow">Study streak<b>${days_(s.n)}</b><span class="kp">${s.done?'Today counts ✓':hm(STREAK_MIN-minsOn(today()))+' to go today'}</span><button class="tb" data-open="stkG">Rewards</button></div>`}
 function perkOn(k,best){return PERKS.find(p=>p.k===k&&p.id===EQUIP[k]&&p.d<=best)}
 /* runs on every redraw, so rewards appear as soon as the account has loaded */
@@ -1434,6 +1446,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    Every rider then gets a pop-up the next time they enter the city, listing only what they haven't seen yet. The newest
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen. */
 const UPDATES=[
+  {n:17,h:'Study hours count themselves',p:'Your time on the study train now goes into your study hours by itself, even if you close the page or lose your internet. To keep the leaderboard fair, you can no longer type hours in. The hours you already have stay.'},
   {n:16,h:'Talk to riders near you',p:'Both trains now have voice chat. Stand close to someone to hear them clearly, and walk away to let their voice fade. Press V or the Voice chat button to start. It is off until you turn it on.'},
   {n:15,h:'Chat on both trains',p:'You can now chat with the other riders on the study train and The Ride. Press T, or the Chat button on a phone. Press a name to mute or report someone. You can also turn chat off.'},
   {n:14,h:'Scary surprises got scarier',p:'The hidden scare in Platform 12 now looks worse and comes for you sooner. It is still a secret where. You can turn it off with Scary surprises in Settings.'},
@@ -1443,8 +1456,8 @@ const UPDATES=[
   {n:10,h:'Walk around the last train',p:'The Ride now moves like the study train, with W A S D and the mouse. There are three carriages and 16 passengers to meet.'},
   {n:9,h:'Fun facts instead of news',p:'The daily headlines are gone. You now get silly but true facts instead. Press Another one on the title screen for more.'},
   {n:8,h:'Study with other riders',p:'Press Study train to walk around a live train and see who else is studying, and for how long.'},
-  {n:7,h:'Study streaks and rewards',p:'Clock in 30 minutes a day to build a streak. It unlocks coloured trains, snow, cherry blossom and more.'},
-  {n:6,h:'Study hours and leaderboard',p:'Clock in how long you studied each day and see how you rank this week.'},
+  {n:7,h:'Study streaks and rewards',p:'Study 30 minutes a day on the study train to build a streak. It unlocks coloured trains, snow, cherry blossom and more.'},
+  {n:6,h:'Study hours and leaderboard',p:'See how long you studied each day and how you rank this week.'},
   {n:5,h:'The Last Train',p:'A new minigame. Press Ride to take the last train of the night and talk to the passengers.'},
   {n:4,h:'A more realistic city',p:'New buildings, wet streets, traffic and people, with new rain sound. It should run more smoothly too.'},
   {n:3,h:'Name your study slots',p:'Press the pencil on a slot to call it anything you like.'},
