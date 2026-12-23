@@ -392,6 +392,7 @@ body.fbopen .fact{visibility:hidden}
   <nav class="lines" id="lines" aria-label="Lines"></nav>
   <div class="tools">
     <button class="tb" data-open="lbG"><span class="live"></span>Leaderboard</button>
+    <button class="tb" id="bPpl" data-open="ppG"><span class="j">乗客</span>Riders<span class="pp-n" hidden></span></button>
     <button class="tb" id="bMap"><span class="j">路線図</span>Map</button>
     <button class="tb" id="bStudy"><span class="j">自習</span>Study train</button>
     <button class="tb" id="bRide"><span class="j">乗車</span>Ride</button>
@@ -483,7 +484,7 @@ body.fbopen .fact{visibility:hidden}
       <div class="slotsEd" id="oSlots"></div>
       <button class="btn link" id="oAdd">+ Add a slot</button>
       <div class="fld" style="max-width:260px;margin-top:10px"><label for="oFin">Finish the whole syllabus by</label><input id="oFin" type="date"></div>
-      <p class="priv">Heads up: the creator of Platform 12 can see your name, your subjects and how much you've cleared, so they know who's riding. If you clock in study hours, other riders see your name and weekly hours on the leaderboard, and you can hide yourself there. On the study train and The Ride, riders in the same train see your name, where you are, how long you've been on board and what you write in the chat. If you turn on voice chat, riders near you can hear you. Your email and notes stay private.</p>
+      <p class="priv">Heads up: the creator of Platform 12 can see your name, your subjects and how much you've cleared, so they know who's riding. Other riders see your name, when you were last here and the month you joined on the Riders page, and you can hide yourself there. If you clock in study hours, other riders see your name and weekly hours on the leaderboard, and you can hide yourself there. On the study train and The Ride, riders in the same train see your name, where you are, how long you've been on board and what you write in the chat. If you turn on voice chat, riders near you can hear you. Your email and notes stay private.</p>
       <div class="row2" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" id="o3Back">Back</button><button class="btn" id="o3Go">Board the first train →</button></div>
     </section>
   </div>
@@ -512,6 +513,8 @@ body.fbopen .fact{visibility:hidden}
   <div class="kick"><span class="live"></span>今週 · THIS WEEK</div><h2 id="lbT">Live leaderboard</h2><p class="sub" id="lbS"></p>
   <ol class="lbl" id="lbL"></ol><button class="btn" data-open="hrsG">Clock in today's hours</button>
   <label class="lbhide"><input type="checkbox" id="lbH">Hide me from the leaderboard</label></div></div>
+<div class="gate2" id="ppG" role="dialog" aria-modal="true" aria-labelledby="ppT" hidden><div class="card wide hcard"><button class="x" data-shut aria-label="Close">✕</button>
+  <div class="kick">乗客 · RIDERS</div><h2 id="ppT">Who rides Platform 12</h2><p class="sub">The people studying here with you. Say hi to someone.</p><div id="ppB"></div></div></div>
 <div class="gate2" id="awayG" role="dialog" aria-modal="true" aria-labelledby="awT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="kick" id="awK"></div><h2 id="awT"></h2><p class="sub" id="awS" style="font-size:15px"></p>
   <p class="adv" id="awA"></p><p class="note" id="awN" style="margin-bottom:16px"></p>
@@ -551,6 +554,7 @@ body.fbopen .fact{visibility:hidden}
 <script src="gl.js?v=13"></script>
 <script src="city.js?v=13"></script>
 <script src="rain.js"></script>
+<script src="people.js?v=17"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -860,7 +864,7 @@ const PERKS=[
   {d:50,k:'ticket',id:'ticket',n:'Golden ticket',t:'A golden ticket by your name on the title screen'}];
 var EQUIP={train:null,weather:null},stkNew=[];
 const days_=n=>n+' day'+(n===1?'':'s');
-const HWIN=['hrsG','lbG','stkG','newG','awayG'];
+const HWIN=['hrsG','lbG','ppG','stkG','newG','awayG'];
 let NAMES=new Map();
 function slotList(d){if(!d||!d.slots||!d.slots.length)return '<p class="note" style="padding:12px 0">No study slots yet. Add some in Settings (⚙), under Edit subjects &amp; slots.</p>';
   return `<div class="slots">${d.slots.map((x,i)=>{const s=x.status||'To do',nm=NAMES.get(x.t),label=nm||x.t;return `<div class="slot ${esc(s)}" data-row="${i}"><div class="sn${nm?' nm':''}"><b>${esc(label)}</b>${nm?`<small>${esc(x.t)}</small>`:''}</div><button class="ren" data-ren="${i}" title="Rename" aria-label="Rename ${esc(label)}">${ICO_PEN}</button><button class="stt" data-slot="${i}" title="Press to change" aria-label="${esc(label)}: ${esc(s)}. Press to change">${esc(s)}${ICO_TURN}</button></div>`}).join('')}</div>`}
@@ -1087,7 +1091,7 @@ function egg(id){if(id==='cat'){meow();G.catBlink();eggFound('cat','にゃー. T
   else if(id==='cube'){cubeN++;blip(true);if(cubeN%12===0){G.spinCube();eggFound('cube','You found the control cube of Platform 12.')}else if(cubeN%12>8)toast('The cube hums… '+(12-cubeN%12)+' more')}}
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kI=0,typed='';
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
-const gated=()=>!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','stkG','newG','awayG','badgeG'].some(id=>$(id)&&!$(id).hidden);
+const gated=()=>!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','ppG','stkG','newG','awayG','badgeG'].some(id=>$(id)&&!$(id).hidden);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1246,6 +1250,13 @@ const Store=CLOUD?(()=>{const F=window.FB;
     /* leaderboard/{Monday's date}/riders/{uid}: the only thing riders can read about each other (nickname + minutes) */
     watchBoard:(wk,cb,err)=>F.onSnapshot(F.collection(fs,'leaderboard',wk,'riders'),sn=>{const l=[];sn.forEach(d=>l.push(Object.assign({},d.data(),{uid:d.id})));cb(l)},err),
     setBoard:(wk,body)=>F.setDoc(F.doc(fs,'leaderboard',wk,'riders',uid),body),
+    /* riders/{uid} and waves/{to}/from/{from}: the Riders page (people.js) */
+    setRider:b=>F.setDoc(F.doc(fs,'riders',uid),b),
+    async getRider(id){const s=await F.getDoc(F.doc(fs,'riders',id));return s.exists()?s.data():null},
+    async listRiders(){const l=[];(await F.getDocs(F.collection(fs,'riders'))).forEach(d=>l.push({...d.data(),uid:d.id}));return l},
+    watchRiders:(cb,err)=>F.onSnapshot(F.collection(fs,'riders'),sn=>{const l=[];sn.forEach(d=>l.push({...d.data(),uid:d.id}));cb(l)},err),
+    sendWave:(to,b)=>F.setDoc(F.doc(fs,'waves',to,'from',uid),b),
+    watchWaves(cb,err){const f=F.onSnapshot(F.collection(fs,'waves',uid,'from'),sn=>{const l=[];sn.forEach(d=>l.push({...d.data(),uid:d.id}));cb(l)},err);unsubs.push(f);return f},
     watchUsers(cb,err){unsubs.push(F.onSnapshot(F.collection(fs,'users'),sn=>{const out=[];sn.forEach(d=>out.push(Object.assign({uid:d.id},d.data())));cb(out)},err))},
     sendFeedback:(id,body)=>F.setDoc(uref(),{feedback:{[id]:body}},{merge:true}),
     uid:()=>uid,
@@ -1257,6 +1268,8 @@ const Store=CLOUD?(()=>{const F=window.FB;
     async set(col,id,body){const m=get(col)||{};m[id]=body;put(col,m);subs[col]&&subs[col](m,false)},
     uid:()=>'local',watchBoard(wk,cb){const f=()=>{const b=get('board:'+wk);cb(b?[Object.assign({uid:'local'},b)]:[])};subs.board=f;f();return()=>{delete subs.board}},
     async setBoard(wk,b){put('board:'+wk,b);subs.board&&subs.board()},
+    async setRider(b){put('rider',b);subs.riders&&subs.riders()},async getRider(){return get('rider')},async listRiders(){const b=get('rider');return b?[{...b,uid:'local'}]:[]},
+    watchRiders(cb){const f=()=>this.listRiders().then(cb);subs.riders=f;f();return()=>{delete subs.riders}},async sendWave(){},watchWaves(cb){cb([]);return()=>{}},
     async listUsers(){const p=get('profile');return p?[Object.assign({uid:'local'},p)]:[]},
     watchUsers(cb){subs.users=cb;this.listUsers().then(cb)},
     async sendFeedback(id,body){const p=get('profile')||{};p.feedback=Object.assign({},p.feedback,{[id]:body});put('profile',p);if(subs.users)subs.users(await this.listUsers())},isCreator:()=>true}})();
@@ -1327,7 +1340,7 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
     let tutAsked=false;
     Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();
       NAMES=new Map(((m.slots&&m.slots.names)||[]).map(x=>[x.t,x.name]));render();
-      if(!cached){fbMeta(m);upMeta(m,isNew)}
+      if(!cached){fbMeta(m);upMeta(m,isNew);People.meta(m.people)}
       if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},
       /* the account's copy can't be read: fall back to what this browser remembers, so nobody misses the tutorial */
       ()=>{fbMeta({});upMeta({},isNew);if(!tutAsked){tutAsked=true;tutMaybe(pref(tutKey(),'')==='1')}})}
@@ -1379,12 +1392,12 @@ function drawBoard(){if($('lbG').hidden)return;const L=$('lbL'),me=Store.uid();
 function boardStop(){if(boardOff){boardOff();boardOff=null}}
 function boardStart(){boardStop();boardRows=null;boardErr='';boardWk=weekDays()[0];
   boardOff=Store.watchBoard(boardWk,l=>{boardRows=l;boardErr='';drawBoard()},e=>{boardOff=null;boardErr=e&&e.code==='permission-denied'?"The leaderboard isn't switched on yet. Your own hours are still saved.":"Couldn't load the leaderboard. Check your internet and open it again.";drawBoard()});drawBoard()}
-function shutHours(){const was=HWIN.some(x=>!$(x).hidden);HWIN.forEach(x=>$(x).hidden=true);boardStop();return was}
+function shutHours(){const was=HWIN.some(x=>!$(x).hidden);HWIN.forEach(x=>$(x).hidden=true);boardStop();People.close();return was}
 function openHours(id){if(!guard())return;if(edit)endEdit(true);shutHours();['pSet','pFind'].forEach(x=>$(x).hidden=true);$(id).hidden=false;
-  if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else if(id==='stkG'){drawStreak();$('stkG').querySelector('[data-shut]').focus()}else if(id==='awayG'){$('awGo').focus()}else if(id==='newG'){$('newL').focus();$('newL').scrollTop=0}else{fillHours(minsOn(today()));$('hrsE').textContent='';drawWeek();$('hH').focus();$('hH').select()}}
+  if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else if(id==='ppG'){People.open();$('ppG').querySelector('[data-shut]').focus()}else if(id==='stkG'){drawStreak();$('stkG').querySelector('[data-shut]').focus()}else if(id==='awayG'){$('awGo').focus()}else if(id==='newG'){$('newL').focus();$('newL').scrollTop=0}else{fillHours(minsOn(today()));$('hrsE').textContent='';drawWeek();$('hH').focus();$('hH').select()}}
 function closeHours(){if(!$('newG').hidden)upSaw();stkNew=[];if(!shutHours())return;const f=openFrom;openFrom=null;if(!f)return;const b=f.box?$(f.box).querySelector(`[data-open="${f.id}"]`):f.el;if(b)b.focus({preventScroll:true})}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');
-  if(o){if(o.id==='newBtn')upDraw(0);if(!o.closest('#hrsG,#lbG,#stkG,#awayG')){const bx=o.closest('#hud,#tSlots');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}stkNew=[];openHours(o.dataset.open);return}
+  if(o){if(o.id==='newBtn')upDraw(0);if(!o.closest('#hrsG,#lbG,#stkG,#awayG,#ppG')){const bx=o.closest('#hud,#tSlots');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}stkNew=[];openHours(o.dataset.open);return}
   if(e.target.closest('[data-shut]')||(HWIN.includes(e.target.id)&&!['newG','awayG'].includes(e.target.id)))closeHours()});
 /* capture phase: Escape closes only this window, Tab stays inside it */
 addEventListener('keydown',e=>{const g=HWIN.map($).find(x=>!x.hidden);if(!g)return;
@@ -1397,6 +1410,14 @@ $('hrsF').onsubmit=e=>{e.preventDefault();if(!guard())return;const m=readHours()
 $('lbH').onchange=async e=>{const hide=e.target.checked;if(!PROF)return;PROF.boardHide=hide;e.target.disabled=true;
   try{await Store.saveProfile({boardHide:hide});await syncBoard();toast(hide?'You are hidden from the leaderboard':'You are back on the leaderboard')}
   catch(x){toast("Couldn't change that. Try again.");PROF.boardHide=!hide;Store.saveProfile({boardHide:!hide}).catch(()=>{})}e.target.disabled=false;drawBoard()};
+
+/* ---------- riders page (people.js) ----------
+   A rider is listed only after they were told: by the what's new entry marked riders, by the last sign-up step, or by opening the page. */
+const People=window.P12People.attach({store:Store,box:$('ppB'),btn:$('bPpl'),title:$('title'),onTitle,
+  me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24),since:/^\d{4}-\d\d/.test(PROF&&PROF.joinedAt||'')?PROF.joinedAt.slice(0,7):'',boardHide:!!(PROF&&PROF.boardHide)}),
+  agreed:()=>upSeen>=UPDATES.find(u=>u.riders).n,
+  at:()=>window.P12Train&&window.P12Train.running?'study':window.P12Metro&&window.P12Metro.running?'ride':'city',
+  free:()=>booted&&!gated(),join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
 
 /* ---------- study streak + rewards ----------
    Nothing about the streak itself is stored: it is worked out from the minutes in days/{date}, so it can't drift from the
@@ -1434,6 +1455,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    Every rider then gets a pop-up the next time they enter the city, listing only what they haven't seen yet. The newest
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen. */
 const UPDATES=[
+  {n:17,riders:1,h:'See who else rides Platform 12',p:'Press Riders to see everyone here, who is on right now, and say hi. You are on the page too, with your nickname only. Nobody can see your progress. To leave it, tick Hide me at the bottom of Riders.'},
   {n:16,h:'Talk to riders near you',p:'Both trains now have voice chat. Stand close to someone to hear them clearly, and walk away to let their voice fade. Press V or the Voice chat button to start. It is off until you turn it on.'},
   {n:15,h:'Chat on both trains',p:'You can now chat with the other riders on the study train and The Ride. Press T, or the Chat button on a phone. Press a name to mute or report someone. You can also turn chat off.'},
   {n:14,h:'Scary surprises got scarier',p:'The hidden scare in Platform 12 now looks worse and comes for you sooner. It is still a secret where. You can turn it off with Scary surprises in Settings.'},
