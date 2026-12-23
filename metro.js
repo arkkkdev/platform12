@@ -645,7 +645,7 @@ function start(ctx){
   open={close};root.tabIndex=-1;tick();sign(0);pf.visible=true;pDist=0;phase='intro';head('Now at',STOPS[0]);bNext.hidden=true;paused=false;
   /* the carriage and the first passengers load while the first card is being read */
   let failed=false;const startB=()=>{const b=card&&card.querySelector('.mt-b.go');if(!b||b.dataset.go==null)return;b.disabled=!loaded&&!failed;b.textContent=loaded?'Start the ride':failed?'Try again':'The train is pulling in…'};
-  function load(){failed=false;startB();Promise.all([X.tiles(),X.carriage('ride',BRIGHT*LIFT)]).then(([,c])=>{if(!alive)return;fit(c);loaded=true;if(R)drop=X.probe(R,sc,0);easy=performance.now()/1000+3;startB();const b=card&&card.querySelector('.mt-b.go');if(b&&document.activeElement===document.body)b.focus({preventScroll:true})}).catch(()=>{if(alive){failed=true;startB()}})}
+  function load(){failed=false;startB();Promise.all([X.tiles(),X.carriage('ride',BRIGHT*LIFT)]).then(async([,c])=>{if(!alive)return;fit(c);const r=R;if(r)drop=await X.warm(r,sc,cam,city,true);if(!alive)return;loaded=true;if(R&&R!==r)drop=X.probe(R,sc,0);easy=performance.now()/1000+3;startB();const b=card&&card.querySelector('.mt-b.go');if(b&&document.activeElement===document.body)b.focus({preventScroll:true})}).catch(()=>{if(alive){failed=true;startB()}})}
   root.focus({preventScroll:true});
   const go=()=>{if(!loaded){if(failed)load();return}hideCard();root.focus({preventScroll:true});if(!touch){relock=false;lock()}setHint(hints,12)};
   function intro(){const rest=STYLES.length-owned.length;

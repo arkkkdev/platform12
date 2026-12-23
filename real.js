@@ -282,12 +282,12 @@ void main(){vec3 V=normalize(vP-cameraPosition);float ax=abs(vP.x),s=sign(vP.x),
   function soften(R,w,h){const W=[Math.max(2,w>>2),Math.max(2,w>>3)],H=[Math.max(2,h>>2),Math.max(2,h>>3)];
     if(!soft.length||soft[0].width!==W[0]||soft[0].height!==H[0]){soft.splice(0).forEach(t=>t.dispose());[0,0,1,1].forEach(i=>soft.push(new T.WebGLRenderTarget(W[i],H[i],{minFilter:T.LinearFilter,magFilter:T.LinearFilter,encoding:T.sRGBEncoding,generateMipmaps:false,depthBuffer:false})));u.uSoft.value=soft[3].texture}
     pass(R,rt,soft[0],2,0);pass(R,soft[0],soft[1],0,1);pass(R,soft[1],soft[2],1.6,0);pass(R,soft[2],soft[3],0,1.3)}
-  return{scene:S,scale:.72,samples:low?0:2,rain(k){if(drops)drops.geometry.instanceCount=Math.round((low?500:1100)*k)},
+  return{scene:S,soft:FS,behind(){if(walls.length&&!walls[0].parent)walls.forEach(w=>{w.renderOrder=-99;S.add(w)})},scale:.72,samples:low?0:2,rain(k){if(drops)drops.geometry.instanceCount=Math.round((low?500:1100)*k)},
     move(dist,dt,t,speed){u.uT.value=t%10000;u.uDist.value=((dist%LOOP)+LOOP)%LOOP;u.uSpeed.value=speed;const v=[-11,9.5,-9,12.5];v.forEach((q,i)=>lane[i]=(lane[i]+q*dt)%480);/* cars also slide back with the city */u.uLane.value.set(...lane.map(q=>(((q+dist)%480)+480)%480))},
     /* extra: the ride's own scene. Whatever it has on layer 2 (the platform, people outside) is seen through the glass as well */
     draw(R,cam,extra){R.getDrawingBufferSize(size);u.uRes.value.copy(size);const w=Math.max(2,Math.round(size.x*this.scale)),h=Math.max(2,Math.round(size.y*this.scale));
       if(!rt||rt.width!==w||rt.height!==h||rt.samples!==this.samples){if(rt)rt.dispose();rt=new T.WebGLRenderTarget(w,h,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,encoding:T.sRGBEncoding,generateMipmaps:false,samples:this.samples});u.uOut.value=rt.texture}
-      const ac=R.autoClear;R.autoClear=true;R.setRenderTarget(rt);if(walls.length&&!walls[0].parent)walls.forEach(w=>{w.renderOrder=-99;S.add(w)});R.render(S,cam);if(extra){R.autoClear=false;const m=cam.layers.mask,bg=extra.background;cam.layers.set(2);extra.background=null;R.render(extra,cam);cam.layers.mask=m;extra.background=bg}u.uVP.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);R.autoClear=true;soften(R,w,h);R.setRenderTarget(null);R.autoClear=ac},
+      const ac=R.autoClear;R.autoClear=true;R.setRenderTarget(rt);this.behind();R.render(S,cam);if(extra){R.autoClear=false;const m=cam.layers.mask,bg=extra.background;cam.layers.set(2);extra.background=null;R.render(extra,cam);cam.layers.mask=m;extra.background=bg}u.uVP.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);R.autoClear=true;soften(R,w,h);R.setRenderTarget(null);R.autoClear=ac},
     lost(){rt=null;soft.length=0},dispose(){if(rt)rt.dispose();soft.forEach(t=>t.dispose())}}}
 /* ---- sign pictures ---- */
 const SIGN=[['夜食','#ff4d5e'],['ホテル','#4de1ff'],['薬局','#5dff9a'],['カラオケ','#ff5ad1'],['珈琲','#ffb238'],['本屋','#ffe9c4'],['ラーメン','#ff6a3a'],['居酒屋','#ffd23f']];
@@ -355,5 +355,21 @@ function pace(city,set){const top=low?3:0,KEY='p12pace'+(low?'l':'');let at=low?
         if(av>start*.86&&from<at){capped=true;go(Math.max(from,2));try{localStorage.removeItem(KEY)}catch(e){}}return}
       start=0;good++;if(tried&&good>5){tried=0;save()}
       if(good>12&&at>roof){tried=1;go(at-1)}}}}
-return{pace,std,dim,shade,paper,light,platform,lit:{u,glsl:'uniform vec3 uGain;'+SWEEP,defines:DEF},u,SWEEP,DEF,surface,carriage,stand,see,tiles,glass,backdrop,outside,probe,dispose(){trash.forEach(t=>t.dispose&&t.dispose());trash.length=0}}};
+/* ---- everything the graphics card has to prepare, done before anyone may board ----
+   A browser makes a shader when it is first drawn, and on Windows that takes a tenth of a second or more each: the first look around
+   used to freeze. Here all of them are asked for at once, the page keeps running while they are made, and then one frame with
+   everything in it is drawn behind the card, so pictures and shapes are on the card too. Returns what probe() returns, or null if the
+   graphics went away meanwhile. */
+const pause=ms=>new Promise(f=>setTimeout(f,ms));
+async function made(R){const g=R.getContext(),x=g.getExtension('KHR_parallel_shader_compile');if(!x)return;for(let i=0;i<600&&!g.isContextLost();i++){if(R.info.programs.every(p=>g.getProgramParameter(p.program,x.COMPLETION_STATUS_KHR)!==false))return;await pause(25)}}
+async function warm(R,scene,cam,city,extra){const g=R.getContext(),gone=()=>g.isContextLost(),tm=R.toneMapping,small=o=>new T.WebGLRenderTarget(4,4,o);
+  R.debug.checkShaderErrors=false;/* asking for errors makes the page wait for each one */
+  const lin=small({type:T.HalfFloatType}),rgb=small({encoding:T.sRGBEncoding});city.behind();
+  R.toneMapping=T.NoToneMapping;R.setRenderTarget(lin);R.compile(scene,cam);R.toneMapping=tm;R.setRenderTarget(null);await made(R);if(gone())return null;
+  const drop=probe(R,scene,0);
+  R.compile(scene,cam);R.setRenderTarget(rgb);R.compile(city.scene,cam);R.compile(city.soft,cam);if(extra)R.compile(scene,cam);R.setRenderTarget(null);await made(R);if(gone())return null;
+  const was=[];[scene,city.scene].forEach(s=>s.traverse(e=>{was.push([e,e.visible,e.frustumCulled]);e.visible=true;e.frustumCulled=false}));
+  city.draw(R,cam,extra?scene:null);R.render(scene,cam);was.forEach(([e,v,f])=>{e.visible=v;e.frustumCulled=f});await pause(30);if(gone())return null;
+  city.draw(R,cam,extra?scene:null);R.render(scene,cam);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));lin.dispose();rgb.dispose();await pause(30);return drop}
+return{warm,pace,std,dim,shade,paper,light,platform,lit:{u,glsl:'uniform vec3 uGain;'+SWEEP,defines:DEF},u,SWEEP,DEF,surface,carriage,stand,see,tiles,glass,backdrop,outside,probe,dispose(){trash.forEach(t=>t.dispose&&t.dispose());trash.length=0}}};
 })();
