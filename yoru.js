@@ -8,7 +8,7 @@
    Everything here is original, built from CC0 material only (MakeHuman project assets, CC0 voice recordings). */
 (()=>{'use strict';
 const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/]*$/,'')+'yoru/';
-const F=15.6,CL=15,WALL=F+CL/2;                                   /* the same carriage sizes as metro.js */
+let F=15.6,CL=15,WALL=F+CL/2;                                     /* the carriage sizes. metro.js gives the real ones in live.size, see attach */
 const SND={croak:[.1,2.3],breath:[2.75,1.25],scare:[4.35,8.384]};  /* where each sound sits in v.mp3, in seconds */
 const BADGE='ride-yoru';
 /* the close-up is one take of 35 pictures. When each one goes up, in seconds; the sound was cut to exactly these times.
@@ -45,6 +45,7 @@ function load(ac){
 const unpack=b=>window.createImageBitmap?createImageBitmap(b):new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(b);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=no;i.src=u});
 
 function attach(live,o){
+  if(live&&live.size){({F,CL}=live.size);WALL=F+CL/2}
   if(!live||!live.alone||!live.light||live.yoru)return;live.yoru=true;
   const T=live.T,me=live.me,ride=live.ride,ctx=live.ctx,root=live.root,cam=live.camera,reduce=!!(o&&o.reduce);
   if(!document.getElementById('yrCss')){const s=document.createElement('style');s.id='yrCss';s.textContent=css;document.head.appendChild(s)}
