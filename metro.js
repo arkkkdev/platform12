@@ -1,7 +1,7 @@
 /* Platform 12: "The Last Train", a first-person ride where you talk with passengers of different ages.
    Self-contained: its own canvas, scene and styles. index.html loads this file the first time someone boards
    and calls P12Metro.open(ctx). ctx = {reduce, high, name, exam(), heard[], save(heard), badges() -> {id:day}, badge(id), style, setStyle(id),
-   creator, play(f,delay,dur,vol,type), rumble(v), onClose()}. It moves like the study train (train.js): W A S D, mouse, Shift, Space, E. */
+   creator, online, extra(live), play(f,delay,dur,vol,type), rumble(v), onClose()}. Other riders are added by ride-live.js. It moves like the study train (train.js): W A S D, mouse, Shift, Space, E. */
 (function(){
 const T=window.THREE;
 const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
@@ -668,7 +668,7 @@ function start(ctx){
   function free(x,z){const lz=Math.abs(z-CARS.reduce((a,c)=>Math.abs(c-z)<Math.abs(a-z)?c:a)),ax=Math.abs(x);
     if(Math.abs(z)>END||Math.hypot(x,lz-2.5)<.2)return false;if(lz>CL/2-.3)return ax<.48;return ax<(DOORS.some(d=>Math.abs(lz-d)<.42)?1.16:.76)}
   const SEATS=[];each((c,s)=>[-3.7,-2.9,-2.1,-1.3,1.3,2.1,2.9,3.7].forEach(z=>SEATS.push({s,z:c+z})));
-  const taken=q=>(f.bag&&q.s<0&&q.z===1.3)||people.some(p=>p.c.side===q.s&&Math.abs(p.c.z-q.z)<.1&&/seat|walk|wait/.test(p.state)&&!p.leaving);
+  const taken=q=>(live.taken&&live.taken(q.s,q.z))||(f.bag&&q.s<0&&q.z===1.3)||people.some(p=>p.c.side===q.s&&Math.abs(p.c.z-q.z)<.1&&/seat|walk|wait/.test(p.state)&&!p.leaving);
   const hints=touch?'Drag on the left to walk, on the right to look around. Walk up to someone to talk.':'Move the mouse to look around, W A S D to walk. Walk up to someone and press E to talk.';
   let hintT=0;function setHint(t,s){hint.textContent=t;hint.style.opacity=t?1:0;hintT=s||0}
 
@@ -837,7 +837,7 @@ function start(ctx){
     if(!reduce)swing(clamp(acc,-4,4)*.09,t,v/V);
     placeTags();for(const h of live.hooks)h(dt,t);if(fr++%3===0)R.shadowMap.needsUpdate=true;if(!covered)R.render(sc,cam);
     if(!document.hidden&&raw<.5&&t>T0+3&&t>easy){slowT+=raw;slowN++;if(slowT>2){const av=slowT/slowN;slowT=slowN=0;if(av>.03&&shadows){shadows=R.shadowMap.enabled=false;key.castShadow=false;sc.traverse(o=>{if(o.material)o.material.needsUpdate=true})}else if(av>.027&&PR>.65){PR=Math.max(.65,PR-.2);R.setPixelRatio(PR);size()}}}}
-  function close(again){if(!alive)return;alive=false;open=null;api.live=null;ctx.rumble(0);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('blur',blur);removeEventListener('resize',size);L.forEach(([o,n,g])=>o.removeEventListener(n,g));if(locked())document.exitPointerLock();
+  function close(again){if(!alive)return;alive=false;open=null;api.live=null;live.ends.forEach(h=>h());ctx.rumble(0);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('blur',blur);removeEventListener('resize',size);L.forEach(([o,n,g])=>o.removeEventListener(n,g));if(locked())document.exitPointerLock();
     const kill=()=>{root.remove();sc.traverse(o=>{if(o.geometry)o.geometry.dispose();[].concat(o.material||[]).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});for(const k in G0)delete G0[k];if(sc.environment)sc.environment.dispose();gfx.stop()};
     if(again===true)kill();else{root.classList.remove('in');setTimeout(kill,600)}
     ctx.onClose();if(again!==true&&back&&back.isConnected&&back.focus)back.focus({preventScroll:true})}
@@ -846,6 +846,7 @@ function start(ctx){
   const go=()=>{hideCard();root.focus({preventScroll:true});if(!touch){relock=false;lock()}setHint(hints,12)};
   function intro(){const rest=STYLES.length-owned.length;
     showCard(`<h2>The Last Train</h2><p class="lead">The night line from Platform 12 to the harbour. Sixteen passengers, aged 6 to 81, get on and off in three carriages. Walk up and talk to them before their stop, and each one stamps your ticket. Very rarely, somebody else is on board too.</p>
+      ${ctx.online?'<p class="sm">Other riders are on this train live. They see your name, where you are, and how long you have been on board. Everyone gets their own stops and conversations.</p>':''}
       <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd><dt>Button</dt><dd>Talk, pick up, or sit down</dd>':'<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Press Esc to get your mouse back</dd><dt>E</dt><dd>Talk, pick up, or sit down</dd><dt>Space</dt><dd>Jump</dd>'}</dl>
       ${owned.length>1?`<h3>Train style</h3><div class="mt-sty">${owned.map(q=>`<button data-sty="${q.id}" aria-pressed="${q===ST}" style="--c:${q.seat[0]}"><i></i>${q.name}</button>`).join('')}</div><p class="sm">${rest?rest+' more to find.':'You have them all.'}</p>`:''}
       ${ctx.creator?`<h3>Creator only: preview a secret passenger</h3><div class="mt-sty">${SECRET.map(q=>`<button data-pre="${q.id}" aria-pressed="${ctx.preview===q.id}" style="--c:${q.col}"><i></i>${typeof q.name==='string'?q.name:'Older you'}</button>`).join('')}</div><p class="sm">They get on within the first three stops. Previews don't give the badge.</p>`:''}`,[['Start the ride',go,1],['Not now',()=>close()]],()=>close());
@@ -856,9 +857,11 @@ function start(ctx){
   /* for add-ons in their own files: the scene, what the ride is doing, and hooks called with (dt, t) before each frame is drawn */
   const live={T,scene:sc,camera:cam,get renderer(){return R},root,ctx,
     /* exposure: how bright the picture is. cover(true): something else fills the screen, so the train is not drawn */
-    get exposure(){return exposure},set exposure(v){exposure=v;if(R)R.toneMappingExposure=v},cover(on){covered=!!on},hooks:[],lock(on){frozen=!!on;prompt()},
+    get exposure(){return exposure},set exposure(v){exposure=v;if(R)R.toneMappingExposure=v},cover(on){covered=!!on},hooks:[],/* ends: called once when the ride closes */ends:[],
+    /* taken(side, z), set by an add-on: somebody it added sits there. used(side, z): a passenger or your bag is there. tell: the line of text at the bottom */
+    taken:null,used:(s,z)=>(f.bag&&s<0&&Math.abs(z-1.3)<.3)||people.some(p=>p.c.side===s&&Math.abs(p.c.z-z)<.3&&/seat|walk/.test(p.state)&&!p.leaving&&p.root.visible),tell(t,s){if(!talk&&!paused&&!solo)setHint(t,s)},lock(on){frozen=!!on;prompt()},
     /* alone(true): nobody on board to see or talk to, and no stop comes up. light(strips, fill): 1 is normal, 0 is off. card and resume: the ride's own pop-up */
-    alone(on){solo=!!on;people.forEach(p=>{if(!p.st)return;if(solo){if(p.root.visible){p.hid=true;p.root.visible=false}}else if(p.hid){p.hid=false;p.root.visible=true}});prompt()},
+    get solo(){return solo},alone(on){solo=!!on;people.forEach(p=>{if(!p.st)return;if(solo){if(p.root.visible){p.hid=true;p.root.visible=false}}else if(p.hid){p.hid=false;p.root.visible=true}});prompt()},
     light(a,b){mats.light.color.setRGB(...ST.light).multiplyScalar(a);hemi.intensity=.40*b;key.intensity=.80*b},card:showCard,resume,
     me:{get x(){return me.x},set x(v){me.x=v},get y(){return me.y},get z(){return me.z},set z(v){me.z=v},get sitting(){return!!me.sit},get yaw(){return lookQ.yaw},set yaw(v){lookQ.yaw=v},get pitch(){return lookQ.pitch},set pitch(v){lookQ.pitch=v}},
     ride:{get stop(){return stop},get phase(){return phase},get moving(){return v>.05},get carriage(){return me.z<-F/2?0:me.z>F/2?2:1},get talking(){return!!talk},get paused(){return paused},get ended(){return ended},get seconds(){return Math.max(0,last/1000-T0)}}};
