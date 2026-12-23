@@ -410,6 +410,7 @@ body.fbopen .fact{visibility:hidden}
   <div class="opt"><span>Graphics</span><div class="seg" id="segQ"><button data-q="high">High</button><button data-q="low">Low</button></div></div>
   <div class="opt"><span>Sound</span><div class="seg" id="segS"><button data-s="on">On</button><button data-s="off">Off</button></div></div>
   <div class="opt"><span>Rain</span><div class="seg" id="segR"><button data-r="on">On</button><button data-r="off">Off</button></div></div>
+  <div class="opt"><span>Scary surprises</span><div class="seg" id="segH"><button data-h="on">On</button><button data-h="off">Off</button></div></div>
   <button class="tb" id="inst" hidden style="width:100%;margin-top:8px"></button>
   <div class="opt"><span>Signed in as</span><b id="acName" style="font-weight:600"></b></div>
   <div class="row2" style="margin:4px 0 10px;gap:6px"><button class="tb" id="acEdit">Edit subjects &amp; slots</button><button class="tb" id="acOut">Sign out</button></div>
@@ -581,7 +582,7 @@ function streak(){const days=new Set();Object.values(st.ch).forEach(c=>{Object.v
 function route(){const h=location.hash.slice(1);if(!h)return{title:true};if(h==='street')return{};const m=/^([a-z]+)(?:-(\d+))?$/.exec(h);if(!m)return{};const s=D.find(x=>x.id===m[1]);if(!s)return{};const i=m[2]?+m[2]-1:null;if(i!==null&&!s.ch[i])return{s};return{s,i}}
 
 /* ---------------- sound ---------------- */
-let sound=pref('snd','on')==='on',AC=null,rumble=null;
+let sound=pref('snd','on')==='on',AC=null,rumble=null,scary=pref('scare','on')==='on';
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
 function note(f,t,d,v,type){const a=ac();if(!a||!sound)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
 function melody(){const a=ac();if(!a||!sound)return;const t=a.currentTime+.05;[784,988,1175,988,784,659,784,1047].forEach((f,i)=>{note(f,t+i*.16,.5,.05,'triangle');note(f*2,t+i*.16,.25,.012,'sine')})}
@@ -1089,10 +1090,11 @@ function togglePop(id){['pFind','pSet'].forEach(p=>{if(p!==id)$(p).hidden=true})
 $('bFind').onclick=()=>togglePop('pFind');$('bSet').onclick=()=>togglePop('pSet');
 $('bMap').onclick=()=>{$('mapov').hidden=false;$('mapw').innerHTML=mapSVG()};$('mapX').onclick=()=>$('mapov').hidden=true;
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('mapov').hidden=true;$('pFind').hidden=true;$('pSet').hidden=true}if(e.key==='Escape'&&$('dashG'))$('dashG').hidden=true;if((e.key==='m'||e.key==='M')&&!typing()&&!gated()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){$('mapov').hidden=!$('mapov').hidden;if(!$('mapov').hidden)$('mapw').innerHTML=mapSVG()}});
-function segs(){document.querySelectorAll('#segQ button').forEach(b=>b.classList.toggle('on',G&&b.dataset.q===G.quality));document.querySelectorAll('#segS button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='on')===sound));document.querySelectorAll('#segR button').forEach(b=>b.classList.toggle('on',G&&(b.dataset.r==='on')===G.rain))}
+function segs(){document.querySelectorAll('#segQ button').forEach(b=>b.classList.toggle('on',G&&b.dataset.q===G.quality));document.querySelectorAll('#segS button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='on')===sound));document.querySelectorAll('#segR button').forEach(b=>b.classList.toggle('on',G&&(b.dataset.r==='on')===G.rain));document.querySelectorAll('#segH button').forEach(b=>b.classList.toggle('on',(b.dataset.h==='on')===scary))}
 $('segQ').onclick=e=>{const b=e.target.closest('button');if(b&&G){G.setQuality(b.dataset.q);segs()}};
 $('segS').onclick=e=>{const b=e.target.closest('button');if(b){sound=b.dataset.s==='on';setPref('snd',b.dataset.s);if(!sound)rumbleSet(0);ambSet();segs()}};
 $('segR').onclick=e=>{const b=e.target.closest('button');if(b&&G){if(EQUIP.weather)usePerk('weather',null);G.setRain(b.dataset.r==='on');ambSet();segs()}};
+$('segH').onclick=e=>{const b=e.target.closest('button');if(b){scary=b.dataset.h==='on';setPref('scare',b.dataset.h);segs()}};
 $('toTitle').onclick=()=>{$('pSet').hidden=true;location.hash=''};
 segs();if(!G){$('segQ').parentElement.hidden=true;$('segR').parentElement.hidden=true}
 
@@ -1126,7 +1128,8 @@ const BADGES=[
   {id:'ride-robot',group:'ride',name:'Certified Human',how:'Met P-12 on its first day out',icon:'🤖',color:'#66e3ff',hidden:true},
   {id:'ride-astro',group:'ride',name:'Back on Earth',how:'Met Commander Rao on her way home',icon:'🚀',color:'#c9d6ff',hidden:true},
   {id:'ride-ghost',group:'ride',name:'Ticket from 1987',how:'Met the conductor of a train that no longer runs',icon:'🎫',color:'#a9f0dc',hidden:true},
-  {id:'ride-you',group:'ride',name:'See You Later',how:'Met somebody very familiar',icon:'🪞',color:'#ffd98a',hidden:true}];
+  {id:'ride-you',group:'ride',name:'See You Later',how:'Met somebody very familiar',icon:'🪞',color:'#ffd98a',hidden:true},
+  {id:'ride-yoru',group:'ride',name:'Still Breathing',how:'Met her, and stayed on the train',icon:'👁',color:'#d1263a',hidden:true}];
 PERKS.forEach(p=>BADGES.push({id:'streak-'+p.id,group:'streak',name:p.n,how:p.d+'-day study streak',icon:String(p.d),color:'#ffb627',has:()=>st.ready&&studyStreak().best>=p.d}));
 let GOT={};
 const hasBadge=id=>{const b=BADGES.find(x=>x.id===id);return!!(b&&(b.has?b.has():GOT[id]))};
@@ -1152,7 +1155,12 @@ function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
   if(window[name])return go();if(rideLoad)return;toast('The train is coming…');
   rideLoad=document.createElement('script');rideLoad.src=src;rideLoad.onload=go;rideLoad.onerror=()=>{rideLoad.remove();rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")};document.head.appendChild(rideLoad)}
 const ride=()=>openTrain('metro.js','P12Metro',()=>({exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
-  name:String(PROF.nickname||'').slice(0,24),badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator()}));
+  name:String(PROF.nickname||'').slice(0,24),badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),extra:rideExtra}));
+/* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
+let yoruLoad=null;
+function rideExtra(live){if(!scary)return;const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{audio:()=>sound?ac():null,reduce})};
+  if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
+  yoruLoad.then(go,()=>{})}
 $('rideBtn').onclick=$('bRide').onclick=ride;
 /* ---------------- live study train (train.js) ----------------
    Time on board becomes study hours only when the rider says so. A ride that ended without an answer (closed tab, lost
@@ -1411,6 +1419,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    Every rider then gets a pop-up the next time they enter the city, listing only what they haven't seen yet. The newest
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen. */
 const UPDATES=[
+  {n:11,h:'Scary surprises',p:'Platform 12 now has something frightening and loud hidden in it. Nobody will tell you where. If you would rather not meet it, turn off Scary surprises in Settings.'},
   {n:10,h:'Walk around the last train',p:'The Ride now moves like the study train, with W A S D and the mouse. There are three carriages and 16 passengers to meet.'},
   {n:9,h:'Fun facts instead of news',p:'The daily headlines are gone. You now get silly but true facts instead. Press Another one on the title screen for more.'},
   {n:8,h:'Study with other riders',p:'Press Study train to walk around a live train and see who else is studying, and for how long.'},

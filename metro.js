@@ -264,7 +264,8 @@ const STYLES=[
 {id:'robot',badge:'ride-robot',name:'Neon',seat:['#20264d','#4de1ff'],wall:'#4b5270',light:[1.0,2.9,3.6],hemi:'#9fc4ff',key:'#b9a4ff',band:'#c23bd1'},
 {id:'astro',badge:'ride-astro',name:'Orbit',seat:['#27417d','#e8eefc'],wall:'#e4e8ee',light:[3,3.1,3.4],hemi:'#dbe6ff',key:'#eef2ff',band:'#27417d',space:1},
 {id:'ghost',badge:'ride-ghost',name:'1987',seat:['#7a2331','#d9a35a'],wall:'#a9835a',light:[3.4,2.4,1.3],hemi:'#ffd59a',key:'#ffc98a',band:'#7a2331'},
-{id:'you',badge:'ride-you',name:'Golden hour',seat:['#a8662a','#ffe2a8'],wall:'#ead9bd',light:[2.6,2.2,1.7],hemi:'#ffd2a0',key:'#ffbf7a',band:'#a8662a',sky:['#5b4a7d','#f08a4b','#ffd08a']}
+{id:'you',badge:'ride-you',name:'Golden hour',seat:['#a8662a','#ffe2a8'],wall:'#ead9bd',light:[2.6,2.2,1.7],hemi:'#ffd2a0',key:'#ffbf7a',band:'#a8662a',sky:['#5b4a7d','#f08a4b','#ffd08a']},
+{id:'higan',badge:'ride-yoru',name:'Higanbana',seat:['#74101c','#0d0507'],lily:1,wall:'#3a3034',light:[3.3,1.7,1.5],hemi:'#ffab9c',key:'#ff9c8a',band:'#74101c',sky:['#070104','#33060f','#8a1a1c'],moon:1}
 ];
 
 /* ================= STYLES ================= */
@@ -572,7 +573,8 @@ function start(ctx){
   /* soft reflections for metal, from a tiny room with two light strips */
   {const e=new T.Scene();e.background=new T.Color(.06,.07,.09);const lm=new T.MeshBasicMaterial();lm.color.setScalar(7);[-1,1].forEach(s=>{const b=new T.Mesh(new T.BoxGeometry(.5,.1,9),lm);b.position.set(s*1.4,2.6,0);e.add(b)});const wl=new T.MeshBasicMaterial({color:new T.Color(.27,.25,.22),side:T.BackSide});const w=new T.Mesh(new T.BoxGeometry(8,6,12),wl);e.add(w);const pm=new T.PMREMGenerator(R);sc.environment=pm.fromScene(e,.03).texture;pm.dispose()}
   const [fc,fx]=cvs(512,512);fx.fillStyle='#676c73';fx.fillRect(0,0,512,512);for(let i=0;i<9000;i++){const v=pick([70,95,150,175,190]);fx.fillStyle=`rgba(${v},${v+3},${v+8},.5)`;fx.fillRect(rnd()*512,rnd()*512,2,2)}
-  const [qc,qx]=cvs(128,128);qx.fillStyle=ST.seat[0];qx.fillRect(0,0,128,128);for(let y=0;y<8;y++)for(let x=0;x<8;x++){qx.fillStyle=(x+y)%2?'rgba(255,255,255,.07)':'rgba(0,0,0,.10)';qx.fillRect(x*16,y*16,16,16);if(!ST.paw&&(x*3+y)%8===0){qx.fillStyle=ST.seat[1];qx.fillRect(x*16+6,y*16+6,4,4)}}
+  const [qc,qx]=cvs(128,128);qx.fillStyle=ST.seat[0];qx.fillRect(0,0,128,128);for(let y=0;y<8;y++)for(let x=0;x<8;x++){qx.fillStyle=(x+y)%2?'rgba(255,255,255,.07)':'rgba(0,0,0,.10)';qx.fillRect(x*16,y*16,16,16);if(!ST.paw&&!ST.lily&&(x*3+y)%8===0){qx.fillStyle=ST.seat[1];qx.fillRect(x*16+6,y*16+6,4,4)}}
+  if(ST.lily){qx.strokeStyle=ST.seat[1];qx.lineWidth=1.6;qx.lineCap='round';[[34,44],[98,104]].forEach(([a,b])=>{for(let i=0;i<9;i++){const an=-Math.PI/2+(i-4)*.36,r=19+(i%2)*5;qx.beginPath();qx.moveTo(a,b);qx.quadraticCurveTo(a+Math.cos(an)*r*.9,b+Math.sin(an)*r*1.25,a+Math.cos(an)*r*1.25-Math.sign(i-4)*5,b+Math.sin(an)*r*.55);qx.stroke()}qx.beginPath();qx.moveTo(a,b);qx.lineTo(a+2,b+20);qx.stroke()})}
   if(ST.paw){qx.fillStyle=ST.seat[1];[[34,40],[98,100]].forEach(([a,b])=>{qx.beginPath();qx.ellipse(a,b,11,9,0,0,7);qx.fill();[[-13,-9],[-5,-17],[5,-17],[13,-9]].forEach(([i,j])=>{qx.beginPath();qx.arc(a+i,b+j,4.4,0,7);qx.fill()})})}
   const mats={floor:new T.MeshStandardMaterial({map:tex(fc,3,15),roughness:.42}),wall:M(ST.wall,.55),trim:M('#c9c7bf',.6),vent:M('#8f9296',.6),metal:M('#d5d8dc',.22,1),seat:new T.MeshStandardMaterial({map:tex(qc,2.2,2.2),roughness:.95}),seam:M('#0f443c',.9),under:M('#53585f',.6),panel:M('#cfd5d6',.25,.1),rubber:M('#2c3036',.9),yellow:M('#f2b51d',.7),light:new T.MeshBasicMaterial({color:new T.Color(...ST.light)})};
   const car=carriage(mats);sc.add(car);[-1,1].forEach(e=>{const n=car.clone();n.position.z=e*F;sc.add(n);const w=new T.Mesh(new T.PlaneGeometry(1.5,2.1),mats.vent);w.position.set(0,1.05,e*(F+CL/2+.02));w.rotation.y=e>0?Math.PI:0;const g=new T.Mesh(new T.PlaneGeometry(.6,.8),mats.rubber);g.position.set(0,1.45,e*(F+CL/2-.01));g.rotation.y=w.rotation.y;sc.add(w,g)});
@@ -614,6 +616,8 @@ function start(ctx){
   /* ---- outside ---- */
   const outs=[];const layer=(t,w,h,x,y,wrapW,tint)=>[-1,1].forEach(s=>{const m=t.clone();m.needsUpdate=true;m.wrapS=T.RepeatWrapping;m.repeat.set(w/wrapW*(s>0?1:-1),1);const mt=new T.MeshBasicMaterial({map:m,transparent:true,alphaTest:.02,depthWrite:false,toneMapped:false});mt.color.setScalar(tint);const p=new T.Mesh(new T.PlaneGeometry(w,h),mt);p.rotation.y=-s*Math.PI/2;p.position.set(s*x,y,0);p.renderOrder=-10+30/x;sc.add(p);outs.push({m,s,wrapW,w,p,off:s*.37})});
   {const [c,x]=cvs(16,256),g=x.createLinearGradient(0,0,0,256);const q=ST.space?['#02030a','#050918','#0a1230']:ST.sky||['#050a12','#12304a','#33566b'];g.addColorStop(0,q[0]);g.addColorStop(.62,q[1]);g.addColorStop(1,q[2]);x.fillStyle=g;x.fillRect(0,0,16,256);[-1,1].forEach(s=>{const p=new T.Mesh(new T.PlaneGeometry(700,110),new T.MeshBasicMaterial({map:tex(c),toneMapped:false,depthWrite:false}));p.rotation.y=-s*Math.PI/2;p.position.set(s*150,28,0);p.renderOrder=-20;sc.add(p)})}
+  if(ST.moon){const[c,x]=cvs(256,256),g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'rgba(255,92,70,1)');g.addColorStop(.36,'rgba(232,48,40,1)');g.addColorStop(.40,'rgba(190,24,26,.42)');g.addColorStop(1,'rgba(150,10,16,0)');x.fillStyle=g;x.fillRect(0,0,256,256);x.globalAlpha=.16;x.fillStyle='#5a0808';[[104,112,15],[148,96,10],[134,150,19],[98,150,8]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()});
+    const p=new T.Mesh(new T.PlaneGeometry(42,42),new T.MeshBasicMaterial({map:tex(c),transparent:true,toneMapped:false,depthWrite:false}));p.rotation.y=Math.PI/2;p.position.set(-140,24,-14);p.renderOrder=-19;sc.add(p)}
   if(ST.space){/* stars, and the Earth going by below */
     const[a,x]=cvs(2048,512);for(let i=0;i<900;i++){x.globalAlpha=.25+rnd()*.75;x.fillStyle=pick(['#fff','#cfe0ff','#ffe6c4']);const q=rnd()<.06?2.6:rnd()*1.5+.4;x.beginPath();x.arc(rnd()*2048,rnd()*512,q,0,7);x.fill()}x.globalAlpha=1;layer(tex(a),620,130,120,12,520,1);
     const[b,y]=cvs(2048,512),g=y.createLinearGradient(0,0,0,512);g.addColorStop(0,'rgba(120,190,255,0)');g.addColorStop(.10,'rgba(150,210,255,.8)');g.addColorStop(.14,'#2f74c4');g.addColorStop(1,'#123a78');y.fillStyle=g;y.fillRect(0,0,2048,512);for(let i=0;i<420;i++){const px=rnd()*2048,py=90+rnd()*420,w=30+rnd()*150;y.fillStyle=rnd()<.24?'rgba(72,120,72,.5)':'rgba(255,255,255,'+(.10+rnd()*.28)+')';[0,-2048,2048].forEach(o=>{y.beginPath();y.ellipse(px+o,py,w,4+rnd()*13,(rnd()-.5)*.2,0,7);y.fill()})}layer(tex(b),420,60,70,-29,260,1)}
@@ -736,7 +740,7 @@ function start(ctx){
   function train(dt){pt+=dt;const v0=v;
     if(phase==='intro'){if(pt>2.2)setPhase('accel')}
     else if(phase==='accel'){v=V*smooth(pt/6);dist+=v*dt;if(pt>=6)setPhase('cruise')}
-    else if(phase==='cruise'){v=V;dist+=v*dt;if(!talk&&pt>2.4&&(skip||pt>70))setPhase('near')}
+    else if(phase==='cruise'){v=V;dist+=v*dt;if(!talk&&!solo&&pt>2.4&&(skip||pt>70))setPhase('near')}
     else if(phase==='near'){v=V;dist+=v*dt;if(pt>=3.6)setPhase('brake')}
     else if(phase==='brake'){const u=clamp(pt/6,0,1);v=V*(1-smooth(u));dist=d0+V*6*(u-u*u*u+u*u*u*u/2);if(u>=1){v=0;dist=pDist;setPhase('dwell')}}
     else if(phase==='dwell'){v=0;if(stop===STOPS.length-1){if(!moved&&pt>1.4&&!talk){moved=true;people.filter(p=>(p.state==='seat'||p.state==='stand')&&!p.c.secret).forEach((p,i)=>{const d=doorFor(p.c.z);p.state='walk';p.leaving=true;p.delay=i*.7;p.path=[{x:p.c.side*.45,z:p.c.z},{x:.15,z:d},{x:2.6,z:d},{x:3.4,z:d+6}]})}if(moved&&!talk&&!busy()&&pt>5)ending()}
@@ -754,7 +758,7 @@ function start(ctx){
   let clack=0;function rails(dt){clack+=v*dt;if(clack>19){clack-=19;ctx.play(85,0,.09,.05,'sine');ctx.play(70,.13,.1,.04,'sine')}}
 
   /* ---- walking and camera ---- */
-  let frozen=false;/* an add-on can hold the player still, see live below */
+  let frozen=false,solo=false;/* an add-on can hold the player still, or empty the train for a while: see live below */
   const hv=new T.Vector3();let bob=0,cy=-.32,cpit=-.08,target=null;
   function walk(dt){let a=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),b=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),run=keys.ShiftLeft||keys.ShiftRight;if(stick){a=-stick.y;b=stick.x;run=Math.hypot(a,b)>.95}
     const l=Math.hypot(a,b);if(l>1){a/=l;b/=l}
@@ -768,7 +772,7 @@ function start(ctx){
   function sitAt(q){me.sit=q;me.x=q.s*.62;me.z=q.z;me.y=me.vy=0;lookQ.yaw=q.s*Math.PI/2;lookQ.pitch=-.05;ctx.play(170,0,.12,.05)}
   function stand(){me.x=me.sit.s*.6;me.z=me.sit.z;me.sit=null}
   /* what E would do right now: the person or thing you are facing, or else the nearest free seat */
-  function facing(){if(talk||paused||ended||frozen)return null;const sn=-Math.sin(lookQ.yaw),cs=-Math.cos(lookQ.yaw);let b=null,bs=1e9;
+  function facing(){if(talk||paused||ended||frozen||solo)return null;const sn=-Math.sin(lookQ.yaw),cs=-Math.cos(lookQ.yaw);let b=null,bs=1e9;
     const see=(x,z,max,min,o,bias)=>{const dx=x-cp.x,dz=z-cp.z,d=Math.hypot(dx,dz);if(d>max)return;const k=d<.35?1:(sn*dx+cs*dz)/d;if(k<min)return;const v=d-k*1.1+(bias||0);if(v<bs){bs=v;b=o}};
     people.forEach(p=>{if(p.state==='seat'||p.state==='stand')see(p.root.position.x,p.root.position.z,me.sit?2.6:2.3,me.sit?.8:.45,{t:'Talk to '+(f.met[p.c.id]?p.c.name:p.c.who.charAt(0).toLowerCase()+p.c.who.slice(1)),p,go:()=>goTalk(p)},got[p.c.id]!=null?.5:0)});
     if(toy.visible&&!f.toy&&by.tara.state==='seat')see(toy.position.x,toy.position.z,1.7,.4,{t:'Pick up the toy train',go:takeToy},-.6);
@@ -784,7 +788,7 @@ function start(ctx){
     const sh=reduce?0:v/V;cam.position.set(cp.x+Math.sin(t*1.3)*.006*sh,cp.y+me.y+(reduce?0:Math.abs(Math.sin(bob))*.028*Math.min(1,me.speed/2))+Math.sin(t*9.1)*.0016*sh,cp.z-clamp(acc,-4,4)*(reduce?0:.012));cam.rotation.set(cpit+(reduce?0:clamp(acc,-4,4)*.004),cy,Math.sin(t*.9)*.005*sh);
     const wf=innerWidth<innerHeight?84:70,tf=talk?(innerWidth<innerHeight?56:46):wf;if(Math.abs(cam.fov-tf)>.05){cam.fov+=(tf-cam.fov)*(1-Math.exp(-dt*4));cam.updateProjectionMatrix()}
     if(key.castShadow){const z=Math.round(cam.position.z*2)/2;key.position.z=z+1.1;key.target.position.z=z}}
-  function placeTags(){const w=innerWidth,h=innerHeight;let best=target&&target.p,bd=best?-1:1e9;cam.updateMatrixWorld();const put=(b,x,y,z,show)=>{const far=Math.hypot(x-cp.x,z-cp.z);hv.set(x,y,z).project(cam);const on=show&&!talk&&far<9.5&&hv.z<1&&Math.abs(hv.x)<.96&&Math.abs(hv.y)<.95;if(b.hidden===on)b.hidden=!on;if(on)b.style.transform=`translate(${((hv.x+1)/2*w).toFixed(1)}px,${((1-hv.y)/2*h).toFixed(1)}px) translate(-50%,-90%)`;return on?Math.hypot(hv.x*w,hv.y*h*.5)+60*far:1e9};
+  function placeTags(){const w=innerWidth,h=innerHeight;let best=target&&target.p,bd=best?-1:1e9;cam.updateMatrixWorld();const put=(b,x,y,z,show)=>{const far=Math.hypot(x-cp.x,z-cp.z);hv.set(x,y,z).project(cam);const on=show&&!talk&&!solo&&far<9.5&&hv.z<1&&Math.abs(hv.x)<.96&&Math.abs(hv.y)<.95;if(b.hidden===on)b.hidden=!on;if(on)b.style.transform=`translate(${((hv.x+1)/2*w).toFixed(1)}px,${((1-hv.y)/2*h).toFixed(1)}px) translate(-50%,-90%)`;return on?Math.hypot(hv.x*w,hv.y*h*.5)+60*far:1e9};
     people.forEach(p=>{if(!p.st)return;const q=p.root.position,dd=put(p.tag,q.x-Math.sign(q.x)*p.sit*.05,p.headY(p.sit)+.16*p.H,q.z,p.state==='seat'||p.state==='stand');p.tag.classList.add('far');if(dd<bd){bd=dd;best=p}});if(best)best.tag.classList.remove('far');
     put(toyTag,toy.position.x,.22,toy.position.z,toy.visible&&f.met.tara&&!f.toy&&by.tara.state==='seat');put(bagTag,bag.position.x,1.0,bag.position.z,f.bag&&(by.dsouza.state==='stand'))}
 
@@ -845,6 +849,9 @@ function start(ctx){
   intro();
   /* for add-ons in their own files: the scene, what the ride is doing, and hooks called with (dt, t) before each frame is drawn */
   const live={T,scene:sc,camera:cam,renderer:R,root,ctx,hooks:[],lock(on){frozen=!!on;prompt()},
+    /* alone(true): nobody on board to see or talk to, and no stop comes up. light(strips, fill): 1 is normal, 0 is off. card and resume: the ride's own pop-up */
+    alone(on){solo=!!on;people.forEach(p=>{if(!p.st)return;if(solo){if(p.root.visible){p.hid=true;p.root.visible=false}}else if(p.hid){p.hid=false;p.root.visible=true}});prompt()},
+    light(a,b){mats.light.color.setRGB(...ST.light).multiplyScalar(a);hemi.intensity=.40*b;key.intensity=.80*b},card:showCard,resume,
     me:{get x(){return me.x},set x(v){me.x=v},get y(){return me.y},get z(){return me.z},set z(v){me.z=v},get sitting(){return!!me.sit},get yaw(){return lookQ.yaw},set yaw(v){lookQ.yaw=v},get pitch(){return lookQ.pitch},set pitch(v){lookQ.pitch=v}},
     ride:{get stop(){return stop},get phase(){return phase},get moving(){return v>.05},get carriage(){return me.z<-F/2?0:me.z>F/2?2:1},get talking(){return!!talk},get paused(){return paused},get ended(){return ended},get seconds(){return Math.max(0,last/1000-T0)}}};
   api.live=live;if(ctx.extra)ctx.extra(live);
