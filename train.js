@@ -1,7 +1,7 @@
 /* Platform 12: the study train, a shared 3D space riders walk around in first person while they study.
    Its own canvas, scene and styles. How things look comes from real.js (carriages, light, glass, city) and passengers.js (riders).
    index.html loads this file the first time someone boards and calls
-   P12Train.open(ctx). ctx = {reduce, high, name, uid, app, url, note(now) -> ms asleep, off(), hm(mins), play(f,delay,dur,vol,type), rumble(v), onClose()}
+   P12Train.open(ctx). ctx = {reduce, high, name, uid, app, url, flame(uid) -> promise of their login streak as HTML, note(now) -> ms asleep, off(), hm(mins), play(f,delay,dur,vol,type), rumble(v), onClose()}
 
    While someone rides, note() is called every second and off() once at the end: index.html turns that into study hours.
 
@@ -304,7 +304,7 @@ function start(ctx){
   const others=new Map(),V=new T.Vector3();let net=null,state='wait',t0=0;
   const parse=s=>{const a=String(s).split(',').map(Number);return a.length===4&&a.every(Number.isFinite)?[clamp(a[0],-HW,HW),clamp(a[1],-END,END),a[2],a[3]]:null};
   function onRider(id,v){const q=parse(v.p);if(!q)return;let o=others.get(id);
-    if(!o){const b=rider(id,PPL,true),tag=$('div','st-tag','<b></b><span></span><i class="st-m"><u></u></i>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.012;b.root.add(blob);sc.add(b.root);tags.appendChild(tag);
+    if(!o){const b=rider(id,PPL,true),tag=$('div','st-tag','<b></b><span></span><i class="st-m"><u></u></i>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.012;b.root.add(blob);sc.add(b.root);tags.appendChild(tag);if(ctx.flame)ctx.flame(id).then(h=>tag.insertAdjacentHTML('beforeend',h));
       o={id,b,tag,blob,nm:tag.querySelector('b'),tm:tag.querySelector('span'),bar:tag.querySelector('u'),x:q[0],z:q[1],yaw:q[2],from:[q[0],q[1]],to:q,k:1,speed:0,sit:q[3]===1};b.st.yaw=q[2];b.st.sit=o.sit?1:0;others.set(id,o);
       if(state==='live'&&performance.now()-liveAt>1500){setHint(String(v.n)+' boarded the train.',4);ctx.play(784,0,.18,.03,'triangle');ctx.play(988,.12,.25,.03,'triangle')}crowd()}
     else{const d=Math.hypot(q[0]-o.x,q[1]-o.z);o.from=[o.x,o.z];o.k=0;if(d>3.5){o.x=q[0];o.z=q[1];o.k=1}if(q[3]===2&&o.to[3]!==2)o.b.st.jump=0;o.to=q;o.sit=q[3]===1}
@@ -341,7 +341,7 @@ function start(ctx){
     show(`<h2>Study train</h2><p>A shared train for studying. Walk around, pick a seat, and stay as long as you like. Other riders are here live.</p>
       <p>Your time on board goes into your study hours by itself, even if you close the page.</p>
       <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd>':'<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Click the train first, press Esc to get your mouse back</dd><dt>E</dt><dd>Sit down or stand up</dd><dt>Space</dt><dd>Jump</dd><dt>T</dt><dd>Chat</dd>'}</dl>
-      <p>${ctx.app?'Riders on this train see your name <b class="nm"></b>, where you are, and how long you have been on board. You can chat with them. Messages are not saved.':''}</p>
+      <p>${ctx.app?'Riders on this train see your name <b class="nm"></b>, your login streak, where you are, and how long you have been on board. You can chat with them. Messages are not saved.':''}</p>
       <div class="st-row"><button class="st-b go" id="stGo"></button><button class="st-b" id="stNo">Not now</button></div>`,d=>{
       const nm=d.querySelector('.nm');if(nm)nm.textContent=ctx.name;goText();d.querySelector('#stGo').onclick=()=>{if(failed)load();else if(loaded)board()};d.querySelector('#stNo').onclick=()=>end()})}
   /* the carriages come from files. Boarding opens when they are here. */

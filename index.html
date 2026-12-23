@@ -269,7 +269,7 @@ body.titlemode .top,body.titlemode .hud,body.titlemode .dock,body.titlemode .drw
 /* the logo's auto margin keeps the cards at the bottom; when they don't all fit, the screen scrolls instead of losing the logo */
 .title>*{flex:none}
 @media(min-width:821px) and (max-height:860px){.title{gap:12px;padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
- .tl-logo{margin-top:0;gap:18px}.tl-logo .mk{width:54px;height:54px;border-radius:11px;font-size:27px}.tl-logo h1{font-size:40px}.tl-logo .j{font-size:13px;margin-top:6px}.tl-logo .tg{display:none}#tlHi{margin-top:6px!important}
+ .tl-logo{margin-top:0;gap:18px}.tl-logo .mk{width:54px;height:54px;border-radius:11px;font-size:27px}.tl-logo h1{font-size:40px}.tl-logo .j{font-size:13px;margin-top:6px}.tl-logo .tg{display:none}#tlHiP{margin-top:6px!important}
  .tcard .slot{min-height:48px;padding:5px 0 7px}.tcard .hd{padding:9px 16px 7px}.tcard .hrow{padding:7px 0 3px}.tfact{padding:8px 16px}}
 /* fact popup */
 .fact{position:fixed;right:max(28px,env(safe-area-inset-right,0px));top:calc(var(--top,80px) + 4px);z-index:6;width:min(380px,calc(100vw - 56px));padding:14px 16px 14px 18px;transform:translateX(24px);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s}
@@ -461,7 +461,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <div class="opt"><span>Falling rain</span><div class="seg" id="segR"><button data-r="on">On</button><button data-r="off">Off</button></div></div>
   <div class="opt"><span>Scary surprises</span><div class="seg" id="segH"><button data-h="on">On</button><button data-h="off">Off</button></div></div>
   <button class="tb" id="inst" hidden style="width:100%;margin-top:8px"></button>
-  <div class="opt"><span>Signed in as</span><b id="acName" style="font-weight:600"></b></div>
+  <div class="opt"><span>Signed in as</span><span><b id="acName" style="font-weight:600"></b><span id="acFl"></span></span></div>
   <div class="row2" style="margin:4px 0 10px;gap:6px"><button class="tb" id="acEdit">Edit subjects &amp; slots</button><button class="tb" id="acOut">Sign out</button></div>
   <button class="tb" id="bDash" hidden style="width:100%;margin-bottom:8px"><span class="j">運営</span>Creator dashboard</button>
   <button class="tb" id="fbBtn" style="width:100%;margin-bottom:8px">Send feedback</button>
@@ -476,7 +476,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <div class="mapov" id="mapov" hidden><div class="mh"><h2><span class="j">路線図</span>Route map</h2><button class="tb" id="mapX">Close</button></div><div class="mapw" id="mapw"></div></div>
 <div class="lt3" id="lt3"><i></i><div><div class="j" id="lt3j">まもなく、12番線に電車がまいります</div><div class="e" id="lt3e">NOW ARRIVING AT PLATFORM 12</div></div></div>
 <section class="title" id="title" aria-label="Title screen">
-  <div class="tl-logo"><span class="mk">12</span><div><h1>PLATFORM 12</h1><p class="j">十二番線 · 終電まで、もう一駅。</p><p class="tg">ONE MORE STATION BEFORE THE LAST TRAIN</p><p id="tlHi" style="margin:16px 0 0;font-size:16px;font-weight:500;color:#f1f0ec"></p><p id="tlTk" hidden>Golden ticket holder</p></div></div>
+  <div class="tl-logo"><span class="mk">12</span><div><h1>PLATFORM 12</h1><p class="j">十二番線 · 終電まで、もう一駅。</p><p class="tg">ONE MORE STATION BEFORE THE LAST TRAIN</p><p style="margin:16px 0 0;font-size:16px;font-weight:500;color:#f1f0ec" id="tlHiP"><span id="tlHi"></span><span style="white-space:nowrap"><span id="tlNm" style="white-space:normal"></span><button class="flb" id="tlFl" data-open="logG" hidden></button></span></p><p id="tlTk" hidden>Golden ticket holder</p></div></div>
   <div class="split">
     <div class="pn tcard" id="tSlots"></div>
     <div class="rcol"><button class="board" id="boardBtn"><span class="stripes"><i style="--c:#e6261f"></i><i style="--c:#00a05a"></i><i style="--c:#7b3fe4"></i><i style="--c:#0a5cff"></i><i style="--c:#f29100"></i></span>
@@ -532,7 +532,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
       <div class="slotsEd" id="oSlots"></div>
       <button class="btn link" id="oAdd">+ Add a slot</button>
       <div class="fld" style="max-width:260px;margin-top:10px"><label for="oFin">Finish the whole syllabus by</label><input id="oFin" type="date"></div>
-      <p class="priv">Heads up: the creator of Platform 12 can see your name, your subjects and how much you've cleared, so they know who's riding. Other riders see your name, when you were last here and the month you joined on the Riders page, and you can hide yourself there. Your time on the study train counts as study hours. Other riders see your name and weekly hours on the leaderboard, and you can hide yourself there. On the study train and The Ride, riders in the same train see your name, where you are, how long you've been on board and what you write in the chat. If you turn on voice chat, riders near you can hear you. Your email and notes stay private.</p>
+      <p class="priv">Heads up: the creator of Platform 12 can see your name, your subjects and how much you've cleared, so they know who's riding. Other riders see your name, your login streak, when you were last here and the month you joined on the Riders page, and you can hide yourself there. Your time on the study train counts as study hours. Other riders see your name and weekly hours on the leaderboard, and you can hide yourself there. On the study train and The Ride, riders in the same train see your name, where you are, how long you've been on board and what you write in the chat. If you turn on voice chat, riders near you can hear you. Your email and notes stay private.</p>
       <div class="row2" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" id="o3Back">Back</button><button class="btn" id="o3Go">Board the first train →</button></div>
     </section>
   </div>
@@ -554,6 +554,10 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <ul class="skl" id="stkL"></ul>
   <p class="priv">A day counts once you spend 30 minutes or more on the study train. Rewards you unlock are yours to keep, even if the streak ends. Only you see them.</p>
   <button class="btn" data-board>Board the study train</button></div></div>
+<div class="gate2" id="logG" role="dialog" aria-modal="true" aria-labelledby="logT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
+  <div class="kick">毎日 · LOGIN STREAK</div><h2 id="logT">Your login streak</h2><div id="logB"></div>
+  <p class="priv">It grows by one each day you open Platform 12, and starts again if you miss a day. Other riders see this number next to your name, unless you hide yourself on the Riders page. Your study streak is separate: that one needs 30 minutes on the study train.</p>
+  <div class="row2"><button class="btn" data-shut>Got it</button><button class="btn ghost" data-open="stkG">Study streak</button></div></div></div>
 <div class="gate2" id="badgeG" role="dialog" aria-modal="true" aria-labelledby="badgeT" hidden><div class="card hcard"><button class="x" id="badgeX" aria-label="Close">✕</button><h2 id="badgeT">Badges</h2><div id="badgeL"></div><button class="btn" id="badgeS" data-open="stkG">Switch streak rewards on</button></div></div>
 <div class="gate2" id="lbG" role="dialog" aria-modal="true" aria-labelledby="lbT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="kick"><span class="live"></span>今週 · THIS WEEK</div><h2 id="lbT">Live leaderboard</h2><p class="sub" id="lbS"></p>
@@ -607,8 +611,9 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="city.js?v=13"></script>
 <script src="rain.js?v=18"></script>
 <script src="sounds.js?v=18"></script>
-<script src="people.js?v=26"></script>
-<script src="friends.js?v=26"></script>
+<script src="streak.js?v=32"></script>
+<script src="people.js?v=32"></script>
+<script src="friends.js?v=32"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -918,8 +923,9 @@ const PERKS=[
   {d:50,k:'ticket',id:'ticket',n:'Golden ticket',t:'A golden ticket by your name on the title screen'}];
 var EQUIP={train:null,weather:null},stkNew=[];
 const days_=n=>n+' day'+(n===1?'':'s');
-const HWIN=['hrsG','lbG','ppG','frG','stkG','newG','awayG'];
+const HWIN=['hrsG','lbG','ppG','frG','stkG','logG','newG','awayG'];
 let NAMES=new Map();
+var Login=null;/* login streaks (streak.js), set further down */
 function slotList(d){if(!d||!d.slots||!d.slots.length)return '<p class="note" style="padding:12px 0">No study slots yet. Add some in Settings (⚙), under Edit subjects &amp; slots.</p>';
   return `<div class="slots">${d.slots.map((x,i)=>{const s=x.status||'To do',nm=NAMES.get(x.t),label=nm||x.t;return `<div class="slot ${esc(s)}" data-row="${i}"><div class="sn${nm?' nm':''}"><b>${esc(label)}</b>${nm?`<small>${esc(x.t)}</small>`:''}</div><button class="ren" data-ren="${i}" title="Rename" aria-label="Rename ${esc(label)}">${ICO_PEN}</button><button class="stt" data-slot="${i}" title="Press to change" aria-label="${esc(label)}: ${esc(s)}. Press to change">${esc(s)}${ICO_TURN}</button></div>`}).join('')}</div>`}
 /* While a name is being typed, its panel (hud or tSlots) is not redrawn, so incoming data can't wipe it. */
@@ -934,9 +940,11 @@ function endEdit(save){if(!edit)return;const{box,i,t,inp}=edit,name=inp.value.tr
   if(save&&name!==(NAMES.get(t)||'')){if(name)NAMES.set(t,name);else NAMES.delete(t);
     write('meta','slots',{names:[...NAMES].map(([t,name])=>({t,name}))});toast(name?'Slot renamed':'Name removed')}
   render();if(had){const b=$(box).querySelector(`[data-ren="${i}"]`);if(b)b.focus()}}
+/* the rider's own login streak, next to their name; it opens the login streak window */
+function flameBtn(){const n=Login?Login.mine():0;return n?`<button class="flb" data-open="logG" aria-label="${n}-day login streak. See more">${window.P12Login.flame(n)}</button>`:''}
 function hud(){if(edit&&edit.box==='hud')return;const a=all(),t=target(),need=Math.round(t*a.n),x=xp(),r=rankOf(x),sk=streak();const d=daySlots();
   const pace=a.k>=need?'On schedule':(need-a.k)+' behind';
-  $('hudS').innerHTML=`<div><b>${esc(r.name)}</b><span>${a.k} / ${a.n} topics</span></div><div class="bar"><b style="width:${a.p*100}%"></b><u style="left:calc(${t*100}% - 1px)"></u></div>`;
+  $('hudS').innerHTML=`<div><b>${esc(r.name)}${flameBtn()}</b><span>${a.k} / ${a.n} topics</span></div><div class="bar"><b style="width:${a.p*100}%"></b><u style="left:calc(${t*100}% - 1px)"></u></div>`;
   $('hudT').innerHTML=slotList(d)+hoursRow();
   $('hudP').innerHTML=`<div class="n"><b>${pct(a.p)}</b><span>target ${pct(t)}</span></div>
     <div class="row" style="margin-top:12px">Pace for ${esc(PROF&&PROF.finishBy?fmt(PROF.finishBy):'15 Jan')}<b>${pace}</b></div>
@@ -1159,7 +1167,7 @@ function egg(id){if(id==='cat'){meow();G.catBlink();eggFound('cat','にゃー. T
   else if(id==='cube'){cubeN++;blip(true);if(cubeN%12===0){G.spinCube();eggFound('cube','You found the control cube of Platform 12.')}else if(cubeN%12>8)toast('The cube hums… '+(12-cubeN%12)+' more')}}
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kI=0,typed='';
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
-const gated=()=>!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','ppG','frG','stkG','newG','awayG','badgeG'].some(id=>$(id)&&!$(id).hidden);
+const gated=()=>!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','ppG','frG','stkG','logG','newG','awayG','badgeG'].some(id=>$(id)&&!$(id).hidden);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1247,11 +1255,11 @@ function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
 /* a reported chat message reaches the creator as feedback */
 const chatReport=text=>Store.sendFeedback('f'+Date.now(),{stars:0,text:text.slice(0,500),at:new Date().toISOString()});
 const ride=()=>openTrain('metro.js?v=30','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
-  name:String(PROF.nickname||'').slice(0,24),badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),online:!!Store.app,report:chatReport,extra:rideExtra}));
+  name:String(PROF.nickname||'').slice(0,24),flame:trainFlame,badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),online:!!Store.app,report:chatReport,extra:rideExtra}));
 /* other riders, live: ride-live.js, which shares its connection code with the study train (train.js) */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 function rideRiders(live){if(!Store.app)return;
-  Promise.all([window.P12Train||addScript('train.js?v=30'),window.P12Riders||addScript('ride-live.js?v=28')]).then(()=>{if(window.P12Metro.live===live)P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL})}).catch(()=>{})}
+  Promise.all([window.P12Train||addScript('train.js?v=32'),window.P12Riders||addScript('ride-live.js?v=32')]).then(()=>{if(window.P12Metro.live===live)P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL})}).catch(()=>{})}
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null;
 function rideExtra(live){rideRiders(live);if(!scary)return;const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{audio:()=>sound?ac():null,reduce})};
@@ -1290,7 +1298,9 @@ function rideOff(){if(!rideOn)return;rideFlush();rideOn=false;if(rideSum){toast(
 document.addEventListener('visibilitychange',()=>{if(document.hidden)rideFlush()});addEventListener('pagehide',rideFlush);
 /* once the account's days have arrived: add what the last ride left behind */
 function rideSettle(){if(rideOn)return;rideSegs=rideLeft();const m=rideCredit();if(m)toast('Your last ride was added to your study hours',false,hm(m))}
-const studyTrain=()=>openTrain('train.js?v=30','P12Train',()=>({audio:ac,name:String(PROF.nickname).slice(0,24),uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,off:rideOff}));
+/* another rider's login streak, for their name tag on both trains */
+const trainFlame=id=>Login.of(id).then(window.P12Login.flame);
+const studyTrain=()=>openTrain('train.js?v=32','P12Train',()=>({audio:ac,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,off:rideOff}));
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')){closeHours();studyTrain()}});
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
 /* ---------------- tutorial ----------------
@@ -1346,6 +1356,8 @@ const Store=CLOUD?(()=>{const F=window.FB;
     saveProfile:p=>F.setDoc(uref(),p,{merge:true}),
     watch(col,cb,err){unsubs.push(F.onSnapshot(sub(col),sn=>{const m={};sn.forEach(d=>m[d.id]=d.data());cb(m,sn.metadata.fromCache)},err))},
     set:(col,id,body)=>F.setDoc(F.doc(sub(col),id),body),
+    /* fresh: it came from the server, not from this browser's memory */
+    async getMeta(id){const s=await F.getDoc(F.doc(sub('meta'),id));return{data:s.exists()?s.data():null,fresh:!s.metadata.fromCache}},
     async listUsers(){const sn=await F.getDocs(F.collection(fs,'users'));const out=[];sn.forEach(d=>out.push(Object.assign({uid:d.id},d.data())));return out},
     /* leaderboard/{Monday's date}/riders/{uid}: the only thing riders can read about each other (nickname + minutes) */
     watchBoard:(wk,cb,err)=>F.onSnapshot(F.collection(fs,'leaderboard',wk,'riders'),sn=>{const l=[];sn.forEach(d=>l.push(Object.assign({},d.data(),{uid:d.id})));cb(l)},err),
@@ -1377,6 +1389,7 @@ const Store=CLOUD?(()=>{const F=window.FB;
     async getProfile(){return get('profile')},async saveProfile(p){put('profile',Object.assign(get('profile')||{},p))},
     watch(col,cb){subs[col]=cb;cb(get(col)||{},false)},
     async set(col,id,body){const m=get(col)||{};m[id]=body;put(col,m);subs[col]&&subs[col](m,false)},
+    async getMeta(id){return{data:(get('meta')||{})[id]||null,fresh:true}},
     uid:()=>'local',watchBoard(wk,cb){const f=()=>{const b=get('board:'+wk);cb(b?[Object.assign({uid:'local'},b)]:[])};subs.board=f;f();return()=>{delete subs.board}},
     async setBoard(wk,b){put('board:'+wk,b);subs.board&&subs.board()},
     async setRider(b){put('rider',b);subs.riders&&subs.riders()},async getRider(){return get('rider')},async listRiders(){const b=get('rider');return b?[{...b,uid:'local'}]:[]},
@@ -1442,7 +1455,7 @@ function openOnboarding(edit){ob.edit=!!edit;if(edit&&PROF){$('oName').value=PRO
 /* ---------- start a rider ---------- */
 var watching=false;
 function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hidden=true;
-  $('tlHi').textContent=(isNew?'Welcome aboard, ':'お帰りなさい · Welcome back, ')+p.nickname;
+  $('tlHi').textContent=(isNew?'Welcome aboard, ':'お帰りなさい · Welcome back, ');$('tlNm').textContent=p.nickname;
   $('acName').textContent=p.nickname;$('bDash').hidden=!Store.isCreator();
   awayStart(isNew);
   if(!watching){watching=true;let a=false,b=false,c=false;const ready=()=>{if(a&&b&&c&&!st.ready){st.ready=true;setStat(Store.cloud?'Online · progress syncs to your account':'Local mode · progress saved on this computer');render(true);syncSummary();settle()}};let settled=false;const settle=()=>{if(settled||!st.ready||!daysLive)return;settled=true;rideSettle()};
@@ -1452,7 +1465,7 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
     let tutAsked=false;
     Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();
       NAMES=new Map(((m.slots&&m.slots.names)||[]).map(x=>[x.t,x.name]));render();
-      if(!cached){fbMeta(m);upMeta(m,isNew);People.meta(m.people);Friends.meta(m.friends)}
+      if(!cached){fbMeta(m);upMeta(m,isNew);Login.meta(m.login);People.meta(m.people);Friends.meta(m.friends)}
       if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},
       /* the account's copy can't be read: fall back to what this browser remembers, so nobody misses the tutorial */
       ()=>{fbMeta({});upMeta({},isNew);if(!tutAsked){tutAsked=true;tutMaybe(pref(tutKey(),'')==='1')}})}
@@ -1497,16 +1510,16 @@ function drawBoard(){if($('lbG').hidden)return;const L=$('lbL'),me=Store.uid();
   if(boardErr||!boardRows){L.innerHTML=`<li class="emp">${esc(boardErr||'Loading the leaderboard…')}</li>`;return}
   const rs=boardRows.filter(r=>r.name&&Number.isFinite(r.mins)&&r.mins>0).sort((a,b)=>b.mins-a.mins||String(a.name).localeCompare(String(b.name)));
   let p=0;rs.forEach((r,i)=>{if(!i||r.mins<rs[i-1].mins)p=i+1;r.p=p});const mine=rs.findIndex(r=>r.uid===me),tw=window.P12People.twins(rs),show=rs.slice(0,50);if(mine>=50)show.push(rs[mine]);
-  L.innerHTML=show.map(r=>`<li${r.uid===me?' class="me"':''}><span class="p">${r.p}</span><span class="nm">${esc(r.name)}${tw.has(r.uid)?` <small>${tw.get(r.uid)}</small>`:''}${r.uid===me?' (you)':''}</span><span class="h">${hm(r.mins)}</span><span class="b"><u style="width:${r.mins/rs[0].mins*100}%"></u></span></li>`).join('')||'<li class="emp">Nobody has ridden the study train yet this week. Be the first.</li>'}
+  L.innerHTML=show.map(r=>`<li${r.uid===me?' class="me"':''}><span class="p">${r.p}</span><span class="nm">${esc(r.name)}${tw.has(r.uid)?` <small>${tw.get(r.uid)}</small>`:''}${r.uid===me?' (you)':''}${window.P12Login.flame(Login.known(r.uid))}</span><span class="h">${hm(r.mins)}</span><span class="b"><u style="width:${r.mins/rs[0].mins*100}%"></u></span></li>`).join('')||'<li class="emp">Nobody has ridden the study train yet this week. Be the first.</li>'}
 function boardStop(){if(boardOff){boardOff();boardOff=null}}
-function boardStart(){boardStop();boardRows=null;boardErr='';boardWk=weekDays()[0];
+function boardStart(){boardStop();boardRows=null;boardErr='';boardWk=weekDays()[0];Login.load().then(got=>{if(got)drawBoard()});
   boardOff=Store.watchBoard(boardWk,l=>{boardRows=l;boardErr='';drawBoard()},e=>{boardOff=null;boardErr=e&&e.code==='permission-denied'?"The leaderboard isn't switched on yet. Your own hours are still saved.":"Couldn't load the leaderboard. Check your internet and open it again.";drawBoard()});drawBoard()}
 function shutHours(){const was=HWIN.some(x=>!$(x).hidden);HWIN.forEach(x=>$(x).hidden=true);boardStop();People.close();Friends.close();return was}
 function openHours(id){if(!guard())return;if(edit)endEdit(true);shutHours();['pSet','pFind'].forEach(x=>$(x).hidden=true);$(id).hidden=false;
-  if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else if(id==='ppG'){People.open();$('ppG').querySelector('[data-shut]').focus()}else if(id==='frG'){Friends.open(frWith);frWith=null;if(!$('frG').contains(document.activeElement))$('frG').querySelector('[data-shut]').focus()}else if(id==='stkG'){drawStreak();$('stkG').querySelector('[data-shut]').focus()}else if(id==='awayG'){$('awGo').focus()}else if(id==='newG'){$('newL').focus();$('newL').scrollTop=0}else{drawWeek();$('hrsG').querySelector('[data-board]').focus()}}
+  if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else if(id==='ppG'){People.open();$('ppG').querySelector('[data-shut]').focus()}else if(id==='frG'){Friends.open(frWith);frWith=null;if(!$('frG').contains(document.activeElement))$('frG').querySelector('[data-shut]').focus()}else if(id==='logG'){Login.draw($('logB'));$('logG').querySelector('[data-shut]').focus()}else if(id==='stkG'){drawStreak();$('stkG').querySelector('[data-shut]').focus()}else if(id==='awayG'){$('awGo').focus()}else if(id==='newG'){$('newL').focus();$('newL').scrollTop=0}else{drawWeek();$('hrsG').querySelector('[data-board]').focus()}}
 function closeHours(){if(!$('newG').hidden)upSaw();stkNew=[];if(!shutHours())return;const f=openFrom;openFrom=null;if(!f)return;const b=f.box?$(f.box).querySelector(`[data-open="${f.id}"]`):f.el;if(b)b.focus({preventScroll:true})}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');
-  if(o){if(o.id==='newBtn')upDraw(0);if(!o.closest('#hrsG,#lbG,#stkG,#awayG,#ppG,#frG')){const bx=o.closest('#hud,#tSlots');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}stkNew=[];openHours(o.dataset.open);return}
+  if(o){if(o.id==='newBtn')upDraw(0);if(!o.closest('#hrsG,#lbG,#stkG,#logG,#awayG,#ppG,#frG')){const bx=o.closest('#hud,#tSlots');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}stkNew=[];openHours(o.dataset.open);return}
   if(e.target.closest('[data-shut]')||(HWIN.includes(e.target.id)&&!['newG','awayG'].includes(e.target.id)))closeHours()});
 /* capture phase: Escape closes only this window, Tab stays inside it */
 addEventListener('keydown',e=>{const g=HWIN.map($).find(x=>!x.hidden);if(!g)return;
@@ -1516,10 +1529,16 @@ $('lbH').onchange=async e=>{const hide=e.target.checked;if(!PROF)return;PROF.boa
   try{await Store.saveProfile({boardHide:hide});await syncBoard();toast(hide?'You are hidden from the leaderboard':'You are back on the leaderboard')}
   catch(x){toast("Couldn't change that. Try again.");PROF.boardHide=!hide;Store.saveProfile({boardHide:!hide}).catch(()=>{})}e.target.disabled=false;drawBoard()};
 
+/* ---------- login streak (streak.js) ---------- */
+Login=window.P12Login.attach({store:Store,today,dayNum,ymd,uid:()=>Store.uid(),free:()=>booted&&!gated(),
+  changed(){const n=Login?Login.mine():0,b=$('tlFl');b.hidden=!n;b.innerHTML=window.P12Login.flame(n);b.setAttribute('aria-label',n+'-day login streak. See more');$('acFl').innerHTML=window.P12Login.flame(n);
+    if(PROF&&st.ready)hud();if(!$('logG').hidden)Login.draw($('logB'));People.refresh()},
+  up(n){toast(n===1?'Your login streak starts today':n+' days in a row. Welcome back!',true);$('toast').lastChild.insertAdjacentHTML('afterbegin',window.P12Login.flame(n));blip(true)}});
+
 /* ---------- riders page (people.js) ----------
    A rider is listed only after they were told: by the what's new entry marked riders, by the last sign-up step, or by opening the page. */
 const People=window.P12People.attach({store:Store,box:$('ppB'),btn:$('bPpl'),title:$('title'),onTitle,
-  me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24),since:/^\d{4}-\d\d/.test(PROF&&PROF.joinedAt||'')?PROF.joinedAt.slice(0,7):'',boardHide:!!(PROF&&PROF.boardHide)}),
+  me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24),since:/^\d{4}-\d\d/.test(PROF&&PROF.joinedAt||'')?PROF.joinedAt.slice(0,7):'',boardHide:!!(PROF&&PROF.boardHide),days:Login.mine()}),learn:l=>Login.learn(l),streak:id=>Login.known(id),
   agreed:()=>upSeen>=UPDATES.find(u=>u.riders).n,
   at:()=>window.P12Train&&window.P12Train.running?'study':window.P12Metro&&window.P12Metro.running?'ride':'city',
   free:()=>booted&&!gated(),join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true),
@@ -1528,8 +1547,8 @@ const People=window.P12People.attach({store:Store,box:$('ppB'),btn:$('bPpl'),tit
 /* ---------- friends and private chat (friends.js) ---------- */
 let frWith=null;/* the friend whose chat opens with the window */
 const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends'),title:$('title'),
-  me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),free:()=>booted&&!gated(),riders:()=>openHours('ppG'),
-  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=30')).then(()=>window.P12Train.kit.words),
+  me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),riders:()=>openHours('ppG'),
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=32')).then(()=>window.P12Train.kit.words),
   mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
 
 /* ---------- study streak + rewards ----------
@@ -1568,6 +1587,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    Every rider then gets a pop-up the next time they enter the city, listing only what they haven't seen yet. The newest
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen. */
 const UPDATES=[
+  {n:30,h:'Login streaks',p:'Open Platform 12 every day and a flame grows next to your name, one number a day. It changes colour on days 7, 30 and 100, and starts again if you miss a day. Other riders see it on both trains, Riders, Friends and the leaderboard, unless you hide yourself in Riders. Press your flame to see your week. Your study streak and its rewards stay as they are.'},
   {n:28,h:'All new trains',p:'The Ride is now a cozy old-time train with polished wood, brass, curtains and warm lamps, plus live screens and phone sockets. The study train is bigger and has new light and reflections. Outside both, a neon city moves past in real 3D. Everything adjusts itself to run smoothly on your device.'},
   {n:27,h:'A new city menu',p:'The study train and The Ride now have big buttons of their own, with how many people are on board. Your slots, progress and exam dates are together on the left, and Leaderboard, Riders, Friends, Map, Find and Settings are at the top right.'},
   {n:26,h:'Add friends and chat in private',p:'Press Friends on the title screen or in the city. Add someone from the Riders page, and once they accept you can send each other private messages. Only the two of you can open your chat on the site. You can remove, block or report anyone from Options, or stop all friend requests at the bottom of Friends.'},

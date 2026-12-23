@@ -42,7 +42,7 @@ const css=`
 @media(max-width:700px){#frG{padding:10px}#frG .card{padding:20px 14px 14px}.fr{grid-template-columns:minmax(0,1fr);height:clamp(340px,calc(100dvh - 230px),640px)}.fr-l{border-right:0}.fr:not(.chat) .fr-c,.fr.chat .fr-l{display:none}.fr-back{display:block}}
 `;
 
-/* o = {store, box: the window's body, btn: the top bar button, title: the title screen, me: ()=>{uid, name}, onTitle(), free(): nothing else is open,
+/* o = {store, box: the window's body, btn: the top bar button, title: the title screen, me: ()=>{uid, name}, learn(riders, true) and streak(uid) from streak.js, onTitle(), free(): nothing else is open,
         show(): opens the window, riders(): opens the Riders page, words: ()=>promise of {tidy, contact, soften}, mute(uid, on), changed(): something on the Riders page may differ,
         report(text)->promise, join('study' | 'ride'), toast(text, big, tag), sound()} */
 function attach(o){
@@ -84,7 +84,7 @@ function attach(o){
   function news(){const l=[];asks().forEach(r=>l.push([raw(other(r))+' wants to be friends',r.id+ms(r.t)]));pals().filter(fresh).forEach(r=>l.push(['New message from '+name(other(r)),r.id+ms(r.lt)]));
     const nw=l.filter(x=>!seen.has(x[1]));if(isOpen){nw.forEach(x=>seen.add(x[1]));if(nw.length&&!first)o.sound()}
     else if(first&&nw.length>1){nw.forEach(x=>seen.add(x[1]));later.push('You have '+nw.length+' new things in Friends');say()}else nw.forEach(x=>tell(x[0],x[1]));first=false}
-  async function look(id,again){if(info.has(id)&&!again)return;info.set(id,info.get(id)||{});const r=await o.store.getRider(id).catch(()=>null);if(r){info.set(id,r);draw()}}
+  async function look(id,again){if(info.has(id)&&!again)return;info.set(id,info.get(id)||{});const r=await o.store.getRider(id).catch(()=>null);if(r){info.set(id,r);o.learn([{...r,uid:id}]);draw()}}
 
   /* ---- asking, answering, removing, blocking ---- */
   const state=id=>{if(blocked.has(id))return'blocked';if(!on)return'';const r=row(id);return!r?'none':r.st==='ok'?'ok':r.by===me()?'sent':'ask'};
@@ -121,6 +121,7 @@ function attach(o){
   /* ---- drawing ---- */
   const by=q=>o.box.querySelector(q);
   function note(t){by('.fr-s').textContent=t||''}
+  const fl=id=>window.P12Login.flame(o.streak(id));/* login streak, streak.js */
   const face=id=>window.P12People.face(id,(info.get(id)||{}).look);
   const here=id=>{const i=info.get(id);return!!(i&&i.name&&Math.abs(Date.now()-i.seen)<36e4)};
   const where=id=>{const i=info.get(id)||{};return here(id)?i.at==='study'?'On the study train now':i.at==='ride'?'On The Ride now':'Here now':'Not here right now'};
@@ -135,7 +136,7 @@ function attach(o){
 <div class="fr-m" hidden></div><ol class="fr-g" role="log" tabindex="0" aria-label="Messages"></ol>
 <form class="fr-f"><input maxlength="${LINE}" placeholder="Write a message" autocomplete="off" enterkeyhint="send"><button class="tb go">Send</button></form>`;
     by('.fr-f input').value=drafts.get(id)||'';by('.fr-f').onsubmit=e=>{e.preventDefault();send()};head()}
-  function head(){if(!cur||!by('.fr-h'))return;const nm=name(cur),h=by('.fr-h');h.querySelector('b').textContent=nm;const s=h.querySelector('.fr-n span');s.textContent=where(cur);s.className=here(cur)?'on':'';h.querySelector('.pp-f').innerHTML=face(cur);
+  function head(){if(!cur||!by('.fr-h'))return;const nm=name(cur),h=by('.fr-h');h.querySelector('b').innerHTML=esc(nm)+fl(cur);const s=h.querySelector('.fr-n span');s.textContent=where(cur);s.className=here(cur)?'on':'';h.querySelector('.pp-f').innerHTML=face(cur);
     by('.fr-f input').setAttribute('aria-label','Message to '+nm);h.querySelector('[data-act=join]').hidden=!(here(cur)&&/^(study|ride)$/.test(info.get(cur).at))}
   const MENU={menu:['',[['ask-remove','Remove friend'],['ask-block','Block'],['ask-report','Report']]],
     'ask-remove':['Remove NAME? Your chat is deleted for both of you.',[['remove','Remove',1],['menu-off','Cancel']]],
@@ -161,11 +162,11 @@ function attach(o){
     const L=by('.fr-l'),b=(id,a,t,c)=>`<button type="button" class="tb${c?' go':''}" data-act="${a}" data-id="${esc(id)}" aria-label="${t}: ${esc(name(id))}"${wait.has(id)?' disabled':''}>${t}</button>`;let h='';
     if(err)h=`<p class="fr-e">${esc(err)}</p>`;else if(!loaded)h='<p class="fr-e">Looking for your friends…</p>';
     else{const a=asks(),s=sent(),p=pals().sort((x,y)=>fresh(y)-fresh(x)||here(other(y))-here(other(x))||(ms(y.lt)||ms(y.t))-(ms(x.lt)||ms(x.t)));
-      if(a.length)h+=`<h3>Wants to be friends</h3><ul>${a.map(r=>{const id=other(r);return`<li class="fr-r"><div class="pp-f">${face(id)}</div><div class="fr-n"><b>${esc(name(id))}</b></div><div class="fr-a">${b(id,'yes','Accept',1)}${b(id,'no','Decline')}${b(id,'no-block','Block')}</div></li>`}).join('')}</ul>`;
+      if(a.length)h+=`<h3>Wants to be friends</h3><ul>${a.map(r=>{const id=other(r);return`<li class="fr-r"><div class="pp-f">${face(id)}</div><div class="fr-n"><b>${esc(name(id))}${fl(id)}</b></div><div class="fr-a">${b(id,'yes','Accept',1)}${b(id,'no','Decline')}${b(id,'no-block','Block')}</div></li>`}).join('')}</ul>`;
       h+=`<h3>${p.length?p.length+(p.length===1?' friend':' friends'):'Your friends'}</h3>`;
-      h+=p.length?`<ul>${p.map(r=>{const id=other(r),n=fresh(r);return`<li><button type="button" class="fr-o" data-act="talk" data-id="${esc(id)}" aria-current="${cur===id}"><div class="pp-f${here(id)?' on':''}">${face(id)}</div><div class="fr-n"><b>${esc(name(id))}</b><span${here(id)||n?' class="on"':''}>${n?'New message':where(id)}</span></div>${n?'<span class="pp-n" aria-hidden="true">!</span>':''}</button></li>`}).join('')}</ul>`:'<p class="fr-e">No friends here yet. Open Riders, find someone you know and press Add friend. You can chat once they accept.</p>';
+      h+=p.length?`<ul>${p.map(r=>{const id=other(r),n=fresh(r);return`<li><button type="button" class="fr-o" data-act="talk" data-id="${esc(id)}" aria-current="${cur===id}"><div class="pp-f${here(id)?' on':''}">${face(id)}</div><div class="fr-n"><b>${esc(name(id))}${fl(id)}</b><span${here(id)||n?' class="on"':''}>${n?'New message':where(id)}</span></div>${n?'<span class="pp-n" aria-hidden="true">!</span>':''}</button></li>`}).join('')}</ul>`:'<p class="fr-e">No friends here yet. Open Riders, find someone you know and press Add friend. You can chat once they accept.</p>';
       h+='<p class="fr-e" style="padding-top:8px"><button type="button" class="tb" data-act="riders" style="margin:0">Find riders to add</button></p>';
-      if(s.length)h+=`<h3>Waiting for an answer</h3><ul>${s.map(r=>{const id=other(r);return`<li class="fr-r"><div class="pp-f">${face(id)}</div><div class="fr-n"><b>${esc(name(id))}</b></div>${b(id,'no','Cancel')}</li>`}).join('')}</ul>`}
+      if(s.length)h+=`<h3>Waiting for an answer</h3><ul>${s.map(r=>{const id=other(r);return`<li class="fr-r"><div class="pp-f">${face(id)}</div><div class="fr-n"><b>${esc(name(id))}${fl(id)}</b></div>${b(id,'no','Cancel')}</li>`}).join('')}</ul>`}
     if(h!==last){last=h;const f=L.contains(document.activeElement)&&document.activeElement.dataset,y=L.scrollTop;L.innerHTML=h;L.scrollTop=y;if(f){const x=[...L.querySelectorAll('button')].find(e=>e.dataset.act===f.act&&e.dataset.id===f.id)||L.querySelector('button');if(x)x.focus({preventScroll:true})}}
     by('.fr-shut').checked=S.shut;const u=by('.fr-u ul'),k=[...blocked].map(([id])=>`<li><span>${esc(raw(id))}</span><button type="button" class="tb" data-act="unblock" data-id="${esc(id)}" aria-label="Unblock ${esc(raw(id))}">Unblock</button></li>`).join('');if(u.dataset.k!==k){u.dataset.k=k;u.innerHTML=k}}
   o.box.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id||cur;
