@@ -10,7 +10,8 @@ const BASE=(document.currentScript&&document.currentScript.src||'').replace(/[^/
 const LOOP=2880;/* metres after which everything outside repeats. Every spacing below divides it. */
 const G='-6.2';/* the street, seen from a train floor at 0 */
 const unzip=async b=>{const h=new Uint8Array(b,0,2);if(h[0]!==31||h[1]!==139)return b;return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()};
-const get=(f,k)=>fetch(BASE+f+VER).then(r=>{if(!r.ok)throw new Error(f);return r[k]()});
+/* a second try goes past the browser's own copy, in case that one is broken */
+const get=(f,k)=>{const one=o=>fetch(BASE+f+VER,o).then(r=>{if(!r.ok)throw new Error(f);return r[k]()});return one().catch(()=>one({cache:'reload'}))};
 window.P12Real=function(T,o){
 const low=!!o.low,trash=[],bin=x=>(trash.push(x),x),C=h=>new T.Color(h).convertSRGBToLinear(),V=(x,y,z)=>new T.Vector3(x,y,z);
 let seed=o.seed||7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647},pick=a=>a[Math.floor(rnd()*a.length)];
@@ -359,17 +360,21 @@ function pace(city,set){const top=low?3:0,KEY='p12pace'+(low?'l':'');let at=low?
    A browser makes a shader when it is first drawn, and on Windows that takes a tenth of a second or more each: the first look around
    used to freeze. Here all of them are asked for at once, the page keeps running while they are made, and then one frame with
    everything in it is drawn behind the card, so pictures and shapes are on the card too. Returns what probe() returns, or null if the
-   graphics went away meanwhile. */
+   graphics went away meanwhile.
+   Whatever goes wrong here, the ride starts. This only makes a ride smoother, so it may never keep anyone off the train */
+async function ready(R,scene,cam,city,extra){const on={go:true},tm=R.toneMapping;let drop=null;try{drop=await Promise.race([warm(R,scene,cam,city,extra,on),pause(12000)])}catch(e){console.warn('Platform 12: preparing the graphics failed',e)}
+  on.go=false;R.toneMapping=tm;R.setRenderTarget(null);return drop||null}
 const pause=ms=>new Promise(f=>setTimeout(f,ms));
-async function made(R){const g=R.getContext(),x=g.getExtension('KHR_parallel_shader_compile');if(!x)return;for(let i=0;i<600&&!g.isContextLost();i++){if(R.info.programs.every(p=>g.getProgramParameter(p.program,x.COMPLETION_STATUS_KHR)!==false))return;await pause(25)}}
-async function warm(R,scene,cam,city,extra){const g=R.getContext(),gone=()=>g.isContextLost(),tm=R.toneMapping,small=o=>new T.WebGLRenderTarget(4,4,o);
+async function made(R,on){const g=R.getContext(),x=g.getExtension('KHR_parallel_shader_compile');if(!x)return;for(let i=0;i<600&&on.go&&!g.isContextLost();i++){if(R.info.programs.every(p=>g.getProgramParameter(p.program,x.COMPLETION_STATUS_KHR)!==false))return;await pause(25)}}
+async function warm(R,scene,cam,city,extra,on){const g=R.getContext(),gone=()=>!on.go||g.isContextLost(),tm=R.toneMapping,small=o=>new T.WebGLRenderTarget(4,4,o);
   R.debug.checkShaderErrors=false;/* asking for errors makes the page wait for each one */
   const lin=small({type:T.HalfFloatType}),rgb=small({encoding:T.sRGBEncoding});city.behind();
-  R.toneMapping=T.NoToneMapping;R.setRenderTarget(lin);R.compile(scene,cam);R.toneMapping=tm;R.setRenderTarget(null);await made(R);if(gone())return null;
+  R.toneMapping=T.NoToneMapping;R.setRenderTarget(lin);R.compile(scene,cam);R.toneMapping=tm;R.setRenderTarget(null);await made(R,on);if(gone())return null;
   const drop=probe(R,scene,0);
-  R.compile(scene,cam);R.setRenderTarget(rgb);R.compile(city.scene,cam);R.compile(city.soft,cam);if(extra)R.compile(scene,cam);R.setRenderTarget(null);await made(R);if(gone())return null;
+  R.compile(scene,cam);R.setRenderTarget(rgb);R.compile(city.scene,cam);R.compile(city.soft,cam);if(extra)R.compile(scene,cam);R.setRenderTarget(null);await made(R,on);if(gone())return null;
   const was=[];[scene,city.scene].forEach(s=>s.traverse(e=>{was.push([e,e.visible,e.frustumCulled]);e.visible=true;e.frustumCulled=false}));
-  city.draw(R,cam,extra?scene:null);R.render(scene,cam);was.forEach(([e,v,f])=>{e.visible=v;e.frustumCulled=f});await pause(30);if(gone())return null;
+  try{city.draw(R,cam,extra?scene:null);R.render(scene,cam)}finally{was.forEach(([e,v,f])=>{e.visible=v;e.frustumCulled=f})}await pause(30);if(gone())return null;
   city.draw(R,cam,extra?scene:null);R.render(scene,cam);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));lin.dispose();rgb.dispose();await pause(30);return drop}
-return{warm,pace,std,dim,shade,paper,light,platform,lit:{u,glsl:'uniform vec3 uGain;'+SWEEP,defines:DEF},u,SWEEP,DEF,surface,carriage,stand,see,tiles,glass,backdrop,outside,probe,dispose(){trash.forEach(t=>t.dispose&&t.dispose());trash.length=0}}};
+return{ready,pace,std,dim,shade,paper,light,platform,lit:{u,glsl:'uniform vec3 uGain;'+SWEEP,defines:DEF},u,SWEEP,DEF,surface,carriage,stand,see,tiles,glass,backdrop,outside,probe,dispose(){trash.forEach(t=>t.dispose&&t.dispose());trash.length=0}}};
+window.P12Real.v=32;/* see metro.js */
 })();

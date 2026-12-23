@@ -645,7 +645,7 @@ function start(ctx){
   open={close};root.tabIndex=-1;tick();sign(0);pf.visible=true;pDist=0;phase='intro';head('Now at',STOPS[0]);bNext.hidden=true;paused=false;
   /* the carriage and the first passengers load while the first card is being read */
   let failed=false;const startB=()=>{const b=card&&card.querySelector('.mt-b.go');if(!b||b.dataset.go==null)return;b.disabled=!loaded&&!failed;b.textContent=loaded?'Start the ride':failed?'Try again':'The train is pulling in…'};
-  function load(){failed=false;startB();Promise.all([X.tiles(),X.carriage('ride',BRIGHT*LIFT)]).then(async([,c])=>{if(!alive)return;fit(c);const r=R;if(r)drop=await X.warm(r,sc,cam,city,true);if(!alive)return;loaded=true;if(R&&R!==r)drop=X.probe(R,sc,0);easy=performance.now()/1000+3;startB();const b=card&&card.querySelector('.mt-b.go');if(b&&document.activeElement===document.body)b.focus({preventScroll:true})}).catch(()=>{if(alive){failed=true;startB()}})}
+  function load(){failed=false;startB();Promise.all([X.tiles(),X.carriage('ride',BRIGHT*LIFT)]).then(async([,c])=>{if(!alive)return;fit(c);const r=R;const d=r&&await X.ready(r,sc,cam,city,true);if(!alive)return;loaded=true;if(d&&R===r)drop=d;else if(R)try{drop=X.probe(R,sc,0)}catch(e){console.warn(e)}easy=performance.now()/1000+3;startB();const b=card&&card.querySelector('.mt-b.go');if(b&&document.activeElement===document.body)b.focus({preventScroll:true})}).catch(()=>{if(alive){failed=true;startB()}})}
   root.focus({preventScroll:true});
   const go=()=>{if(!loaded){if(failed)load();return}hideCard();root.focus({preventScroll:true});if(!touch){relock=false;lock()}setHint(hints,12)};
   function intro(){const rest=STYLES.length-owned.length;
@@ -671,5 +671,11 @@ function start(ctx){
     ride:{get stop(){return stop},get phase(){return phase},get moving(){return v>.05},get carriage(){return me.z<-F/2?0:me.z>F/2?2:1},get talking(){return!!talk},get paused(){return paused},get ended(){return ended},get seconds(){return Math.max(0,last/1000-T0)}}};
   api.live=live;if(ctx.extra)ctx.extra(live);
   requestAnimationFrame(n=>{T0=n/1000;loop(n);root.classList.add('in')});return true}
-const api=window.P12Metro={open:start,live:null,get running(){return !!open}};
+/* A page left open during an update holds older files than the ones it fetches next. They need not fit together, so the numbers are
+   compared, and the right files fetched, before the ride opens. Raise BUILD here, in train.js, real.js and passengers.js, and after ?v= in
+   index.html, all together. */
+const BUILD=32;
+function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
+  Promise.all(old.map(([,f])=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+BUILD;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))).catch(()=>{}).then(()=>{let ok=false;try{ok=start(ctx)}catch(e){console.error(e)}if(!ok)ctx.onClose()});return true}
+const api=window.P12Metro={open:boarded,live:null,get running(){return !!open}};
 })();
