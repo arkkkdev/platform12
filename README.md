@@ -31,3 +31,6 @@ Riders keep the page open while a new version goes live, so old and new files me
 
 ## Avatars
 A rider's avatar is a short code made from the lists in avatar.js. Only add to the end of those lists: reordering or removing an entry changes avatars people have saved. wardrobe.js builds the 3D parts and must use the materials passengers.js already has, so no train needs a new shader. When avatar.js or wardrobe.js changes, also raise their `?v=` in train.js.
+
+## Update log
+Every change riders would notice gets an entry at the top of `UPDATES` in index.html, in the same commit, with the next `n` and `at` (the time it goes live, with its time zone). A new `n` opens the log for everybody the next time they enter the city. Leave `n` out for a small fix that should be listed without a pop-up.
