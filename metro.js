@@ -807,10 +807,10 @@ function start(ctx){
       if(stick&&e.pointerId===sid){let x=(e.clientX-sx0)/48,y=(e.clientY-sy0)/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick={x,y};stickE.firstChild.style.transform=`translate(${x*42}px,${y*42}px)`;return}
       if(drag&&e.pointerId===drag.id){look(e.clientX-drag.x,e.clientY-drag.y,.0045);drag.x=e.clientX;drag.y=e.clientY}},
     up=e=>{if(e.pointerId===sid){sid=null;stick=null;stickE.hidden=true}if(drag&&e.pointerId===drag.id)drag=null},
-    lk=()=>{dot.hidden=!locked();skipM=2;if(!locked()&&!paused&&!talk&&!touch)setHint('Click the train to look around again.',5)};
+    lk=()=>{dot.hidden=!locked();skipM=2;if(!locked()&&!paused&&!talk&&!touch&&!(live.chat&&live.chat.open))setHint('Click the train to look around again.',5)};
   const L=[[window,'pointermove',mv],[window,'pointerup',up],[window,'pointercancel',up],[document,'pointerlockchange',lk]];L.forEach(([o,n,g])=>o.addEventListener(n,g));
   /* capture phase, so the site's own shortcuts stay quiet during a ride */
-  const kd=ev=>{if(ev.ctrlKey||ev.metaKey||ev.altKey)return;ev.stopImmediatePropagation();const k=ev.key.toLowerCase();
+  const kd=ev=>{if(live.chat&&live.chat.key(ev,!card&&!talk&&!frozen&&!solo)){blur();return}if(ev.ctrlKey||ev.metaKey||ev.altKey)return;ev.stopImmediatePropagation();const k=ev.key.toLowerCase();
     if(k==='tab'){const b=[...(card||root).querySelectorAll('button')].filter(x=>!x.disabled&&!x.closest('[hidden]')&&!x.closest('[inert]'));if(b.length){ev.preventDefault();const i=b.indexOf(document.activeElement);b[(i+(ev.shiftKey?-1:1)+b.length)%b.length].focus()}return}
     if(k==='escape'){if(card){card.close&&card.close()}else if(talk){advance()}else bQuit.click();return}
     if(card)return;
@@ -846,8 +846,8 @@ function start(ctx){
   const go=()=>{hideCard();root.focus({preventScroll:true});if(!touch){relock=false;lock()}setHint(hints,12)};
   function intro(){const rest=STYLES.length-owned.length;
     showCard(`<h2>The Last Train</h2><p class="lead">The night line from Platform 12 to the harbour. Sixteen passengers, aged 6 to 81, get on and off in three carriages. Walk up and talk to them before their stop, and each one stamps your ticket. Very rarely, somebody else is on board too.</p>
-      ${ctx.online?'<p class="sm">Other riders are on this train live. They see your name, where you are, and how long you have been on board. Everyone gets their own stops and conversations.</p>':''}
-      <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd><dt>Button</dt><dd>Talk, pick up, or sit down</dd>':'<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Press Esc to get your mouse back</dd><dt>E</dt><dd>Talk, pick up, or sit down</dd><dt>Space</dt><dd>Jump</dd>'}</dl>
+      ${ctx.online?'<p class="sm">Other riders are on this train live. They see your name, where you are, and how long you have been on board. You can chat with them, and messages are not saved. Everyone gets their own stops and passengers.</p>':''}
+      <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd><dt>Button</dt><dd>Talk, pick up, or sit down</dd>':`<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Press Esc to get your mouse back</dd><dt>E</dt><dd>Talk, pick up, or sit down</dd><dt>Space</dt><dd>Jump</dd>${ctx.online?'<dt>T</dt><dd>Chat with other riders</dd>':''}`}</dl>
       ${owned.length>1?`<h3>Train style</h3><div class="mt-sty">${owned.map(q=>`<button data-sty="${q.id}" aria-pressed="${q===ST}" style="--c:${q.seat[0]}"><i></i>${q.name}</button>`).join('')}</div><p class="sm">${rest?rest+' more to find.':'You have them all.'}</p>`:''}
       ${ctx.creator?`<h3>Creator only: preview a secret passenger</h3><div class="mt-sty">${SECRET.map(q=>`<button data-pre="${q.id}" aria-pressed="${ctx.preview===q.id}" style="--c:${q.col}"><i></i>${typeof q.name==='string'?q.name:'Older you'}</button>`).join('')}</div><p class="sm">They get on within the first three stops. Previews don't give the badge.</p>`:''}`,[['Start the ride',go,1],['Not now',()=>close()]],()=>close());
     const again=o=>{const c2=Object.assign({},ctx,o,{heard:[...heard]}),oc=ctx.onClose;ctx.onClose=()=>{};close(true);ctx.onClose=oc;start(c2)};
@@ -859,7 +859,7 @@ function start(ctx){
     /* exposure: how bright the picture is. cover(true): something else fills the screen, so the train is not drawn */
     get exposure(){return exposure},set exposure(v){exposure=v;if(R)R.toneMappingExposure=v},cover(on){covered=!!on},hooks:[],/* ends: called once when the ride closes */ends:[],
     /* taken(side, z), set by an add-on: somebody it added sits there. used(side, z): a passenger or your bag is there. tell: the line of text at the bottom */
-    taken:null,used:(s,z)=>(f.bag&&s<0&&Math.abs(z-1.3)<.3)||people.some(p=>p.c.side===s&&Math.abs(p.c.z-z)<.3&&/seat|walk/.test(p.state)&&!p.leaving&&p.root.visible),tell(t,s){if(!talk&&!paused&&!solo)setHint(t,s)},lock(on){frozen=!!on;prompt()},
+    taken:null,/* chat: the riders' chat, set by ride-live.js. frozen: lock(true) is on */chat:null,get frozen(){return frozen},used:(s,z)=>(f.bag&&s<0&&Math.abs(z-1.3)<.3)||people.some(p=>p.c.side===s&&Math.abs(p.c.z-z)<.3&&/seat|walk/.test(p.state)&&!p.leaving&&p.root.visible),tell(t,s){if(!talk&&!paused&&!solo)setHint(t,s)},lock(on){frozen=!!on;prompt()},
     /* alone(true): nobody on board to see or talk to, and no stop comes up. light(strips, fill): 1 is normal, 0 is off. card and resume: the ride's own pop-up */
     get solo(){return solo},alone(on){solo=!!on;people.forEach(p=>{if(!p.st)return;if(solo){if(p.root.visible){p.hid=true;p.root.visible=false}}else if(p.hid){p.hid=false;p.root.visible=true}});prompt()},
     light(a,b){mats.light.color.setRGB(...ST.light).multiplyScalar(a);hemi.intensity=.40*b;key.intensity=.80*b},card:showCard,resume,
