@@ -8,6 +8,7 @@ const BEAT=24e4,HERE=36e4,COOL=3e5,DAY=864e5;/* how often "still here" is saved,
 const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const MOODS={study:'Studying',test:'Test coming up',brk:'On a break',late:'Up late',chat:'Happy to chat on the train'};
 const HI={wave:['👋','Wave','waved at you'],five:['🙌','High five','gave you a high five'],luck:['🍀','Good luck','wished you good luck'],rest:['🍵','Take a break','says take a break']};
+const FR={none:'Add friend',sent:'Request sent',ask:'Accept friend',ok:'Message',blocked:'Unblock'};/* the friend button, by friends.js state() */
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 /* ---- faces: drawn from the account id, so a rider looks the same to everybody ---- */
@@ -55,7 +56,7 @@ const css=`
 `;
 
 /* o = {store, box: the window's body, btn: the top bar button, title: the title screen, me: ()=>{uid, name, since, boardHide}, agreed: ()=>the rider was told about the list,
-        at: ()=>'city' | 'study' | 'ride', open(), join(at), toast(text, big, tag), sound()} */
+        at: ()=>'city' | 'study' | 'ride', open(), join(at), friend: {state(uid), add(uid, name), accept(uid), unblock(uid), open(uid)} from friends.js, toast(text, big, tag), sound()} */
 function attach(o){
   const S0={hide:false,mood:'',wseen:0,listed:false,ok:false},esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let S=null,skew=0,sent='',sentAt=0,busy=false,off=false,offList=null,offWaves=null,rows=null,err='',isOpen=false,only=false,q='',menu=null,waves=[],told=0,pillAt=0,fresh=0;
@@ -127,10 +128,10 @@ function attach(o){
     if(!show.length){cards.clear();L.innerHTML=`<li class="emp">${q?'No rider with that name.':only?'Nobody else is here right now.':'Nobody else yet. Riders appear here the next time they open Platform 12.'}</li>`;return}
     L.querySelectorAll('.emp').forEach(e=>e.remove());const keepIds=new Set(show.map(r=>r.uid));cards.forEach((c,id)=>{if(!keepIds.has(id)){c.li.remove();cards.delete(id)}});
     const had=document.activeElement;show.forEach((r,i)=>{let c=cards.get(r.uid);if(!c){const li=$('li','',`<div class="pp-f">${face(r.uid)}</div><div class="pp-t"></div><div class="pp-b"></div>`);c={li,k:''};cards.set(r.uid,c)}
-      const on=here(r),mu=mutes.has(r.uid),cl=cool(r.uid),mo=menu===r.uid&&!mu&&!cl&&!S.hide,nm=esc(r.name.slice(0,24)+(tw.has(r.uid)?' '+tw.get(r.uid):'')),k=[nm,when(r),r.mood,r.since,mu,cl,mo,S.hide].join('|');
+      const on=here(r),mu=mutes.has(r.uid),cl=cool(r.uid),fr=o.friend?o.friend.state(r.uid):'',mo=menu===r.uid&&!mu&&!cl&&!S.hide,nm=esc(r.name.slice(0,24)+(tw.has(r.uid)?' '+tw.get(r.uid):'')),k=[nm,when(r),r.mood,r.since,mu,cl,mo,S.hide,fr].join('|');
       if(c.k!==k){c.k=k;const f=c.li.contains(document.activeElement)&&document.activeElement.dataset.act,id=esc(r.uid);c.li.className=on?'on':'';c.li.firstChild.className='pp-f'+(on?' on':'');
         c.li.children[1].innerHTML=`<b>${nm}</b><span class="s">${when(r)}</span>${on&&MOODS[r.mood]?`<span class="m">${MOODS[r.mood]}</span>`:since(r.since)?`<span>${since(r.since)}</span>`:''}`;
-        c.li.children[2].innerHTML=(on&&(r.at==='study'||r.at==='ride')?`<button type="button" class="tb" data-act="join" data-at="${r.at}" aria-label="Get on the ${r.at==='study'?'study train':'Ride'}">Get on too</button>`:'')+(mu?`<button type="button" class="tb" data-act="unmute" data-id="${id}">Unmute</button>`:S.hide?'':`<button type="button" class="tb" data-act="hi" data-id="${id}" aria-expanded="${mo}" aria-label="${cl?'You greeted':'Say hi to'} ${nm}"${cl?' disabled':''}>${cl?'Sent':'Say hi'}</button>`);
+        c.li.children[2].innerHTML=(on&&(r.at==='study'||r.at==='ride')?`<button type="button" class="tb" data-act="join" data-at="${r.at}" aria-label="Get on the ${r.at==='study'?'study train':'Ride'}">Get on too</button>`:'')+(FR[fr]?`<button type="button" class="tb" data-act="friend" data-id="${id}" aria-label="${FR[fr]}: ${nm}"${fr==='sent'?' disabled':''}>${FR[fr]}</button>`:'')+(fr==='blocked'?'':mu?`<button type="button" class="tb" data-act="unmute" data-id="${id}">Unmute</button>`:S.hide?'':`<button type="button" class="tb" data-act="hi" data-id="${id}" aria-expanded="${mo}" aria-label="${cl?'You greeted':'Say hi to'} ${nm}"${cl?' disabled':''}>${cl?'Sent':'Say hi'}</button>`);
         const old=c.li.querySelector('.pp-hi');if(old)old.remove();if(mo)c.li.appendChild($('div','pp-hi',Object.entries(HI).map(([k,v])=>`<button type="button" class="tb" data-act="send" data-id="${id}" data-k="${k}"><span aria-hidden="true">${v[0]}</span> ${v[1]}</button>`).join('')));
         if(f){const x=c.li.querySelector(`[data-act="${f}"]`);if(x)x.focus({preventScroll:true})}}
       if(L.children[i]!==c.li)L.insertBefore(c.li,L.children[i]||null)});
@@ -141,6 +142,7 @@ function attach(o){
     else if(d.back)greet(d.back,'wave');
     else if(d.mute){const nm=names.get(d.mute);mutes.set(d.mute,true);o.toast(nm+' is muted, here and in the train chat');notice();by('ppQ').parentElement.querySelector('button').focus({preventScroll:true})}
     else if(d.act==='hi'){menu=menu===d.id?null:d.id;draw();const x=o.box.querySelector('.pp-hi button');if(x)x.focus({preventScroll:true})}
+    else if(d.act==='friend'){const f=o.friend,s=f.state(d.id);if(s==='none'){b.disabled=true;f.add(d.id,names.get(d.id)||'them')}else if(s==='ask')f.accept(d.id);else if(s==='ok')f.open(d.id);else if(s==='blocked')f.unblock(d.id)}
     else if(d.act==='unmute'){mutes.set(d.id,false);draw()}
     else if(d.act==='send')greet(d.id,d.k);
     else if(d.act==='join')o.join(d.at)});
@@ -159,6 +161,6 @@ function attach(o){
   const pl=$('button','pn pp-pill','<span class="pp-fs"></span><span><b></b><span></span></span>');pl.type='button';pl.hidden=true;pl.dataset.open='ppG';o.title.appendChild(pl);
   function chip(l){const x=withMe(l).sort((a,b)=>b.seen-a.seen),[a,b]=count(x);pl.hidden=!x.length;pl.querySelector('.pp-fs').innerHTML=x.slice(0,4).map(r=>`<span class="pp-f">${face(r.uid)}</span>`).join('');pl.querySelector('b').textContent=a;pl.lastChild.lastChild.textContent=b+'. See who'}
   function pill(){if(document.hidden||!o.onTitle())return;pillAt=Date.now();o.store.listRiders().then(l=>chip(clean(l))).catch(()=>{pl.hidden=true})}
-  return{meta,open,close}}
+  return{meta,open,close,mute:(id,v)=>{mutes.set(id,v);if(S)notice()},refresh(){if(isOpen&&S)draw()}}}
 window.P12People={attach,face,twins};
 })();
