@@ -620,7 +620,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="avatar.js?v=34"></script>
 <script src="streak.js?v=34"></script>
 <script src="people.js?v=34"></script>
-<script src="friends.js?v=34"></script>
+<script src="friends.js?v=37"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -1373,7 +1373,8 @@ const Store=CLOUD?(()=>{const F=window.FB;
     signOut(){unsubs.splice(0).forEach(f=>f());return F.signOut(auth)},reset:e=>F.sendPasswordResetEmail(auth,e),
     async getProfile(){const s=await F.getDoc(uref());return s.exists()?s.data():null},
     saveProfile:p=>F.setDoc(uref(),p,{merge:true}),
-    watch(col,cb,err){unsubs.push(F.onSnapshot(sub(col),sn=>{const m={};sn.forEach(d=>m[d.id]=d.data());cb(m,sn.metadata.fromCache)},err))},
+    /* cached: not yet confirmed by the database. A listener that began while the connection was down is told again once it is confirmed, even if nothing changed */
+    watch(col,cb,err){let was;unsubs.push(F.onSnapshot(sub(col),{includeMetadataChanges:true},sn=>{const c=sn.metadata.fromCache;if(was!==undefined&&(c||!was)&&!sn.docChanges().length)return;was=c;const m={};sn.forEach(d=>m[d.id]=d.data());cb(m,c)},err))},
     set:(col,id,body)=>F.setDoc(F.doc(sub(col),id),body),
     /* fresh: it came from the server, not from this browser's memory */
     async getMeta(id){const s=await F.getDoc(F.doc(sub('meta'),id));return{data:s.exists()?s.data():null,fresh:!s.metadata.fromCache}},
@@ -1390,7 +1391,7 @@ const Store=CLOUD?(()=>{const F=window.FB;
     watchWaves(cb,err){const f=F.onSnapshot(F.collection(fs,'waves',uid,'from'),sn=>{const l=[];sn.forEach(d=>l.push({...d.data(),uid:d.id}));cb(l)},err);unsubs.push(f);return f},
     /* friends/{a_b}, its msgs, and users/{uid}/blocks: friends and private chat (friends.js) */
     now:()=>F.serverTimestamp(),
-    watchFriends(cb,err){unsubs.push(F.onSnapshot(F.query(F.collection(fs,'friends'),F.where('u','array-contains',uid)),sn=>{const l=[];sn.forEach(d=>l.push({...d.data({serverTimestamps:'estimate'}),id:d.id}));cb(l)},err))},
+    watchFriends(cb,err){const f=F.onSnapshot(F.query(F.collection(fs,'friends'),F.where('u','array-contains',uid)),{includeMetadataChanges:true},sn=>{const l=[];sn.forEach(d=>l.push({...d.data({serverTimestamps:'estimate'}),id:d.id}));cb(l,sn.metadata.fromCache)},err);unsubs.push(f);return f},
     askFriend(to,name){const u=[uid,to].sort();return F.setDoc(F.doc(fs,'friends',u.join('_')),{u,by:uid,st:'ask',t:F.serverTimestamp(),n:{[uid]:name}})},
     setFriend:(id,b)=>F.updateDoc(F.doc(fs,'friends',id),b),
     /* the messages go first: once the friendship is gone nobody can open or delete them */
@@ -1413,7 +1414,7 @@ const Store=CLOUD?(()=>{const F=window.FB;
     async setBoard(wk,b){put('board:'+wk,b);subs.board&&subs.board()},
     async setRider(b){put('rider',b);subs.riders&&subs.riders()},async getRider(){return get('rider')},async listRiders(){const b=get('rider');return b?[{...b,uid:'local'}]:[]},
     watchRiders(cb){const f=()=>this.listRiders().then(cb);subs.riders=f;f();return()=>{delete subs.riders}},async sendWave(){},watchWaves(cb){cb([]);return()=>{}},
-    now:()=>0,watchFriends(cb){cb([])},async listBlocks(){return[]},async setBlock(){},
+    now:()=>0,watchFriends(cb){cb([]);return()=>{}},async listBlocks(){return[]},async setBlock(){},
     async listUsers(){const p=get('profile');return p?[Object.assign({uid:'local'},p)]:[]},
     watchUsers(cb){subs.users=cb;this.listUsers().then(cb)},
     async sendFeedback(id,body){const p=get('profile')||{};p.feedback=Object.assign({},p.feedback,{[id]:body});put('profile',p);if(subs.users)subs.users(await this.listUsers())},isCreator:()=>true}})();
@@ -1477,6 +1478,7 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
   $('tlHi').textContent=(isNew?'Welcome aboard, ':'お帰りなさい · Welcome back, ');$('tlNm').textContent=p.nickname;
   $('acName').textContent=p.nickname;$('bDash').hidden=!Store.isCreator();
   awayStart(isNew);
+  Friends.start();
   if(!watching){watching=true;let a=false,b=false,c=false;const ready=()=>{if(a&&b&&c&&!st.ready){st.ready=true;setStat(Store.cloud?'Online · progress syncs to your account':'Local mode · progress saved on this computer');render(true);syncSummary();settle()}};let settled=false;const settle=()=>{if(settled||!st.ready||!daysLive)return;settled=true;rideSettle()};
     Store.watch('custom',m=>{CUSTOM={};Object.keys(m).forEach(k=>CUSTOM[k]=m[k].chapters||[]);applyProfile(PROF);c=true;ready();render();const r=route();if(G&&r.s)G.rebuild(r.s.id)},()=>{c=true;ready()});
     Store.watch('chapters',m=>{st.ch=m;a=true;ready();render()},()=>setStat("Couldn't load progress"));
@@ -1566,7 +1568,7 @@ const People=window.P12People.attach({store:Store,box:$('ppB'),btn:$('bPpl'),tit
 /* ---------- friends and private chat (friends.js) ---------- */
 let frWith=null;/* the friend whose chat opens with the window */
 const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends'),title:$('title'),
-  me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),riders:()=>openHours('ppG'),
+  me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),
   words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=35')).then(()=>window.P12Train.kit.words),
   mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
 
@@ -1606,6 +1608,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    Every rider then gets a pop-up the next time they enter the city, listing only what they haven't seen yet. The newest
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen. */
 const UPDATES=[
+  {n:32,h:'Friends works properly now',p:'The Friends window could get stuck looking for your friends. It now always opens, and shows riders you can add right there, so you no longer need to go to Riders first.'},
   {n:31,h:'Emotes on both trains',p:'Press Q on the study train or The Ride, or tap Emotes, and pick one of twelve: wave, high five, disco, breakdance, backflip, celebrate, send love, laugh, cry, mind blown, fall asleep or power up. The camera swings round so you can watch your own avatar, and everyone on board sees it live. Do a high five next to someone who does it too and your hands meet. Dancers share one beat and one disco ball. On The Ride, passengers may join in. You can turn emote sounds off in the same menu.'},
   {n:30,h:'Login streaks',p:'Open Platform 12 every day and a flame grows next to your name, one number a day. It changes colour on days 7, 30 and 100, and starts again if you miss a day. Other riders see it on both trains, Riders, Friends and the leaderboard, unless you hide yourself in Riders. Press your flame to see your week. Your study streak and its rewards stay as they are.'},
   {n:29,h:'Make your own avatar',p:'Choose your hair, face, clothes, shoes, hats, glasses, wings and much more, in any colours you like. Press Avatar at the top of the city, or Your avatar on the title screen. Everyone sees your avatar on the study train, The Ride and the Riders page.'},
