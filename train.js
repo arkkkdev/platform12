@@ -173,7 +173,7 @@ function live(ctx,on,o){
     say(m){return S.live?F.set(F.ref(db,'train/'+room+'/'+ctx.uid+'/c'),{m,t:F.serverTimestamp()}):Promise.reject(new Error('offline'))}}}
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 /* a page opened before avatars existed doesn't have their files: fetch them, but never let that keep anybody from riding */
-const dress=()=>Promise.race([Promise.all([window.P12Avatar||script('avatar.js?v=36'),window.P12Wardrobe||script('wardrobe.js?v=36')]).catch(()=>{}),new Promise(f=>setTimeout(f,4000))]);
+const dress=()=>Promise.race([Promise.all([window.P12Avatar||script('avatar.js?v=37'),window.P12Wardrobe||script('wardrobe.js?v=37')]).catch(()=>{}),new Promise(f=>setTimeout(f,4000))]);
 const loadLive=()=>Promise.all([window.FBRT||script('lib/firebase/rtdb.js'),dress()]);
 const loadVoice=()=>window.P12Voice?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='voice.js?v=16';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 
@@ -442,7 +442,7 @@ function start(ctx){
 /* A page left open during an update holds older files than the ones it fetches next. They need not fit together, so the numbers are
    compared, and the right files fetched, before the ride opens. Raise BUILD here, in metro.js, real.js and passengers.js, and after ?v= in
    index.html, all together. */
-const BUILD=36;
+const BUILD=37;
 function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js'],['P12Emotes','emotes.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
   Promise.all(old.map(([,f])=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+BUILD;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))).catch(()=>{}).then(()=>{let ok=false;try{ok=start(ctx)}catch(e){console.error(e)}if(!ok)ctx.onClose()});return true}
 const api=window.P12Train={open:boarded,running:false,kit:{live,loadLive,loadVoice,rider,clock,chat,speech,mutes,words:{tidy,soften,contact:s=>CONTACT.test(s)},css:style}};

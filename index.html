@@ -1251,7 +1251,7 @@ $('badgeS').onclick=()=>{$('badgeG').hidden=true};/* the click then opens the st
 let METRO=[],rideLoad=null;
 function rideExam(){const s=D.filter(x=>x.exam&&daysTo(x.exam)>0).sort((a,b)=>daysTo(a.exam)-daysTo(b.exam))[0],c=s&&s.ch.find((_,i)=>!cp(s,i).done),n=s&&daysTo(s.exam);
   return{text:c?`The ${s.name} board is in ${n} day${n===1?'':'s'} and I've read this page six times. I'm on ${c.n}.`:"The boards are coming and I've read this page six times. It's all just shapes now."}}
-const people3D=()=>[window.P12Passengers||addScript('passengers.js?v=36'),window.P12Real||addScript('real.js?v=36'),window.P12Wardrobe||addScript('wardrobe.js?v=34')];
+const people3D=()=>[window.P12Passengers||addScript('passengers.js?v=37'),window.P12Real||addScript('real.js?v=37'),window.P12Wardrobe||addScript('wardrobe.js?v=34')];
 /* opens a full-screen train (metro.js or train.js), fetching its file the first time, and stops the city while it is on screen */
 function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
   const go=()=>{rideLoad=null;if(gated())return;if(edit)endEdit(true);flushNotes();['pSet','pFind','mapov'].forEach(x=>$(x).hidden=true);ac();rumbleStart();
@@ -1260,25 +1260,25 @@ function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
     if(ok){if(G)G.hold(true)}else{done();toast('The train needs 3D graphics, and your browser has them off right now. Try again in two minutes.')}};
   if(window[name])return go();if(rideLoad)return;toast('The train is coming…');
   /* real.js and passengers.js are what both trains are drawn with */
-  rideLoad=Promise.all([...people3D(),addScript(src),window.P12Emotes||addScript('emotes.js?v=36').catch(()=>{})]);
+  rideLoad=Promise.all([...people3D(),addScript(src),window.P12Emotes||addScript('emotes.js?v=37').catch(()=>{})]);
   rideLoad.then(go,()=>{rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")})}
 /* a reported chat message reaches the creator as feedback */
 const chatReport=text=>Store.sendFeedback('f'+Date.now(),{stars:0,text:text.slice(0,500),at:new Date().toISOString()});
-const ride=()=>openTrain('metro.js?v=36','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
+const ride=()=>openTrain('metro.js?v=37','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
   look:AVATAR,uid:Store.uid(),name:String(PROF.nickname||'').slice(0,24),flame:trainFlame,badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),scary,online:!!Store.app,report:chatReport,extra:rideExtra}));
 /* other riders, live: ride-live.js, which shares its connection code with the study train (train.js) */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 function rideRiders(live){if(!Store.app)return;
-  Promise.all([window.P12Train||addScript('train.js?v=36'),window.P12Riders||addScript('ride-live.js?v=36')]).then(()=>{if(window.P12Metro.live===live)P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL})}).catch(()=>{})}
+  Promise.all([window.P12Train||addScript('train.js?v=37'),window.P12Riders||addScript('ride-live.js?v=37')]).then(()=>{if(window.P12Metro.live===live)P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL})}).catch(()=>{})}
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null;
 function rideExtra(live){rideRiders(live);if(!scary)return;
   if(live.wait)live.wait.push(ghostLoad().then(()=>{if(P12Metro.live!==live)return;const n=live.wait.length;P12Ghost.attach(live,{audio:()=>sound?ac():null,reduce});return Promise.all(live.wait.slice(n))}).catch(()=>{}));
   const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{audio:()=>sound?ac():null,reduce})};
-  if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=25';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
+  if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=37';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
   yoruLoad.then(go,()=>{})}
 /* Ghost Hour (ghosthour.js). Its times come from the clock alone, so the city can say when one is on without asking anybody. All of it is off with Scary surprises */
-let ghLoad=null;const ghostLoad=()=>window.P12Ghost?Promise.resolve():ghLoad||(ghLoad=addScript('ghosthour.js?v=36').catch(e=>{ghLoad=null;throw e}));
+let ghLoad=null;const ghostLoad=()=>window.P12Ghost?Promise.resolve():ghLoad||(ghLoad=addScript('ghosthour.js?v=37').catch(e=>{ghLoad=null;throw e}));
 function ghostSign(){const w=scary&&window.P12Ghost&&P12Ghost.when(Date.now()),on=!!(w&&(w.on||w.warn));['rideBtn','bRide'].forEach(i=>{const b=$(i),d=b.querySelector('.d');if(b.classList.contains('hunt')===on)return;b.classList.toggle('hunt',on);if(on){b.dataset.d=d.textContent;d.textContent='Ghost Hour is on. Everyone on board is being hunted.'}else d.textContent=b.dataset.d});
   if(w&&w.on&&sound&&AC&&!gated()&&!(window.P12Metro&&P12Metro.running)&&!(window.P12Train&&P12Train.running))P12Ghost.city(()=>sound?ac():null)}
 setTimeout(()=>{if(scary)ghostLoad().then(ghostSign,()=>{});setInterval(()=>{if(document.hidden)return;if(scary&&!window.P12Ghost)ghostLoad().catch(()=>{});ghostSign()},5000)},6000);
@@ -1328,7 +1328,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)rideFlush()
 function rideSettle(){if(rideOn)return;rideSegs=rideLeft();const m=rideCredit();if(m)toast('Your last ride was added to your study hours',false,hm(m))}
 /* another rider's login streak, for their name tag on both trains */
 const trainFlame=id=>Login.of(id).then(window.P12Login.flame);
-const studyTrain=()=>openTrain('train.js?v=36','P12Train',()=>({audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,off:rideOff}));
+const studyTrain=()=>openTrain('train.js?v=37','P12Train',()=>({audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,off:rideOff}));
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')){closeHours();studyTrain()}});
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
 /* ---------------- tutorial ----------------
@@ -1578,7 +1578,7 @@ const People=window.P12People.attach({store:Store,box:$('ppB'),btn:$('bPpl'),tit
 let frWith=null;/* the friend whose chat opens with the window */
 const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends'),title:$('title'),
   me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),
-  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=36')).then(()=>window.P12Train.kit.words),
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=37')).then(()=>window.P12Train.kit.words),
   mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
 
 /* ---------- study streak + rewards ----------
@@ -1617,7 +1617,8 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    Every rider then gets a pop-up the next time they enter the city, listing only what they haven't seen yet. The newest
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen. */
 const UPDATES=[
-  {n:32,h:'Ghost Hour on The Ride',p:'About every 20 minutes, day and night, the lamps on The Ride die and everyone on board is hunted together. He has no eyes, so he listens: running, jumping, loud emotes and talking in voice chat all give you away. Light the six lanterns before five minutes are up, and stand completely still when he is close. You get a warning first and can sit it out. Survive and you keep a badge and a new train style. It is extremely frightening and very loud. To turn it off, set Scary surprises to off in Settings.'},
+  {n:34,h:'Ghost Hour on The Ride',p:'About every 20 minutes, day and night, the lamps on The Ride die and everyone on board is hunted together. He has no eyes, so he listens: running, jumping, loud emotes and talking in voice chat all give you away. Light the six lanterns before five minutes are up, and stand completely still when he is close. You get a warning first and can sit it out. Survive and you keep a badge and a new train style. It is extremely frightening and very loud. To turn it off, set Scary surprises to off in Settings.'},
+  {n:33,h:'Scary surprises: no more warnings',p:'The hidden scare in Platform 12 has been rebuilt. You will not see it coming any more, the quiet parts mean nothing, and she is no longer alone. It is very loud and very frightening. You can turn it off with Scary surprises in Settings.'},
   {n:32,h:'Friends works properly now',p:'The Friends window could get stuck looking for your friends. It now always opens, and shows riders you can add right there, so you no longer need to go to Riders first.'},
   {n:31,h:'Emotes on both trains',p:'Press Q on the study train or The Ride, or tap Emotes, and pick one of twelve: wave, high five, disco, breakdance, backflip, celebrate, send love, laugh, cry, mind blown, fall asleep or power up. The camera swings round so you can watch your own avatar, and everyone on board sees it live. Do a high five next to someone who does it too and your hands meet. Dancers share one beat and one disco ball. On The Ride, passengers may join in. You can turn emote sounds off in the same menu.'},
   {n:30,h:'Login streaks',p:'Open Platform 12 every day and a flame grows next to your name, one number a day. It changes colour on days 7, 30 and 100, and starts again if you miss a day. Other riders see it on both trains, Riders, Friends and the leaderboard, unless you hide yourself in Riders. Press your flame to see your week. Your study streak and its rewards stay as they are.'},

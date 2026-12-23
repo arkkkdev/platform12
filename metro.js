@@ -675,7 +675,7 @@ function start(ctx){
     /* alone(true): nobody on board to see or talk to, and no stop comes up. light(strips, fill): 1 is normal, 0 is off. card and resume: the ride's own pop-up */
     get solo(){return solo},alone(on){solo=!!on;people.forEach(p=>{if(!p.st)return;if(solo){if(p.root.visible){p.hid=true;p.root.visible=false}}else if(p.hid){p.hid=false;p.root.visible=true}});prompt()},
     /* hunt: Ghost Hour is on (ghosthour.js): {act, code}. wait: promises the ride waits for, six seconds at most, before the graphics are prepared: what an add-on wants to draw has to be in the scene by then. real: real.js, for its light */
-    hunt:null,wait:[],real:X,people:PPL,size:{F,CL,CW,CH},light:flash,card:showCard,resume,
+    hunt:null,wait:[],real:X,people:PPL,size:{F,CL,CW,CH},light:flash,/* how much of the city outside is seen, 0 to 1 */city(k){city.seen=k},card:showCard,resume,
     me:{get x(){return me.x},set x(v){me.x=v},get y(){return me.y},get z(){return me.z},set z(v){me.z=v},get sitting(){return!!me.sit},get yaw(){return lookQ.yaw},set yaw(v){lookQ.yaw=v},get pitch(){return lookQ.pitch},set pitch(v){lookQ.pitch=v}},
     ride:{get stop(){return stop},get phase(){return phase},get moving(){return v>.05},get carriage(){return me.z<-F/2?0:me.z>F/2?2:1},get talking(){return!!talk},get paused(){return paused},get ended(){return ended},get seconds(){return Math.max(0,last/1000-T0)}}};
   api.live=live;if(ctx.extra)ctx.extra(live);
@@ -683,7 +683,7 @@ function start(ctx){
 /* A page left open during an update holds older files than the ones it fetches next. They need not fit together, so the numbers are
    compared, and the right files fetched, before the ride opens. Raise BUILD here, in train.js, real.js and passengers.js, and after ?v= in
    index.html, all together. */
-const BUILD=36;
+const BUILD=37;
 function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js'],['P12Emotes','emotes.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
   Promise.all(old.map(([,f])=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+BUILD;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))).catch(()=>{}).then(()=>{let ok=false;try{ok=start(ctx)}catch(e){console.error(e)}if(!ok)ctx.onClose()});return true}
 const api=window.P12Metro={open:boarded,live:null,get running(){return !!open}};

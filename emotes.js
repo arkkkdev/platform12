@@ -8,7 +8,7 @@
    How it is drawn: move() writes joint angles over the pose passengers.js has just made, so it works for every avatar and passenger.
    All sparkles, hearts and lights are flat pictures from one sheet, in two draw calls, whatever is going on (fx below). */
 (function(){
-const BUILD=36;/* the same number as in metro.js, train.js, real.js and passengers.js */
+const BUILD=37;/* the same number as in metro.js, train.js, real.js and passengers.js */
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,rnd=(a,b)=>a+Math.random()*(b-a);
 const ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},bump=(a,b,x)=>x<=a||x>=b?0:Math.sin((x-a)/(b-a)*PI),back=x=>{x=clamp(x,0,1)-1;return 1+2.7*x*x*x+1.7*x*x};
 const turn=(a,b)=>{const d=b-a;return Math.atan2(Math.sin(d),Math.cos(d))};
@@ -130,7 +130,7 @@ const css=`
 .em-d path{fill:rgba(16,20,27,.95);stroke:rgba(255,255,255,.13);stroke-width:.4;transition:fill .1s}
 .em-d path.on{fill:var(--c);stroke:#fff}
 .em-i{position:absolute;width:19%;height:19%;margin:-9.5%;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;display:block}
-.em-i i{position:absolute;inset:0;background:url(emotes.webp?v=35) 0 0/400% 300%;transition:transform .16s cubic-bezier(.2,1.6,.4,1)}
+.em-i i{position:absolute;inset:0;background:url(emotes.webp?v=36) 0 0/400% 300%;transition:transform .16s cubic-bezier(.2,1.6,.4,1)}
 .em-i.on i{transform:scale(1.3)}
 .em-i:focus{outline:none}.em-i:focus-visible i{outline:2px solid #8fd3ff;border-radius:12px}
 .em-c{position:absolute;left:50%;top:50%;width:37%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
