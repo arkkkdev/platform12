@@ -65,7 +65,7 @@ const clean=s=>{const pt=(/a=rtpmap:(\d+) opus/i.exec(s)||[])[1];
 const relayed=s=>{const c=s.split(/\r?\n/).filter(l=>/^a=candidate/.test(l));return c.length>0&&c.every(l=>/ typ relay/.test(l))};
 
 /* The relay's servers, read from a JSON list or from the code snippet its dashboard gives, pasted as it is. Only relay (turn:) entries count. */
-function servers(v){const l=[];for(const b of String(v||'').match(/\{[^{}]*\}/g)||[]){const f=k=>(new RegExp('["\']?\\b'+k+'["\']?\\s*:\\s*\\[?\\s*(["\'`])(.*?)\\1').exec(b)||[])[2],u=f('urls?'),n=f('username'),c=f('credential');if(/^turns?:/.test(u||'')&&n&&c)l.push({urls:u,username:n,credential:c})}return l.length?l:null}
+function servers(v){const l=[];for(const b of (typeof v==='string'?v:JSON.stringify(v||'')).match(/\{[^{}]*\}/g)||[]){const f=k=>(new RegExp('["\']?\\b'+k+'["\']?\\s*:\\s*\\[?\\s*(["\'`])(.*?)\\1').exec(b)||[])[2],u=f('urls?'),n=f('username'),c=f('credential');if(/^turns?:/.test(u||'')&&n&&c)l.push({urls:u,username:n,credential:c})}return l.length?l:null}
 
 /* the sound of the inside of a carriage: a short, soft, slightly dull echo */
 function carriage(ac){const n=Math.floor(ac.sampleRate*.55),b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let l=0;for(let i=0;i<n;i++){const t=i/n;l+=((Math.random()*2-1)-l)*(.65-.5*t);d[i]=l*Math.pow(1-t,3.2)*(i<ac.sampleRate*.006?0:1)}}
