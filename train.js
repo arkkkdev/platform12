@@ -346,8 +346,7 @@ function start(ctx){
   /* the carriages come from files. Boarding opens when they are here. */
   let failed=false;
   function goText(){const b=card&&card.querySelector('#stGo');if(!b)return;b.disabled=!loaded&&!failed;b.textContent=loaded?'Get on board':failed?"The train didn't load. Try again":'The train is pulling in…';if(!b.disabled&&(document.activeElement===document.body||document.activeElement===root))b.focus({preventScroll:true})}
-  function load(){failed=false;goText();Promise.all([X.tiles(),X.carriage('booth',BRIGHT.booth*1.3),X.carriage('lounge',BRIGHT.lounge*1.3)]).then(async([,b,l])=>{if(!open)return;fit(b,l);/* one rider nobody sees, so the first real one to board costs nothing */const q=rider('p12',PPL,true).root;q.visible=false;q.add(X.shade(.5,.5));sc.add(q);
-    const r=R;if(r)drops=await X.warm(r,sc,cam,city,false);if(!open)return;loaded=true;if(R&&R!==r)drops=X.probe(R,sc,0);easy=performance.now()+3000;goText()}).catch(()=>{if(open){failed=true;goText()}})}
+  function load(){failed=false;goText();Promise.all([X.tiles(),X.carriage('booth',BRIGHT.booth*1.3),X.carriage('lounge',BRIGHT.lounge*1.3)]).then(([,b,l])=>{if(!open)return;fit(b,l);loaded=true;if(R)drops=X.probe(R,sc,0);easy=performance.now()+3000;goText()}).catch(()=>{if(open){failed=true;goText()}})}
   const mins=(a,b)=>Math.floor((b-a)/6e4);
   let going=false;
   function board(){if(going)return;going=true;t0=Date.now();tipAt=performance.now()+TIPEVERY;resume();ctx.play(988,0,.35,.05,'triangle');ctx.play(784,.3,.6,.05,'triangle');ctx.rumble(.22);
