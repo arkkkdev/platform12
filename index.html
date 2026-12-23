@@ -205,7 +205,7 @@ textarea{width:100%;min-height:96px;font:inherit;font-size:16px;padding:10px 12p
 .mapw{flex:1;overflow:auto;background:#f3f2ee;border-radius:8px}
 .mapw svg{display:block;min-width:980px;width:100%;height:auto}
 /* lower third / toast */
-.lt3{position:fixed;left:max(28px,env(safe-area-inset-left,0px));top:calc(var(--top,80px) + 4px);transform:translateY(-8px);z-index:6;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;background:rgba(8,10,13,.97);border:1px solid var(--ln);border-radius:6px;overflow:hidden;min-width:min(440px,calc(100vw - 56px))}
+.lt3{position:fixed;left:max(28px,env(safe-area-inset-left,0px));top:calc(var(--top,80px) + 4px);transform:translateY(-8px);z-index:6;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;background:rgba(8,10,13,.97);border:1px solid var(--ln);border-radius:6px;overflow:hidden;min-width:min(440px,calc(100vw - 56px));max-width:calc(100vw - 56px)}
 .lt3.show{opacity:1;transform:none}
 .lt3 i{display:block;height:3px;background:var(--c,#8fd3ff)}
 .lt3 div{padding:10px 18px 12px}
