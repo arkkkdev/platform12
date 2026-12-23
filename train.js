@@ -4,7 +4,8 @@
 
    Live part: Firebase Realtime Database (lib/firebase/rtdb.js), because it is not billed per update the way Firestore is.
    train/{number}/{uid} = {n: name, t: time boarded, s: which window this is, p: "x,z,heading,pose"}. Nothing else is shared.
-   The database deletes a rider's entry by itself when their connection drops. Rules: database.rules.json. */
+   The database deletes a rider's entry by itself when their connection drops. Rules: database.rules.json.
+   Trains 1 to 40 are study trains. Trains 51 to 90 are The Last Train: ride-live.js borrows the live part and the riders from here (api.kit). */
 (function(){
 const T=window.THREE;
 const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
@@ -166,13 +167,15 @@ function skyline(kind){const W=2048,H=512,[c,x]=cvs(W,H),near=kind===2,mid=kind=
 
 /* ================= LIVE RIDERS ================= */
 const FULL=16;/* riders per train; the next person starts a new train */
+let latest=null;/* the newest live connection: an older one that is still saying goodbye must not cut it off */
 const BEAT=200;/* ms between position updates while moving. Nothing is sent while someone sits still. */
-function live(ctx,on){
+function live(ctx,on,o){
+  const{from,to,full}=o||{from:1,to:40,full:FULL};
   const F=window.FBRT,db=F.open(ctx.app,ctx.url),sid=Math.random().toString(36).slice(2,10),subs=[],S={live:false,offset:0,joined:0,sent:'',at:0,over:false};
   let room=0,mine=null,last='';
   const val=(first)=>({n:ctx.name,t:first||!S.joined?F.serverTimestamp():S.joined,s:sid,p:last});
   async function board(){/* first train with a free place */
-    if(!room)for(let r=1;r<=40;r++){const sn=await F.get(F.ref(db,'train/'+r));if(S.over)return;let n=0;sn.forEach(c=>{if(c.key!==ctx.uid)n++});if(n<FULL||r===40){room=r;break}}
+    if(!room)for(let r=from;r<=to;r++){const sn=await F.get(F.ref(db,'train/'+r));if(S.over)return;let n=0;sn.forEach(c=>{if(c.key!==ctx.uid)n++});if(n<full||r===to){room=r;break}}
     mine=F.ref(db,'train/'+room+'/'+ctx.uid);await F.onDisconnect(mine).remove();if(S.over)return;
     /* after a dropped connection the original boarding time is kept, unless the ride is too old for the rules */
     try{await F.set(mine,val())}catch(e){if(!S.joined)throw e;await F.set(mine,val(true))}
@@ -185,9 +188,9 @@ function live(ctx,on){
   const why=e=>/permission/i.test((e&&(e.code||e.message))||'')?'off':'lost';
   subs.push(F.onValue(F.ref(db,'.info/serverTimeOffset'),s=>{S.offset=s.val()||0}));
   subs.push(F.onValue(F.ref(db,'.info/connected'),s=>{if(S.over)return;if(s.val())board().catch(e=>{if(!S.over)on.state(why(e))});else if(S.live){S.live=false;on.state('lost')}}));
-  F.goOnline(db);
-  function stop(taken){if(S.over)return;S.over=true;subs.forEach(f=>f());
-    if(mine){if(taken)F.onDisconnect(mine).cancel().catch(()=>{}).then(()=>F.goOffline(db));else F.remove(mine).catch(()=>{}).then(()=>F.goOffline(db))}else F.goOffline(db)}
+  latest=S;F.goOnline(db);
+  function stop(taken){if(S.over)return;S.over=true;subs.forEach(f=>f());const off=()=>{if(latest===S)F.goOffline(db)};
+    if(mine){if(taken)F.onDisconnect(mine).cancel().catch(()=>{}).then(off);else F.remove(mine).catch(()=>{}).then(off)}else off()}
   return{S,stop,now:()=>Date.now()+S.offset,
     send(p,crowd){last=p;const n=performance.now();if(!S.live||p===S.sent||n-S.at<(crowd>8?BEAT*1.6:BEAT)-10)return;S.sent=p;S.at=n;F.set(F.ref(db,'train/'+room+'/'+ctx.uid+'/p'),p).catch(()=>{})},
     first(p){last=p}}}
@@ -379,5 +382,5 @@ function start(ctx){
   /* for tests */
   api.test={p,others,draw,free,seats:SEATS,sit,info:()=>R&&R.info.render,state:()=>state,stop:()=>cancelAnimationFrame(raf),get frames(){return frames},t0:()=>t0,back(ms){t0-=ms;if(net)net.S.joined-=ms}};
   return true}
-const api=window.P12Train={open:start,running:false};
+const api=window.P12Train={open:start,running:false,kit:{live,loadLive,rider,clock}};
 })();
