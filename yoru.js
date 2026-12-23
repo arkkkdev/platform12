@@ -171,6 +171,9 @@ gl_FragColor=vec4((b.rgb*on+vec3(.588,.635,.667)*mist)/max(a,.001),a*fade);}`}))
      The ride looks normal again. After a while nobody can guess, she comes back along the ceiling, and it is different every time: what
      they hear, how many times they see her, how near, what the last thing before it is, and how long she hangs there. */
   let hg=null,htex=null;
+  /* fetched as soon as the first part is in, so that it is ready in time on a slow connection. A failed try is made again */
+  function more(){if(S.more2||S.P2||S.dead)return;S.more2=true;
+    load2(audio()).then(p=>{if(S.dead)return;hangers(p);S.P2=p}).catch(()=>{setTimeout(()=>{S.more2=false;more()},3000)})}
   function hangers(p){htex=p.bb.slice(0,3).map(im=>{const t=new T.Texture(im);t.encoding=T.sRGBEncoding;t.needsUpdate=true;if(live.renderer)live.renderer.initTexture(t);return t});
     const g=new T.PlaneGeometry(1.7*2/3,1.7);g.translate(0,-.85,0);                                                     /* it swings from the ceiling */
     hg=new T.Mesh(g,new T.MeshBasicMaterial({map:htex[0],transparent:true,depthWrite:false,toneMapped:false}));hg.visible=false;hg.renderOrder=6;live.scene.add(hg)}
@@ -217,7 +220,7 @@ gl_FragColor=vec4((b.rgb*on+vec3(.588,.635,.667)*mist)/max(a,.001),a*fade);}`}))
   const SECOND={
     /* the ride is itself again, sound and light, and they can walk and look. But nobody has come back, and no stop comes up */
     calm(){if(ride.ended){end();return}
-      if(S.t>30||(S.t>6&&!S.P2&&!pack2)){end();S.st='gift';S.t=0;return}                                                 /* it could not be fetched, or they are stuck at a stop: let them go */
+      if(S.t>75){end();S.st='gift';S.t=0;return}                                                                             /* it could not be fetched at all: let them go */
       if(S.t<S.wait||!S.P2||!hg||!fit())return;
       S.plan=plan();S.i=0;S.lit=false;quietOn();if(S.plan.roof){go('roof');S.next=1.4}else{light(...DARK);clunk(.4);go('hang');S.t=-rnd(.9,1.8)}},
     /* something heavy crosses the roof towards them, and stops right above */
@@ -256,11 +259,11 @@ gl_FragColor=vec4((b.rgb*on+vec3(.588,.635,.667)*mist)/max(a,.001),a*fade);}`}))
         const end=S.second?BLACK2+S.more:BLACK;
         if(t<0){if(!S.second||S.redone)black()}
         else if(t<end)S.second?film2(t):film(t);
-        else if(!S.blk){S.blk=true;black();unthread();if(!S.second)load2(audio()).then(p=>{if(!S.dead){S.P2=p;hangers(p)}},()=>{})}
+        else if(!S.blk){S.blk=true;black();unthread();if(!S.second)more()}
         if(t>wake()){live.cover(false);if(S.second)live.alone(false);S.st='after';S.t=0}}
       else{const u=(t-wake())/2.4;cv.style.opacity=1-sm(u);S.k=sm((t-wake())/3.5);
         if(u>=1&&cv.parentNode){cv.remove();live.lock(false);const tb=root.querySelector('.mt-top');if(tb)tb.inert=false;root.classList.remove('yr')}
-        if(t>wake()+(S.second?3.6:2.5)){S.k=1;if(S.second){end();S.st='gift'}else{hand.visible=false;S.st='calm';S.wait=rnd(1.5,9)}S.t=0}}
+        if(t>wake()+(S.second?3.6:2.5)){S.k=1;if(S.second){end();S.st='gift'}else{hand.visible=false;S.st='calm';S.wait=rnd(1,5)}S.t=0}}
       return}
     if(ride.paused&&st!=='idle'&&st!=='gift'){return}
     S.t+=dt;
@@ -268,7 +271,7 @@ gl_FragColor=vec4((b.rgb*on+vec3(.588,.635,.667)*mist)/max(a,.001),a*fade);}`}))
     if(SECOND[st]){SECOND[st](dt);return}
     if(st==='idle'){
       if(S.done||ride.ended){handU.fade.value=0;return}
-      if(!S.loading&&me.z>F+4.2){S.loading=true;load(audio()).then(p=>{if(S.dead)return;S.P=p;figures(p)},()=>{setTimeout(()=>{S.loading=false},20000)})}
+      if(!S.loading&&me.z>F+4.2){S.loading=true;load(audio()).then(p=>{if(S.dead)return;S.P=p;figures(p);more()},()=>{setTimeout(()=>{S.loading=false},20000)})}
       if(S.P)handU.fade.value=Math.min(1,handU.fade.value+dt/1.2);
       const ok=facingBack()&&ride.phase==='cruise'&&ride.moving&&!ride.talking&&!ride.paused&&!me.sitting;
       S.stare=ok&&gh?S.stare+dt:Math.max(0,S.stare-dt*2);
