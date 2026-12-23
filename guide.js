@@ -1,0 +1,214 @@
+/* Platform 12: the illustrated guide. It opens by itself on the first visit to the city after each update, shows only what the rider
+   hasn't been shown yet, and hands over to the update log. It opens in full from Settings.
+
+   EVERY UPDATE THAT GOES LIVE NEEDS A STEP HERE, in the same commit as its line in UPDATES (index.html):
+   - something new: add a step to STEPS in the chapter where it belongs, with the update's number in `u`
+   - a change to something that has a step: correct that step and add the number to its `u`, so riders are shown it again
+   An update no step mentions still gets a plain page made from its line in UPDATES, so nobody misses it, but it has no picture.
+
+   A step: {id, c: chapter, u: update numbers, h: heading, p: what it is, do: [[text, spot, text for touch screens]], go: [button, action], pic, note}
+   pic is guide/{pic}.webp, 1440 x 810, taken with made-up riders. A spot is [x, y, width, height] in percent of the picture (x and y are its middle): the
+   picture moves there when that line is active. [Q] in a text is drawn as a key. Actions are given by index.html.
+   Never put a picture, place or hint of the hidden scares in here. Say only that they exist and how to turn them off. */
+(function(){
+const CH=[['day','Your day','Slots, subjects and finding your way','day'],['study','Study','The study train, hours and streaks','study'],['ride','The Ride','The last train and Ghost Hour','ride'],['people','Together','Chat, voice, emotes and friends','emote'],['you','Make it yours','Avatar, sounds and settings','avatar']];
+const STEPS=[
+ {id:'day',c:'day',u:[2,3,27],pic:'day',h:'Plan your day',p:"The panel on the left of the city holds today's study slots.",do:[
+  ['Press the coloured button on a slot to change it from To do to Done, Partly or Skipped.',[26,46.9,9,5.9]],
+  ['Press the pencil to name a slot, such as "Chemistry revision". The name stays on that slot every day.',[19,46.9,3.5,6.2]],
+  ['Progress shows how far you are against your target. Exams counts down the days to each paper.',[17.2,36.8,29.3,6.9]]]},
+ {id:'line',c:'day',u:[],pic:'line',h:'Ride a line',p:'Every subject is a metro line, and every chapter is a station on it.',do:[
+  ['Press a subject at the top of the city to travel there.',[20.5,16.4,11.5,6.8]],
+  ['Press a station to open its chapter. The little train marks the one you are on now.',[87.4,56,8,13]],
+  ['The top of the line shows what you have cleared and how many days are left until the exam.',[73.3,42.4,45,3]]]},
+ {id:'station',c:'day',u:[],pic:'station',h:'Clear stations, earn XP',p:'Inside a station is a list of everything in that chapter.',do:[
+  ['Tick off a topic when you know it. Each one earns 10 XP.',[73.3,78.3,46.4,7.4]],
+  ['When the whole chapter is done, mark the station complete for 50 XP more.',[61.1,49.5,20.6,6.8]],
+  ['XP moves you up the ranks, from Commuter to Last Train Legend. Your rank is at the top left.',[17,27,28,7]]]},
+ {id:'map',c:'day',u:[],pic:'map',h:'See everything on the map',p:'The map shows all your lines at once, with every station you have cleared.',do:[
+  ['Press Map at the top right, or the [M] key.',null,'Press Map at the top right.'],
+  ['Press any station to go straight to it.',[27,32.5,22,10]],
+  ['Looking for one topic? Press Find and type a word from it.',null]],go:['Open the map','map']},
+ {id:'study',c:'study',u:[8,17,20,24,28],pic:'study',h:'Study on the study train',p:'A live train where everyone is studying at the same time as you. Take a seat, put your books out and start.',do:[
+  ['Walk with [W] [A] [S] [D] and look around with the mouse. Press [E] by a seat to sit down.',[51,92.8,15,7],'Drag on the left side to walk and on the right side to look around. Press Sit by a seat to sit down.'],
+  ['The name over a rider shows how long they have been studying.',[42.5,30.5,15,9]],
+  ['Your own time is at the top left. It counts as study hours by itself, so there is nothing to type in.',[12.6,17.3,21.7,29.6]]],go:['Board the study train','study']},
+ {id:'board',c:'study',u:[6,23],pic:'board',h:'Climb the leaderboard',p:'See who studied the most this week. It starts again every Monday.',do:[
+  ['You are the highlighted row. Only time on the study train counts, so it stays fair.',[50,52.7,34.9,7.5]],
+  ['Two riders with the same name? A small number after the name tells them apart.',[50,37.8,34.9,7.5]],
+  ['Rather not be on it? Tick Hide me. Your hours are still saved for you.',[43,84.2,21,4]]],go:['Open the leaderboard','board']},
+ {id:'streak',c:'study',u:[7],pic:'streak',h:'Build a study streak',p:'Study 30 minutes or more on the study train in a day and that day counts.',do:[
+  ['Keep going day after day and the number grows. Miss a day and it starts again.',[34,23.9,6,10]],
+  ['Rewards unlock at 3, 7, 14, 21, 30 and 50 days: coloured trains, snow, cherry blossom and more.',[50,70.5,35.5,57]],
+  ['Press Use to switch a reward on. What you unlock is yours to keep, even if the streak ends.',[63.3,46,7,7]]],go:['See your rewards','streak']},
+ {id:'ride',c:'ride',u:[5,10,13,25],pic:'ride',h:'Take a break on The Ride',p:'The last train of the night. Sixteen passengers get on and off, and other riders are on board live.',do:[
+  ['Walk through all three carriages with [W] [A] [S] [D] and the mouse. Hold [Shift] to run.',[50,60,34,50],'Drag on the left side to walk and on the right side to look around. There are three carriages.'],
+  ['Walk up to somebody with a label and press [E] to talk.',[38,45.5,17,7],'Walk up to somebody with a label and press the button to talk.'],
+  ['Watch the stops at the top left. People get off, so talk to them in time.',[20,10.5,36.5,16.2]]],go:['Start The Ride','ride']},
+ {id:'meet',c:'ride',u:[],pic:'meet',h:'Collect stamps on your ticket',p:'Every passenger has a story, and it changes with what you say.',do:[
+  ['Choose an answer with the mouse or the number keys.',[50,81.9,62.5,28.9],'Tap the answer you want to give.'],
+  ['Finish a talk and that passenger stamps your ticket. There are 16 to collect.',[87.5,5.9,10,6.5]],
+  ['Very rarely, somebody secret gets on. Each one gives you a badge and a new train style.',null]],go:['Start The Ride','ride']},
+ {id:'hunt',c:'ride',u:[34],pic:'hunt',h:'Survive Ghost Hour',p:'About every 20 minutes the lamps on The Ride die, and everyone on board is hunted together. You are warned first, and you can sit it out.',do:[
+  ['Light all six lanterns before five minutes are up. Stand next to one and hold [E]. Everyone on board shares them.',[43.6,51,9,14],'Light all six lanterns before five minutes are up. Stand next to one and tap the button. Everyone on board shares them.'],
+  ['The time and the lanterns that are lit are at the top.',[45,17.8,14,4]],
+  ['He has no eyes. He listens. The bar shows how much noise you make, so do not run, jump or talk when he is near.',[57,17.8,9.7,4]],
+  ['When he is close, stand completely still.',null]],go:['Start The Ride','ride'],note:'Very loud and very frightening. It is off when Scary surprises is off.'},
+ {id:'scary',c:'ride',u:[11,14,21,33],pic:'scary',h:'You choose how scary it gets',p:'Something frightening and loud is hidden in Platform 12. Nobody will tell you where or when.',do:[
+  ['To never meet it, open Settings and set Scary surprises to Off.',[83.7,68.4,25.5,7]],
+  ['That turns off Ghost Hour too. You can turn it on again whenever you like.',[92.6,68.4,7.3,5.9]]],go:['Open Settings','settings']},
+ {id:'talk',c:'people',u:[15],pic:'talk',h:'Chat on both trains',p:'Talk to everyone in your train while you ride.',do:[
+  ['Press [T], type a message and press Enter.',[12.5,75.6,19.5,6.8],'Press Chat, type a message and press Send.'],
+  ['Press a name to mute or report that rider.',[4.3,59.7,5,9]],
+  ['Want quiet? Turn chat off for yourself here.',[15.6,82.7,25.7,4.9]]],go:['Board the study train','study'],note:'Never share where you live, your number or your accounts.'},
+ {id:'voice',c:'people',u:[16],pic:'voice',h:'Talk out loud',p:'Voice chat works by distance. Stand close to hear someone clearly, walk away and their voice fades.',do:[
+  ['Press [V] or the Voice chat button. Your microphone stays off until you say yes.',[8.7,92.9,14,6.8],'Press the Voice chat button. Your microphone stays off until you say yes.'],
+  ['Turn it on, then press [V] again whenever you want to mute yourself.',[8.6,81.6,10.1,6.2],'Turn it on, then tap the microphone whenever you want to mute yourself.'],
+  ['The gear beside the button has the volume and Hold to talk.',[8.7,92.9,14,6.8]]],go:['Board the study train','study']},
+ {id:'wheel',c:'people',u:[31],pic:'wheel',h:'Dance, wave and high five',p:'Twelve emotes, live for everyone on board. They work on both trains.',do:[
+  ['Press [Q] and pick one. The camera swings round so you can watch yourself.',[50,45.5,44,78],'Press Emotes and pick one. The camera swings round so you can watch yourself.'],
+  ['Do a high five next to somebody who does it too, and your hands meet.',[57.8,19.5,8,15]],
+  ['Dancers share one beat and one disco ball. Emote sounds can be turned off here.',[46.6,94.4,15.4,6.8]]],go:['Board the study train','study']},
+ {id:'riders',c:'people',u:[19],pic:'riders',h:'See who else is here',p:'Riders lists everyone who uses Platform 12 and what they are doing right now.',do:[
+  ['Pick what you are up to, and other riders will see it.',[53,48,60.9,6.2]],
+  ['Say hi, send a friend request, or press Get on too to join somebody on their train.',[44.6,79,9,24]],
+  ['Others see your nickname and avatar, never your progress. Hide me is at the bottom of the page.',[50,30,69.6,14]]],go:['Open Riders','riders']},
+ {id:'friends',c:'people',u:[26,32],pic:'chat',h:'Add friends and chat in private',p:'Once somebody accepts, only the two of you can open that chat on the site.',do:[
+  ['Accept or decline a request here. Press Add friends to send one.',[23.5,35.5,24,24]],
+  ['Pick a friend and write. Their dot is green while they are here.',[60.6,78.2,41.8,6.8]],
+  ['Options lets you remove, block or report them.',[83.7,29.5,7.5,7.5]]],go:['Open Friends','friends']},
+ {id:'login',c:'people',u:[30],pic:'login',h:'Keep your flame alive',p:'Open Platform 12 every day and the flame next to your name grows by one.',do:[
+  ['It changes colour on days 7, 30 and 100. Miss a day and it starts again.',[38.5,33,11,13]],
+  ['Everyone sees it: on both trains, on the leaderboard, in Riders and in Friends.',[50,49,34.9,12]],
+  ['It is not your study streak. That one needs 30 minutes on the study train.',[45.4,83.6,11.5,7]]],go:['See your flame','login']},
+ {id:'avatar',c:'you',u:[29],pic:'avatar',h:'Make your own avatar',p:'This is how everyone sees you, on both trains and in Riders.',do:[
+  ['Go through the tabs: hair, clothes, shoes, hats, wings and more.',[76.6,21.2,42.6,23]],
+  ['Pick any colours you like for each part.',[76.6,54.2,43,27.5]],
+  ['Not sure? Surprise me makes a random one. Drag your avatar to turn it round.',[18,93.2,11,6.8]],
+  ['Press Save avatar when you are happy with it.',[80.4,94.1,35.1,6.8]]],go:['Change your avatar','avatar']},
+ {id:'sound',c:'you',u:[4,18],pic:'sound',h:'Choose your background sound',p:'Tired of the rain? There are nine sounds to study to, or none at all.',do:[
+  ['Open Settings and press Background sound.',[83.7,44.8,25.2,6.2]],
+  ['Try them: lo-fi beats, soft piano, ocean waves, a fireplace and more.',[83.7,67.6,25.2,37.7]],
+  ['Make it louder or quieter with the slider.',[83.7,90.7,25.2,5]]],go:['Open Settings','settings']},
+ {id:'badges',c:'you',u:[],pic:'badges',h:'Hunt for badges and secrets',p:'Badges come from secret passengers, Ghost Hour and study streaks.',do:[
+  ['Open Settings and press Badges to see which ones you have.',[50,30,35,24]],
+  ['Five secrets are hidden in the city as well. Explore, click things and type things.',null]],go:['See your badges','badges']},
+ {id:'help',c:'you',u:[1,9,12,35,36],pic:'help',h:'Everything else is in Settings',p:'The city runs slowly on your computer? Set Graphics to Low at the top of Settings.',do:[
+  ['Send feedback tells the creator what you want changed.',[83.7,45.5,25.2,6.2]],
+  ['Update log lists every change since Platform 12 opened.',[83.7,70.5,25.2,6.2]],
+  ['Open the guide brings you back here. It also opens by itself after each update, with only what is new.',[83.7,78.2,25.2,6.2]]],go:['Open Settings','settings']}];
+
+const css=`
+.gd{position:fixed;inset:0;z-index:16;display:grid;place-items:center;padding:16px;background:rgba(4,6,9,.8);color:var(--ink)}
+.gd[hidden]{display:none}
+.gd-c{position:relative;display:flex;flex-direction:column;width:min(1120px,100%);height:min(660px,calc(100vh - 32px));height:min(660px,calc(100dvh - 32px));border-radius:12px;background:#101317;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.gd-h{padding:22px 72px 16px 28px}
+.gd-h .kick{font:400 12px/1.4 var(--J);color:var(--am);letter-spacing:.08em}
+.gd-h h2{margin:4px 0 0;font-size:28px;font-weight:600;line-height:1.2;text-wrap:balance;outline:0}
+.gd-h p{margin:6px 0 0;font-size:16px;line-height:1.45;color:#d5d7da;max-width:75ch;text-wrap:pretty}
+.gd-x{position:absolute;right:14px;top:14px;width:44px;height:44px;border:0;border-radius:8px;background:none;color:var(--mut);font-size:16px;cursor:pointer}.gd-x:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+.gd-b{flex:1;min-height:0;overflow:auto;padding:0 28px 20px}
+.gd-s{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(280px,1fr);gap:24px;align-items:start}
+.gd-v{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#07090c}
+.gd-v .pl{position:absolute;inset:0;transform-origin:0 0;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.gd-v img{display:block;width:100%;height:100%}
+.gd-v .sp{position:absolute;border-radius:6px;outline:3px solid var(--am);outline-offset:3px;box-shadow:0 0 0 2000px rgba(4,6,9,.42);opacity:0;transition:opacity .35s}
+.gd-v .sp.on{opacity:1}
+.gd-l{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.gd-l button{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;width:100%;padding:10px 12px 11px;border:0;border-radius:8px;background:none;color:#d5d7da;font-size:15.5px;line-height:1.5;text-align:left;cursor:pointer;transition:background .2s}
+.gd-l button:hover{background:rgba(255,255,255,.05)}
+.gd-l button>i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.1);color:var(--ink);font:600 14px/1 var(--F)}
+.gd-l button[aria-current=true]{background:rgba(255,255,255,.07);color:var(--ink)}
+.gd-l button[aria-current=true]>i{background:var(--am);color:#0b0d10}
+.gd kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:5px;background:#f1f0ec;color:#0b0d10;font:600 13px/20px var(--N);text-align:center;box-shadow:0 2px 0 #96989c;vertical-align:1px}
+.gd-n{margin:12px 0 0 12px;font-size:14px;line-height:1.45;color:#ffcf6e}
+.gd-go{margin:14px 0 0 12px}
+.gd-f{display:flex;align-items:center;gap:10px;padding:14px 28px 18px;border-top:1px solid var(--ln)}
+.gd-f .pg{margin-right:auto;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mut);white-space:nowrap}
+.gd-f .pg u{display:block;width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}.gd-f .pg u i{display:block;height:100%;background:var(--am);transition:width .3s}
+.gd-f .btn.am{background:var(--am)}.gd-f .btn{min-width:88px}.gd-f .btn.link{min-width:0;min-height:44px;padding:0 10px;font-size:14px}
+.gd-f .pg[hidden]~.am{margin-left:auto}.gd-p .gd-c{height:auto;max-width:720px}.gd-p .gd-f{margin-top:auto}
+.gd [hidden]{display:none}
+.gd-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gd-g button{display:flex;flex-direction:column;padding:0 0 13px;border:1px solid var(--ln);border-radius:10px;background:#181c22;color:var(--ink);text-align:left;cursor:pointer;overflow:hidden}
+.gd-g button:hover{border-color:rgba(255,255,255,.3);background:#1f242b}
+.gd-g img{display:block;width:100%;aspect-ratio:2.35;object-fit:cover;margin-bottom:11px}
+.gd-g b,.gd-g span{padding:0 14px}.gd-g b{font-size:17px;font-weight:600}.gd-g span{font-size:14px;line-height:1.4;color:#c4c7cc}
+.gd-g .q{justify-content:center;padding:14px 0;gap:4px;background:none}
+@media(max-width:1000px){.gd-s{grid-template-columns:minmax(0,1.3fr) minmax(260px,1fr);gap:18px}}
+@media(max-width:760px){.gd{padding:0;place-items:stretch}.gd-c{height:100vh;height:100dvh;border:0;border-radius:0}
+ .gd-h{padding:calc(16px + env(safe-area-inset-top,0px)) 60px 12px 18px}.gd-x{top:calc(8px + env(safe-area-inset-top,0px));right:8px}.gd-h h2{font-size:23px}.gd-h p{font-size:15px}
+ .gd-b{padding:0 18px 16px}.gd-s{display:block}.gd-l{margin-top:12px}.gd-l button{padding:9px 8px}.gd-n,.gd-go{margin-left:8px}
+ .gd-f{padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));gap:8px}.gd-f .pg u{display:none}
+ .gd-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gd-g b,.gd-g span{padding:0 11px}.gd-g b{font-size:16px}.gd-g span{font-size:13px}}
+@media(max-height:520px) and (min-width:561px){.gd{padding:0;place-items:stretch}.gd-c{width:100%;height:100vh;height:100dvh;border:0;border-radius:0}.gd-h{padding:10px 64px 8px max(18px,env(safe-area-inset-left,0px))}.gd-h .kick{display:none}.gd-h h2{font-size:20px;margin:0}.gd-h p{font-size:14px;margin-top:2px}.gd-x{top:4px}
+ .gd-b{padding:0 max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}.gd-s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px}.gd-l{margin:0}.gd-l button{padding:6px 8px;font-size:14px}.gd-f{padding:6px 18px 8px}}
+@media(prefers-reduced-motion:reduce){.gd-v .pl,.gd-v .sp,.gd-f .pg u i{transition:none}}
+`;
+const VER=36;/* raise it when a picture in guide/ changes */
+const src=n=>`guide/${n}.webp?v=${VER}`,$=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const keys=s=>esc(s).replace(/\[(\w+)\]/g,'<kbd>$1</kbd>');
+
+/* o = {updates: UPDATES, reduce, act: {name: f}, behind(on), tour(): the short tour of the city screen} */
+function attach(o){
+  const touch=matchMedia('(pointer:coarse)').matches,HOLD=5200;
+  if(!document.getElementById('gdCss')){const s=$('style');s.id='gdCss';s.textContent=css;document.head.appendChild(s)}
+  const root=$('div','gd',`<div class="gd-c"><button class="gd-x" type="button" aria-label="Close the guide">✕</button><div class="gd-h"><div class="kick"></div><h2 id="gdT" tabindex="-1"></h2><p id="gdP"></p></div><div class="gd-b"></div><div class="gd-f"><div class="pg"><span></span><u><i></i></u></div><button class="btn link" type="button" data-a="all">All topics</button><button class="btn link" type="button" data-a="skip">Skip</button><button class="btn ghost" type="button" data-a="back">Back</button><button class="btn am" type="button" data-a="next"></button></div></div>`);
+  root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','gdT');root.setAttribute('aria-describedby','gdP');document.body.appendChild(root);
+  const q=s=>root.querySelector(s),body=q('.gd-b'),A=n=>q(`[data-a=${n}]`);
+  let list=[],at=-1,done=null,full=false,from=null,timer=0,on=-1,later=null;
+
+  /* what a rider who has been shown everything up to `after` hasn't been shown yet, newest first */
+  const since=after=>{if(!after)return STEPS;const fresh=o.updates.filter(u=>u.n>after).sort((a,b)=>b.n-a.n),out=[];
+    for(const u of fresh){const s=STEPS.find(s=>s.u.includes(u.n));if(!s)out.push({id:'u'+u.n,u:[u.n],h:u.h,p:u.p,do:[]});else if(!out.includes(s))out.push(s)}return out};
+
+  /* moves the picture so the spot sits near the middle, never past an edge */
+  function aim(i){const v=q('.gd-v');if(!v)return;const s=list[at],d=s.do[i],sp=d&&d[1],pl=v.firstChild,mk=v.querySelector('.sp'),small=v.clientWidth<480;mk.classList.toggle('on',!!sp);
+    if(!sp){pl.style.transform='';return}
+    const[x,y,w,h]=sp,z=Math.max(1,Math.min(small?2.6:1.9,72/w,72/h)),c=(p)=>Math.min(0,Math.max(100-100*z,50-p*z));
+    mk.style.cssText=`left:${x-w/2}%;top:${y-h/2}%;width:${w}%;height:${h}%;outline-width:${3/z}px;outline-offset:${3/z}px`;pl.style.transform=`translate(${c(x)}%,${c(y)}%) scale(${z})`}
+  function line(i,mine){on=i;body.querySelectorAll('.gd-l button').forEach((b,k)=>b.setAttribute('aria-current',k===i));aim(i);if(mine)stop()}
+  const stop=()=>{clearInterval(timer);timer=0};
+  /* goes through the lines by itself until the rider presses one */
+  function play(){stop();const n=list[at].do.length;if(!n)return;line(-1);if(o.reduce)return;let i=-1;const next=()=>{if(document.hidden)return;i=(i+1)%n;line(i)};timer=setTimeout(()=>{next();timer=setInterval(next,HOLD)},1100)}
+
+  function head(k,h,p){q('.kick').textContent=k;q('#gdT').textContent=h;q('#gdP').textContent=p}
+  function show(i){at=i;const s=list[i],last=i===list.length-1,ch=CH.find(c=>c[0]===s.c);
+    head(full?'使い方 · '+ch[1].toUpperCase():'新着 · NEW',s.h,s.p);
+    body.innerHTML=s.pic?`<div class="gd-s"><div class="gd-v"><div class="pl"><img alt="" src="${src(s.pic)}"><div class="sp"></div></div></div><div><ol class="gd-l">${s.do.map((d,k)=>`<li><button type="button"><i>${k+1}</i><span>${keys(touch&&d[2]||d[0])}</span></button></li>`).join('')}</ol>${s.note?`<p class="gd-n">${esc(s.note)}</p>`:''}${s.go?`<button type="button" class="btn ghost gd-go">${esc(s.go[0])}</button>`:''}</div></div>`:'';
+    body.scrollTop=0;body.hidden=!s.pic;root.classList.toggle('gd-p',!s.pic);
+    body.querySelectorAll('.gd-l button').forEach((b,k)=>b.onclick=()=>line(k,true));const g=q('.gd-go');if(g)g.onclick=()=>tryIt(s.go[1]);
+    q('.pg').hidden=list.length<2;q('.pg span').textContent=`${i+1} of ${list.length}`;q('.pg i').style.width=(i+1)/list.length*100+'%';
+    A('all').hidden=!full;A('skip').hidden=full||last;A('back').hidden=!i;A('next').hidden=false;A('next').textContent=!last?'Next':done?'See the update log':'Done';
+    const n=list[i+1];if(n&&n.pic)new Image().src=src(n.pic);play();focus()}
+  /* the first page of the full guide */
+  function index(){stop();at=-1;full=true;list=STEPS;head('使い方 · GUIDE','Everything you can do here','Platform 12 has grown a lot. Go through it all in a few minutes, or pick what you want to know.');body.hidden=false;root.classList.remove('gd-p');
+    body.innerHTML=`<div class="gd-g">${CH.map((c,i)=>`<button type="button" data-c="${c[0]}"><img alt="" src="${src(c[3])}"><b>${c[1]}</b><span>${c[2]}</span></button>`).join('')}<button type="button" class="q"><b>Tour of this screen</b><span>A one-minute walk through the city's buttons</span></button></div>`;body.scrollTop=0;
+    body.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>show(STEPS.findIndex(s=>s.c===b.dataset.c)));q('.q').onclick=()=>{const d=done;hide();done=null;o.tour(d)};
+    q('.pg').hidden=false;q('.pg span').textContent=STEPS.length+' topics';q('.pg i').style.width=0;A('all').hidden=true;A('skip').hidden=!done;A('back').hidden=true;A('next').textContent='Start';focus()}
+  const focus=()=>q('#gdT').focus({preventScroll:true});
+
+  function up(){if(root.hidden)from=document.activeElement;root.hidden=false;o.behind(true)}
+  function hide(){stop();root.hidden=true;body.innerHTML='';o.behind(false);if(from&&from.isConnected&&from!==document.body)from.focus({preventScroll:true});from=null}
+  function finish(){const d=done;done=later=null;hide();if(d)d()}
+  /* leaves for the real thing. The guide comes back by itself afterwards, see back() */
+  function tryIt(k){later={list,full,at:Math.min(at+1,list.length-1),end:at===list.length-1,done,t:Date.now()};done=null;hide();setTimeout(o.act[k])}/* after this click, which would close the settings again */
+  q('.gd-x').onclick=A('skip').onclick=finish;A('all').onclick=index;A('back').onclick=()=>show(at-1);
+  A('next').onclick=()=>at<0?show(0):at<list.length-1?show(at+1):finish();
+  /* capture phase, so the page's own shortcuts stay quiet while it is open */
+  addEventListener('keydown',e=>{if(root.hidden)return;e.stopImmediatePropagation();
+    if(e.key==='Escape')finish();else if(e.key==='ArrowRight'&&at<list.length-1)show(at+1);else if(e.key==='ArrowLeft'&&at>0)show(at-1);
+    else if(e.key==='Tab'){const f=[...root.querySelectorAll('button')].filter(b=>b.offsetParent),k=f.indexOf(document.activeElement);if(k<0||(e.shiftKey?k===0:k===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}},true);
+  addEventListener('resize',()=>{if(!root.hidden&&at>=0)aim(on)});
+
+  return{get open(){return!root.hidden},
+    has:after=>since(after).length>0,
+    /* opens with what is new after that update number, 0 for everything. end() runs when the rider finishes or skips */
+    start(after,end){later=null;done=end||null;up();if(!after){index();return}full=false;list=since(after);if(!list.length){finish();return}show(0)},
+    all(){later=null;done=null;up();index()},
+    /* index.html asks once the rider is free again. Too long ago, or it was the last page: the guide counts as finished */
+    get waiting(){return!!later},
+    back(){const l=later;later=null;if(!l)return;if(l.end||Date.now()-l.t>6e5){if(l.done)l.done();return}done=l.done;full=l.full;list=l.list;up();show(l.at)}}}
+window.P12Guide={attach,STEPS};
+})();

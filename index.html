@@ -483,7 +483,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <div class="opt"><span>Secrets found</span><span class="eggs" id="eggCount">0 / 5</span></div>
   <p class="note" style="margin-top:2px">Explore. Click things. Type things.</p>
   <button class="tb" id="newBtn" data-open="newG" style="width:100%;margin-top:10px">Update log</button>
-  <button class="tb" id="tutBtn" style="width:100%;margin-top:10px">Show the tutorial again</button>
+  <button class="tb" id="tutBtn" style="width:100%;margin-top:10px">Open the guide</button>
   <button class="tb" id="toTitle" style="width:100%;margin-top:10px">Back to title screen</button>
   <p class="stat" id="stat" style="margin-top:10px">Connecting…</p>
 </div>
@@ -630,6 +630,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="streak.js?v=34"></script>
 <script src="people.js?v=34"></script>
 <script src="friends.js?v=37"></script>
+<script src="guide.js?v=36"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -1183,7 +1184,8 @@ function egg(id){if(id==='cat'){meow();G.catBlink();eggFound('cat','にゃー. T
   else if(id==='cube'){cubeN++;blip(true);if(cubeN%12===0){G.spinCube();eggFound('cube','You found the control cube of Platform 12.')}else if(cubeN%12>8)toast('The cube hums… '+(12-cubeN%12)+' more')}}
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kI=0,typed='';
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
-const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','ppG','frG','stkG','logG','newG','awayG','badgeG'].some(id=>$(id)&&!$(id).hidden);
+let Guide=null;/* the illustrated guide (guide.js) */
+const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','ppG','frG','stkG','logG','newG','awayG','badgeG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1340,7 +1342,8 @@ const studyTrain=()=>openTrain('train.js?v=37','P12Train',()=>({audio:ac,look:AV
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')){closeHours();studyTrain()}});
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
 /* ---------------- tutorial ----------------
-   Opens by itself once for each account (remembered in the rider's own meta/tutorial document) and again from Settings. */
+   A short tour of the screen. It opens by itself once for each new account (remembered in the rider's own meta/tutorial document), and again
+   from the first page of the guide (guide.js), which has everything else. */
 const onTitle=()=>document.body.classList.contains('titlemode');
 const slotBox=()=>$(onTitle()?'tSlots':'hud');
 const TUT=[
@@ -1350,8 +1353,8 @@ const TUT=[
   {h:'Get on board',p:'This takes you into the city, where all your subjects are.',at:()=>$('boardBtn'),when:onTitle},
   {h:'Pick a line',p:'Each line is a subject. Choose one to ride there and see its stations.',at:()=>$('lines'),when:()=>!onTitle()},
   {h:'Ride with everyone',p:'On the study train you study beside other riders, live, and your time counts as study hours. The Ride is for a break: walk through the last train and meet its passengers.',at:()=>onTitle()?document.querySelector('.duo'):$('dock')},
-  {h:'Clear stations, earn XP',p:'Choose a subject, open a station and tick off each topic you finish. Every tick earns XP and moves you up the ranks. To see this again, open Settings (⚙) in the city.'}];
-let tutI=-1,tutS=[],tutFrom=null;
+  {h:'Clear stations, earn XP',p:'Choose a subject, open a station and tick off each topic you finish. Every tick earns XP and moves you up the ranks. There is a full guide with pictures too. Open it here, or later from Settings (⚙).'}];
+let tutI=-1,tutS=[],tutFrom=null,tutThen=null;/* runs when it ends */
 function tutPlace(){if(tutI<0)return;const s=tutS[tutI],el=s.at&&s.at(),h=$('tutHole'),c=$('tutC'),W=innerWidth,H=innerHeight,cw=c.offsetWidth,ch=c.offsetHeight;
   h.classList.toggle('none',!el);
   if(!el){h.style.cssText='';c.style.left=(W-cw)/2+'px';c.style.top=Math.max(16,(H-ch)/2)+'px';return}
@@ -1359,12 +1362,12 @@ function tutPlace(){if(tutI<0)return;const s=tutS[tutI],el=s.at&&s.at(),h=$('tut
   const clampX=x=>Math.max(16,Math.min(W-cw-16,x)),clampY=y=>Math.max(16,Math.min(H-ch-16,y));let x=clampX(r.left+r.width/2-cw/2),y;
   if(r.bottom+22+ch<=H-16)y=r.bottom+22;else if(r.top-22-ch>=16)y=r.top-22-ch;else{y=clampY(r.top+r.height/2-ch/2);x=r.right+22+cw<=W-16?r.right+22:clampX(r.left-22-cw)}
   c.style.left=x+'px';c.style.top=y+'px'}
-function tutShow(i){tutI=i;const s=tutS[i],last=i===tutS.length-1;$('tutH').textContent=s.h;$('tutP').textContent=s.p;$('tutN').textContent=(i+1)+' of '+tutS.length;$('tutBack').hidden=!i;$('tutSkip').hidden=last;$('tutGo').textContent=last?'Start studying':'Next';
+function tutShow(i){tutI=i;const s=tutS[i],last=i===tutS.length-1;$('tutH').textContent=s.h;$('tutP').textContent=s.p;$('tutN').textContent=(i+1)+' of '+tutS.length;$('tutBack').hidden=!i;$('tutSkip').textContent=last?'Full guide':'Skip';$('tutGo').textContent=last?'Start studying':'Next';
   const el=s.at&&s.at();if(el)el.scrollIntoView({block:'center'});tutPlace();$('tutGo').focus({preventScroll:true})}
 const tutBehind=on=>document.querySelectorAll('.top,.ui,#title,#pSet,#pFind').forEach(e=>{e.inert=on});
 function tutStart(){if(edit)endEdit(true);hudTab('T');['pSet','pFind','mapov'].forEach(x=>$(x).hidden=true);tutFrom=document.activeElement;tutS=TUT.filter(s=>!s.when||s.when());$('tut').hidden=false;tutBehind(true);tutShow(0)}
-function tutEnd(){tutI=-1;$('tut').hidden=true;tutBehind(false);if(!tutSeen){tutSeen=true;setPref(tutKey(),'1');if(st.ready)Store.set('meta','tutorial',{seen:true}).catch(()=>{})}if(tutFrom&&tutFrom.isConnected&&tutFrom!==document.body)tutFrom.focus({preventScroll:true})}
-$('tutGo').onclick=()=>tutI<tutS.length-1?tutShow(tutI+1):tutEnd();$('tutBack').onclick=()=>tutShow(tutI-1);$('tutSkip').onclick=tutEnd;$('tutBtn').onclick=tutStart;
+function tutEnd(){tutI=-1;$('tut').hidden=true;tutBehind(false);if(!tutSeen){tutSeen=true;setPref(tutKey(),'1');if(st.ready)Store.set('meta','tutorial',{seen:true}).catch(()=>{})}if(tutFrom&&tutFrom.isConnected&&tutFrom!==document.body)tutFrom.focus({preventScroll:true});const f=tutThen;tutThen=null;if(f)f()}
+$('tutGo').onclick=()=>tutI<tutS.length-1?tutShow(tutI+1):tutEnd();$('tutBack').onclick=()=>tutShow(tutI-1);$('tutSkip').onclick=()=>{const last=tutI===tutS.length-1;tutEnd();if(last)Guide.all()};$('tutBtn').onclick=()=>{$('pSet').hidden=true;Guide.all()};
 /* capture phase, so page shortcuts (Enter, M, secrets) stay quiet while it is open */
 addEventListener('keydown',e=>{if(tutI<0)return;e.stopImmediatePropagation();if(e.key==='Escape')tutEnd();else if(e.key==='ArrowRight'&&tutI<tutS.length-1)tutShow(tutI+1);else if(e.key==='ArrowLeft'&&tutI)tutShow(tutI-1);
   else if(e.key==='Tab'){e.preventDefault();const b=[...document.querySelectorAll('#tut button')].filter(x=>!x.hidden),k=b.indexOf(document.activeElement);b[(k+(e.shiftKey?-1:1)+b.length)%b.length].focus()}},true);
@@ -1625,8 +1628,10 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    in the same commit that puts it live. Every rider then gets the log as a pop-up the next time they enter the city: every
    update since release, newest first, with a New tag on what they haven't seen. An entry without `n` is a small change that
    is listed but opens no pop-up. Times are shown in the rider's own time zone. The newest
-   number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen. */
+   number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
+   An entry with `n` also needs its step in STEPS (guide.js): the guide opens before this list and shows riders how the new thing works. */
 const UPDATES=[
+  {n:36,at:'2026-12-24T00:21+05:30',h:'A guide that keeps you up to date',p:'Platform 12 now has a guide with pictures of everything you can do here. It opens by itself after each update and shows you only what is new, before this list. Open the guide any time from Settings (⚙).'},
   {n:35,at:'2026-12-24T00:01+05:30',h:'Every update, with dates',p:'This list now goes all the way back to the day Platform 12 opened. The newest update is at the top, with a New tag on everything you have not seen yet. Scroll down to catch up on older ones. You can open it any time with Update log in Settings (⚙).'},
   {n:34,at:'2026-12-23T23:53+05:30',h:'Ghost Hour on The Ride',p:'About every 20 minutes, day and night, the lamps on The Ride die and everyone on board is hunted together. He has no eyes, so he listens: running, jumping, loud emotes and talking in voice chat all give you away. Light the six lanterns before five minutes are up, and stand completely still when he is close. You get a warning first and can sit it out. Survive and you keep a badge and a new train style. It is extremely frightening and very loud. To turn it off, set Scary surprises to off in Settings.'},
   {n:33,at:'2026-12-23T23:37+05:30',h:'Scary surprises: no more warnings',p:'The hidden scare in Platform 12 has been rebuilt. You will not see it coming any more, the quiet parts mean nothing, and she is no longer alone. It is very loud and very frightening. You can turn it off with Scary surprises in Settings.'},
@@ -1675,23 +1680,31 @@ const UPDATES=[
 const UPN=UPDATES.reduce((m,u)=>Math.max(m,u.n||0),0);
 const upKey=()=>'new:'+(Store.uid?Store.uid():'local');
 let upSeen=null,upClear=0;
-function upMeta(m,fresh){const first=upSeen===null;upSeen=Math.max(upSeen||0,+(m.whatsNew&&m.whatsNew.n)||0,+pref(upKey(),0)||0);if(first&&fresh)upSaw()}
+function upMeta(m,fresh){const first=upSeen===null;upSeen=Math.max(upSeen||0,+(m.whatsNew&&m.whatsNew.n)||0,+pref(upKey(),0)||0);gdSeen=Math.max(gdSeen,+(m.guide&&m.guide.n)||0,+pref(gdKey(),0)||0);if(first&&fresh){upSaw();gdSaw()}}
 function upSaw(){const n=UPN;if(upSeen>=n)return;upSeen=n;setPref(upKey(),n);Store.set('meta','whatsNew',{n}).catch(()=>{})}
-/* the guide to new updates plugs in here: {has:after=>bool, start:after=>{}}, where after is the last number the rider had seen */
-let newTour=null,upAfter=0;
+/* the guide (guide.js) opens first after an update, with what this rider hasn't been shown, and leads into the log. The last update it covered is
+   kept in meta/guide. newTour lets the log play it again; `after` is the last number the rider had seen */
+let gdSeen=0;const gdKey=()=>'guide:'+(Store.uid?Store.uid():'local');
+function gdSaw(){if(gdSeen>=UPN)return;gdSeen=UPN;setPref(gdKey(),UPN);Store.set('meta','guide',{n:UPN}).catch(()=>{})}
+Guide=window.P12Guide.attach({updates:UPDATES,reduce,behind:on=>tutBehind(on),tour:then=>{tutThen=then;tutStart()},act:{study:()=>studyTrain(),ride:()=>ride(),avatar:()=>avatarOpen(),badges:()=>badgeOpen(true),
+  board:()=>openHours('lbG'),streak:()=>openHours('stkG'),login:()=>openHours('logG'),riders:()=>openHours('ppG'),friends:()=>openHours('frG'),
+  settings:()=>{if($('pSet').hidden)$('bSet').click()},map:()=>{if($('mapov').hidden)$('bMap').click()}}});
+const newTour={has:Guide.has,start:after=>Guide.start(after)};
+function upStart(){if(gdSeen<UPN&&Guide.has(gdSeen))Guide.start(gdSeen,()=>{gdSaw();if(upSeen<UPN)upOpen()});else upOpen()}
+let upAfter=0;
 function upDraw(after){const seen=UPDATES.reduce((m,u)=>u.n<=after?Math.max(m,Date.parse(u.at)):m,0),isNew=u=>u.n?u.n>after:Date.parse(u.at)>seen;
   const l=[...UPDATES].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)),fresh=l.filter(isNew).length,days=[];
   l.forEach(u=>{const d=new Date(u.at),k=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'});let g=days[days.length-1];if(!g||g.k!==k)days.push(g={k,l:[]});
     g.l.push(`<li${isNew(u)?' class="new"':''}><time datetime="${u.at}">${d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true})}</time><div><b>${esc(u.h)}${isNew(u)?' <em>New</em>':''}</b><span>${esc(u.p)}</span></div></li>`)});
   $('newS').textContent=(fresh?fresh+' new since your last visit. ':'')+l.length+' updates since Platform 12 opened, newest first.';
   $('newL').innerHTML=days.map(g=>`<h3>${g.k}<small>${g.l.length} update${g.l.length===1?'':'s'}</small></h3><ul>${g.l.join('')}</ul>`).join('');
-  upAfter=after<UPN?after:UPN-1;$('newGuide').hidden=!(newTour&&newTour.has(upAfter))}
+  upAfter=after<UPN?after:UPN-1;$('newGuide').hidden=!newTour.has(upAfter)}
 $('newGuide').onclick=()=>{const a=upAfter;closeHours();newTour.start(a)};
 function upOpen(){upDraw(upSeen);openHours('newG')}
 /* opens about a second after the rider reaches the city, once nothing else is on screen */
-setInterval(()=>{if(upSeen===null||upSeen>=UPN)return;
+setInterval(()=>{if(upSeen===null||(upSeen>=UPN&&!Guide.waiting))return;
   if(onTitle()||awayMs||fbBusy()||!$('fbP').hidden||!$('fbNew').hidden){upClear=0;return}
-  if(++upClear<3)return;upClear=0;upOpen()},400);
+  if(++upClear<3)return;upClear=0;if(Guide.waiting)Guide.back();else upStart()},400);
 
 /* ---------- missed you ----------
    A rider who comes back after AWAY_H hours or more gets one playful telling-off with a study tip, before anything else.
