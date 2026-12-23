@@ -6,7 +6,7 @@
    While someone rides, note() is called every second and off() once at the end: index.html turns that into study hours.
 
    Live part: Firebase Realtime Database (lib/firebase/rtdb.js), because it is not billed per update the way Firestore is.
-   train/{number}/{uid} = {n: name, t: time boarded, s: which window this is, p: "x,z,heading,pose", c: {m: text, t: time sent}}.
+   train/{number}/{uid} = {n: name, t: time boarded, s: which window this is, p: "x,z,heading,pose", a: avatar, c: {m: text, t: time sent}}.
    c is the rider's latest chat message. Each one replaces the one before, so no chat history is kept anywhere. Nothing else is shared.
    The database deletes a rider's entry by itself when their connection drops. Rules: database.rules.json.
    Trains 1 to 40 are study trains. Trains 51 to 90 are The Last Train: ride-live.js borrows the live part, the riders and the chat from here (api.kit). */
@@ -117,17 +117,20 @@ const PAINT=(runner,curtain)=>({plank:['#94694a',.27,0,4,.55,.30],runner:[runner
 const BRIGHT={booth:5.38,lounge:4.6};/* what white in real/<name>_lm.webp stands for. Printed by the script that makes them */
 
 /* ================= RIDERS ================= */
-/* Everyone's look comes from their account id, so a rider looks the same to everybody and on every visit. */
+/* Everyone looks the way they chose in the avatar editor. avatar.js turns their code into a look, and gives riders without one a look from their account id.
+   PPL: passengers.js. desk: they sit at a table and write, otherwise their hands rest in their lap */
+/* The look from the account id alone. Also what a rider gets when the avatar files are missing: a page that was open during an update can hold a mix of old and new files, and must still show everybody. */
 const TOPS=['#e2483d','#2f7fd6','#2f9d6a','#f0a429','#8a5bd6','#e0669b','#2aa5b5','#d8d9dc','#4a5568','#c2703d'],LEGS=['#26365c','#37404d','#4a3b2f','#23262c','#5b6675'],SKIN=['#c68a62','#a96f4b','#d9a17c','#8d5a3b','#edc3a0','#6f4630'],HAIR=['#17110f','#2b1c15','#4a2f20','#1d1a22','#6b4a33'],
   STYLE=['short','bob','bun','pony','short'],CLOTH=['hoodie','plain','stripes','shirt','sweater','hoodie','cardigan'],EYES=['#4a2c1a','#2c1b12','#5a6b3a','#3d5f7a'];
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
-/* PPL: passengers.js. desk: they sit at a table and write, otherwise their hands rest in their lap */
-function rider(id,PPL,desk){const h=hash(id),at=(a,k)=>a[Math.floor(h/k)%a.length],k=Math.floor(h/2011)%5;
-  const P=PPL.person(null,{h:.98+(h%9)*.01,skin:at(SKIN,67),hair:at(HAIR,401),style:STYLE[k],hat:k===4,phones:k!==4&&Math.floor(h/10007)%3===0,top:at(TOPS,1),leg:at(LEGS,11),shoe:'#e9e7e1',cloth:at(CLOTH,97),eye:at(EYES,31),pose:'lap'},true),root=P.root,L=P.look,st={sit:0,yaw:0,jump:1};
+const plain=id=>{const h=hash(id),at=(a,k)=>a[Math.floor(h/k)%a.length],k=Math.floor(h/2011)%5;return{h:.98+(h%9)*.01,skin:at(SKIN,67),hair:at(HAIR,401),style:STYLE[k],hat:k===4,phones:k!==4&&Math.floor(h/10007)%3===0,top:at(TOPS,1),leg:at(LEGS,11),shoe:'#e9e7e1',cloth:at(CLOTH,97),eye:at(EYES,31),pose:'lap'}};
+function build(id,PPL,code){if(PPL.wears&&window.P12Avatar&&window.P12Wardrobe)try{const A=window.P12Avatar.look(id,code);return[A,PPL.person(null,A,true)]}catch(e){}
+  const A=plain(id);return[A,PPL.person(null,A,true)]}
+function rider(id,PPL,desk,code){const[A,P]=build(id,PPL,code),root=P.root,L=P.look,st={sit:0,yaw:0,jump:1};
   /* bodyYaw: way the body points. headYaw: way the rider looks. Both in the camera's convention, so the model turns half a circle. */
   function pose(dt,t,o){st.sit+=((o.sit?1:0)-st.sit)*Math.min(1,dt*9);st.yaw+=turn(st.yaw,o.bodyYaw)*Math.min(1,dt*12);root.rotation.y=st.yaw+PI;if(st.jump<1)st.jump=Math.min(1,st.jump+dt/JUMP);
     L.yaw=clamp(turn(st.yaw,o.headYaw),-1.2,1.2);L.up=4*JH*st.jump*(1-st.jump);L.desk=desk?1:0;P.pose(dt,t,st.sit,o.speed>.06?clamp(o.speed/1.5,.35,1.5):0,0,null)}
-  return{root,pose,st,detail:n=>P.detail(n),top:()=>root.position.y+L.up+P.headY(st.sit)+.17*P.H,dispose(){root.traverse(e=>{if(e.isMesh&&!e.userData.keep)e.geometry.dispose()})}}}
+  return{root,pose,st,detail:n=>P.detail(n),top:()=>root.position.y+L.up+P.headY(st.sit)+(.17+(A.tall||0))*P.H,dispose(){root.traverse(e=>{if(!e.isMesh||e.userData.keep)return;e.geometry.dispose();if(e.material.isMeshStandardMaterial&&e.material.map)e.material.map.dispose()})}}}/* the picture on their clothes is their own */
 const JUMP=.55,JH=.42;
 
 /* ================= LIVE RIDERS ================= */
@@ -138,12 +141,15 @@ function live(ctx,on,o){
   const{from,to,full}=o||{from:1,to:40,full:FULL};
   const F=window.FBRT,db=F.open(ctx.app,ctx.url),sid=Math.random().toString(36).slice(2,10),subs=[],S={live:false,offset:0,joined:0,sent:'',at:0,over:false};
   let room=0,mine=null,last='';
-  const val=(first)=>({n:ctx.name,t:first||!S.joined?F.serverTimestamp():S.joined,s:sid,p:last});
+  let look=ctx.look||'';/* their avatar (avatar.js) */
+  const val=(first)=>({n:ctx.name,t:first||!S.joined?F.serverTimestamp():S.joined,s:sid,p:last,...(look?{a:look}:{})});
   async function board(){/* first train with a free place */
     if(!room)for(let r=from;r<=to;r++){const sn=await F.get(F.ref(db,'train/'+r));if(S.over)return;let n=0;sn.forEach(c=>{if(c.key!==ctx.uid)n++});if(n<full||r===to){room=r;break}}
     mine=F.ref(db,'train/'+room+'/'+ctx.uid);await F.onDisconnect(mine).remove();if(S.over)return;
     /* after a dropped connection the original boarding time is kept, unless the ride is too old for the rules */
-    try{await F.set(mine,val())}catch(e){if(!S.joined)throw e;await F.set(mine,val(true))}
+    const put=async()=>{try{await F.set(mine,val())}catch(e){if(!S.joined)throw e;await F.set(mine,val(true))}};
+    /* a database whose rules don't know avatars yet refuses the whole entry: then board without one */
+    try{await put()}catch(e){if(!look||why(e)!=='off')throw e;look='';await put()}
     if(S.over){F.remove(mine).catch(()=>{});return}
     const back=!!subs.room;if(!back){subs.room=1;const q=F.ref(db,'train/'+room);
       S.got=sn=>{const v=sn.val();if(!v||S.over)return;if(sn.key===ctx.uid){if(v.s!==sid){stop(true);on.moved();return}if(typeof v.t==='number')S.joined=v.t;return}on.rider(sn.key,v)};
@@ -165,7 +171,10 @@ function live(ctx,on,o){
     skip(ms){if(!S.joined)return;S.joined=Math.min(Date.now()+S.offset,S.joined+ms);if(S.live)F.set(F.ref(db,'train/'+room+'/'+ctx.uid+'/t'),S.joined).catch(()=>{})},
     /* resolves once the database has taken the message, which every other rider then gets */
     say(m){return S.live?F.set(F.ref(db,'train/'+room+'/'+ctx.uid+'/c'),{m,t:F.serverTimestamp()}):Promise.reject(new Error('offline'))}}}
-const loadLive=()=>window.FBRT?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/firebase/rtdb.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
+const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
+/* a page opened before avatars existed doesn't have their files: fetch them, but never let that keep anybody from riding */
+const dress=()=>Promise.race([Promise.all([window.P12Avatar||script('avatar.js?v=33'),window.P12Wardrobe||script('wardrobe.js?v=33')]).catch(()=>{}),new Promise(f=>setTimeout(f,4000))]);
+const loadLive=()=>Promise.all([window.FBRT||script('lib/firebase/rtdb.js'),dress()]);
 const loadVoice=()=>window.P12Voice?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='voice.js?v=16';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 
 /* ================= CHAT ================= */
@@ -304,7 +313,7 @@ function start(ctx){
   const others=new Map(),V=new T.Vector3();let net=null,state='wait',t0=0;
   const parse=s=>{const a=String(s).split(',').map(Number);return a.length===4&&a.every(Number.isFinite)?[clamp(a[0],-HW,HW),clamp(a[1],-END,END),a[2],a[3]]:null};
   function onRider(id,v){const q=parse(v.p);if(!q)return;let o=others.get(id);
-    if(!o){const b=rider(id,PPL,true),tag=$('div','st-tag','<b></b><span></span><i class="st-m"><u></u></i>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.012;b.root.add(blob);sc.add(b.root);tags.appendChild(tag);
+    if(!o){const b=rider(id,PPL,true,v.a),tag=$('div','st-tag','<b></b><span></span><i class="st-m"><u></u></i>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.012;b.root.add(blob);sc.add(b.root);tags.appendChild(tag);
       o={id,b,tag,blob,nm:tag.querySelector('b'),tm:tag.querySelector('span'),bar:tag.querySelector('u'),x:q[0],z:q[1],yaw:q[2],from:[q[0],q[1]],to:q,k:1,speed:0,sit:q[3]===1};b.st.yaw=q[2];b.st.sit=o.sit?1:0;others.set(id,o);
       if(state==='live'&&performance.now()-liveAt>1500){setHint(String(v.n)+' boarded the train.',4);ctx.play(784,0,.18,.03,'triangle');ctx.play(988,.12,.25,.03,'triangle')}crowd()}
     else{const d=Math.hypot(q[0]-o.x,q[1]-o.z);o.from=[o.x,o.z];o.k=0;if(d>3.5){o.x=q[0];o.z=q[1];o.k=1}if(q[3]===2&&o.to[3]!==2)o.b.st.jump=0;o.to=q;o.sit=q[3]===1}
@@ -427,7 +436,7 @@ function start(ctx){
 /* A page left open during an update holds older files than the ones it fetches next. They need not fit together, so the numbers are
    compared, and the right files fetched, before the ride opens. Raise BUILD here, in metro.js, real.js and passengers.js, and after ?v= in
    index.html, all together. */
-const BUILD=32;
+const BUILD=33;
 function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
   Promise.all(old.map(([,f])=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+BUILD;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))).catch(()=>{}).then(()=>{let ok=false;try{ok=start(ctx)}catch(e){console.error(e)}if(!ok)ctx.onClose()});return true}
 const api=window.P12Train={open:boarded,running:false,kit:{live,loadLive,loadVoice,rider,clock,chat,speech,mutes,words:{tidy,soften,contact:s=>CONTACT.test(s)},css:style}};
