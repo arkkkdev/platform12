@@ -341,6 +341,7 @@ gl_FragColor=vec4(c,1.);
 const STEPS=[[1.5,.85,2,1,1],[1.25,.74,2,1,1],[1,.70,2,1,1],[1,.58,0,.7,1],[.9,.50,0,.6,0],[.78,.44,0,.5,0],[.66,.38,0,.4,0],[.55,.34,0,.3,0]];
 function pace(city,set){const top=low?3:0,KEY='p12pace'+(low?'l':'');let at=low?3:2,roof=top,buf=[],good=0,tried=0,from=0,start=0,capped=false,sum=0;
   try{const k=JSON.parse(localStorage.getItem(KEY));if(k&&k.at>=top&&k.at<STEPS.length&&k.roof>=top){at=k.at;/* now and then the best step is allowed another go */roof=Math.random()<.2?top:Math.min(k.roof,at)}}catch(e){}
+  window.P12Pace=()=>at;
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({at,roof}))}catch(e){}},
     use=()=>{const [p,s,m,r,f]=STEPS[at];city.scale=s;city.samples=m;city.rain(r);u.uFull.value=f;set(Math.min(window.devicePixelRatio||1,p))},
     go=n=>{at=Math.max(top,Math.min(STEPS.length-1,n));good=0;buf=[];sum=0;use()};
