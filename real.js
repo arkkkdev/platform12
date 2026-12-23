@@ -18,16 +18,18 @@ let seed=o.seed||7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/21474
 const st=o.style||{},sky=(st.space?['#010207','#03060f','#050a18']:st.sky||['#060a1e','#14204a','#3f3260']).map(C);
 /* one set of values for every shader */
 const u={uLight:{value:V(1,1,1)},uGain:{value:V(1,1,1)},uLamp:{value:1},uProbe:{value:0},uTile:{value:low?256:512},uT:{value:0},uDist:{value:0},uSpeed:{value:0},uLane:{value:new T.Vector4()},uCube:{value:null},uTiles:{value:null},uOut:{value:null},uSoft:{value:null},uVP:{value:new T.Matrix4()},uRes:{value:new T.Vector2(1,1)},uDoor:{value:0},uGo:{value:new T.Vector2(...(o.doors||[1,0]))},uPf:{value:-999},
-  uLen:{value:o.step},uHalf:{value:V(o.hw,o.ch,o.hl)},uWin:{value:o.win.map(w=>new T.Vector2(...w))},uWinY:{value:new T.Vector2(...o.winY)},uSweep:{value:st.space?0:1},uFull:{value:1},
+  uLen:{value:o.step},uHalf:{value:V(o.hw,o.ch,o.hl)},uWin:{value:o.win.map(w=>new T.Vector2(...w))},uWinY:{value:new T.Vector2(...o.winY)},uSweep:{value:st.space?0:1},uFull:{value:1},uHunt:{value:0},uHL:{value:Array.from({length:7},()=>new T.Vector4())},
   uSkyA:{value:sky[0]},uSkyB:{value:sky[1]},uSkyC:{value:sky[2]},uDusk:{value:st.id==='you'?1:0},uMoon:{value:st.moon?1:0}};
 /* ---- light from the lamps along the track, coming in through the windows and wandering over everything inside ---- */
 const SWEEP=`
-uniform vec3 uHalf;uniform vec2 uWin[NWIN];uniform vec2 uWinY;uniform float uDist,uLen,uSweep;
+uniform vec3 uHalf;uniform vec2 uWin[NWIN];uniform vec2 uWinY;uniform float uDist,uLen,uSweep,uHunt;uniform vec4 uHL[7];
+/* Ghost Hour (ghosthour.js): six lanterns, and the one he carries. Outside a hunt this costs one comparison */
+vec3 hunt(vec3 P,vec3 N){vec3 e=vec3(0.);if(uHunt<.01)return e;for(int i=0;i<7;i++){vec4 l=uHL[i];vec3 d=l.xyz-P;float r2=dot(d,d),f=max(1.-r2/72.,0.);e+=(i==6?vec3(1.,.13,.06):vec3(1.,.60,.27))*(l.w*f*f*(.12+.88*max(dot(N,d)/sqrt(r2+.0001),0.))/(r2+.22));}return e;}
 float slot(float v,float c,float h,float s){return 1.-smoothstep(h-s,h+s,abs(v-c));}
-vec3 sweep(vec3 P,vec3 N){vec3 e=vec3(0.);if(uSweep<.01)return e;for(int i=0;i<2;i++){float s=i==0?1.:-1.,off=i==0?12.:0.;
+vec3 sweep(vec3 P,vec3 N){vec3 e=vec3(0.),h=hunt(P,N);if(uSweep<.01)return h;for(int i=0;i<2;i++){float s=i==0?1.:-1.,off=i==0?12.:0.;
   float zl=P.z-(mod(P.z-uDist-off+12.,24.)-12.);vec3 d=vec3(s*3.75,3.25,zl)-P;float t=(s*uHalf.x-P.x)/d.x;float r2=dot(d,d);vec3 l=d/sqrt(r2);float nl=dot(N,l);if(nl<=0.||t<=0.||t>=1.)continue;float id=mod(floor((P.z-uDist-off+12.)/24.),120.),hu=fract(sin(id*12.9898+s)*437.585);vec3 lc=hu<.60?vec3(1.,.80,.56):hu<.74?vec3(1.25,.22,.62):hu<.88?vec3(.22,.86,1.2):vec3(.70,.34,1.3);
   float y=P.y+d.y*t,z=P.z+d.z*t,sf=.015+.05*t;z=abs(z-floor(z/uLen+.5)*uLen);float w=0.;for(int k=0;k<NWIN;k++)w=max(w,slot(z,uWin[k].x,uWin[k].y,sf));
-  e+=lc*(nl*w*slot(y,uWinY.x,uWinY.y,sf)*5.5/(r2+.8));}return e*uSweep;}`;
+  e+=lc*(nl*w*slot(y,uWinY.x,uWinY.y,sf)*5.5/(r2+.8));}return h+e*uSweep;}`;
 const DEF={NWIN:o.win.length};
 /* ================= SURFACES INSIDE ================= */
 /* [colour, roughness, metal, tile, repeats a metre, depth of the relief, strength of the tile's colour] tiles: 0 paint 1 vinyl 2 cloth 3 wood 4 boards 5 steel 6 carpet */
@@ -52,14 +54,14 @@ void main(){vec3 N=normalize(vN);if(vK>2.5){gl_FragColor=vec4(uGlow*vA.rgb*uLamp
   /* rails and edges narrower than a pixel or two would sparkle, so their reflections blur as they get small on screen. Not the floor */
   float fine=vK>1.5?0.:3.5*smoothstep(.0008,.0045,max(length(dx),length(dy)));
   vec3 lm=texture2D(uLM,vL).rgb;vec3 E=lm*lm*uScale;float Lu=dot(E,vec3(.33));E=E*uLight+vec3(.0025,.0035,.005);
-  vec3 S=sweep(vP+N*.004,N);E+=S*clamp(Lu*1.6,.15,1.);
+  vec3 S=sweep(vP+N*.004,N);E+=S*(uHunt>.01?clamp(Lu*1.6,.14,.34)*1.3*(1.-.8*smoothstep(.5,1.4,Lu)):clamp(Lu*1.6,.15,1.));
   vec3 I=normalize(vP-cameraPosition),R=reflect(I,N);float nv=clamp(-dot(I,N),0.,1.);
   /* the reflection picture was taken from one point: find where this ray meets the walls, and look there */
   float zc=vP.z-floor(vP.z/uLen+.5)*uLen;vec3 p=vec3(vP.x,vP.y,zc),t1=(vec3(uHalf.x,uHalf.y,uHalf.z)-p)/R,t2=(vec3(-uHalf.x,0.,-uHalf.z)-p)/R,tm=max(t1,t2);float d=max(min(min(tm.x,tm.y),tm.z),0.);vec3 h=p+R*d-vec3(0.,1.3,0.);
   vec3 sp=textureLod(uCube,vec3(h.x,h.y,h.z),ro*ro*2.+ro*4.6+max(min(nd*4.,3.),fine)).rgb*uLight;
   /* where the ray meets a window it finds the city as it is right now, so signs and lamps slide across the floor and the tables */
   if(uFull>.5&&uProbe<.5&&me<.5&&ro<.62&&tm.x<tm.y&&tm.x<tm.z){float ws=0.,az=abs(p.z+R.z*d),wf=.03+ro*.35;for(int k=0;k<NWIN;k++)ws=max(ws,slot(az,uWin[k].x,uWin[k].y,wf));ws*=slot(p.y+R.y*d,uWinY.x,uWinY.y,wf);
-    vec4 q4=uVP*vec4(vP+R*d,1.);if(ws>.01&&q4.w>.05){vec2 su=q4.xy/q4.w*.5+.5,ed=smoothstep(vec2(-.25),vec2(.05),su)*smoothstep(vec2(1.25),vec2(.95),su);sp=mix(sp,texture2D(uSoft,clamp(su,.01,.99)).rgb*2.6,ws*ed.x*ed.y);}}
+    vec4 q4=uVP*vec4(vP+R*d,1.);if(ws>.01&&q4.w>.05){vec2 su=q4.xy/q4.w*.5+.5,ed=smoothstep(vec2(-.25),vec2(.05),su)*smoothstep(vec2(1.25),vec2(.95),su);sp=mix(sp,texture2D(uSoft,clamp(su,.01,.99)).rgb*2.6*(1.-.988*uHunt),ws*ed.x*ed.y);}}
   sp=mix(sp,textureLod(uCube,vec3(N.x,N.y,N.z),6.).rgb*uLight,fine*.22);
   vec3 F0=mix(vec3(.04),alb,me),F=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);float so=clamp(Lu*1.8,0.,1.);
   vec3 c=alb*(1.-me)*E+(sp+S*.25*me)*F*so;
@@ -90,7 +92,7 @@ async function tiles(){const im=await createImageBitmap(await get('tiles.webp','
 function glass(q){const p=[],uv=[],n=[],k=[],ix=[];q.forEach(([x,y,z,l,h,s,sl,end],i)=>{const b=p.length/3;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,e])=>{end?p.push(x+a*l/2,y+e*h/2,z):p.push(x,y+e*h/2,z+a*l/2);uv.push(a*l/2+i*3.7,y+e*h/2);end?n.push(0,0,-s):n.push(-s,0,0);k.push(sl||0)});ix.push(b,b+1,b+2,b,b+2,b+3)});
   const g=bin(new T.BufferGeometry());g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('aS',new T.Float32BufferAttribute(k,1));g.setIndex(ix);
   const m=bin(new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...u,uWet:{value:st.space?0:1}},vertexShader:'attribute float aS;uniform vec2 uGo;uniform float uDoor;varying vec3 vP,vN;varying vec2 vU;void main(){vec3 p=position;p.z+=aS*uDoor*uGo.y;p.x+=abs(aS)*min(1.,uDoor*8.)*.045;vU=uv;vN=normal;vP=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
-    fragmentShader:`varying vec3 vP,vN;varying vec2 vU;uniform sampler2D uOut,uSoft;uniform samplerCube uCube;uniform vec2 uRes;uniform vec3 uLight,uHalf;uniform float uT,uSpeed,uLen,uWet,uFull;
+    fragmentShader:`varying vec3 vP,vN;varying vec2 vU;uniform sampler2D uOut,uSoft;uniform samplerCube uCube;uniform vec2 uRes;uniform vec3 uLight,uHalf;uniform float uT,uSpeed,uLen,uWet,uFull,uHunt;
 vec3 h3(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);return fract((q.xxy+q.yzz)*q.zyx);}
 /* xy: which way a drop bends the view. z: how much of a drop is here */
 vec3 beads(vec2 p,float s,float t,float dens,float px){vec2 c=p/s,id=floor(c);vec3 h=h3(id);vec2 d=fract(c)-.5-(h.xy-.5)*.6;float life=fract(h.z*7.+t*(.015+.04*h.x)),r=(.07+.12*h.z*h.z)*smoothstep(0.,.08,life)*smoothstep(1.,.75,life)*step(h.x,dens);d.y*=.84;d.x*=1.+.25*sin(h.y*40.);float l=length(d);float m=(1.-smoothstep(r*.68,r+.001,l))*smoothstep(1.2,3.,r*s/px);return vec3(d/max(r,.02)*m,m);}
@@ -108,12 +110,12 @@ void main(){vec2 uv=gl_FragCoord.xy/uRes;vec3 I=vP-cameraPosition;float dist=len
 #ifdef TONE_MAPPING
 r=toneMapping(r);
 #endif
-c=c*(1.-F)+r*F*1.25*(1.-.5*w.z)+uLight*.0035;
+c=c*(1.-F)*(1.-.988*uHunt)+r*F*1.25*(1.-.5*w.z)+uLight*.0035;
   gl_FragColor=vec4(c,1.);
 #include <encodings_fragment>
 }`}));const e=new T.Mesh(g,m);e.frustumCulled=false;e.renderOrder=1;return e}
 /* the open doorways: the same picture, wherever nothing else was drawn */
-function backdrop(){const g=bin(new T.PlaneGeometry(2,2)),m=bin(new T.ShaderMaterial({uniforms:u,depthWrite:false,vertexShader:'void main(){gl_Position=vec4(position.xy,1.,1.);}',fragmentShader:'uniform sampler2D uOut,uSoft;uniform vec2 uRes;void main(){vec2 q=gl_FragCoord.xy/uRes;gl_FragColor=vec4(texture2D(uOut,q).rgb+max(texture2D(uSoft,q).rgb-.03,0.)*.5,1.);\n#include <encodings_fragment>\n}'}));const e=new T.Mesh(g,m);e.frustumCulled=false;e.renderOrder=2;return e}
+function backdrop(){const g=bin(new T.PlaneGeometry(2,2)),m=bin(new T.ShaderMaterial({uniforms:u,depthWrite:false,vertexShader:'void main(){gl_Position=vec4(position.xy,1.,1.);}',fragmentShader:'uniform sampler2D uOut,uSoft;uniform vec2 uRes;uniform float uHunt;void main(){vec2 q=gl_FragCoord.xy/uRes;gl_FragColor=vec4((texture2D(uOut,q).rgb+max(texture2D(uSoft,q).rgb-.03,0.)*.5)*(1.-.988*uHunt),1.);\n#include <encodings_fragment>\n}'}));const e=new T.Mesh(g,m);e.frustumCulled=false;e.renderOrder=2;return e}
 /* ================= THE CITY ================= */
 const CITY=`precision highp sampler2DArray;
 uniform float uT,uDist,uDusk,uPf,uMoon;uniform vec4 uLane;uniform vec3 uSkyA,uSkyB,uSkyC;uniform sampler2DArray uTiles;
