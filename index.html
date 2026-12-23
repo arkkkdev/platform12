@@ -1203,7 +1203,7 @@ function rideRiders(live){if(!Store.app)return;
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null;
 function rideExtra(live){rideRiders(live);if(!scary)return;const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{audio:()=>sound?ac():null,reduce})};
-  if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=14';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
+  if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=21';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
   yoruLoad.then(go,()=>{})}
 $('rideBtn').onclick=$('bRide').onclick=ride;
 /* ---------------- live study train (train.js) ----------------
@@ -1495,6 +1495,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    Every rider then gets a pop-up the next time they enter the city, listing only what they haven't seen yet. The newest
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen. */
 const UPDATES=[
+  {n:21,h:'Scary surprises got much worse',p:'If you have already met the hidden scare in Platform 12, you have not seen all of it. It is now different every time. It is very loud and very frightening. You can turn it off with Scary surprises in Settings.'},
   {n:20,h:'Study hours count themselves',p:'Your time on the study train now goes into your study hours by itself, even if you close the page or lose your internet. To keep the leaderboard fair, you can no longer type hours in. The hours you already have stay.'},
   {n:19,riders:1,h:'See who else rides Platform 12',p:'Press Riders to see everyone here, who is on right now, and say hi. You are on the page too, with your nickname only. Nobody can see your progress. To leave it, tick Hide me at the bottom of Riders.'},
   {n:18,h:'Choose your background sound',p:'Tired of the rain? Open Settings (⚙) and press Background sound for lo-fi beats, soft piano, ocean waves, a fireplace and more. The rain is quieter now, and there is a volume slider.'},
