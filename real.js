@@ -283,12 +283,14 @@ void main(){vec3 V=normalize(vP-cameraPosition);float ax=abs(vP.x),s=sign(vP.x),
   function soften(R,w,h){const W=[Math.max(2,w>>2),Math.max(2,w>>3)],H=[Math.max(2,h>>2),Math.max(2,h>>3)];
     if(!soft.length||soft[0].width!==W[0]||soft[0].height!==H[0]){soft.splice(0).forEach(t=>t.dispose());[0,0,1,1].forEach(i=>soft.push(new T.WebGLRenderTarget(W[i],H[i],{minFilter:T.LinearFilter,magFilter:T.LinearFilter,encoding:T.sRGBEncoding,generateMipmaps:false,depthBuffer:false})));u.uSoft.value=soft[3].texture}
     pass(R,rt,soft[0],2,0);pass(R,soft[0],soft[1],0,1);pass(R,soft[1],soft[2],1.6,0);pass(R,soft[2],soft[3],0,1.3)}
-  return{scene:S,soft:FS,behind(){if(walls.length&&!walls[0].parent)walls.forEach(w=>{w.renderOrder=-99;S.add(w)})},scale:.72,samples:low?0:2,rain(k){if(drops)drops.geometry.instanceCount=Math.round((low?500:1100)*k)},
+  /* a black veil over the city, for an add-on that wants it dark. An ordinary material, so none of our shaders change */
+  const VS=new T.Scene(),veil=bin(new T.MeshBasicMaterial({color:0,transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));{const q=new T.Mesh(bin(new T.PlaneGeometry(2,2)),veil);q.frustumCulled=false;VS.add(q)}
+  return{/* how much of the city is seen: 1, or down to 0 */seen:1,scene:S,soft:FS,behind(){if(walls.length&&!walls[0].parent)walls.forEach(w=>{w.renderOrder=-99;S.add(w)})},scale:.72,samples:low?0:2,rain(k){if(drops)drops.geometry.instanceCount=Math.round((low?500:1100)*k)},
     move(dist,dt,t,speed){u.uT.value=t%10000;u.uDist.value=((dist%LOOP)+LOOP)%LOOP;u.uSpeed.value=speed;const v=[-11,9.5,-9,12.5];v.forEach((q,i)=>lane[i]=(lane[i]+q*dt)%480);/* cars also slide back with the city */u.uLane.value.set(...lane.map(q=>(((q+dist)%480)+480)%480))},
     /* extra: the ride's own scene. Whatever it has on layer 2 (the platform, people outside) is seen through the glass as well */
     draw(R,cam,extra){R.getDrawingBufferSize(size);u.uRes.value.copy(size);const w=Math.max(2,Math.round(size.x*this.scale)),h=Math.max(2,Math.round(size.y*this.scale));
       if(!rt||rt.width!==w||rt.height!==h||rt.samples!==this.samples){if(rt)rt.dispose();rt=new T.WebGLRenderTarget(w,h,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,encoding:T.sRGBEncoding,generateMipmaps:false,samples:this.samples});u.uOut.value=rt.texture}
-      const ac=R.autoClear;R.autoClear=true;R.setRenderTarget(rt);this.behind();R.render(S,cam);if(extra){R.autoClear=false;const m=cam.layers.mask,bg=extra.background;cam.layers.set(2);extra.background=null;R.render(extra,cam);cam.layers.mask=m;extra.background=bg}u.uVP.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);R.autoClear=true;soften(R,w,h);R.setRenderTarget(null);R.autoClear=ac},
+      const ac=R.autoClear;R.autoClear=true;R.setRenderTarget(rt);this.behind();R.render(S,cam);if(extra){R.autoClear=false;const m=cam.layers.mask,bg=extra.background;cam.layers.set(2);extra.background=null;R.render(extra,cam);cam.layers.mask=m;extra.background=bg}u.uVP.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(this.seen<1){veil.opacity=1-this.seen;R.autoClear=false;R.render(VS,FC)}R.autoClear=true;soften(R,w,h);R.setRenderTarget(null);R.autoClear=ac},
     lost(){rt=null;soft.length=0},dispose(){if(rt)rt.dispose();soft.forEach(t=>t.dispose())}}}
 /* ---- sign pictures ---- */
 const SIGN=[['夜食','#ff4d5e'],['ホテル','#4de1ff'],['薬局','#5dff9a'],['カラオケ','#ff5ad1'],['珈琲','#ffb238'],['本屋','#ffe9c4'],['ラーメン','#ff6a3a'],['居酒屋','#ffd23f']];
@@ -376,5 +378,5 @@ async function warm(R,scene,cam,city,extra,on){const g=R.getContext(),gone=()=>!
   try{city.draw(R,cam,extra?scene:null);R.render(scene,cam)}finally{was.forEach(([e,v,f])=>{e.visible=v;e.frustumCulled=f})}await pause(30);if(gone())return null;
   city.draw(R,cam,extra?scene:null);R.render(scene,cam);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));lin.dispose();rgb.dispose();await pause(30);return drop}
 return{ready,pace,std,dim,shade,paper,light,platform,lit:{u,glsl:'uniform vec3 uGain;'+SWEEP,defines:DEF},u,SWEEP,DEF,surface,carriage,stand,see,tiles,glass,backdrop,outside,probe,dispose(){trash.forEach(t=>t.dispose&&t.dispose());trash.length=0}}};
-window.P12Real.v=35;/* see metro.js */
+window.P12Real.v=36;/* see metro.js */
 })();
