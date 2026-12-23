@@ -193,10 +193,10 @@ gl_FragColor=vec4((b.rgb*on+vec3(.588,.635,.667)*mist)/max(a,.001),a*fade);}`}))
   let shot=null;
   function still(){const old=cv;light(.55,.42,.7);live.renderer.render(live.scene,cam);const e=live.renderer.domElement;shot=document.createElement('canvas');shot.width=Math.round(e.width/2);shot.height=Math.round(e.height/2);shot.getContext('2d').drawImage(e,0,0,shot.width,shot.height);
     if(old&&old.parentNode)old.remove();screen();g2.drawImage(shot,0,0,cv.width,cv.height)}
-  function roll2(){S.redone=S.redo;S.redo=false;S.scream=S.bang=null;S.turned=false;S.lag=0;if(audio()&&out){level(1,0);S.bang=clip('drop',1,0,0);S.lag=clamp(ac.outputLatency||ac.baseLatency||0,0,.08);S.bang&&(S.bangT=ac.currentTime)}
+  function roll2(){S.redone=S.redo;S.redo=false;S.scream=S.bang=null;S.turned=false;S.lag=0;if(audio()&&out){level(1,0);S.bang=clip('drop',.94,0,0);S.lag=clamp(ac.outputLatency||ac.baseLatency||0,0,.08);S.bang&&(S.bangT=ac.currentTime)}
     S.T0=now()+S.lag+.02}
   function film2(t){
-    if(!S.turned&&t>=TURN+S.more-S.lag-.02){S.turned=true;if(S.bang&&S.bang.level){const g=S.bang.level.gain,q=ac.currentTime;g.setValueAtTime(g.value,q);g.linearRampToValueAtTime(0,q+.06)}S.scream=clip('turn',1,0,0,null,Math.max(0,TURN+S.more-S.lag-t))}
+    if(!S.turned&&t>=TURN+S.more-S.lag-.02){S.turned=true;if(S.bang&&S.bang.level){const g=S.bang.level.gain,q=ac.currentTime;g.setValueAtTime(g.value,q);g.linearRampToValueAtTime(0,q+.06)}S.scream=clip('turn',.94,0,0,null,Math.max(0,TURN+S.more-S.lag-t))}
     const u=t<TURN?t:t<TURN+S.more?TURN:t-S.more;let i=0;while(i<T2.length-1&&u>=T2[i+1][0])i++;let p=T2[i][1];
     if(reduce)p=u<.067?2:u<1?4:u<WHIP?7:u<3?12:22;                                                                    /* reduced motion: three faces, held */
     const w=cv.width,h=cv.height,im=reel&&(reel[p]||reel.filter(Boolean).pop()),wv=(a,b)=>Math.sin(t*a+b)*.6+Math.sin(t*a*2.3+b*3)*.4;if(!im)return black();
