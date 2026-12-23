@@ -244,7 +244,7 @@ const loadVoice=()=>window.P12Voice?Promise.resolve():new Promise((ok,no)=>{cons
 const LINE=160,CHATGAP=1500;/* longest message, and ms between two. database.rules.json has the same length and a gap of 1000 */
 const CONTACT=/https?:|www\.|\S@\S|(^|\s)@\w{2,}|\b[a-z0-9-]{2,}\.(com|net|org|in|io|gg|me|co|ly|app|xyz|link|tv|site|online)\b|(\d[\s().-]*){9,}/i;
 const SWEAR=/\b(f+u+c+k\w*|motherf\w*|sh[i1]t\w*|b[i1]tch\w*|cunts?|dick(head)?s?|puss(y|ies)|ass+holes?|bastards?|sluts?|whores?|n[i1]gg\w*|fag(got)?s?|retard(ed|s)?|rap(e|ed|ist)|porn\w*|nudes?|kys|kill yourself|chut[iy]+y?a\w*|b(e|eh|he|hai)nch?od\w*|mad(a|e)rch?od\w*|bh?osd[iy]\w*|gaa?ndu?|lund|lau?da|randi|harami|bc|mc)\b/gi;
-const tidy=s=>String(s).normalize('NFKC').replace(/(?![\u200c\u200d])[\p{C}\u115f\u1160\u3164]/gu,' ').replace(/\p{M}{5,}/gu,'').replace(/\s+/g,' ').trim().slice(0,LINE);
+const tidy=(s,max=LINE)=>String(s).normalize('NFKC').replace(/(?![\u200c\u200d])[\p{C}\u115f\u1160\u3164]/gu,' ').replace(/\p{M}{5,}/gu,'').replace(/\s+/g,' ').trim().slice(0,max);
 const soften=s=>s.replace(SWEAR,w=>w[0]+'*'.repeat(w.length-1));
 const keep={get(k,d){try{return JSON.parse(localStorage.getItem('p12chat:'+k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem('p12chat:'+k,JSON.stringify(v))}catch(e){}}};
 /* the riders this person has muted, kept in this browser. One list for everything riders can send each other. on(f): f(uid, muted) runs after each change */
@@ -495,5 +495,5 @@ function start(ctx){
   /* for tests */
   api.test={p,talk,voice:()=>voice,others,draw,free,seats:SEATS,sit,info:()=>R&&R.info.render,state:()=>state,stop:()=>cancelAnimationFrame(raf),get frames(){return frames},t0:()=>t0,tipDue(){tipAt=0},tipIn:()=>tipAt-performance.now(),back(ms){t0-=ms;if(net)net.S.joined-=ms}};
   return true}
-const api=window.P12Train={open:start,running:false,kit:{live,loadLive,loadVoice,rider,clock,chat,speech,mutes,css:style}};
+const api=window.P12Train={open:start,running:false,kit:{live,loadLive,loadVoice,rider,clock,chat,speech,mutes,words:{tidy,soften,contact:s=>CONTACT.test(s)},css:style}};
 })();
