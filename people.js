@@ -13,6 +13,11 @@ const MON=['January','February','March','April','May','June','July','August','Se
 /* ---- faces: drawn from the account id, so a rider looks the same to everybody ---- */
 const TOPS=['#e2483d','#2f7fd6','#2f9d6a','#f0a429','#8a5bd6','#e0669b','#2aa5b5','#d8d9dc','#4a5568','#c2703d'],SKIN=['#c68a62','#a96f4b','#d9a17c','#8d5a3b','#edc3a0','#6f4630'],HAIR=['#17110f','#2b1c15','#4a2f20','#1d1a22','#6b4a33'],BACK=['#27405c','#4a3560','#1f4d47','#5a3a34','#3d4660','#54502c'];
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+/* Two riders may pick the same nickname. In a list where that happens, each of them gets a number made from their account id,
+   so it is the same number on every screen and every visit. Returns the numbers by uid; riders with a name of their own have none. */
+function twins(l){const by=new Map(),out=new Map();
+  l.forEach(r=>{const k=String(r.name).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();if(!by.has(k))by.set(k,new Set());by.get(k).add(r.uid)});
+  by.forEach(ids=>{if(ids.size>1)ids.forEach(id=>out.set(id,'#'+(100+hash(id)%900)))});return out}
 function face(id){const h=hash(id),at=(a,k)=>a[Math.floor(h/k)%a.length],top=at(TOPS,1),skin=at(SKIN,67),hair=at(HAIR,401),st=Math.floor(h/2011)%5,ph=Math.floor(h/10007)%3===0;
   return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${at(BACK,31)}"/>${st===1?`<rect x="15" y="16" width="34" height="36" rx="9" fill="${hair}"/>`:''}${st===2?`<circle cx="32" cy="10" r="7" fill="${hair}"/>`:''}${st===3?`<rect x="43" y="22" width="9" height="27" rx="4.5" fill="${hair}"/>`:''}
 <path d="M11 64v-5a10 10 0 0 1 10-10h22a10 10 0 0 1 10 10v5z" fill="${top}"/><rect x="26" y="42" width="12" height="11" rx="4" fill="${skin}"/><rect x="18" y="16" width="28" height="30" rx="9" fill="${skin}"/>
@@ -117,12 +122,12 @@ function attach(o){
   const ago=t=>{const m=Math.floor((now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+'h ago':Math.floor(m/1440)+'d ago'},cool=id=>Date.now()-(greeted.get(id)||0)<COOL;
   function list(){const L=by('ppL');
     if(err||!rows){cards.clear();L.innerHTML=`<li class="emp">${esc(err||'Looking for other riders…')}</li>`;by('ppC').textContent='';by('ppQ').hidden=true;return}
-    const all=withMe(rows),me=o.me().uid,[a,b]=count(all);by('ppC').textContent=a+', '+b;const oth=all.filter(r=>r.uid!==me);by('ppQ').hidden=oth.length<9&&!q;
+    const all=withMe(rows),tw=twins(all),me=o.me().uid,[a,b]=count(all);by('ppC').textContent=a+', '+b;const oth=all.filter(r=>r.uid!==me);by('ppQ').hidden=oth.length<9&&!q;
     const show=oth.filter(r=>(!only||here(r))&&(!q||r.name.toLowerCase().includes(q))).sort((x,y)=>here(y)-here(x)||(here(x)?x.name.localeCompare(y.name)||(x.uid<y.uid?-1:1):y.seen-x.seen)).slice(0,300);
     if(!show.length){cards.clear();L.innerHTML=`<li class="emp">${q?'No rider with that name.':only?'Nobody else is here right now.':'Nobody else yet. Riders appear here the next time they open Platform 12.'}</li>`;return}
     L.querySelectorAll('.emp').forEach(e=>e.remove());const keepIds=new Set(show.map(r=>r.uid));cards.forEach((c,id)=>{if(!keepIds.has(id)){c.li.remove();cards.delete(id)}});
     const had=document.activeElement;show.forEach((r,i)=>{let c=cards.get(r.uid);if(!c){const li=$('li','',`<div class="pp-f">${face(r.uid)}</div><div class="pp-t"></div><div class="pp-b"></div>`);c={li,k:''};cards.set(r.uid,c)}
-      const on=here(r),mu=mutes.has(r.uid),cl=cool(r.uid),mo=menu===r.uid&&!mu&&!cl&&!S.hide,nm=esc(r.name.slice(0,24)),k=[r.name,when(r),r.mood,r.since,mu,cl,mo,S.hide].join('|');
+      const on=here(r),mu=mutes.has(r.uid),cl=cool(r.uid),mo=menu===r.uid&&!mu&&!cl&&!S.hide,nm=esc(r.name.slice(0,24)+(tw.has(r.uid)?' '+tw.get(r.uid):'')),k=[nm,when(r),r.mood,r.since,mu,cl,mo,S.hide].join('|');
       if(c.k!==k){c.k=k;const f=c.li.contains(document.activeElement)&&document.activeElement.dataset.act,id=esc(r.uid);c.li.className=on?'on':'';c.li.firstChild.className='pp-f'+(on?' on':'');
         c.li.children[1].innerHTML=`<b>${nm}</b><span class="s">${when(r)}</span>${on&&MOODS[r.mood]?`<span class="m">${MOODS[r.mood]}</span>`:since(r.since)?`<span>${since(r.since)}</span>`:''}`;
         c.li.children[2].innerHTML=(on&&(r.at==='study'||r.at==='ride')?`<button type="button" class="tb" data-act="join" data-at="${r.at}" aria-label="Get on the ${r.at==='study'?'study train':'Ride'}">Get on too</button>`:'')+(mu?`<button type="button" class="tb" data-act="unmute" data-id="${id}">Unmute</button>`:S.hide?'':`<button type="button" class="tb" data-act="hi" data-id="${id}" aria-expanded="${mo}" aria-label="${cl?'You greeted':'Say hi to'} ${nm}"${cl?' disabled':''}>${cl?'Sent':'Say hi'}</button>`);
@@ -155,5 +160,5 @@ function attach(o){
   function chip(l){const x=withMe(l).sort((a,b)=>b.seen-a.seen),[a,b]=count(x);pl.hidden=!x.length;pl.querySelector('.pp-fs').innerHTML=x.slice(0,4).map(r=>`<span class="pp-f">${face(r.uid)}</span>`).join('');pl.querySelector('b').textContent=a;pl.lastChild.lastChild.textContent=b+'. See who'}
   function pill(){if(document.hidden||!o.onTitle())return;pillAt=Date.now();o.store.listRiders().then(l=>chip(clean(l))).catch(()=>{pl.hidden=true})}
   return{meta,open,close}}
-window.P12People={attach,face};
+window.P12People={attach,face,twins};
 })();

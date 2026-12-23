@@ -364,7 +364,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 .lbl{list-style:none;margin:0 0 14px;padding:0;max-height:min(46vh,440px);overflow:auto}
 .lbl li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 10px;border-radius:6px}
 .lbl li.me{background:rgba(255,182,39,.12)}
-.lbl .p{font-family:var(--N);color:var(--mut)}.lbl .nm{font-weight:600;overflow-wrap:anywhere}.lbl .h{font-family:var(--N)}
+.lbl .p{font-family:var(--N);color:var(--mut)}.lbl .nm{font-weight:600;overflow-wrap:anywhere}.lbl .nm small{font:400 13px var(--N);color:var(--mut)}.lbl .h{font-family:var(--N)}
 .lbl .b{grid-column:2/4;height:4px;border-radius:2px;background:rgba(255,255,255,.08)}.lbl .b u{display:block;height:100%;border-radius:2px;background:#8fd3ff}.lbl .me .b u{background:var(--am)}
 .lbl .emp{display:block;color:var(--mut);padding:14px 0}
 .skrow b{margin-right:0}.skrow .kp{margin-right:auto}.hrow+.skrow{padding-top:8px}
@@ -567,7 +567,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="city.js?v=13"></script>
 <script src="rain.js?v=18"></script>
 <script src="sounds.js?v=18"></script>
-<script src="people.js?v=19"></script>
+<script src="people.js?v=23"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -1433,8 +1433,8 @@ function drawBoard(){if($('lbG').hidden)return;const L=$('lbL'),me=Store.uid();
   $('lbS').textContent='Hours studied since Monday, '+fmt(boardWk)+'. Starts again every Monday.';$('lbH').checked=!!(PROF&&PROF.boardHide);
   if(boardErr||!boardRows){L.innerHTML=`<li class="emp">${esc(boardErr||'Loading the leaderboard…')}</li>`;return}
   const rs=boardRows.filter(r=>r.name&&Number.isFinite(r.mins)&&r.mins>0).sort((a,b)=>b.mins-a.mins||String(a.name).localeCompare(String(b.name)));
-  let p=0;rs.forEach((r,i)=>{if(!i||r.mins<rs[i-1].mins)p=i+1;r.p=p});const mine=rs.findIndex(r=>r.uid===me),show=rs.slice(0,50);if(mine>=50)show.push(rs[mine]);
-  L.innerHTML=show.map(r=>`<li${r.uid===me?' class="me"':''}><span class="p">${r.p}</span><span class="nm">${esc(r.name)}${r.uid===me?' (you)':''}</span><span class="h">${hm(r.mins)}</span><span class="b"><u style="width:${r.mins/rs[0].mins*100}%"></u></span></li>`).join('')||'<li class="emp">Nobody has ridden the study train yet this week. Be the first.</li>'}
+  let p=0;rs.forEach((r,i)=>{if(!i||r.mins<rs[i-1].mins)p=i+1;r.p=p});const mine=rs.findIndex(r=>r.uid===me),tw=window.P12People.twins(rs),show=rs.slice(0,50);if(mine>=50)show.push(rs[mine]);
+  L.innerHTML=show.map(r=>`<li${r.uid===me?' class="me"':''}><span class="p">${r.p}</span><span class="nm">${esc(r.name)}${tw.has(r.uid)?` <small>${tw.get(r.uid)}</small>`:''}${r.uid===me?' (you)':''}</span><span class="h">${hm(r.mins)}</span><span class="b"><u style="width:${r.mins/rs[0].mins*100}%"></u></span></li>`).join('')||'<li class="emp">Nobody has ridden the study train yet this week. Be the first.</li>'}
 function boardStop(){if(boardOff){boardOff();boardOff=null}}
 function boardStart(){boardStop();boardRows=null;boardErr='';boardWk=weekDays()[0];
   boardOff=Store.watchBoard(boardWk,l=>{boardRows=l;boardErr='';drawBoard()},e=>{boardOff=null;boardErr=e&&e.code==='permission-denied'?"The leaderboard isn't switched on yet. Your own hours are still saved.":"Couldn't load the leaderboard. Check your internet and open it again.";drawBoard()});drawBoard()}
@@ -1497,6 +1497,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    Every rider then gets a pop-up the next time they enter the city, listing only what they haven't seen yet. The newest
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen. */
 const UPDATES=[
+  {n:23,h:'Same name, different rider',p:'When two riders have the same nickname, the leaderboard and the Riders page now show a small number after each name, so you can tell who is who. To change your nickname, open Settings (⚙) and press Edit subjects & slots.'},
   {n:22,h:'The trains look real now',p:'The Last Train and the study train are rebuilt from the ground up, and they are bigger and wider. There are real looking people, soft light and reflections, and a rainy 3D city that moves past the windows as you ride.'},
   {n:21,h:'Scary surprises got much worse',p:'If you have already met the hidden scare in Platform 12, you have not seen all of it. It is now different every time. It is very loud and very frightening. You can turn it off with Scary surprises in Settings.'},
   {n:20,h:'Study hours count themselves',p:'Your time on the study train now goes into your study hours by itself, even if you close the page or lose your internet. To keep the leaderboard fair, you can no longer type hours in. The hours you already have stay.'},
