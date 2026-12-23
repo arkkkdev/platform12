@@ -810,7 +810,7 @@ function start(ctx){
     lk=()=>{dot.hidden=!locked();skipM=2;if(!locked()&&!paused&&!talk&&!touch&&!(live.chat&&live.chat.open))setHint('Click the train to look around again.',5)};
   const L=[[window,'pointermove',mv],[window,'pointerup',up],[window,'pointercancel',up],[document,'pointerlockchange',lk]];L.forEach(([o,n,g])=>o.addEventListener(n,g));
   /* capture phase, so the site's own shortcuts stay quiet during a ride */
-  const kd=ev=>{if(live.chat&&live.chat.key(ev,!card&&!talk&&!frozen&&!solo)){blur();return}if(ev.ctrlKey||ev.metaKey||ev.altKey)return;ev.stopImmediatePropagation();const k=ev.key.toLowerCase();
+  const kd=ev=>{if(live.chat&&live.chat.key(ev,!card&&!talk&&!frozen&&!solo)){blur();return}if(!card&&!talk&&live.voice&&live.voice.key(ev,true)){ev.stopImmediatePropagation();return}if(ev.ctrlKey||ev.metaKey||ev.altKey)return;ev.stopImmediatePropagation();const k=ev.key.toLowerCase();
     if(k==='tab'){const b=[...(card||root).querySelectorAll('button')].filter(x=>!x.disabled&&!x.closest('[hidden]')&&!x.closest('[inert]'));if(b.length){ev.preventDefault();const i=b.indexOf(document.activeElement);b[(i+(ev.shiftKey?-1:1)+b.length)%b.length].focus()}return}
     if(k==='escape'){if(card){card.close&&card.close()}else if(talk){advance()}else bQuit.click();return}
     if(card)return;
@@ -818,7 +818,7 @@ function start(ctx){
     if(/^(Key[WASD]|Arrow|Shift)/.test(ev.code)){keys[ev.code]=true;if(/^Arrow/.test(ev.code))ev.preventDefault();return}
     const ob=ev.target&&ev.target.closest&&ev.target.closest('button');if(ev.repeat||(ob&&(k===' '||k==='enter')))return;
     if(ev.code==='KeyE'){if(target)target.go()}else if(ev.code==='Space'){ev.preventDefault();jump()}};
-  const ku=ev=>{keys[ev.code]=false;ev.stopImmediatePropagation()},blur=()=>{for(const k in keys)keys[k]=false};
+  const ku=ev=>{keys[ev.code]=false;if(live.voice)live.voice.key(ev,false);ev.stopImmediatePropagation()},blur=()=>{for(const k in keys)keys[k]=false};
   addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);addEventListener('blur',blur);
   function size(){if(R)R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();ready=true;
 
@@ -859,7 +859,7 @@ function start(ctx){
     /* exposure: how bright the picture is. cover(true): something else fills the screen, so the train is not drawn */
     get exposure(){return exposure},set exposure(v){exposure=v;if(R)R.toneMappingExposure=v},cover(on){covered=!!on},hooks:[],/* ends: called once when the ride closes */ends:[],
     /* taken(side, z), set by an add-on: somebody it added sits there. used(side, z): a passenger or your bag is there. tell: the line of text at the bottom */
-    taken:null,/* chat: the riders' chat, set by ride-live.js. frozen: lock(true) is on */chat:null,get frozen(){return frozen},used:(s,z)=>(f.bag&&s<0&&Math.abs(z-1.3)<.3)||people.some(p=>p.c.side===s&&Math.abs(p.c.z-z)<.3&&/seat|walk/.test(p.state)&&!p.leaving&&p.root.visible),tell(t,s){if(!talk&&!paused&&!solo)setHint(t,s)},lock(on){frozen=!!on;prompt()},
+    taken:null,/* chat: the riders' chat, set by ride-live.js. frozen: lock(true) is on */chat:null,/* voice: their voice chat (voice.js), too */voice:null,get frozen(){return frozen},used:(s,z)=>(f.bag&&s<0&&Math.abs(z-1.3)<.3)||people.some(p=>p.c.side===s&&Math.abs(p.c.z-z)<.3&&/seat|walk/.test(p.state)&&!p.leaving&&p.root.visible),tell(t,s){if(!talk&&!paused&&!solo)setHint(t,s)},lock(on){frozen=!!on;prompt()},
     /* alone(true): nobody on board to see or talk to, and no stop comes up. light(strips, fill): 1 is normal, 0 is off. card and resume: the ride's own pop-up */
     get solo(){return solo},alone(on){solo=!!on;people.forEach(p=>{if(!p.st)return;if(solo){if(p.root.visible){p.hid=true;p.root.visible=false}}else if(p.hid){p.hid=false;p.root.visible=true}});prompt()},
     light(a,b){mats.light.color.setRGB(...ST.light).multiplyScalar(a);hemi.intensity=.40*b;key.intensity=.80*b},card:showCard,resume,
