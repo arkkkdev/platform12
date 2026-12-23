@@ -54,6 +54,7 @@ const LOOK={
 function torsoTex(o){const[c,x]=cvs(512,256);x.fillStyle=o.top;x.fillRect(0,0,512,256);
   const poly=(col,p)=>{x.fillStyle=col;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(256+a,b):x.moveTo(256+a,b));x.closePath();x.fill()};
   const dots=(col,ys,dx)=>{x.fillStyle=col;ys.forEach(y=>{x.beginPath();x.arc(256+(dx||0),y,4,0,7);x.fill()})};
+  if(o.paint)o.paint(x,poly,dots);
   if(o.cloth==='raincoat'){x.fillStyle='rgba(120,80,0,.4)';x.fillRect(254,0,4,256);dots('#8a5b00',[90,140,190],12);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(0,214,512,10)}
   if(o.cloth==='sweater'){for(let y=40;y<256;y+=9){x.fillStyle='rgba(255,255,255,.07)';x.fillRect(0,y,512,3)}x.fillStyle='#e8e0cc';x.fillRect(0,96,512,26);x.fillStyle='#3e5a3b';x.fillRect(0,104,512,10);poly('#d9dde2',[[-30,0],[30,0],[0,46]])}
   if(o.cloth==='uniform'){x.fillStyle='rgba(120,130,150,.25)';x.fillRect(255,30,2,226);poly('#26365c',[[-9,34],[9,34],[14,170],[0,190],[-14,170]]);for(let y=60;y<175;y+=26)poly('#d8b24a',[[-13,y+8],[13,y-4],[13,y+2],[-13,y+14]]);poly('#fff',[[-46,0],[0,38],[-30,56]]);poly('#fff',[[46,0],[0,38],[30,56]]);x.fillStyle='#26365c';x.fillRect(0,232,512,24)}
@@ -73,12 +74,12 @@ function torsoTex(o){const[c,x]=cvs(512,256);x.fillStyle=o.top;x.fillRect(0,0,51
 const G0={};const shared=(k,f)=>G0[k]||(G0[k]=f());
 /* id: a name in LOOK. look: anybody else, described the same way. bare: no shade of their own on the floor */
 function person(id,look,bare){if(id==='cat')return cat(vm);const o=look||LOOK[id],root=new T.Group(),W=(o.wide||1)*(o.slim||1);
-  const hard=o.robot||o.helmet,cl=hard?0:1,skin=K(M(o.skin,o.robot?.3:.55),o.robot?0:3),hair=K(M(o.hair,.5),o.robot?0:2),leg=K(M(o.leg,hard?.45:.9),cl),shoe=M(o.shoe,.38),top=feel(std('#ffffff',hard?.45:.9,0,{map:torsoTex(o)}),'p12torso'+cl,cl),slv=K(M(o.cloth==='shawl'?'#b3405f':o.top,hard?.45:.9),cl),ink=M('#17110f',.25),mouthM=M('#7a3730',.7);
+  const hard=o.robot||o.helmet,cl=hard?0:1,skin=K(M(o.skin,o.robot?.3:.55),o.robot?0:3),hair=K(M(o.hair,.5),o.robot?0:2),leg=K(M(o.leg,hard?.45:.9),cl),shoe=M(o.shoe,.38),top=feel(std('#ffffff',hard?.45:.9,0,{map:torsoTex(o)}),'p12torso'+cl,cl),slv=K(M(o.sleeve||(o.cloth==='shawl'?'#b3405f':o.top),hard?.45:.9),cl),short=o.short||o.cloth==='scrubs',ink=M('#17110f',.25),mouthM=M('#7a3730',.7);
   const add=(p,g,m,x,y,z)=>{const e=new T.Mesh(g,m);e.position.set(x||0,y||0,z||0);p.add(e);return e};
   const cap=(r,l)=>{const g=new T.CapsuleGeometry(r,l,6,14);g.translate(0,-l/2,0);return g};
   const hips=new T.Group();root.add(hips);
   /* legs */
-  const TH=.40,SH=.39,legs=[-1,1].map(s=>{const hip=new T.Group();hip.position.set(s*.088*W,0,0);hips.add(hip);add(hip,cap(o.cloth==='shawl'?.095:.082,TH),leg);const knee=new T.Group();knee.position.y=-TH;hip.add(knee);add(knee,cap(o.cloth==='shawl'?.085:.062,SH-.03),leg);
+  const TH=.40,SH=.39,legs=[-1,1].map(s=>{const hip=new T.Group();hip.position.set(s*.088*W,0,0);hips.add(hip);add(hip,cap(o.cloth==='shawl'?.095:.082,TH),leg);const knee=new T.Group();knee.position.y=-TH;hip.add(knee);add(knee,cap(o.cloth==='shawl'?.085:o.shin?.054:.062,SH-.03),o.shin?K(M(o.shin,.55),3):leg);
     const f=add(knee,rbox(.10,.085,.25,.038),shoe,0,-SH-.035,.055);return{hip,knee,f}});
   /* torso */
   const prof=[[0,-.07],[.12,-.07],[.158,0],[.155,.1],[.148,.2],[.16,.32],[.158,.40],[.128,.455],[.07,.49],[.045,.50]].map(([r,y])=>new T.Vector2(r,y));
@@ -88,7 +89,7 @@ function person(id,look,bare){if(id==='cat')return cat(vm);const o=look||LOOK[id
   if(o.cloth==='shawl'){const s=new T.LatheGeometry([[.23,.19],[.226,.30],[.19,.42],[.10,.49],[.06,.505]].map(([r,y])=>new T.Vector2(r,y)),28,-Math.PI+.35+Math.PI,Math.PI*2-.7);s.scale(1.08,1,.86);const sm=M('#e8d3b4',.95);sm.side=T.DoubleSide;add(body,s,sm)}
   /* arms */
   const arms=[-1,1].map(s=>{const sh=new T.Group();sh.position.set(s*.172*W,.392,0);body.add(sh);add(sh,cap(.047,.23),slv);const el=new T.Group();el.position.y=-.24;sh.add(el);
-    add(el,cap(.043,o.cloth==='scrubs'?.03:.17),slv);if(o.cloth==='scrubs')add(el,cap(.034,.18),skin);const hd=add(el,new T.SphereGeometry(.043,14,12),skin,0,-.245,0);hd.scale.set(.8,1.2,.95);const th=add(el,new T.CapsuleGeometry(.0125,.028,4,10),skin,s*-.020,-.232,.034);th.rotation.set(-.55,0,s*.35);if(cl&&o.cloth!=='scrubs')add(el,new T.TorusGeometry(.0375,.0085,8,20),slv,0,-.198,0).rotation.x=Math.PI/2;return{sh,el,hd,s}});
+    add(el,cap(.043,short?.03:.17),slv);if(short)add(el,cap(.034,.18),skin);const hd=add(el,new T.SphereGeometry(.043,14,12),skin,0,-.245,0);hd.scale.set(.8,1.2,.95);const th=add(el,new T.CapsuleGeometry(.0125,.028,4,10),skin,s*-.020,-.232,.034);th.rotation.set(-.55,0,s*.35);if(cl&&!short)add(el,new T.TorusGeometry(.0375,.0085,8,20),slv,0,-.198,0).rotation.x=Math.PI/2;return{sh,el,hd,s}});
   /* head */
   const hs=(o.head||1.12),head=new T.Group();head.position.y=.565;head.scale.setScalar(hs);body.add(head);
   const hg=new T.SphereGeometry(1,40,30),hp=hg.attributes.position;for(let i=0;i<hp.count;i++){let x=hp.getX(i),y=hp.getY(i),z=hp.getZ(i);if(y<0){const k=y*y;x*=1-.20*k;z*=1-.10*k;if(z>0)z+=.05*k}hp.setXYZ(i,x*.098,y*.122+.105,z*.108)}hg.computeVertexNormals();add(head,hg,skin);
@@ -101,12 +102,12 @@ function person(id,look,bare){if(id==='cat')return cat(vm);const o=look||LOOK[id
   const smile=add(head,new T.TorusGeometry(.022,.0026,8,18,Math.PI*.72),mouthM,0,.064,.1025);smile.rotation.z=-Math.PI/2-Math.PI*.36;smile.rotation.x=.12;
   if(o.glasses){const gm=M('#3a2a22',.3,.3);[-1,1].forEach(s=>{const r=add(head,new T.TorusGeometry(.0265,.0026,8,26),gm,s*.0385,.113,.110);r.rotation.y=s*.24;const a=add(head,new T.CylinderGeometry(.002,.002,.1,6),gm,s*.082,.117,.055);a.rotation.set(Math.PI/2,0,s*.32)});add(head,new T.CylinderGeometry(.0022,.0022,.022,6),gm,0,.118,.115).rotation.z=Math.PI/2}
   /* hair: a slightly larger head whose face area is pushed inside the skin, which leaves a clean hairline */
-  const vol={short:1.10,pigtails:1.10,braid:1.09,pony:1.075,bob:1.18,bun:1.10}[o.style],side=o.style==='short'?-.02:o.style==='bob'?-.75:.05,hh=new T.SphereGeometry(1,64,48),q=hh.attributes.position;
+  if(o.style!=='none'){const vol={short:1.10,pigtails:1.10,braid:1.09,pony:1.075,bob:1.18,bun:1.10}[o.style],side=o.style==='short'?-.02:o.style==='bob'?-.75:.05,hh=new T.SphereGeometry(1,64,48),q=hh.attributes.position;
   /* a = how far a point is outside the face opening; blending over a small band keeps the hairline smooth */
   for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),ax=Math.abs(x),bob=o.style==='bob',sh=o.style==='short';
     const part=sh?.56-.16*ax*ax:.56-.5*Math.pow(ax,2.2)*(bob?.5:1),nape=lerp(side,-.62,clamp((.15-z)/.5,0,1));
     const a=Math.max(Math.min(y-part,1),Math.min(y-nape,(.12-z)+(ax>.8?.12:0)));const v=lerp(.88,vol+(sh?.05*clamp(y*2,0,1):0)+(bob&&y<0?.03:0),smooth(a/.16+.42));
-    q.setXYZ(i,x*.098*v,y*.122*v+.105,z*.108*v)}hh.computeVertexNormals();add(head,hh,hair);
+    q.setXYZ(i,x*.098*v,y*.122*v+.105,z*.108*v)}hh.computeVertexNormals();add(head,hh,hair);}
   if(o.style==='pigtails')[-1,1].forEach(s=>{const t=add(head,new T.SphereGeometry(.040,16,14),hair,s*.128,.125,-.03);t.scale.set(.85,1.35,.9);t.rotation.z=s*.35;add(head,new T.TorusGeometry(.015,.007,8,14),M('#e2483d',.5),s*.105,.155,-.025).rotation.y=Math.PI/2});
   if(o.style==='braid'){for(let i=0;i<11;i++){const b=add(body,new T.SphereGeometry(.034-.0014*i,12,10),hair,.072+.034*Math.min(1,i/4),.64-i*.034,-.085+Math.min(.205,i*.034));b.scale.set(1,.9,.85)}add(body,new T.SphereGeometry(.018,10,8),M('#e8edf5',.6),.10,.285,.12)}
   if(o.style==='pony'){const t=add(head,new T.CapsuleGeometry(.030,.13,6,14),hair,0,.055,-.142);t.rotation.x=.18;add(head,new T.TorusGeometry(.021,.009,8,16),M('#f1f0ec',.6),0,.135,-.122).rotation.x=.5}
@@ -131,6 +132,8 @@ function person(id,look,bare){if(id==='cat')return cat(vm);const o=look||LOOK[id
   let led=null;if(o.robot){head.clear();const mt=M('#c4ccd6',.3),dk=M('#10151c',.2),gl=new T.MeshBasicMaterial({color:C('#66e3ff')});add(head,rbox(.23,.20,.19,.045),mt,0,.10,0);add(head,rbox(.185,.125,.02,.009),dk,0,.105,.09);[-1,1].forEach(s=>{add(head,new T.CylinderGeometry(.03,.03,.03,18),M('#4a5563',.4),s*.125,.10,0).rotation.z=Math.PI/2;add(head,new T.SphereGeometry(.0165,14,12),gl,s*.042,.122,.1005).scale.set(1,1.25,.25)});led=add(head,rbox(.062,.013,.006,.0025),gl,0,.074,.102);add(head,new T.CylinderGeometry(.0035,.0035,.07,8),mt,0,.23,0);add(head,new T.SphereGeometry(.012,12,10),gl,0,.27,0)}
   if(o.helmet){const w=M('#f2f4f7',.35);add(prop,new T.SphereGeometry(.135,28,20),w,0,.0,0);const v=add(prop,new T.SphereGeometry(.125,28,20),M('#d9a441',.12),0,.01,.032);v.scale.set(.9,.75,1);prop.rotation.x=0;prop.position.set(0,.09,.27)}
   if(o.mybag){const t=add(root,rbox(.32,.38,.19,.07),M('#b45428',.9),.36,.64,-.02);t.userData.sitOnly=1}
+  /* riders: everything else they picked (wardrobe.js) */
+  if(o.wear)o.wear({T,add,cap,rbox,M,K,o,W,root,head,body,hips,legs,arms,eyes,mo,smile,browG,skin,hair,leg,shoe,slv,TH,SH});
   fuse(root,vm,[mo,smile,led].concat(eyes.map(e=>e.lid)));
   const blob=shade(.68,.68,o.ghost?.2:.62),lap=shade(.62,.50,o.ghost?.15:.5);root.add(blob,lap);if(bare)blob.visible=false;
   root.scale.setScalar(o.h);const S=o.h,LH=TH+SH+.077;
@@ -157,7 +160,7 @@ function person(id,look,bare){if(id==='cat')return cat(vm);const o=look||LOOK[id
     if(st.sleep>.5){tp=.42+Math.sin(t*1.1)*.02;ty=.18}
     const k=1-Math.exp(-dt*5);st.yaw+=(ty-st.yaw)*k;st.pitch+=(tp-st.pitch)*k;head.rotation.set(st.pitch+(talk?Math.sin(t*5.1)*.018*talk:0),st.yaw*.85,st.sleep*.14);
     eyes.forEach(e=>{e.p.position.x=clamp(st.yaw*.15,-1,1)*.004;st.blink>0||0});
-    st.blink-=dt;const bl=st.blink<0?1:0;if(st.blink<-.12)st.blink=1.8+Math.random()*3.5;const shut=Math.max(bl,st.sleep>.5?1:0);eyes.forEach(e=>{e.lid.rotation.x=lerp(-.62,.95,shut);e.g.scale.y=lerp(1,.5,shut)});
+    st.blink-=dt;const bl=st.blink<0?1:0;if(st.blink<-.12)st.blink=1.8+Math.random()*3.5;const shut=Math.max(bl,st.sleep>.5?1:0);eyes.forEach(e=>{e.lid.rotation.x=lerp(o.lid==null?-.62:o.lid,.95,shut);e.g.scale.y=lerp(1,.5,shut)});
     const mt=talk?(.25+.75*Math.abs(Math.sin(t*13+Math.sin(t*7)*2)))*talk:0;st.mouth+=(mt-st.mouth)*Math.min(1,dt*22);mo.visible=st.mouth>.06;mo.scale.y=.12+st.mouth*.55;smile.visible=st.mouth<=.06;
     browG.position.y=st.mouth*.004;if(led)led.scale.y=.25+st.mouth*1.6}
   const face=[mo,smile,browG,...eyes.map(e=>e.lid)];let near=true;
