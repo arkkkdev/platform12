@@ -18,7 +18,7 @@ const css=`
 .rl-l li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid rgba(255,255,255,.1)}
 .rl-l b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rl-l span{color:#c4c7cc;white-space:nowrap}
 @media(max-width:640px){.rl-l{max-height:12vh}.rl-tag{padding:5px 9px 6px}.rl-tag b{font-size:13px}}
-@media(max-height:480px){.rl-s{margin-top:8px}.rl-l{display:none}}
+@media(max-height:480px){.rl-s{margin-top:8px}.rl-l,.mt-line .tm-f button{display:none}}
 `;
 const TXT={wait:'Connecting to other riders…',lost:"Can't reach other riders right now. You're riding solo.",off:"Live riders aren't switched on yet. You're riding solo.",moved:'You boarded in another window, so other riders see you there.',full:"That private carriage is full. You're riding solo."};
 function attach(live,o){
@@ -29,12 +29,12 @@ function attach(live,o){
   const c=document.createElement('canvas');c.width=c.height=64;{const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}
   const blobG=new T.PlaneGeometry(.85,.85),blobM=new T.MeshBasicMaterial({map:window.P12GL.keep(new T.CanvasTexture(c)),transparent:true,depthWrite:false});
   K.css();
-  const touch=matchMedia('(pointer:coarse)').matches,talk=K.chat(root,{touch,bar:root.querySelector('.mt-btns'),me:ctx.name||'Rider',now:()=>now(),send:t=>net?net.say(t):Promise.reject(new Error('offline')),report:ctx.report,
+  const touch=matchMedia('(pointer:coarse)').matches,bar=live.menu||root.querySelector('.mt-btns'),slot=live.slot||bar,fold=window.P12Menu&&window.P12Menu.fold(stat,list,touch),talk=K.chat(root,{touch,bar:slot,me:ctx.name||'Rider',now:()=>now(),send:t=>net?net.say(t):Promise.reject(new Error('offline')),report:ctx.report,
     bubble(id,t){const r=others.get(id);if(r)r.bh=K.speech(r.tag,t)},sound(){ctx.play(1175,0,.12,.02,'triangle')}});live.chat=talk;
   const others=new Map(),V=new T.Vector3();let net=null,voice=null,state='wait',begun=false,over=false,liveAt=0,secs=0,slow=0;
 
   /* a private carriage (carriage.js): the invite code, and friends to send it to */
-  const priv=()=>!!(ctx.carriage&&ctx.carriage.room()),bInv=$('button','mt-b','Invite');bInv.type='button';bInv.hidden=true;root.querySelector('.mt-btns').prepend(bInv);
+  const priv=()=>!!(ctx.carriage&&ctx.carriage.room()),bInv=$('button','mt-b','Invite');bInv.type='button';bInv.hidden=true;bar.append(bInv);
   bInv.onclick=()=>{if(live.away||live.hunt||live.frozen||ride.paused||ride.talking||ride.ended)return;live.card('<h2>Invite to this carriage</h2><div class="rl-pc" style="margin-top:14px"></div>',[['Back to the ride',live.resume,1]],live.resume);ctx.carriage.panel(root.querySelector('.rl-pc'))};
 
   /* ---- what comes in ---- */
@@ -57,7 +57,7 @@ function attach(live,o){
   /* once a second, and when somebody gets on or off */
   function ticks(){const n=now();others.forEach(r=>set(r.tm,r.far?'Off the train':r.to[3]===3?'Talking to a passenger':K.clock(r.t?n-r.t:0)+' on board'));
     stat.classList.toggle('on',state==='live');set(stat,state==='live'?(priv()?others.size?`Private carriage. ${others.size+1} riders on board`:'Private carriage. Nobody else is here yet':others.size?`Live. ${others.size+1} riders on board`:"Live. You're the only rider right now"):TXT[state]);
-    const rows=[...others.values()].sort((a,b)=>(a.t||0)-(b.t||0));list.hidden=!rows.length;while(list.children.length>rows.length)list.lastChild.remove();while(list.children.length<rows.length)list.appendChild($('li','','<b></b><span></span>'));
+    const rows=[...others.values()].sort((a,b)=>(a.t||0)-(b.t||0));list.hidden=!rows.length;if(fold)fold();while(list.children.length>rows.length)list.lastChild.remove();while(list.children.length<rows.length)list.appendChild($('li','','<b></b><span></span>'));
     rows.forEach((r,i)=>{const z=r.to[1];list.children[i].classList.toggle('mkr',!!window.P12Creator&&window.P12Creator.is(r.id));set(list.children[i].firstChild,r.name);set(list.children[i].lastChild,r.far?'Platform 0':z<-F/2?'Front carriage':z>F/2?'Rear carriage':'Middle carriage')})}
 
   /* ---- what goes out ---- */
@@ -66,14 +66,14 @@ function attach(live,o){
   /* riders appear to each other once they press Start, not while they read the first card */
   function begin(){begun=true;bInv.hidden=!priv();slow=setTimeout(()=>{if(state==='wait')onState('lost')},9000);
     K.loadLive().then(()=>{if(over)return;net=K.live({uid:o.uid,app:o.app,url:o.url,name:ctx.name||'Rider',look:ctx.look,room:priv()?ctx.carriage.room():''},{state:onState,rider:onRider,gone:onGone,moved:()=>{if(voice){voice.stop();voice=null;live.voice=null}onState('moved')}},TRAINS);net.first(line());addVoice();
-    if(ctx.battle)ctx.battle({net,root,bar:root.querySelector('.mt-btns'),btn:'mt-b',count:()=>others.size,alarm:hunted,ok:()=>state!=='moved'&&!ride.paused&&!ride.talking&&!talk.open&&!live.frozen&&!live.away&&!live.scare&&!hunted()})}).catch(()=>onState('lost'))}
+    if(ctx.battle)ctx.battle({net,root,bar,btn:'mt-b',count:()=>others.size,alarm:hunted,ok:()=>state!=='moved'&&!ride.paused&&!ride.talking&&!talk.open&&!live.frozen&&!live.away&&!live.scare&&!hunted()})}).catch(()=>onState('lost'))}
 
   /* a quiz battle (battle.js) must not cover the train while something is hunting the rider, or start then */
   const hunted=()=>!!live.hunt||!!(live.ghostState&&live.ghostState.st&&live.ghostState.st!=='idle')||!!(live.stationState&&live.stationState.st==='ask');
 
   /* voice chat (voice.js). It stays out of the way if it can't load. */
   function addVoice(){K.loadVoice().then(()=>{if(over||voice||state==='moved')return;live.voice=voice=window.P12Voice.attach({F:window.FBRT,net,root,uid:o.uid,me:()=>live.away?live.away.me:me,others,car:z=>live.away?0:z<-F/2?0:z>F/2?2:1,alone:away,
-    audio:ctx.audio,mutes:K.mutes,bar:root.querySelector('.mt-btns'),touch,report:ctx.report,play:ctx.play,tell:(t,s)=>live.tell(t,s)});if(state==='live')voice.up()}).catch(()=>{})}
+    audio:ctx.audio,mutes:K.mutes,bar:slot,touch,report:ctx.report,play:ctx.play,tell:(t,s)=>live.tell(t,s)});if(state==='live')voice.up()}).catch(()=>{})}
 
   /* ---- each frame ---- */
   function frame(dt,t){if(!begun){if(ride.paused)return;begin()}

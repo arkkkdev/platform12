@@ -62,7 +62,7 @@ function attach(live){if(live.spawn||!live.riders)return;
   /* picked on the ride's first card: it goes out once the train is moving and the other riders are there */
   let first=ctx.startAll;ctx.startAll=null;live.hooks.push(()=>{if(!first||S.dead||!S.off||ride.phase!=='cruise'||ride.paused||ride.talking||ride.seconds<9||busy())return;const k=first,n=live.riders.others.size;first=null;
     send(k,PRE[k],(k==='zero'?'The next stop is Platform 0':'Ghost Hour begins in '+PRE.hunt+' seconds')+(n?`, for you and ${n} other rider${n>1?'s':''}.`:'. You are the only rider on this train.'))});
-  const btn=$('button','mt-b','Admin');btn.title='Admin panel (P)';btn.onclick=open;root.querySelector('.mt-btns').prepend(btn);
+  const btn=$('button','mt-b','Admin panel<kbd>P</kbd>');btn.title='Admin panel (P)';btn.onclick=open;(live.menu||root.querySelector('.mt-btns')).append(btn);
   live.spawn.key=e=>{if(e.code!=='KeyP'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return false;open();return true}}
 window.P12Spawn={attach};
 })();

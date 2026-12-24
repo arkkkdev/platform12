@@ -51,7 +51,12 @@ const STEPS=[
  {id:'study',c:'study',u:[8,17,20,24,28],pic:'study',h:'Study on the study train',p:'A live train where everyone is studying at the same time as you. Take a seat, put your books out and start.',do:[
   ['Walk with [W] [A] [S] [D] and look around with the mouse. Press [E] by a seat to sit down.',[51,92.8,15,7],'Drag on the left side to walk and on the right side to look around. Press Sit by a seat to sit down.'],
   ['The name over a rider shows how long they have been studying.',[42.5,30.5,15,9]],
-  ['Your own time is at the top left. It counts as study hours by itself, so there is nothing to type in.',[12.6,21.5,21.7,38.1]]],go:['Board the study train','study']},
+  ['Your own time is at the top left. It counts as study hours by itself, so there is nothing to type in.',[12.6,28.7,21.7,52.4]]],go:['Board the study train','study']},
+ {id:'tmenu',c:'study',u:[55],pic:'tmenu',h:'Everything in one menu',p:'The buttons on both trains have moved into one drop-down menu, so you see more of the train.',do:[
+  ['Press [M] or the Menu button. Your mouse is freed by itself, and comes back when you close the menu.',[81.9,5.9,11.4,6.8],'Press Menu at the top right.'],
+  ['Emotes, flashcards, quiz battles and your ticket are in the list. The keys beside them still work.',[77.6,26.2,20.1,31.5],'Emotes, flashcards, quiz battles and your ticket are in the list.'],
+  ['Settings is on the trains now, for sound, graphics and scary surprises. Turn scary surprises off and a Ghost Hour stops for you right away.',[77.6,37.3,18.9,7.1]],
+  ['The arrow beside the number of riders shows or hides their names.',[12.6,13.6,19.3,6.2]]],go:['Board the study train','study']},
  {id:'break',c:'study',u:[42],pic:'break',h:'Take a break',p:'Going to eat, or need to rest your eyes? Pause your timer on the study train and come back to it later.',do:[
   ['Press Take a break under your timer, or the [B] key. The timer stops right away.',[12.6,19.9,19.3,6.8],'Press Take a break under your timer. The timer stops right away.'],
   ['Pick what the break is for, such as eating or stretching. Other riders see it above your head.',[41.3,31,11.4,8]],
@@ -74,10 +79,10 @@ const STEPS=[
   ['Say honestly if you knew it. Missed cards come back in the same round and again tomorrow. Known cards wait longer each time.',null],
   ['Cards you miss again and again collect here until you know them well.',[50,35.7,55.7,9.2]],
   ['Open a subject and a chapter to study just that, or to add your own cards. Only you see those.',[50,57.7,55.7,7.2]],
-  ['On the study train, press [F] to do your cards while your time counts.',null,'On the study train, press Flashcards to do your cards while your time counts.']],go:['Open flashcards','cards']},
+  ['On the study train, press [F] to do your cards while your time counts.',null,'On the study train, press Menu, then Flashcards to do your cards while your time counts.']],go:['Open flashcards','cards']},
  {id:'battle',c:'study',u:[53],pic:'battle',h:'Win a quiz battle',p:'A live quiz against a friend, your whole train, or anyone you give the code to.',do:[
   ['In the city, press More, then Quiz battle. Pick a subject and challenge a friend, or open a battle and share its code.',null],
-  ['On either train, press [K] and challenge everyone on board.',null,'On either train, press Quiz battle and challenge everyone on board.'],
+  ['On either train, press [K] and challenge everyone on board.',null,'On either train, press Menu, then Quiz battle and challenge everyone on board.'],
   ['Everyone gets the same question. Press an answer, or [1] to [4]. Faster right answers score more.',[50,53.9,71,23],'Everyone gets the same question. Faster right answers score more.'],
   ['A tick shows who has answered. After the last question you can ask for a rematch.',[50,77.2,71,9]],
   ['Is an answer wrong? Open See the answers at the end and report it.',null]],go:['Open Quiz battle','battle']},
@@ -90,8 +95,8 @@ const STEPS=[
   ['Walk up to somebody with a label and press [E] to talk.',[38,45.5,17,7],'Walk up to somebody with a label and press the button to talk.'],
   ['Watch the stops at the top left. People get off, so talk to them in time.',[20,10.5,36.5,16.2]]],go:['Start The Ride','ride']},
  {id:'meet',c:'ride',u:[],pic:'meet',h:'Collect stamps on your ticket',p:'Every passenger has a story, and it changes with what you say.',do:[
-  ['Choose an answer with the mouse or the number keys.',[50,81.9,62.5,28.9],'Tap the answer you want to give.'],
-  ['Finish a talk and that passenger stamps your ticket. There are 16 to collect.',[87.5,5.9,10,6.5]],
+  ['Choose an answer with the mouse or the number keys.',[50,77.7,62.5,37.2],'Tap the answer you want to give.'],
+  ['Finish a talk and that passenger stamps your ticket. There are 16 to collect. Your ticket is in the Menu.',[86,5.9,10.4,6.8]],
   ['Very rarely, somebody secret gets on. Each one gives you a badge and a new train style.',null]],go:['Start The Ride','ride']},
  {id:'hunt',c:'ride',u:[40,34,39],pic:'hunt',h:'Survive Ghost Hour',p:'About every 20 minutes the lamps on The Ride die, and everyone on board is hunted together. The creator can also start one at any moment. You are warned first, and you can sit it out.',do:[
   ['Light all six lanterns before five minutes are up. Stand next to one and hold [E]. Everyone on board shares them.',[43.6,51,9,14],'Light all six lanterns before five minutes are up. Stand next to one and tap the button. Everyone on board shares them.'],
@@ -111,7 +116,7 @@ const STEPS=[
   ['Open the study train or The Ride and press Private carriage.',[59.1,29.2,17.5,6.8]],
   ['Send the code or the invite link to your friends. Nobody can get on without it.',[50,42.8,35.8,6.8]],
   ['Got a code from a friend? Enter it here and press Use code.',[50,58.6,35.8,11.2]],
-  ['On board, press Invite to ask your friends on Platform 12. They get a message with a button that brings them to you.',null]],go:['Open the study train','study'],note:'Only share your code with people you know. If the wrong person has it, make a new one.'},
+  ['On board, press Menu, then Invite to ask your friends on Platform 12. They get a message with a button that brings them to you.',null]],go:['Open the study train','study'],note:'Only share your code with people you know. If the wrong person has it, make a new one.'},
  {id:'talk',c:'people',u:[15],pic:'talk',h:'Chat on both trains',p:'Talk to everyone in your train while you ride.',do:[
   ['Press [T], type a message and press Enter.',[12.5,75.6,19.5,6.8],'Press Chat, type a message and press Send.'],
   ['Press a name to mute or report that rider.',[4.3,59.7,5,9]],
@@ -121,7 +126,7 @@ const STEPS=[
   ['Turn it on, then press [V] again whenever you want to mute yourself.',[8.6,81.6,10.1,6.2],'Turn it on, then tap the microphone whenever you want to mute yourself.'],
   ['The gear beside the button has the volume and Hold to talk.',[8.7,92.9,14,6.8]]],go:['Board the study train','study']},
  {id:'wheel',c:'people',u:[31],pic:'wheel',h:'Dance, wave and high five',p:'Twelve free emotes, live for everyone on board, and four more in the shop. They work on both trains.',do:[
-  ['Press [Q] and pick one. The camera swings round so you can watch yourself.',[50,45.5,44,78],'Press Emotes and pick one. The camera swings round so you can watch yourself.'],
+  ['Press [Q] and pick one. The camera swings round so you can watch yourself.',[50,45.5,44,78],'Press Menu, then Emotes, and pick one. The camera swings round so you can watch yourself.'],
   ['Do a high five next to somebody who does it too, and your hands meet.',[57.8,19.5,8,15]],
   ['Dancers share one beat and one disco ball. Emote sounds can be turned off here.',[46.6,94.4,15.4,6.8]]],go:['Board the study train','study']},
  {id:'riders',c:'people',u:[19,41],pic:'riders',h:'See who else is here',p:'Riders lists everyone who uses Platform 12 and what they are doing right now.',do:[
@@ -219,7 +224,7 @@ const css=`
  .gd-b{padding:0 max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}.gd-s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px}.gd-l{margin:0}.gd-l button{padding:6px 8px;font-size:14px}.gd-f{padding:6px 18px 8px}}
 @media(prefers-reduced-motion:reduce){.gd-v .pl,.gd-v .sp,.gd-f .pg u i{transition:none}}
 `;
-const VER=53;/* raise it when a picture in guide/ changes */
+const VER=55;/* raise it when a picture in guide/ changes */
 const src=n=>`guide/${n}.webp?v=${VER}`,$=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const keys=s=>esc(s).replace(/\[(\w+)\]/g,'<kbd>$1</kbd>');

@@ -50,7 +50,7 @@ const css=`
 .st-me li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid rgba(255,255,255,.1)}
 .st-me li b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-me li span{color:#c4c7cc;white-space:nowrap}
 .st-b{font:600 15px/1 var(--F);min-height:44px;padding:0 18px;border-radius:8px;border:1px solid rgba(255,255,255,.24);background:rgba(10,12,16,.84);color:var(--ink);cursor:pointer;white-space:nowrap}
-.st-r{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.st-r{display:flex;align-items:flex-start;gap:8px}@media(max-width:640px){.st-r{flex-direction:column;align-items:flex-end}}
 .st-b:hover{background:rgba(40,46,55,.95)}
 .st-b.go{background:var(--am);border-color:var(--am);color:#0b0d10}.st-b.go:hover{filter:brightness(1.1)}
 .st-hint{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:11px 18px;border-radius:8px;background:rgba(10,12,16,.84);font-size:15px;line-height:1.4;text-align:center;pointer-events:none;transition:opacity .3s}
@@ -278,7 +278,9 @@ function start(ctx){
   const tags=$('div','st-tags'),dot=$('div','st-dot'),top=$('div','st-top'),me=$('div','st-me'),hint=$('div','st-hint'),bLeave=$('button','st-b','Leave train'),bInv=$('button','st-b','Invite'),bSit=$('button','st-b st-touch','Sit'),tip=$('div','st-tip','<div role="status"></div><button class="st-b" type="button">OK</button>');dot.hidden=true;hint.setAttribute('aria-live','polite');
   me.innerHTML='<div class="t"><span>0:00</span><small>studied</small></div><i class="st-m"><u></u></i><p class="s" role="status"></p><button class="st-b go st-pz" type="button"></button><ul hidden></ul>';
   const myT=me.querySelector('.t span'),myBar=me.querySelector('u'),stat=me.querySelector('.s'),list=me.querySelector('ul'),bRest=me.querySelector('.st-pz'),word=me.querySelector('small');
-  const right=$('div','st-r');bInv.hidden=true;right.append(bLeave,bInv);top.append(me,right);root.append(cv,tags,dot,top,hint,bSit,tip);document.body.appendChild(root);
+  const right=$('div','st-r');bInv.hidden=true;
+  /* the drop-down menu (train-menu.js). Without it, all buttons stand in the row beside Leave */
+  const menu=window.P12Menu?window.P12Menu({root,btn:'st-b',touch,settings:ctx.settings,busy:()=>!!card||!going,lock:()=>lock()}):null,bar=menu?menu.bar:right,fold=menu&&window.P12Menu.fold(stat,list,touch);if(menu){right.append(menu.el,bLeave);menu.top.after(bInv)}else right.append(bLeave,bInv);top.append(me,right);root.append(cv,tags,dot,top,hint,bSit,tip);document.body.appendChild(root);
   const talk=chat(root,{touch,bar:right,me:ctx.name,now:()=>now(),send:t=>net?net.say(t):Promise.reject(new Error('offline')),report:ctx.report,bubble(id,t){const o=others.get(id);if(o)o.bh=speech(o.tag,t)}});
 
   let rest=0,restAt=0,restMs=0;/* your break: its number in BREAKS (0: none), when it began, and what your timer said */
@@ -331,7 +333,7 @@ function start(ctx){
   const jump=()=>{if(!paused&&!p.seat&&!p.y)p.vy=4*JH/JUMP};
 
   /* ---- emotes (emotes.js) ---- the train works the same without them */
-  let E=null;try{E=window.P12Emotes&&window.P12Emotes.attach({T,people:PPL,scene:sc,camera:cam,root,bar:right,btn:'st-b',touch,reduce,uid:ctx.uid,look:ctx.look,desk:true,ceil:CH,half:1.05,quiet:.35,
+  let E=null;try{E=window.P12Emotes&&window.P12Emotes.attach({T,people:PPL,scene:sc,camera:cam,root,bar,btn:'st-b',touch,reduce,uid:ctx.uid,look:ctx.look,desk:true,ceil:CH,half:1.05,quiet:.35,
     fits:(x,z,sit)=>{const lz=Math.abs(z-CARS.reduce((a,c)=>Math.abs(c-z)<Math.abs(a-z)?c:a));return Math.abs(z)<END&&Math.abs(x)<(lz>HL-.3?GW-.2:sit?HW-.3:1.12)},
     me:()=>({x:p.x,z:p.z,y:p.y,yaw:p.yaw,sit:!!p.seat,seat:p.seat&&p.seat.yaw,speed:p.speed}),stand,can:()=>going&&!paused&&!talk.open,hunt:()=>false,now:()=>now(),audio:ctx.sfx,play:ctx.play,locked:()=>locked(),tell:setHint})}catch(e){console.warn('Platform 12: no emotes',e)}
 
@@ -361,7 +363,7 @@ function start(ctx){
   function meter(ms,tm,bar,word){const t=clock(ms)+word;if(tm.textContent!==t)tm.textContent=t;bar.style.transform='scaleX('+((ms/36e5)%1).toFixed(3)+')'}
   function ticks(){if(!t0||!going)return;const z=rest?0:ctx.note(now());if(z){t0=Math.min(now(),t0+z);if(net)net.skip(z)}meter(since(),myT,myBar,'');const n=now();others.forEach(o=>{o.tm.classList.toggle('rest',!!o.rest);o.bar.parentNode.hidden=!!o.rest;if(o.rest){const t=o.rest>1?'Break: '+BREAKS[o.rest-1]:'On a break';if(o.tm.textContent!==t)o.tm.textContent=t}else meter(o.t?n-o.t:0,o.tm,o.bar,' studying')});restDraw();
     stat.classList.toggle('on',state==='live');const s=rest?restText(rest):state==='live'?priv()?others.size?`Private carriage. ${others.size+1} riders on board`:'Private carriage. Nobody else is here yet':others.size?`Live. ${others.size+1} riders on board`:"Live. You're the first on board":TXT[state];if(stat.textContent!==s)stat.textContent=s;
-    const rows=[...others.values()].sort((a,b)=>(a.t||0)-(b.t||0));list.hidden=!rows.length;while(list.children.length>rows.length)list.lastChild.remove();while(list.children.length<rows.length)list.appendChild($('li','','<b></b><span></span>'));
+    const rows=[...others.values()].sort((a,b)=>(a.t||0)-(b.t||0));list.hidden=!rows.length;if(fold)fold();while(list.children.length>rows.length)list.lastChild.remove();while(list.children.length<rows.length)list.appendChild($('li','','<b></b><span></span>'));
     rows.forEach((o,i)=>{const li=list.children[i];li.classList.toggle('mkr',!!window.P12Creator&&window.P12Creator.is(o.id));const c=o.rest?BREAKS[o.rest-1]:'Carriage '+carOf(o.to[1]);if(li.firstChild.textContent!==o.name)li.firstChild.textContent=o.name;if(li.lastChild.textContent!==c)li.lastChild.textContent=c});
     const m=new Date().toTimeString().slice(0,5);if(m!==minute){minute=m;screen()}if(focus)focus.tick();remind()}
   let tk=0,snd=0;
@@ -392,15 +394,16 @@ function start(ctx){
       busy:()=>!!(card&&!card.querySelector('.st-bt'))||talk.open||tip.classList.contains('on'),pause:()=>card&&card.querySelector('.st-bt')&&card.firstChild,rest:ctx.rest&&(()=>restStart()),unrest:()=>restEnd(),resting:()=>!!rest})}).catch(e=>console.warn('Platform 12: no focus timer',e))}
 
   /* ---- cards ---- */
-  function show(html,after){hideCard();tipOff();if(focus)focus.hush();if(E){E.stop();E.show(false)}talk.show(false);if(voice)voice.show(false);if(document.pointerLockElement)document.exitPointerLock();paused=true;for(const k in keys)keys[k]=false;stick=null;stickE.hidden=true;setHint('');card=$('div','st-card');const d=$('div');d.innerHTML=html;card.appendChild(d);root.appendChild(card);after(d);const b=d.querySelector('.go')||d.querySelector('button');b&&b.focus({preventScroll:true})}
+  function show(html,after){hideCard();tipOff();if(menu)menu.close();if(focus)focus.hush();if(E){E.stop();E.show(false)}talk.show(false);if(voice)voice.show(false);if(document.pointerLockElement)document.exitPointerLock();paused=true;for(const k in keys)keys[k]=false;stick=null;stickE.hidden=true;setHint('');card=$('div','st-card');const d=$('div');d.innerHTML=html;card.appendChild(d);root.appendChild(card);after(d);const b=d.querySelector('.go')||d.querySelector('button');b&&b.focus({preventScroll:true})}
   function hideCard(){if(card){card.remove();card=null}}
   function resume(){hideCard();if(E)E.show(true);talk.show(true);if(voice)voice.show(true);paused=false;root.focus({preventScroll:true});clk=performance.now()}
+  const MENU='flashcards, quiz battle, emotes and settings';
   function intro(){
     show(`<h2>Study train</h2><p>A shared train for studying. Walk around, pick a seat, and stay as long as you like. Other riders are here live.</p>
       <p>Your time on board goes into your study hours by itself, even if you close the page.</p>
       <p>Everyone on board shares one focus timer: 25 minutes of focus, then a 5 minute break.</p>
       <div id="stPc"></div>
-      <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd>':'<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Click the train first, press Esc to get your mouse back</dd><dt>E</dt><dd>Sit down or stand up</dd><dt>Space</dt><dd>Jump</dd><dt>Q</dt><dd>Emotes: wave, dance, high five and more</dd><dt>T</dt><dd>Chat</dd>'+(ctx.rest?'<dt>B</dt><dd>Take a break, or go back to studying</dd>':'')}</dl>
+      <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd><dt>Menu</dt><dd>'+MENU[0].toUpperCase()+MENU.slice(1)+'</dd>':'<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Click the train first, press Esc to get your mouse back</dd><dt>E</dt><dd>Sit down or stand up</dd><dt>Space</dt><dd>Jump</dd><dt>M</dt><dd>Menu: '+MENU+'</dd><dt>Q</dt><dd>Emotes: wave, dance, high five and more</dd><dt>T</dt><dd>Chat</dd>'+(ctx.rest?'<dt>B</dt><dd>Take a break, or go back to studying</dd>':'')}</dl>
       <p>${ctx.app?'Riders on this train see your name <b class="nm"></b>, your login streak, where you are, how long you have studied, and what your break is for. You can chat with them. Messages are not saved.':''}</p>
       <div class="st-row"><button class="st-b go" id="stGo"></button><button class="st-b" id="stNo">Not now</button></div>`,d=>{
       const nm=d.querySelector('.nm');if(nm)nm.textContent=ctx.name;if(ctx.carriage)ctx.carriage.pick(d.querySelector('#stPc'));goText();d.querySelector('#stGo').onclick=()=>{if(failed)load();else if(loaded)board()};d.querySelector('#stNo').onclick=()=>end()})}
@@ -415,7 +418,7 @@ function start(ctx){
     if(!touch){lock();setHint('Move the mouse to look around. W A S D to walk, E to sit.',8)}else setHint('Drag on the left to walk, on the right to look around.',7);
     tk=setInterval(ticks,1000);addFocus();
     if(!ctx.app){onState('solo');return}
-    onState('wait');loadLive().then(()=>{if(!open)return;net=live({...ctx,room:priv()?ctx.carriage.room():''},{state:onState,rider:onRider,gone:onGone,moved});net.first(line());addVoice();if(ctx.battle)ctx.battle({net,root,bar:right,btn:'st-b',count:()=>others.size,ok:()=>going&&!card&&!talk.open,alarm:()=>false});snd=setInterval(()=>net.send(line(),others.size),50);ticks()}).catch(()=>onState('lost'));
+    onState('wait');loadLive().then(()=>{if(!open)return;net=live({...ctx,room:priv()?ctx.carriage.room():''},{state:onState,rider:onRider,gone:onGone,moved});net.first(line());addVoice();if(ctx.battle)ctx.battle({net,root,bar,btn:'st-b',count:()=>others.size,ok:()=>going&&!card&&!talk.open,alarm:()=>false});snd=setInterval(()=>net.send(line(),others.size),50);ticks()}).catch(()=>onState('lost'));
     slow=setTimeout(()=>{if(state==='wait')onState('lost')},9000)}
   let slow=0;
   /* voice chat (voice.js). It stays out of the way if it can't load. */
@@ -441,9 +444,9 @@ function start(ctx){
       if(e.pointerId===sid){let x=(e.clientX-sx)/48,y=(e.clientY-sy)/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick={x,y};stickE.firstChild.style.transform=`translate(${x*42}px,${y*42}px)`;return}
       if(drag&&e.pointerId===drag.id){look(e.clientX-drag.x,e.clientY-drag.y,.0045);drag.x=e.clientX;drag.y=e.clientY}},
     up=e=>{if(e.pointerId===sid){sid=null;stick=null;stickE.hidden=true}if(drag&&e.pointerId===drag.id)drag=null},
-    lk=()=>{dot.hidden=!locked();if(!locked()&&!paused&&!touch&&!talk.open)setHint('Click the train to look around again.',5)},
+    lk=()=>{dot.hidden=!locked();if(!locked()&&!paused&&!touch&&!talk.open&&!(menu&&menu.open_))setHint('Click the train to look around again.',5)},
     blur=()=>{for(const k in keys)keys[k]=false},
-    kd=e=>{if(talk.key(e,!card)){blur();return}if(!card&&voice&&voice.key(e,true)){e.stopImmediatePropagation();return}if(!card&&E&&E.key(e,true)){e.stopImmediatePropagation();return}const b=e.target&&e.target.closest&&e.target.closest('button');
+    kd=e=>{if(talk.key(e,!card)){blur();return}if(!card&&voice&&voice.key(e,true)){e.stopImmediatePropagation();return}if(!card&&E&&E.key(e,true)){e.stopImmediatePropagation();return}if(going&&menu&&menu.key(e)){e.stopImmediatePropagation();return}const b=e.target&&e.target.closest&&e.target.closest('button');
       if(e.key==='Tab'){const f=[...(card||root).querySelectorAll('button,input')].filter(x=>x.offsetParent),i=f.indexOf(document.activeElement);if(f.length&&(i<0||(e.shiftKey?i===0:i===f.length-1))){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}e.stopImmediatePropagation();return}
       e.stopImmediatePropagation();if(e.ctrlKey||e.metaKey||e.altKey)return;
       if(e.key==='Escape'){e.preventDefault();if(card){if(going)resume();else end()}else askLeave();return}

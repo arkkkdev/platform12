@@ -27,6 +27,11 @@ Time on board is the only source of study hours. `index.html` saves it during th
 
 A break (`restStart`, `restEnd` and `BREAKS` in train.js, `ridePause` in index.html) stops the timer: no study time is counted until the rider goes back to studying. What the break is for is a third decimal of x in the rider's position, 1 to 9, so it needs no database rule. Never change what a number means.
 
+## The menu on both trains
+`train-menu.js` is the drop-down menu at the top right of the study train and The Ride. A new feature on a train adds its button to the list (`bar` in train.js, `live.menu` for add-ons on The Ride), not to the row beside it. Only Leave, Next stop, chat and voice stay outside.
+
+Settings in that list opens the city's own Settings panel over the train (`trainSetOpen` in index.html). Class `ct` marks what is hidden there and `tn` what shows only there. Turning Scary surprises off during a ride works at once: `calmed` in index.html ends or skips Ghost Hour, and station.js and yoru.js ask `on()`.
+
 ## Private carriages
 `carriage.js` lets a rider take a train of their own, on both trains. A private carriage is an ordinary train whose name under `train/` is its invite code (`S` or `R` and 7 characters) instead of a number, so chat, voice, emotes and the rest work without knowing about it. The code is the only thing that keeps strangers out:
 - `database.rules.json` may never let anybody read the whole of `train`, `voice`, `signal`, `spawn` or anything else kept per train, only one train at a time. Listing the names would give away the codes.

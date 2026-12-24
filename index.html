@@ -213,11 +213,13 @@ textarea{width:100%;min-height:96px;font:inherit;font-size:16px;padding:10px 12p
 .sw{flex:none;position:relative;width:52px;height:30px;padding:0;border:0;border-radius:15px;background:rgba(255,255,255,.2);cursor:pointer;transition:background .15s}
 .sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#f1f0ec;transition:transform .15s}
 .sw[aria-checked=true]{background:var(--am)}.sw[aria-checked=true]::after{transform:translateX(22px);background:#0b0d10}
-.seg{display:flex;border:1px solid var(--ln);border-radius:6px;overflow:hidden}
+.seg{display:flex;flex:none;border:1px solid var(--ln);border-radius:6px;overflow:hidden}
 .seg button{border:0;background:none;padding:6px 12px;cursor:pointer;color:var(--mut);font-size:13px;min-height:36px}
 .seg button.on{background:rgba(255,255,255,.12);color:var(--ink)}
 /* background sounds, in Settings */
 #pSet{width:min(392px,calc(100vw - 32px));padding:0;max-height:calc(100vh - var(--top,80px) - 16px);max-height:calc(100dvh - var(--top,80px) - 16px);overflow:auto;overscroll-behavior:contain}
+/* on a train: only what matters there. .ct: city only, .tn: train only */
+#pSet.on-train{z-index:15;top:calc(16px + env(safe-area-inset-top,0px));right:max(20px,env(safe-area-inset-right,0px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)}#pSet.on-train .ct,#pSet:not(.on-train) .tn{display:none}p.sg{margin:0;font-size:13px;line-height:1.45;color:var(--mut)}body.titlemode #toTitle{display:none}
 .sh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 18px;background:#101317;border-bottom:1px solid var(--ln)}
 .sh h2{margin:0;font-size:18px;font-weight:600}.sh .x{width:44px;height:44px;border:0;border-radius:8px;background:none;color:var(--mut);cursor:pointer;font-size:16px}.sh .x:hover{color:var(--ink);background:rgba(255,255,255,.08)}
 .sg{padding:14px 18px;border-top:1px solid var(--ln)}.sh+.sg{border-top:0}
@@ -272,6 +274,8 @@ body.riding .lines,body.riding .tools{opacity:.35;pointer-events:none;transition
 body:not(.titlemode) .title{opacity:0;visibility:hidden;pointer-events:none}
 body.titlemode .top,body.titlemode .hud,body.titlemode .dock,body.titlemode .drw{opacity:0;pointer-events:none}
 .top{transition:opacity .6s}
+/* under the Riders and Friends buttons, which people.js and friends.js put there */
+.title .tl-set{top:calc(env(safe-area-inset-top,0px) + 156px);gap:12px;min-height:48px;padding:8px 18px}.tl-set svg{width:22px;height:22px;fill:none;stroke:var(--am);stroke-width:1.8;stroke-linecap:round}@media(max-width:820px){.title .tl-set{top:calc(env(safe-area-inset-top,0px) + 134px)}}
 .tl-logo{display:flex;align-items:center;gap:22px;margin-bottom:auto;margin-top:6vh}
 .tl-logo .mk{width:74px;height:74px;border-radius:14px;font-size:36px}
 .tl-logo h1{margin:0;font-weight:600;font-size:clamp(40px,6vw,76px);letter-spacing:.1em;line-height:1}
@@ -543,30 +547,31 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <div class="pop pn" id="pFind" hidden><input type="search" id="q" placeholder="Find a station or topic…" aria-label="Find a station or topic"><div id="qL"></div></div>
 <div class="pop pn" id="pSet" role="region" aria-labelledby="setT" hidden>
   <div class="sh"><h2 id="setT">Settings</h2><button class="x" id="setX" aria-label="Close settings">✕</button></div>
-  <div class="sg"><div class="me"><span class="avF" aria-hidden="true"></span><div><b id="acName"></b><span id="acFl"></span><small id="stat">Connecting…</small></div></div>
+  <div class="sg ct"><div class="me"><span class="avF" aria-hidden="true"></span><div><b id="acName"></b><span id="acFl"></span><small id="stat">Connecting…</small></div></div>
     <div class="opt"><span>Board</span><b id="acBoard" style="font-weight:600"></b></div>
     <div class="two"><button class="tb" id="acEdit">Board and subjects</button><button class="tb" data-avatar>Change avatar</button></div></div>
-  <div class="sg"><h3>City</h3>
-    <div class="opt"><span>Graphics<small>Low runs smoother on slower computers</small></span><div class="seg" id="segQ"><button data-q="high">High</button><button data-q="low">Low</button></div></div>
-    <label class="opt"><span>Falling rain</span><button class="sw" role="switch" id="segR"></button></label>
-    <label class="opt"><span>City events</span><button class="sw" role="switch" id="segE"></button></label>
+  <div class="sg"><h3><span class="ct">City</span><span class="tn">Train</span></h3>
+    <div class="opt"><span>Graphics<small>Low runs smoother on slower computers<span class="tn">. Changes the next time you board</span></small></span><div class="seg" id="segQ"><button data-q="high">High</button><button data-q="low">Low</button></div></div>
+    <label class="opt ct"><span>Falling rain</span><button class="sw" role="switch" id="segR"></button></label>
+    <label class="opt ct"><span>City events</span><button class="sw" role="switch" id="segE"></button></label>
     <label class="opt"><span>Scary surprises<small>Loud and frightening. Ghost Hour is part of it</small></span><button class="sw" role="switch" id="segH"></button></label></div>
   <div class="sg"><h3>Sound</h3>
     <label class="opt"><span>Sound</span><button class="sw" role="switch" id="segS"></button></label>
     <button class="rl" id="sndBtn" aria-expanded="false" aria-controls="sndL"><span>Background sound</span><b id="sndN"></b></button>
     <div class="sndl" id="sndL" role="group" aria-label="Background sound" hidden></div>
     <div class="opt"><label for="sndV">Background volume</label><input type="range" id="sndV" min="0" max="100" step="5"></div></div>
-  <div class="sg"><h3>Collection</h3>
+  <p class="sg tn">Your account, avatar, badges and the guide are in Settings in the city.</p>
+  <div class="sg ct"><h3>Collection</h3>
     <button class="rl" id="bBadge"><span>Badges</span><span class="eggs" id="bBadgeN">0 / 5</span></button>
     <div class="opt"><span>Secrets found<small>Explore. Click things. Type things.</small></span><span class="eggs" id="eggCount">0 / 5</span></div></div>
-  <div class="sg"><h3>Help</h3>
+  <div class="sg ct"><h3>Help</h3>
     <button class="rl" id="tutBtn"><span>Open the guide</span></button>
     <button class="rl" id="newBtn" data-open="newG"><span>Update log</span></button>
     <button class="rl" id="mkBtn" data-open="mkG" hidden><span>Who made Platform 12</span></button>
     <button class="rl" id="fbBtn"><span>Send feedback</span></button>
     <button class="rl" id="inst" hidden></button>
     <button class="rl" id="bDash" hidden><span>Creator dashboard</span></button></div>
-  <div class="sg two"><button class="tb" id="toTitle">Title screen</button><button class="tb" id="acOut">Sign out</button></div>
+  <div class="sg two ct"><button class="tb" id="toTitle">Title screen</button><button class="tb" id="acOut">Sign out</button></div>
 </div>
 <!-- a new feature with a window of its own gets a tile here, not one more button in .tools: there is no room left in that row -->
 <div class="pop pn" id="pMore" role="region" aria-label="More" hidden><div class="mg">
@@ -587,6 +592,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <div class="evo" id="evO" hidden><div class="evot"><b id="evoN"></b><span id="evoT"></span><p id="evoP"></p></div><button class="btn" id="evoX">Back to the city</button></div>
 <div class="lt3" id="lt3"><i></i><div><div class="j" id="lt3j">まもなく、12番線に電車がまいります</div><div class="e" id="lt3e">NOW ARRIVING AT PLATFORM 12</div></div></div>
 <section class="title" id="title" aria-label="Title screen">
+  <button class="pn pp-pill tl-set" id="tlSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><b>Settings</b></button>
   <div class="tl-logo"><span class="mk">12</span><div><h1>PLATFORM 12</h1><p class="j">十二番線 · 終電まで、もう一駅。</p><p class="tg">ONE MORE STATION BEFORE THE LAST TRAIN</p><p style="margin:16px 0 0;font-size:16px;font-weight:500;color:#f1f0ec" id="tlHiP"><span id="tlHi"></span><span style="white-space:nowrap"><span id="tlNm"></span><button class="flb" id="tlFl" data-open="logG" hidden></button></span></p><p id="tlTk" hidden>Golden ticket holder</p></div></div>
   <div class="split">
     <button class="board" id="boardBtn"><span class="stripes"><i style="--c:#e6261f"></i><i style="--c:#00a05a"></i><i style="--c:#7b3fe4"></i><i style="--c:#0a5cff"></i><i style="--c:#f29100"></i></span>
@@ -759,6 +765,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="syllabus-cbse.js?v=45"></script>
 <!-- ?v= goes up when these files change together, so nobody gets a new page with an old file from their browser's memory -->
 <script src="gl.js?v=13"></script>
+<script src="train-menu.js?v=55"></script>
 <script src="city.js?v=38"></script>
 <script src="events.js?v=38"></script>
 <script src="rain.js?v=18"></script>
@@ -769,11 +776,11 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="creator.js?v=46"></script>
 <script src="people.js?v=49"></script>
 <script src="friends.js?v=54"></script>
-<script src="battle.js?v=53"></script>
+<script src="battle.js?v=55"></script>
 <script src="carriage.js?v=1"></script>
-<script src="cards.js?v=1"></script>
+<script src="cards.js?v=55"></script>
 <script src="crews.js?v=49"></script>
-<script src="guide.js?v=58"></script>
+<script src="guide.js?v=59"></script>
 <script src="missions.js?v=53"></script>
 <script>
 {
@@ -1386,8 +1393,22 @@ $('segQ').onclick=e=>{const b=e.target.closest('button');if(b&&G){G.setQuality(b
 $('segS').onclick=()=>{sound=!sound;setPref('snd',sound?'on':'off');if(!sound)rumbleSet(0);ambSet();segs()};
 $('segR').onclick=()=>{if(!G)return;const on=!rainSet();if(EQUIP.weather)usePerk('weather',null);G.setRain(on);ambSet();segs()};
 $('segE').onclick=()=>{if(G){G.setEvents(!G.events.on);evDraw();segs()}};
-$('segH').onclick=()=>{scary=!scary;setPref('scare',scary?'on':'off');segs()};
-$('setX').onclick=()=>{$('pSet').hidden=true;$('bSet').focus({preventScroll:true})};
+$('segH').onclick=()=>{scary=!scary;setPref('scare',scary?'on':'off');segs();if(trainSet&&scary&&!rideScary&&window.P12Metro&&P12Metro.running)toast('Scary surprises start on your next ride',true)};
+$('setX').onclick=()=>{if(trainSet){trainSetShut(true);return}$('pSet').hidden=true;(onTitle()?$('tlSet'):$('bSet')).focus({preventScroll:true})};
+$('tlSet').onclick=()=>{togglePop('pSet');segs()};
+/* a press anywhere else puts Settings, Find and More away. Their own buttons do it themselves, and Find stays while its results are used */
+document.addEventListener('pointerdown',e=>{const t=e.target;if(!t.closest)return;if(trainSet){if(!t.closest('#pSet'))trainSetShut(false);return}
+  if(t.closest('.pop,.tools,#tlSet')||$('pSet').inert)return;['pSet','pMore','pFind'].forEach(p=>{if(p!=='pFind'||!t.closest('#drw'))$(p).hidden=true})},true);
+/* The same Settings on both trains, opened from their menu (train-menu.js). r = {busy(): the train needs the screen, back(): give the keys and the mouse back}.
+   On a train the city behind it is inert, so the panel is let out for as long as it is open. */
+let trainSet=null;
+function trainSetOpen(r){if(trainSet)return;const p=$('pSet');p.classList.add('on-train');p.inert=false;p.hidden=false;p.scrollTop=0;segs();$('setX').focus({preventScroll:true});
+  trainSet={r,iv:setInterval(()=>{if(r.busy()||!trainOn())trainSetShut(false)},150)}}
+function trainSetShut(again){const s=trainSet;if(!s)return;trainSet=null;clearInterval(s.iv);const p=$('pSet'),had=p.contains(document.activeElement);p.hidden=true;p.classList.remove('on-train');if(!trainOn()){p.inert=false;return}p.inert=true;if(again)s.r.back();else if(had){const t=document.querySelector('.st,.mt');if(t&&!s.r.busy())t.focus({preventScroll:true})}}
+const trainOn=()=>!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running);
+/* capture phase, and added before a train adds its own: the train hears no keys while Settings is open */
+addEventListener('keydown',e=>{if(!trainSet)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();trainSetShut(true);return}
+  if(e.key==='Tab'){const f=[...$('pSet').querySelectorAll('button,input')].filter(x=>!x.disabled&&x.offsetParent),k=f.indexOf(document.activeElement);if(k<0||(e.shiftKey?k===0:k===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}},true);
 $('toTitle').onclick=()=>{$('pSet').hidden=true;location.hash=''};
 segs();if(!G){$('segQ').parentElement.hidden=true;$('segR').parentElement.hidden=true;$('segE').parentElement.hidden=true}
 
@@ -1487,7 +1508,7 @@ const people3D=()=>[window.P12Passengers||addScript('passengers.js?v=53'),window
 function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
   const go=()=>{rideLoad=null;if(gated())return;flushNotes();['pSet','pFind','pMore','mapov'].forEach(x=>$(x).hidden=true);ac();rumbleStart();
     const done=()=>{tutBehind(false);if(amb)amb.bg.hush(1);if(G)G.hold(false);ambSet()};tutBehind(true);
-    const ok=window[name].open({reduce,high:!G||G.quality==='high',rumble:rumbleSet,hush:k=>{if(amb)amb.bg.hush(k)},onClose:done,play:(f,dl,d,v,ty)=>{if(sound&&ac())note(f,AC.currentTime+dl,d,v,ty)},sfx:()=>sound?ac():null,battle:r=>Battle.board(r),...opts()});
+    const ok=window[name].open({reduce,high:!G||G.quality==='high',rumble:rumbleSet,hush:k=>{if(amb)amb.bg.hush(k)},onClose:done,play:(f,dl,d,v,ty)=>{if(sound&&ac())note(f,AC.currentTime+dl,d,v,ty)},sfx:()=>sound?ac():null,battle:r=>Battle.board(r),settings:trainSetOpen,...opts()});
     if(ok){if(G)G.hold(true)}else{done();toast('The train needs 3D graphics, and your browser has them off right now. Try again in two minutes.')}};
   if(window[name])return go();if(rideLoad)return;toast('The train is coming…');
   /* real.js and passengers.js are what both trains are drawn with */
@@ -1495,26 +1516,29 @@ function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
   rideLoad.then(go,()=>{rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")})}
 /* a reported chat message reaches the creator as feedback */
 const chatReport=text=>Store.sendFeedback('f'+Date.now(),{stars:0,text:text.slice(0,500),at:new Date().toISOString()});
-const rideTrain=()=>openTrain('metro.js?v=53','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
+const rideTrain=()=>openTrain('metro.js?v=55','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
   look:AVATAR,uid:Store.uid(),name:String(PROF.nickname||'').slice(0,24),flame:trainFlame,badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),carriage:Store.app?Carriage.of('ride'):null,badge:awardBadge,did:k=>Missions.did(k),badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),scary,online:!!Store.app,report:chatReport,extra:rideExtra}));
 const ride=()=>{Carriage.board('ride');rideTrain()};
 /* other riders, live: ride-live.js, which shares its connection code with the study train (train.js) */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 function rideRiders(live){if(!Store.app)return;
-  Promise.all([window.P12Train||addScript('train.js?v=53'),window.P12Riders||addScript('ride-live.js?v=53'),window.P12Spawn||addScript('spawn.js?v=43').catch(()=>{})]).then(()=>{if(window.P12Metro.live!==live)return;P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL});if(window.P12Spawn)P12Spawn.attach(live)}).catch(()=>{})}
+  Promise.all([window.P12Train||addScript('train.js?v=55'),window.P12Riders||addScript('ride-live.js?v=55'),window.P12Spawn||addScript('spawn.js?v=55').catch(()=>{})]).then(()=>{if(window.P12Metro.live!==live)return;P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL});if(window.P12Spawn)P12Spawn.attach(live)}).catch(()=>{})}
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null,stLoad=null;
-function rideExtra(live){rideRiders(live);
+let rideScary=false;/* was Scary surprises on when this ride began? Only then are its files there */
+/* turned off during the ride: a hunt that is on ends for this rider, and one to come passes by (the same way spawn.js calls one off) */
+const calmed=(w,hunting)=>scary?w:hunting?{...w,id:'off',t:-999}:{...w,t:9999,warn:false,on:false};
+function rideExtra(live){rideRiders(live);rideScary=scary;
   /* Ghost Hour is off for this rider but the others on the train are in one: say so, once a ride */
   if(!scary){let said=false,n=0;live.hooks.push(dt=>{if(said||!live.riders||live.ride.paused||live.ride.talking||(n+=dt)<1)return;n=0;if([...live.riders.others.values()].some(r=>r.to&&r.to[4])){said=true;live.tell('The others are in a Ghost Hour. You are not, because Scary surprises is off in Settings.',10)}});return}
-  const hunt=()=>ghostLoad().then(()=>{if(P12Metro.live!==live)return;const n=live.wait.length;P12Ghost.attach(live,{when:ms=>live.spawn?live.spawn.when('hunt',ms,P12Ghost.when):P12Ghost.when(ms),audio:()=>sound?ac():null,reduce});return Promise.all(live.wait.slice(n))});
+  const hunt=()=>ghostLoad().then(()=>{if(P12Metro.live!==live)return;const n=live.wait.length;P12Ghost.attach(live,{when:ms=>calmed(live.spawn?live.spawn.when('hunt',ms,P12Ghost.when):P12Ghost.when(ms),live.ghostState&&live.ghostState.st==='hunt'),audio:()=>sound?ac():null,reduce});return Promise.all(live.wait.slice(n))});
   /* if it doesn't load, the ride starts without it and it is tried again */
   const again=n=>setTimeout(()=>{if(P12Metro.live===live&&!live.ghost)hunt().catch(()=>{if(!live.ghost&&n<8)again(n+1)})},4000+4000*n);
   if(live.wait)live.wait.push(hunt().catch(e=>{console.warn('Platform 12: no Ghost Hour yet',e);if(!live.ghost)again(0)}));
   /* station.js: The Abandoned Station. Never on the city's sign: it is not on any map */
-  if(live.wait)live.wait.push((window.P12Station?Promise.resolve():stLoad||(stLoad=addScript('station.js?v=43').catch(e=>{stLoad=null;throw e}))).then(()=>{if(P12Metro.live===live)P12Station.attach(live,{when:ms=>live.spawn?live.spawn.when('zero',ms,P12Station.when):P12Station.when(ms),audio:()=>sound?ac():null,reduce})}).catch(()=>{}));
-  const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{audio:()=>sound?ac():null,reduce})};
-  if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=40';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
+  if(live.wait)live.wait.push((window.P12Station?Promise.resolve():stLoad||(stLoad=addScript('station.js?v=55').catch(e=>{stLoad=null;throw e}))).then(()=>{if(P12Metro.live===live)P12Station.attach(live,{when:ms=>live.spawn?live.spawn.when('zero',ms,P12Station.when):P12Station.when(ms),on:()=>scary,audio:()=>sound?ac():null,reduce})}).catch(()=>{}));
+  const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{on:()=>scary,audio:()=>sound?ac():null,reduce})};
+  if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=55';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
   yoruLoad.then(go,()=>{})}
 /* Ghost Hour (ghosthour.js). Its times come from the clock alone, so the city can say when one is on without asking anybody. All of it is off with Scary surprises */
 let ghLoad=null;const ghostLoad=()=>window.P12Ghost?Promise.resolve():ghLoad||(ghLoad=addScript('ghosthour.js?v=43').catch(e=>{ghLoad=null;throw e}));
@@ -1595,7 +1619,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)rideFlush()
 function rideSettle(){if(rideOn)return;rideSegs=rideLeft();const m=rideCredit();if(m)toast('Your last ride was added to your study hours',false,hm(m))}
 /* another rider's login streak, for their name tag on both trains */
 const trainFlame=id=>Login.of(id).then(window.P12Login.flame);
-const studyOpen=()=>openTrain('train.js?v=53','P12Train',()=>({carriage:Store.app?Carriage.of('study'):null,audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,rest:ridePause,off:rideOff}));
+const studyOpen=()=>openTrain('train.js?v=55','P12Train',()=>({carriage:Store.app?Carriage.of('study'):null,audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,rest:ridePause,off:rideOff}));
 const studyTrain=()=>{Carriage.board('study');studyOpen()};
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')){closeHours();studyTrain()}});
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
@@ -1926,7 +1950,7 @@ const People=window.P12People.attach({store:Store,box:$('ppB'),btn:$('bPpl'),tit
 let frWith=null;/* the friend whose chat opens with the window */
 const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends'),title:$('title'),
   me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),
-  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=53')).then(()=>window.P12Train.kit.words),
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=55')).then(()=>window.P12Train.kit.words),
   mute:(id,v)=>People.mute(id,v),battle:{show:()=>battleOpen(),join:c=>battleOpen(c),codeIn:t=>window.P12Battle.codeIn(t),fromFriend:(...a)=>Battle&&Battle.fromFriend(...a)},changed:()=>People.refresh(),carriage:carriageOn,visit:f=>homeOpen(f),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
 
 /* ---------- quiz battles (battle.js) ----------
@@ -1950,7 +1974,7 @@ const Creator=window.P12Creator.attach({store:Store,box:$('mkB'),title:$('title'
 /* ---------- study crews (crews.js) ---------- */
 const Crews=window.P12Crews.attach({store:Store,box:$('crB'),btn:$('bCrew'),me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24),hide:!!(PROF&&PROF.boardHide)}),free:()=>booted&&!gated(),
   week:n=>{const d=new Date(weekDays()[0]+'T12:00');d.setDate(d.getDate()+7*(n||0));return ymd(d)},mins:weekMins,sync:quietSync,hm,blocked:id=>Friends.state(id)==='blocked',
-  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=53')).then(()=>window.P12Train.kit.words),creator:()=>Store.isCreator(),report:chatReport,toast,sound:()=>blip(true)});
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=55')).then(()=>window.P12Train.kit.words),creator:()=>Store.isCreator(),report:chatReport,toast,sound:()=>blip(true)});
 
 /* ---------- missions (missions.js) ----------
    To count a new kind of thing, call Missions.did(kind) where it happens, and add the kind to the lists in missions.js. */
@@ -2001,6 +2025,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
+  {n:55,at:'2026-12-24T22:23+05:30',h:'Tidier trains',p:'One Menu button holds everything, with Settings, on both trains.'},
   {n:54,at:'2026-12-24T21:50+05:30',h:'Your own apartment',p:'Decorate it with tickets and rewards, and visit your friends.'},
   {n:53,at:'2026-12-24T20:52+05:30',h:'Quiz battles',p:'Challenge a friend or your whole train to a live quiz.'},
   {n:52,at:'2026-12-24T20:38+05:30',h:'Private carriages',p:'Take your own train, just for friends with your invite code.'},
