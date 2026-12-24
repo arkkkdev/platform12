@@ -55,7 +55,8 @@ function load(ac){
     return{img,bb,buf,on,vol}});
   pack.catch(()=>{pack=null});return pack}
 /* the close-up is unpacked only shortly before it is needed, and thrown away straight after: unpacked it takes over 100 MB */
-const unpack=b=>window.createImageBitmap?createImageBitmap(b):new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(b);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=no;i.src=u});
+const unpack=b=>window.createImageBitmap?createImageBitmap(b).catch(()=>unpack2(b)):unpack2(b);
+const unpack2=b=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(b);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=no;i.src=u});
 
 function attach(live,o){
   if(!live||!live.alone||!live.light||live.yoru)return;live.yoru=true;
@@ -146,17 +147,16 @@ gl_FragColor=vec4((b.rgb*on+vec3(.588,.635,.667)*mist)/max(a,.001),a*fade);}`}))
   /* ---- what happens, in order ---- */
   const STEPS=[[26,3.3,.7,0],[15.5,2.7,.7,0],[9.6,2.3,.6,1],[5.7,1.8,.9,1],[3.0,1.15,1.7,2]];/* how far away she stands, seconds lit, seconds dark, which picture */
   const go=(st)=>{S.st=st;S.t=0};
-  const full=()=>reel&&reel.over;                                                                                       /* the pictures are unpacked */
+  const full=()=>reel&&(reel.over||S.t>12);                                                                                       /* the pictures are unpacked */
   /* nothing, for as long as it takes. Either the lamps stay out, or they come back, the train sounds as ever, and they can walk */
   function dark(){if(S.her.way!=='over'){S.k=0;if(S.t>S.after&&full())hit();return}
-    if(!S.lit){S.k=0;if(S.t<1.1)return;S.lit=true;light(1,1,1);clunk(.3);droneOff(2.5);live.alone(false);root.classList.remove('yr')}
+    if(!S.lit){S.k=0;if(S.t<1.1)return;S.lit=true;light(1,1,1);clunk(.3);droneOff(2.5);root.classList.remove('yr')}                             /* no stop comes up before it is over */
     S.k=sm((S.t-1.1)/1.6);if(S.t>S.after+1.1&&full()&&!ride.talking&&!ride.paused)hit()}
-  const facingBack=()=>me.z>WALL-1.95&&Math.abs(me.x)<.55&&-Math.cos(me.yaw)>.9&&Math.abs(me.pitch)<.42;
+  const facingBack=()=>me.z>WALL-2.6&&Math.abs(me.x)<.95&&-Math.cos(me.yaw)>.8&&Math.abs(me.pitch)<.6;
   /* how she comes this time, never the same twice in a row: while they still look, out of the dark, after they have seen her far off, or when it all seems over */
   function plan1(){lastHer=any(['look','dark','far','over'].filter(w=>w!==lastHer));
-    return{way:lastHer,look:rnd(2.7,4.8),steps:lastHer==='far'?1+Math.random()*3|0:lastHer==='over'?Math.random()*3|0:0,wait:lastHer==='over'?rnd(2,7):rnd(.9,5.5)}}
+    return{way:lastHer,look:rnd(2.7,4.8),steps:lastHer==='far'?1+Math.random()*3|0:lastHer==='over'?Math.random()*3|0:0,wait:lastHer==='over'?rnd(2,5.5):rnd(.9,5.5)}}
   function begin(){S.her=S.her||plan1();sndOn();drone();thread();live.alone(true);root.classList.add('yr');S.away=0;S.s0=S.stare;go('omen')}
-  function cancel(){unthread();droneOff(1.5);setTimeout(()=>{if(S.st==='idle')hush()},1700);live.alone(false);root.classList.remove('yr');S.k=1;S.stare=0;if(ref)ref.material.opacity=0;go('idle')}
   function place(i){const d=STEPS[i][0];S.gz=Math.max(-WALL+1.2,S.z0-d);gh.material.map=tex[STEPS[i][3]];gh.position.set([.12,-.42,.40,-.36,.10][i],1.0,S.gz);S.tw=.5+Math.random()*(STEPS[i][1]-.9);S.cr=false}
   function hit(){if(S.st==='hit')return;go('hit');S.nodes.forEach(n=>{if(n.level)try{n.stop()}catch(e){}});root.classList.add('yr');live.alone(true);S.k=0;r0(0);droneOff(.05);live.lock(true);const tb=root.querySelector('.mt-top');if(tb)tb.inert=true;if(gh)gh.visible=false;ref.visible=false;
     light(1,1,1);screen();clunk(.4);S.lag=0;live.cover(true);                              /* the train is covered up, so nothing is spent on drawing it */
@@ -269,20 +269,20 @@ gl_FragColor=vec4((b.rgb*on+vec3(.588,.635,.667)*mist)/max(a,.001),a*fade);}`}))
     if(SECOND[st]){SECOND[st](dt);return}
     if(st==='idle'){
       if(S.done||ride.ended){handU.fade.value=0;return}
-      if(live.hunt||live.busy){S.stare=0;return}
+      if(live.hunt||live.busy){S.stare=0;handU.fade.value=0;return}
       if(!S.loading&&me.z>F+4.2){S.loading=true;load(audio()).then(p=>{if(S.dead)return;S.P=p;figures(p);more()},()=>{setTimeout(()=>{S.loading=false},20000)})}
-      if(S.P)handU.fade.value=Math.min(1,handU.fade.value+dt/1.2);
-      const ok=facingBack()&&ride.phase==='cruise'&&ride.moving&&!ride.talking&&!ride.paused&&!me.sitting;
-      S.stare=ok&&gh?S.stare+dt:Math.max(0,S.stare-dt*2);
+      const can=ride.phase==='cruise'&&ride.moving;if(S.P)handU.fade.value=clamp(handU.fade.value+(can?dt:-dt)/1.2,0,1);     /* the mark is only there while something can come of it */
+      const ok=can&&facingBack()&&!ride.talking&&!ride.paused&&!me.sitting;
+      S.stare=ok&&gh?S.stare+dt:Math.max(0,S.stare-dt*.5);
       /* what has run stays while they can see it. Look away, and the next look finds only the first hand */
       if(-Math.cos(me.yaw)<.1){S.seen=0;S.slap=0}else S.seen=Math.max(S.seen,S.stare/STARE);
       handU.seen.value=S.seen;if(S.stare>=HUSH&&gh)begin();return}
     if(st==='omen'){
       const T5=S.s0+S.t;S.k=1-sm(S.t/2.4);handU.fade.value=1;handU.seen.value=S.seen=Math.max(S.seen,Math.min(1,T5/STARE));ref.material.opacity=.30*sm((S.t-.8)/2.4);
       while(S.slap<SLAPS.length&&T5/STARE>=SLAPS[S.slap]){slap(.30+.09*S.slap,[.5,.4,-.5,-.6,0,0][S.slap]);S.slap++}
-      S.away=facingBack()?0:S.away+dt;if(S.away>1&&T5<STARE-1){cancel();return}
+      S.away=facingBack()?0:S.away+dt;                                                                                  /* from here on it always happens: looking away or stepping back only makes it sooner */
       if(S.her.way==='look'&&T5>=S.her.look&&full()){hit();return}
-      if(T5>=STARE){light(...DARK);clunk(.5);hand.visible=false;ref.visible=false;S.z0=me.z;S.step=0;S.lit=false;S.after=S.her.wait;go(S.her.steps?'stalk':'dark');if(S.her.steps)S.t=-1.5}return}
+      if(T5>=STARE||S.away>.8){light(...DARK);clunk(.5);hand.visible=false;ref.visible=false;S.z0=me.z;S.step=0;S.lit=false;S.after=S.her.wait;go(S.her.steps?'stalk':'dark');if(S.her.steps)S.t=-1.5}return}
     if(st==='dark'){dark();return}
     if(st==='stalk'){
       S.k=0;const sp=STEPS[S.step];
