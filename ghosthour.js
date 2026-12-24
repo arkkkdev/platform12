@@ -225,7 +225,7 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
     if(ride.ended)return;
     /* the clock. A preview has its own, which starts once the train is moving */
     const ms=now();let w;if(own){if(S.over===0)return;if(ride.phase==='cruise'&&!S.own0)S.own0=ms+16000;w={id:0,t:S.own0?(ms-S.own0)/1000:-999}}else w=clock();
-    if(w.id===S.over)return;S.id=w.id;const busy=scare()||ride.seconds<8;
+    if(w.id===S.over||live.away||live.busy)return;S.id=w.id;const busy=scare()||ride.seconds<8;
     if(S.st==='idle'){if(w.t>=-WARN&&w.t<LEN*.55&&!busy&&!ride.paused){if(own&&w.t<-WARN)return;warn();S.rush=w.t>-6?6:0}else return}
     if(S.st==='warn'){S.t+=dt;if(scare()){/* the other one was first: leave everything to it */S.st='idle';S.k=1;S.over=w.id;root.classList.remove('gh-w');msg.textContent='';hush(.4);return}if(w.t>LEN*.6){S.over=w.id;finish(1);msg.textContent='';return}
       const left=S.rush?S.rush-S.t:-w.t,u=clamp(1-left/WARN,0,1);

@@ -269,7 +269,7 @@ gl_FragColor=vec4((b.rgb*on+vec3(.588,.635,.667)*mist)/max(a,.001),a*fade);}`}))
     if(SECOND[st]){SECOND[st](dt);return}
     if(st==='idle'){
       if(S.done||ride.ended){handU.fade.value=0;return}
-      if(live.hunt){S.stare=0;return}
+      if(live.hunt||live.busy){S.stare=0;return}
       if(!S.loading&&me.z>F+4.2){S.loading=true;load(audio()).then(p=>{if(S.dead)return;S.P=p;figures(p);more()},()=>{setTimeout(()=>{S.loading=false},20000)})}
       if(S.P)handU.fade.value=Math.min(1,handU.fade.value+dt/1.2);
       const ok=facingBack()&&ride.phase==='cruise'&&ride.moving&&!ride.talking&&!ride.paused&&!me.sitting;
