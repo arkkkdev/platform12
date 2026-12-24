@@ -115,7 +115,7 @@ function card(i){const k=kind(i),mine=has(i.id),n=balance(),e=o.esc,q=mine?o.usi
 let last='';
 function draw(){const box=o&&document.getElementById('shopB');if(!box||document.getElementById('shopG').hidden)return;
   const T=TABS.find(t=>t[0]===tab),l=ITEMS.filter(i=>kind(i)===tab),x=sum(got);
-  const h=`<div class="sh-b"><b>${TICKET}${ready()?many(balance()):'Counting…'}</b><p>${!mins&&ready()?'Every minute on the study train earns you a ticket, and it adds up by itself.':`Every minute on the study train is a ticket.${ready()?` You have earned ${fmt(mins)} by studying${x?` and ${fmt(x)} in other ways`:''}.`:''}`}</p><button type="button" class="tb" data-board>Study train</button></div>
+  const h=`<div class="sh-b"><b>${TICKET}${ready()?many(balance()):'Counting…'}</b><p>${!mins&&ready()?'Every minute on the study train earns you a ticket, and it adds up by itself.':`Every minute on the study train is a ticket.${ready()?` You have earned ${fmt(mins)} by studying${x?` and ${fmt(x)} in other ways`:''}.`:''}`}</p><button type="button" class="tb" data-board>Study train</button><button type="button" class="tb" data-home="decorate">Furniture</button></div>
    <div class="sh-t" role="tablist" aria-label="What to buy">${TABS.map(t=>`<button type="button" role="tab" id="sh-${t[0]}" data-t="${t[0]}" aria-selected="${t[0]===tab}" aria-controls="shL" tabindex="${t[0]===tab?0:-1}">${t[1]}</button>`).join('')}</div>
    <p class="sh-m" role="alert">${o.esc(err)}</p><div role="tabpanel" id="shL" aria-labelledby="sh-${tab}"><p class="sh-n">${T[2]}</p><ul class="sh-g${tab==='ride'||tab==='city'?' big':''}">${l.map(card).join('')}</ul></div>`;
   if(h===last&&box.firstChild)return;last=h;

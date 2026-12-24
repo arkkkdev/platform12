@@ -8,7 +8,7 @@ The old address, https://arkkkdev.github.io/platform12/, is published from the f
 
 ## Security
 The site is only files, so every page can be changed by whoever has it open. **The database rules are the only lock**: never trust what a page checks.
-- The live Firestore rules are the `firestore.*.rules` files in the order riders, friends, crews, users, leaderboard. The live Realtime Database rules are `database.rules.json`. Always change the file here too, and publish rules before the code that needs them.
+- The live Firestore rules are the `firestore.*.rules` files in the order riders, friends, crews, users, leaderboard, homes. The live Realtime Database rules are `database.rules.json`. Always change the file here too, and publish rules before the code that needs them.
 - `firestore.users.rules` lists every profile field with its type and size, and the collections a rider may use under their account (`chapters`, `days`, `meta`, `custom`, `blocks`). Add a new one there first.
 - Text from another rider goes in with `textContent` or through `esc()`, also names. The Content-Security-Policy at the top of index.html lists every server a page may talk to.
 - Whatever is for the creator only goes by the account id in the rules, not by a button being hidden.
@@ -66,6 +66,9 @@ Progress and a rider's own cards are in their private `meta/cards-{subject}`, sa
 
 ## Study crews
 `crews.js` is the Crews window: teams of up to 8 with a name, a logo and an invite code, ranked by weekly study hours. A crew's hours are never stored. They are added up from `leaderboard/{Monday}/riders`, minus what a member had already studied in the week they joined. The access rules are in `firestore.crews.rules`; publish them together with `firestore.friends.rules`, which they use. A logo is four characters, one for each list in crews.js: only add to the end of those lists.
+
+## Apartments
+`apartment.js` is the rider's own room: decorating, visits and the guestbook. `furniture.js` builds all furniture in code. `homes/{uid}` in Firestore holds one apartment as a short text, `here` who is inside and `notes` the guestbook. Only the owner and their friends can open them, and nobody else while the door is closed (`firestore.homes.rules`, which stands on its own). A saved room stores places in `P12Furniture.LIST`, `WALLS` and `FLOORS`, so only add to the end of those and never rename an id: tickets were paid for it. After adding or changing a piece, make `apartment/things.webp` again (10 a row, in the order of the list) and raise its `?v=` in apartment.js. Visitors choose from ready-made notes; don't add free text there.
 
 ## Quiz battles
 `battle.js` is the Quiz battle window: 5 or 10 questions, live against a friend, everybody on the same train, or anyone with the code. The questions are in `quiz/`, one a line, and are known by their line number, so only add at the end of a subject. `CBSE` in battle.js says which ISC questions a CBSE subject shares. A battle lives in the Realtime Database under `battle/{code}`, and `battleat/{train}` holds the newest invitation on a train (rules: `database.rules.json`). Every page works out the question, clock and score from the database's own times, so no page is in charge and a battle goes on whoever leaves. Never allow reading `battle` or `battleat` as a whole: the codes, and the names of private carriages, are what keep strangers out. When battle.js or a question file changes, raise its `?v=` (the question files' is in `FILES`).

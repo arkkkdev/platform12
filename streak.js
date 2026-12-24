@@ -65,6 +65,6 @@ function attach(o){
     const next=TIERS.map(x=>x[0]).reverse().find(d=>d>n);
     const week=[6,5,4,3,2,1,0].map(k=>{const d=new Date(now);d.setDate(d.getDate()-k);const on=k<left&&(k>0||done);return `<li class="${on?'':'no'}${k?'':' now'}"><span hidden>${on?'Counted':'Not counted'}: </span>${svg(on?Math.max(1,n-k+(done?0:1)):1)}${k?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]:'Today'}</li>`}).join('');
     box.innerHTML=`<div class="lg-n">${flame(n)}<div><b>${n===1?'1 day':n+' days'} in a row</b><span>Longest: ${S?S.best===1?'1 day':S.best+' days':'0 days'}</span></div></div><ul class="lg-w">${week}</ul><p class="sub" style="margin:0 0 6px">${done?`Today counts. Open Platform 12 tomorrow for day ${n+1}.`:'Today is not counted yet. Check your internet.'}${next?` Your flame changes colour on day ${next}.`:''}</p>`}
-  return{meta,mine,known,of,learn,load,draw}}
+  return{meta,mine,best:()=>S?S.best:0,known,of,learn,load,draw}}
 window.P12Login={attach,flame};
 })();
