@@ -54,11 +54,12 @@ const STEPS=[
   ['Choose an answer with the mouse or the number keys.',[50,81.9,62.5,28.9],'Tap the answer you want to give.'],
   ['Finish a talk and that passenger stamps your ticket. There are 16 to collect.',[87.5,5.9,10,6.5]],
   ['Very rarely, somebody secret gets on. Each one gives you a badge and a new train style.',null]],go:['Start The Ride','ride']},
- {id:'hunt',c:'ride',u:[34],pic:'hunt',h:'Survive Ghost Hour',p:'About every 20 minutes the lamps on The Ride die, and everyone on board is hunted together. You are warned first, and you can sit it out.',do:[
+ {id:'hunt',c:'ride',u:[34,38],pic:'hunt',h:'Survive Ghost Hour',p:'About every 20 minutes the lamps on The Ride die, and everyone on board is hunted together. You are warned first, and you can sit it out.',do:[
   ['Light all six lanterns before five minutes are up. Stand next to one and hold [E]. Everyone on board shares them.',[43.6,51,9,14],'Light all six lanterns before five minutes are up. Stand next to one and tap the button. Everyone on board shares them.'],
   ['The time and the lanterns that are lit are at the top.',[45,17.8,14,4]],
   ['He has no eyes. He listens. The bar shows how much noise you make, so do not run, jump or talk when he is near.',[57,17.8,9.7,4]],
-  ['When he is close, stand completely still.',null]],go:['Start The Ride','ride'],note:'Very loud and very frightening. It is off when Scary surprises is off.'},
+  ['When he is close, stand completely still.',null],
+  ['Look after each other. If he takes one of you, it is over for everyone on board.',null]],go:['Start The Ride','ride'],note:'Very loud and very frightening. It is off when Scary surprises is off.'},
  {id:'scary',c:'ride',u:[11,14,21,33],pic:'scary',h:'You choose how scary it gets',p:'Something frightening and loud is hidden in Platform 12. Nobody will tell you where or when.',do:[
   ['To never meet it, open Settings and set Scary surprises to Off.',[83.7,68.4,25.5,7]],
   ['That turns off Ghost Hour too. You can turn it on again whenever you like.',[92.6,68.4,7.3,5.9]]],go:['Open Settings','settings']},

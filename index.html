@@ -1353,8 +1353,13 @@ function rideRiders(live){if(!Store.app)return;
   Promise.all([window.P12Train||addScript('train.js?v=37'),window.P12Riders||addScript('ride-live.js?v=37')]).then(()=>{if(window.P12Metro.live===live)P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL})}).catch(()=>{})}
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null;
-function rideExtra(live){rideRiders(live);if(!scary)return;
-  if(live.wait)live.wait.push(ghostLoad().then(()=>{if(P12Metro.live!==live)return;const n=live.wait.length;P12Ghost.attach(live,{audio:()=>sound?ac():null,reduce});return Promise.all(live.wait.slice(n))}).catch(()=>{}));
+function rideExtra(live){rideRiders(live);
+  /* Ghost Hour is off for this rider but the others on the train are in one: say so, once a ride */
+  if(!scary){let said=false,n=0;live.hooks.push(dt=>{if(said||!live.riders||live.ride.paused||live.ride.talking||(n+=dt)<1)return;n=0;if([...live.riders.others.values()].some(r=>r.to&&r.to[4])){said=true;live.tell('The others are in a Ghost Hour. You are not, because Scary surprises is off in Settings.',10)}});return}
+  const hunt=()=>ghostLoad().then(()=>{if(P12Metro.live!==live)return;const n=live.wait.length;P12Ghost.attach(live,{audio:()=>sound?ac():null,reduce});return Promise.all(live.wait.slice(n))});
+  /* if it doesn't load, the ride starts without it and it is tried again */
+  const again=n=>setTimeout(()=>{if(P12Metro.live===live&&!live.ghost)hunt().catch(()=>{if(!live.ghost&&n<8)again(n+1)})},4000+4000*n);
+  if(live.wait)live.wait.push(hunt().catch(e=>{console.warn('Platform 12: no Ghost Hour yet',e);if(!live.ghost)again(0)}));
   const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{audio:()=>sound?ac():null,reduce})};
   if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=37';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
   yoruLoad.then(go,()=>{})}
