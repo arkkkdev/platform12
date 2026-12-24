@@ -21,6 +21,11 @@ const STEPS=[
   ['New riders press their board when they join, then pick their subjects.',[50,55.7,69.6,20.4]],
   ['On the wrong board? Open Settings, press Edit board, subjects & slots, then Change board.',null],
   ['Changing board deletes nothing. Your ticks for each board are kept, and XP counts the lines you ride now.',null]],go:['Open Settings','settings']},
+ {id:'missions',c:'day',u:[47],pic:'missions',h:'Finish your missions',p:'Three missions for today and three for the week, the same for every rider.',do:[
+  ['Press See missions at the top of your day panel, or on the title screen.',[25.5,47,8.5,6.2]],
+  ['Each mission shows how far you are. It counts by itself, so there is nothing to press when you finish.',[50,50.6,34.9,34.2]],
+  ['The button beside a mission takes you to the right place.',[64.3,60.7,6.3,6.8]],
+  ['Daily missions change at midnight and weekly ones on Monday. Finishing them earns badges.',[50,77.5,34.9,3.7]]],go:['See your missions','missions']},
  {id:'line',c:'day',u:[],pic:'line',h:'Ride a line',p:'Every subject is a metro line, and every chapter is a station on it.',do:[
   ['Press a subject at the top of the city to travel there.',[20.5,16.4,11.5,6.8]],
   ['Press a station to open its chapter. The little train marks the one you are on now.',[87.4,56,8,13]],
@@ -124,7 +129,7 @@ const STEPS=[
   ['Open Settings and press Background sound.',[83.7,44.8,25.2,6.2]],
   ['Try them: lo-fi beats, soft piano, ocean waves, a fireplace and more.',[83.7,67.6,25.2,37.7]],
   ['Make it louder or quieter with the slider.',[83.7,90.7,25.2,5]]],go:['Open Settings','settings']},
- {id:'badges',c:'you',u:[],pic:'badges',h:'Hunt for badges and secrets',p:'Badges come from secret passengers, Ghost Hour, Platform 0 and study streaks.',do:[
+ {id:'badges',c:'you',u:[],pic:'badges',h:'Hunt for badges and secrets',p:'Badges come from secret passengers, Ghost Hour, Platform 0, missions and study streaks.',do:[
   ['Open Settings and press Badges to see which ones you have.',[50,30,35,24]],
   ['Five secrets are hidden in the city as well. Explore, click things and type things.',null]],go:['See your badges','badges']},
  {id:'help',c:'you',u:[1,9,12,35,36],pic:'help',h:'Everything else is in Settings',p:'The city runs slowly on your computer? Set Graphics to Low at the top of Settings.',do:[

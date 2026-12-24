@@ -32,6 +32,9 @@ A break (`restStart`, `restEnd` and `BREAKS` in train.js, `ridePause` in index.h
 ## Voice chat
 `voice.js` is the proximity voice chat on both trains, `voice-gate.js` its noise gate. Voices go through a WebRTC relay (TURN). Its servers are kept in the Realtime Database at `relay/ice`, as the code snippet the relay's dashboard gives (or a JSON list), set by hand in the Firebase console. Delete that value to switch voice chat off for everybody.
 
+## Missions
+`missions.js` gives every rider three missions a day and three a week, picked by the date from the lists `DAY` and `WEEK`. Study and topic missions are worked out from data the site already saves. The fun ones are counted with `Missions.did(kind)`, called where the thing happens (metro.js, ghosthour.js, station.js and Watch in index.html). Progress is in the rider's own `meta/missions`. A finished mission pays through `earnTickets(amount, reason, key)` when that function exists, and stays owed until it does. A mission may never hint at the hidden scares. Raise its `?v=` in index.html when it changes.
+
 ## Login streaks
 `streak.js` counts the days in a row a rider opens the site (private `meta/login`) and draws the flame next to names. Others see it through the optional `days` field of `riders/{uid}`. It is separate from the study streak in `index.html`.
 
