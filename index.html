@@ -1,6 +1,8 @@
 <!doctype html>
-<html lang="en"><head><title>Platform 12</title><link rel="icon" href="icon.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; script-src 'self' app: 'unsafe-inline'; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: data: blob: https://www.google.com; font-src 'self' app: data:; connect-src 'self' app: https://en.wikipedia.org data: blob: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; media-src 'self' app: blob:; worker-src 'self' blob:">
+<html lang="en"><head><title>Platform 12</title><meta name="description" content="Class 12 board prep as a late-night metro, for ISC and CBSE. Your subjects are train lines, and your chapters are stations."><meta property="og:title" content="Platform 12"><meta property="og:description" content="Class 12 board prep as a late-night metro, for ISC and CBSE."><link rel="icon" href="icon.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; script-src 'self' app: 'unsafe-inline'; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: data: blob:; font-src 'self' app: data:; connect-src 'self' app: data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; object-src 'none'; base-uri 'none'; form-action 'self'; media-src 'self' app: blob:; worker-src 'self' blob:">
+<script>/* another website must not show this one inside itself and trick riders into pressing things */
+if(top!==self){window.stop();try{top.location.href=location.href}catch(e){}document.documentElement.innerHTML='<body style="font:18px system-ui;padding:24px;background:#0b0d14;color:#f3ead8">Open Platform 12 at <a style="color:#ffb84d" target="_blank" rel="noopener" href="https://platform-12.github.io/">platform-12.github.io</a>';throw new Error('framed')}</script>
 </head><body>
 <title>Platform 12</title>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -345,6 +347,20 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
 .seg2{display:inline-flex;border:1px solid rgba(255,255,255,.16);border-radius:6px;overflow:hidden;margin-bottom:16px}
 .seg2 button{font:inherit;font-size:14px;border:0;background:none;color:var(--mut);padding:10px 16px;cursor:pointer;min-height:44px}
 .seg2 button.on{background:rgba(255,255,255,.14);color:var(--ink)}
+#oEng{flex-wrap:wrap}
+/* stays in sight under the long list of subjects, so a refused pick is explained where the rider is looking */
+.obf{position:sticky;bottom:-24px;margin:14px -28px -24px;padding:8px 28px 20px;background:#0f1216;border-top:1px solid rgba(255,255,255,.12);border-radius:0 0 10px 10px}
+.sbj{text-align:left}.obf .err{margin:0 0 6px}.obf .picked{flex:1 1 220px;min-width:0}
+.lk{font:inherit;border:0;background:none;color:var(--am);padding:4px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* the two boards: two platform signs side by side */
+.bds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.bds button{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:24px 20px 20px;min-height:132px;cursor:pointer;overflow:hidden}
+.bds button::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--c)}
+.bds i{grid-row:span 2;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:5px solid var(--c);background:#f6f5f1;color:#0d0f12;font-style:normal;font-weight:700;font-size:19px}
+.bds b{font-size:30px;line-height:1.1;letter-spacing:.01em}.bds span{font-size:13px;line-height:1.35;color:var(--mut)}
+@media(hover:hover){.bds button:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}}
+.bds button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent)}
+@media(max-width:560px){.bds{grid-template-columns:1fr}.bds button{min-height:104px;padding:20px 16px 16px}}
 .grp{margin:14px 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--mut)}
 .chips2{display:flex;flex-wrap:wrap;gap:8px}
 .sbj{display:flex;align-items:center;gap:8px;font:inherit;font-size:14px;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:6px 12px 6px 6px;cursor:pointer;min-height:40px}
@@ -454,7 +470,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 #tlTk{display:inline-block;margin:10px 0 0;padding:5px 12px;border-radius:5px;background:linear-gradient(100deg,#b57b12,#ffe08a 45%,#d99a1e);color:#231703;font-size:13px;font-weight:700}#tlTk[hidden]{display:none}
 .lbhide{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:var(--mut);cursor:pointer}.lbhide input{width:18px;height:18px;accent-color:var(--am)}
 
-#newG .card,#awayG .card{background:#101317}
+#newG .card,#awayG .card,#moveG .card{background:#101317}
 .adv{margin:0 0 14px;padding:12px 14px;border-left:3px solid var(--am);background:rgba(255,255,255,.05);font-size:15px;line-height:1.5}
 .upl{margin:0 0 16px;max-height:max(200px,calc(100vh - 320px));overflow:auto;outline:0;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}
 .upl:focus-visible{outline:2px solid #8fd3ff;outline-offset:2px}
@@ -513,13 +529,15 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <div class="opt"><span>Scary surprises</span><div class="seg" id="segH"><button data-h="on">On</button><button data-h="off">Off</button></div></div>
   <button class="tb" id="inst" hidden style="width:100%;margin-top:8px"></button>
   <div class="opt"><span>Signed in as</span><span><b id="acName" style="font-weight:600"></b><span id="acFl"></span></span></div>
-  <div class="row2" style="margin:4px 0 10px;gap:6px"><button class="tb" id="acEdit">Edit subjects &amp; slots</button><button class="tb" id="acOut">Sign out</button></div>
+  <div class="opt"><span>Board</span><b id="acBoard" style="font-weight:600"></b></div>
+  <div class="row2" style="margin:4px 0 10px;gap:6px"><button class="tb" id="acEdit">Edit board, subjects &amp; slots</button><button class="tb" id="acOut">Sign out</button></div>
   <button class="tb" id="bDash" hidden style="width:100%;margin-bottom:8px"><span class="j">運営</span>Creator dashboard</button>
   <button class="tb" data-avatar style="width:100%;margin-bottom:8px">Change your avatar</button>
   <button class="tb" id="fbBtn" style="width:100%;margin-bottom:8px">Send feedback</button>
   <button class="tb" id="bBadge" style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span>Badges</span><span class="eggs" id="bBadgeN">0 / 5</span></button>
   <div class="opt"><span>Secrets found</span><span class="eggs" id="eggCount">0 / 5</span></div>
   <p class="note" style="margin-top:2px">Explore. Click things. Type things.</p>
+  <button class="tb" id="mkBtn" data-open="mkG" hidden style="width:100%;margin-top:10px">Who made Platform 12</button>
   <button class="tb" id="newBtn" data-open="newG" style="width:100%;margin-top:10px">Update log</button>
   <button class="tb" id="tutBtn" style="width:100%;margin-top:10px">Open the guide</button>
   <button class="tb" id="toTitle" style="width:100%;margin-top:10px">Back to title screen</button>
@@ -553,14 +571,15 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
       <p class="err" id="aErr"></p>
       <div class="row2"><button class="btn" id="aGo" type="submit">Sign in</button><button class="btn ghost" id="aSwap" type="button">Create an account</button></div>
       <button class="btn link" id="aForgot" type="button">Forgot password?</button>
+      <br><button class="btn link" id="aMoved" type="button" hidden>Been here before? Why you have to sign in again</button>
     </form>
   </div>
 </div>
 <div class="gate2" id="onbG" hidden>
   <div class="card wide">
-    <div class="steps"><i id="st1"></i><i id="st2"></i><i id="st3"></i></div>
+    <div class="steps"><i id="st1"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
     <section id="onb1">
-      <div class="kick">お名前は? · STEP 1 OF 3</div>
+      <div class="kick">お名前は? · STEP 1 OF 4</div>
       <h2>What should we call you?</h2>
       <p class="sub">This is the name on your ticket. A nickname is fine.</p>
       <div class="fld"><label for="oName">Name</label><input id="oName" maxlength="24" autocomplete="nickname" placeholder="e.g. Arjun"></div>
@@ -568,18 +587,29 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
       <button class="btn" id="o1Next">Next</button>
     </section>
     <section id="onb2" hidden>
-      <div class="kick">科目を選ぶ · STEP 2 OF 3</div>
-      <h2>Pick your ISC Class 12 subjects</h2>
-      <p class="sub">Each subject becomes a metro line. Every chapter is a station.</p>
-      <div class="grp">COMPULSORY</div>
-      <div class="seg2" id="oEng"><button data-e="english" class="on">English</button><button data-e="modeng">Modern English</button></div>
-      <div class="row2" style="justify-content:space-between"><div class="grp" style="margin:0">ELECTIVES · PICK 3 TO 5</div><input class="dsearch" id="oFind" placeholder="Search subjects" aria-label="Search subjects"></div>
-      <div id="oSubs"></div>
-      <p class="err" id="o2Err"></p>
-      <div class="row2" style="justify-content:space-between;margin-top:8px"><span class="picked" id="oCount">0 selected</span><div class="row2"><button class="btn ghost" id="o2Back">Back</button><button class="btn" id="o2Next">Next</button></div></div>
+      <div class="kick">学校の種類 · STEP 2 OF 4</div>
+      <h2 id="obT">Which board are you in?</h2>
+      <p class="sub">Your subjects, chapters and exam dates come from your board.</p>
+      <div class="bds" id="oBoard" role="group" aria-labelledby="obT">
+        <button data-bd="ISC" style="--c:#2f7bff"><i>12</i><b>ISC</b><span>Council for the Indian School Certificate Examinations (CISCE)</span></button>
+        <button data-bd="CBSE" style="--c:#ff9d2e"><i>12</i><b>CBSE</b><span>Central Board of Secondary Education</span></button>
+      </div>
+      <p class="note" id="obKeep" style="margin:0 0 16px" hidden>Changing board does not delete anything. Your ticks and notes for each board are kept, and XP counts the lines you ride now.</p>
+      <button class="btn ghost" id="obBack">Back</button>
     </section>
     <section id="onb3" hidden>
-      <div class="kick">時刻表 · STEP 3 OF 3</div>
+      <div class="kick">科目を選ぶ · STEP 3 OF 4</div>
+      <h2 id="oH">Pick your subjects</h2>
+      <p class="sub">Each subject becomes a metro line. Every chapter is a station. <button class="lk" id="oSwap">Change board</button></p>
+      <div class="grp" id="oEngT"></div>
+      <div class="seg2" id="oEng"></div>
+      <div class="row2" style="justify-content:space-between"><div class="grp" style="margin:0" id="oElT"></div><input class="dsearch" id="oFind" placeholder="Search subjects" aria-label="Search subjects"></div>
+      <div id="oSubs"></div>
+      <div class="obf"><p class="err" id="o2Err" role="alert"></p>
+      <div class="row2" style="justify-content:space-between"><span class="picked" id="oCount">0 selected</span><div class="row2"><button class="btn ghost" id="o2Back">Back</button><button class="btn" id="o2Next">Next</button></div></div></div>
+    </section>
+    <section id="onb4" hidden>
+      <div class="kick">時刻表 · STEP 4 OF 4</div>
       <h2>Your daily study slots</h2>
       <p class="sub">These show up as Today's Service. You can change them any time in settings.</p>
       <div class="row2" id="oPre"><button class="btn ghost" data-p="school">School days</button><button class="btn ghost" data-p="holiday">Holidays</button><button class="btn ghost" data-p="clear">Clear</button></div>
@@ -630,6 +660,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <div class="kick"><span class="live"></span>今週 · THIS WEEK</div><h2 id="lbT">Live leaderboard</h2><p class="sub" id="lbS"></p>
   <ol class="lbl" id="lbL"></ol><div class="row2"><button class="btn" data-board>Board the study train</button><button class="btn ghost" data-open="crG">Crew leaderboard</button></div>
   <label class="lbhide"><input type="checkbox" id="lbH">Hide me from the leaderboard</label></div></div>
+<div class="gate2" id="mkG" role="dialog" aria-modal="true" aria-labelledby="mkT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button><div class="kick">駅長 · CREATOR</div><div id="mkB"></div></div></div>
 <div class="gate2" id="ppG" role="dialog" aria-modal="true" aria-labelledby="ppT" hidden><div class="card wide hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="kick">乗客 · RIDERS</div><h2 id="ppT">Who rides Platform 12</h2><p class="sub">The people studying here with you. Say hi to someone.</p><div id="ppB"></div></div></div>
 <div class="gate2" id="frG" role="dialog" aria-modal="true" aria-labelledby="frT" hidden><div class="card wide hcard"><button class="x" data-shut aria-label="Close">✕</button>
@@ -640,6 +671,10 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <div class="kick" id="awK"></div><h2 id="awT"></h2><p class="sub" id="awS" style="font-size:15px"></p>
   <p class="adv" id="awA"></p><p class="note" id="awN" style="margin-bottom:16px"></p>
   <div class="row2"><button class="btn" id="awGo" data-shut>Back to studying</button><button class="btn ghost" data-board>Board the study train</button></div></div></div>
+<div class="gate2" id="moveG" role="dialog" aria-modal="true" aria-labelledby="mvT" aria-describedby="mvS" hidden><div class="card hcard"><button class="x" data-moved aria-label="Close">✕</button>
+  <div class="kick">お詫び · SORRY ABOUT THIS</div><h2 id="mvT"></h2><p class="sub" id="mvS" style="font-size:15px">Platform 12 has a new link: <b style="white-space:nowrap">platform-12.github.io</b>. Browsers keep a separate sign-in for every link, so yours couldn't come along by itself.</p>
+  <p class="adv" id="mvA"></p><p class="note" style="margin-bottom:16px">Please save the new link. Sounds and riders you muted in the train chat need setting once more.</p>
+  <div class="row2"><button class="btn" id="mvGo" data-moved></button></div></div></div>
 <div class="gate2" id="newG" role="dialog" aria-modal="true" aria-labelledby="newT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="kick">お知らせ · WHAT'S NEW</div><h2 id="newT">Update log</h2><p class="sub" id="newS"></p>
   <div class="upl" id="newL" role="region" tabindex="0" aria-labelledby="newT"></div><div class="upb"><button class="btn" id="newGuide" hidden>Show me how</button><button class="btn" data-shut>Got it</button></div></div></div>
@@ -675,6 +710,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="lib/firebase/fb.js?v=26"></script>
 <script src="config.js"></script>
 <script src="syllabus.js"></script>
+<script src="syllabus-cbse.js?v=45"></script>
 <!-- ?v= goes up when these files change together, so nobody gets a new page with an old file from their browser's memory -->
 <script src="gl.js?v=13"></script>
 <script src="city.js?v=38"></script>
@@ -683,10 +719,11 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="sounds.js?v=18"></script>
 <script src="avatar.js?v=34"></script>
 <script src="streak.js?v=34"></script>
-<script src="people.js?v=41"></script>
-<script src="friends.js?v=37"></script>
+<script src="creator.js?v=46"></script>
+<script src="people.js?v=47"></script>
+<script src="friends.js?v=46"></script>
 <script src="crews.js?v=45"></script>
-<script src="guide.js?v=47"></script>
+<script src="guide.js?v=50"></script>
 <script src="missions.js?v=1"></script>
 <script>
 {
@@ -827,7 +864,7 @@ function disposeCity(){if(!city)return;sc.remove(city);city.traverse(o=>{if(o.ge
 let curKey=null;
 function buildCity(key){disposeCity();curKey=key;reseed(key);city=new T.Group();sc.add(city);
   const s=D.find(x=>x.id===key);let neon=NEON;
-  if(s){const c=s.c;const cols=[c,shade(c,.12),shade(c,.22),'#ffffff','#ffcf7a'];neon=(JPW[key]||[JP[key]||s.name,'自習室','図書館','夜学','試験','参考書','ノート']).map((w,i)=>[w,cols[i%cols.length]]).concat(NEON.slice(0,4))}
+  if(s){const c=s.c;const cols=[c,shade(c,.12),shade(c,.22),'#ffffff','#ffcf7a'];neon=(JPW[key.replace(/^cb/,'')]||[JP[key]||s.name,'自習室','図書館','夜学','試験','参考書','ノート']).map((w,i)=>[w,cols[i%cols.length]]).concat(NEON.slice(0,4))}
   C.district(city,neon);
   if(s){chapterSigns(s);drawCube(LET[s.id],s.c);drawName(JP[s.id]+'駅',s.name+' Sta. · '+s.ch.length+' stations',s.c)}
   else{drawCube('12','#1d76e0');drawName('十二番線駅','Platform 12 Sta. · 12번 승강장','#1f6fd1')}
@@ -1018,11 +1055,11 @@ const PERKS=[
   {d:50,k:'ticket',id:'ticket',n:'Golden ticket',t:'A golden ticket by your name on the title screen'}];
 var EQUIP={train:null,weather:null},stkNew=[];
 const days_=n=>n+' day'+(n===1?'':'s');
-const HWIN=['msG','evG','hrsG','lbG','ppG','frG','crG','stkG','logG','newG','awayG'];
+const HWIN=['msG','evG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG'];
 let NAMES=new Map();
 var Login=null;/* login streaks (streak.js), set further down */
 var Missions=null;/* daily and weekly missions (missions.js), set further down */
-function slotList(d){if(!d||!d.slots||!d.slots.length)return '<p class="note" style="padding:12px 0">No study slots yet. Add some in Settings (⚙), under Edit subjects &amp; slots.</p>';
+function slotList(d){if(!d||!d.slots||!d.slots.length)return '<p class="note" style="padding:12px 0">No study slots yet. Add some in Settings (⚙), under Edit board, subjects &amp; slots.</p>';
   return `<div class="slots">${d.slots.map((x,i)=>{const s=x.status||'To do',nm=NAMES.get(x.t),label=nm||x.t;return `<div class="slot ${esc(s)}" data-row="${i}"><div class="sn${nm?' nm':''}"><b>${esc(label)}</b>${nm?`<small>${esc(x.t)}</small>`:''}</div><button class="ren" data-ren="${i}" title="Rename" aria-label="Rename ${esc(label)}">${ICO_PEN}</button><button class="stt" data-slot="${i}" title="Press to change" aria-label="${esc(label)}: ${esc(s)}. Press to change">${esc(s)}${ICO_TURN}</button></div>`}).join('')}</div>`}
 /* While a name is being typed, its panel (hud or tSlots) is not redrawn, so incoming data can't wipe it. */
 let edit=null;
@@ -1092,7 +1129,7 @@ function stationView(s,i){const c=s.ch[i],x=chS(cid(s,i));
    <div class="ttl"><span class="code">${code(s,i)}</span><div><span class="j">${JP[s.id]}線 · ${i+1}番目の駅</span><h1>${esc(c.n)}</h1></div></div>
    <div class="meta" id="cm"></div><button class="cta" id="whole" data-whole="1" style="--c:${s.c}"></button></div>
   <ul class="gates" id="subs" style="--c:${s.c}"></ul>
-  <div class="sec"><h3><span class="j">メモ</span>Notes</h3><textarea id="notes" placeholder="Shaky bits, questions left, page numbers…"></textarea><p class="note" id="ns" style="margin-top:6px"></p></div>
+  <div class="sec"><h3><span class="j">メモ</span>Notes</h3><textarea id="notes" maxlength="50000" placeholder="Shaky bits, questions left, page numbers…"></textarea><p class="note" id="ns" style="margin-top:6px"></p></div>
   <div class="nav2">${i>0?`<a href="#${cid(s,i-1)}">← ${code(s,i-1)} ${esc(s.ch[i-1].n)}</a>`:'<span></span>'}${i<s.ch.length-1?`<a href="#${cid(s,i+1)}">${code(s,i+1)} ${esc(s.ch[i+1].n)} →</a>`:''}</div>`;
   $('notes').value=x.notes||'';shell={s,i};stationFill()}
 function stationFill(){const{s,i}=shell,c=s.ch[i],x=chS(cid(s,i)),q=cp(s,i);
@@ -1264,7 +1301,7 @@ function egg(id){if(id==='cat'){meow();G.catBlink();eggFound('cat','にゃー. T
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kI=0,typed='';
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
 let Guide=null;/* the illustrated guide (guide.js) */
-const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['msG','authG','onbG','dashG','hrsG','lbG','ppG','frG','crG','stkG','logG','newG','awayG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open);
+const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['msG','authG','onbG','dashG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG','moveG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1512,7 +1549,7 @@ const CFG=window.P12_CONFIG||{};
 const CLOUD=!!(CFG.firebase&&CFG.firebase.apiKey&&!/PASTE/.test(CFG.firebase.apiKey)&&window.FB);
 const COL={chapters:'chapters',slots:'days',meta:'meta',custom:'custom'};
 const Store=CLOUD?(()=>{const F=window.FB;
-  const fapp=F.initializeApp(CFG.firebase);const auth=F.initializeAuth(fapp,{persistence:F.browserLocalPersistence});const fs=F.getFirestore(fapp);let uid=null,email=null;const unsubs=[];
+  const fapp=F.initializeApp(CFG.firebase);const auth=F.initializeAuth(fapp,{persistence:F.browserLocalPersistence});const fs=F.getFirestore(fapp);let uid=null,email=null,riderL=null,riderAt=0;const unsubs=[],LISTED=100;/* the same number as in people.js */
   const uref=()=>F.doc(fs,'users',uid);const sub=c=>F.collection(fs,'users',uid,COL[c]);
   return{cloud:true,app:fapp,
     init(cb){F.onAuthStateChanged(auth,u=>{uid=u?u.uid:null;email=u?u.email:null;cb(u?{uid,email}:null)})},
@@ -1527,13 +1564,15 @@ const Store=CLOUD?(()=>{const F=window.FB;
     async getMeta(id){const s=await F.getDoc(F.doc(sub('meta'),id));return{data:s.exists()?s.data():null,fresh:!s.metadata.fromCache}},
     async listUsers(){const sn=await F.getDocs(F.collection(fs,'users'));const out=[];sn.forEach(d=>out.push(Object.assign({uid:d.id},d.data())));return out},
     /* leaderboard/{Monday's date}/riders/{uid}: the only thing riders can read about each other (nickname + minutes) */
-    watchBoard:(wk,cb,err)=>F.onSnapshot(F.collection(fs,'leaderboard',wk,'riders'),sn=>{const l=[];sn.forEach(d=>l.push(Object.assign({},d.data(),{uid:d.id})));cb(l)},err),
+    watchBoard:(wk,cb,err,top)=>F.onSnapshot(top?F.query(F.collection(fs,'leaderboard',wk,'riders'),F.orderBy('mins','desc'),F.limit(top)):F.collection(fs,'leaderboard',wk,'riders'),sn=>{const l=[];sn.forEach(d=>l.push(Object.assign({},d.data(),{uid:d.id})));cb(l)},err),
     setBoard:(wk,body)=>F.setDoc(F.doc(fs,'leaderboard',wk,'riders',uid),body),
     /* riders/{uid} and waves/{to}/from/{from}: the Riders page (people.js) */
     setRider:b=>F.setDoc(F.doc(fs,'riders',uid),b),
     async getRider(id){const s=await F.getDoc(F.doc(fs,'riders',id));return s.exists()?s.data():null},
-    async listRiders(){const l=[];(await F.getDocs(F.collection(fs,'riders'))).forEach(d=>l.push({...d.data(),uid:d.id}));return l},
-    watchRiders:(cb,err)=>F.onSnapshot(F.collection(fs,'riders'),sn=>{const l=[];sn.forEach(d=>l.push({...d.data(),uid:d.id}));cb(l)},err),
+    /* The free plan allows 50,000 reads a day and every rider in a list is one, so lists stop at the riders seen last, and one answer serves the whole page for three minutes */
+    async listRiders(){if(!riderL||Date.now()-riderAt>18e4){riderAt=Date.now();const p=riderL=F.getDocs(F.query(F.collection(fs,'riders'),F.orderBy('seen','desc'),F.limit(LISTED))).then(sn=>{const l=[];sn.forEach(d=>l.push({...d.data(),uid:d.id}));return l});p.catch(()=>{if(riderL===p)riderL=null})}return(await riderL).slice()},
+    /* all: everybody, for the creator's dashboard */
+    watchRiders:(cb,err,all)=>F.onSnapshot(all?F.collection(fs,'riders'):F.query(F.collection(fs,'riders'),F.orderBy('seen','desc'),F.limit(LISTED)),sn=>{const l=[];sn.forEach(d=>l.push({...d.data(),uid:d.id}));cb(l)},err),
     sendWave:(to,b)=>F.setDoc(F.doc(fs,'waves',to,'from',uid),b),
     watchWaves(cb,err){const f=F.onSnapshot(F.collection(fs,'waves',uid,'from'),sn=>{const l=[];sn.forEach(d=>l.push({...d.data(),uid:d.id}));cb(l)},err);unsubs.push(f);return f},
     /* friends/{a_b}, its msgs, and users/{uid}/blocks: friends and private chat (friends.js) */
@@ -1585,8 +1624,17 @@ const Store=CLOUD?(()=>{const F=window.FB;
     async sendFeedback(id,body){const p=get('profile')||{};p.feedback=Object.assign({},p.feedback,{[id]:body});put('profile',p);if(subs.users)subs.users(await this.listUsers())},isCreator:()=>true}})();
 
 
-const ELECT=SYL.filter(s=>s.id!=='english'&&s.id!=='modeng');
-const GROUPS=['Sciences','Commerce','Humanities','Languages','Arts & Skills'];
+/* ---------- boards ----------
+   A subject's id says which board it belongs to: CBSE ids start with "cb" (syllabus-cbse.js). So a rider's board needs no field of its own
+   (the database only accepts the profile fields it knows), and progress in one board never mixes with the other.
+   first: the subjects one of which is compulsory, kept in the profile's `english`. clash: subjects the board does not let you take together. */
+const boardOf=id=>/^cb/.test(id||'')?'CBSE':'ISC';
+const BOARDS={
+  ISC:{first:['english','modeng'],firstT:'COMPULSORY',min:3,max:5,elT:'ELECTIVES · PICK 3 TO 5',few:'Pick at least 3 electives.',many:'ISC allows up to 5 electives.',clash:[]},
+  CBSE:{first:['cbenglish','cbeleng','cbhindi','cbhindiel'],firstT:'FIRST SUBJECT · ENGLISH OR HINDI',min:4,max:5,elT:'OTHER SUBJECTS · PICK 4, OR 5 IF YOU TAKE A SIXTH SUBJECT',few:'Pick at least 4 more subjects. CBSE asks for 5 in all.',many:'CBSE allows 6 subjects in all: the first one and 5 more.',
+    clash:[['cbenglish','cbeleng'],['cbhindi','cbhindiel'],['cbsanskrit','cbsanskritel'],['cburdu','cburduel'],['cbtelugu','cbtelugutg'],['cbmaths','cbapplmaths'],['cbcs','cbip','cbit'],['cbaccounts','cbaccountsca']]}};
+const sylOf=id=>SYL.find(s=>s.id===id);
+const GROUPS=['Sciences','Commerce','Humanities','Languages','Arts & Skills','Arts & Sports','Skill subjects'];
 const PRESETS={school:['4:30–5:20 PM','5:25–6:15 PM','7:00–7:50 PM','8:30–9:20 PM','9:25–10:00 PM'],holiday:['9:30–10:20 AM','10:30–11:20 AM','2:30–3:20 PM','3:30–4:20 PM','6:00–6:50 PM','7:00–7:50 PM']};
 function distinctColors(list){const used=[];return list.map(s=>{let c=new THREE.Color(s.c);let tries=0;while(used.some(u=>{const a={},b={};u.getHSL(a);c.getHSL(b);return Math.min(Math.abs(a.h-b.h),1-Math.abs(a.h-b.h))<.05})&&tries<12){c.offsetHSL(.083,0,0);tries++}used.push(c);return '#'+c.getHexString()})}
 function applyProfile(p){PROF=p;const ids=[p.english||'english'].concat(p.subjects||[]);const chosen=ids.map(id=>SYL.find(s=>s.id===id)).filter(Boolean);
@@ -1600,39 +1648,51 @@ function daySlots(){const saved=st.slots[today()],plan=(PROF&&PROF.slots)||[];if
   /* slots edited in settings show up today too; keep today's statuses, and keep old slots that were already marked */
   return Object.assign({},saved,{slots:plan.map(t=>({t,status:by[t]||'To do'})).concat(saved.slots.filter(x=>!plan.includes(x.t)&&x.status&&x.status!=='To do'))})}
 var profT;function syncSummary(){if(!PROF||!st.ready)return;clearTimeout(profT);profT=setTimeout(()=>{const a=all();Store.saveProfile({cleared:a.k,total:a.n,stations:a.d,xp:xp(),lastActive:new Date(hereAt=People.now()).toISOString()}).catch(()=>{});syncBoard()},2500)}
-/* "last online": saved once a minute while the page is on screen or a train is running, and once more on leaving, so the creator's dashboard is right to the minute.
+/* "last online": saved every 4 minutes while the page is on screen or a train is running, and once more on leaving, so the creator's dashboard is right to the minute
+   once they have left. The free plan allows 20,000 saves a day for everybody together, so don't save more often.
    One save at a time: without internet they would pile up */
 var hereAt=0,hereBusy=false;
-function hereSave(leaving){if(!PROF||!st.ready||(hereBusy&&!leaving)||(document.hidden&&!leaving&&People.at()==='city'))return;const t=People.now();if(t-hereAt<(leaving?5e3:58e3)&&t>=hereAt)return;
+function hereSave(leaving){if(!PROF||!st.ready||(hereBusy&&!leaving)||(document.hidden&&!leaving&&People.at()==='city'))return;const t=People.now();if(t-hereAt<(leaving?5e3:24e4)&&t>=hereAt)return;
   hereAt=t;hereBusy=true;Store.saveProfile({lastActive:new Date(t).toISOString()}).catch(()=>{}).then(()=>{hereBusy=false})}
 setInterval(hereSave,5000);document.addEventListener('visibilitychange',()=>hereSave(document.hidden));addEventListener('pagehide',()=>hereSave(true));
 
 /* ---------- auth UI ---------- */
 let signUpMode=false;
-function authMode(up){signUpMode=up;$('authF').hidden=false;$('authS').textContent='Your progress syncs to your account, on any computer.';$('authT').textContent=up?'Create your Platform 12 account':'Sign in to Platform 12';$('aGo').textContent=up?'Create account':'Sign in';$('aSwap').textContent=up?'I already have an account':'Create an account';$('aPw').autocomplete=up?'new-password':'current-password';$('aErr').textContent=''}
+function authMode(up){signUpMode=up;$('authF').hidden=false;$('authS').textContent='For ISC and CBSE, Class 12. Your progress syncs to your account, on any computer.';$('authT').textContent=up?'Create your Platform 12 account':'Sign in to Platform 12';$('aGo').textContent=up?'Create account':'Sign in';$('aSwap').textContent=up?'I already have an account':'Create an account';$('aPw').autocomplete=up?'new-password':'current-password';$('aPw').minLength=up?8:6;$('aErr').textContent=''}
 $('aSwap').onclick=()=>authMode(!signUpMode);
-const authMsg=e=>({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email yet. Create one?','auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/weak-password':'Use at least 6 characters.','auth/invalid-email':'That email looks off.','auth/network-request-failed':'No internet connection.','auth/too-many-requests':'Too many tries. Wait a minute.'}[e&&e.code]||'Something went wrong. Try again.');
+const authMsg=e=>({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email yet. Create one?','auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/weak-password':'Use at least 8 characters.','auth/invalid-email':'That email looks off.','auth/network-request-failed':'No internet connection.','auth/too-many-requests':'Too many tries. Wait a minute.'}[e&&e.code]||'Something went wrong. Try again.');
 $('authF').onsubmit=async e=>{e.preventDefault();const em=$('aEmail').value.trim(),pw=$('aPw').value;$('aGo').disabled=true;$('aErr').textContent='';
   try{signUpMode?await Store.signUp(em,pw):await Store.signIn(em,pw)}catch(x){$('aErr').textContent=authMsg(x)}$('aGo').disabled=false};
 $('aForgot').onclick=async()=>{const em=$('aEmail').value.trim();if(!em){$('aErr').textContent='Type your email first.';return}try{await Store.reset(em);$('aErr').textContent='Reset link sent. Check your inbox.'}catch(x){$('aErr').textContent=authMsg(x)}};
 
 /* ---------- onboarding ---------- */
-const ob={eng:'english',subs:[],slots:PRESETS.school.slice(),edit:false};
-function obStep(n){[1,2,3].forEach(i=>{$('onb'+i).hidden=i!==n;$('st'+i).classList.toggle('on',i<=n)});if(n===2)obSubs();if(n===3)obSlots()}
-function obSubs(){const q=$('oFind').value.trim().toLowerCase();
-  $('oSubs').innerHTML=GROUPS.map(g=>{const ss=ELECT.filter(s=>s.g===g&&(!q||s.name.toLowerCase().includes(q)));if(!ss.length)return '';
-    return `<div class="grp">${esc(g.toUpperCase())}</div><div class="chips2">${ss.map(s=>`<button class="sbj${ob.subs.includes(s.id)?' on':''}" data-sbj="${s.id}" style="--c:${s.c}" aria-pressed="${ob.subs.includes(s.id)}"><span class="bd" style="--c:${s.c}">${esc(s.b)}</span>${esc(s.name)}</button>`).join('')}</div>`}).join('');
-  $('oCount').textContent=ob.subs.length+' selected'+(ob.subs.length?': '+ob.subs.map(id=>SYL.find(s=>s.id===id).name).join(', '):'');
-  document.querySelectorAll('#oEng button').forEach(b=>b.classList.toggle('on',b.dataset.e===ob.eng))}
+const ob={board:'',eng:'english',subs:[],kept:{},slots:PRESETS.school.slice(),edit:false};
+function obStep(n){[1,2,3,4].forEach(i=>{$('onb'+i).hidden=i!==n;$('st'+i).classList.toggle('on',i<=n)});if(n===2)obBoards();if(n===3)obSubs();if(n===4)obSlots();$('onbG').scrollTop=0}
+function obBoards(){$('oBoard').querySelectorAll('button').forEach(b=>{const on=b.dataset.bd===ob.board;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('obKeep').hidden=!ob.edit;$('obBack').textContent=ob.edit?'Keep my board':'Back'}
+/* what was picked for the other board is remembered until the window closes */
+function obBoard(bd){if(bd===ob.board)return;if(ob.board)ob.kept[ob.board]={eng:ob.eng,subs:ob.subs};ob.board=bd;const k=ob.kept[bd]||{eng:BOARDS[bd].first[0],subs:[]};ob.eng=k.eng;ob.subs=k.subs;$('oFind').value='';$('o2Err').textContent=''}
+const clashOf=id=>(BOARDS[ob.board].clash.find(c=>c.includes(id))||[]).filter(x=>x!==id);
+function obSubs(){const q=$('oFind').value.trim().toLowerCase(),B=BOARDS[ob.board],no=[ob.eng,...clashOf(ob.eng)],can=SYL.filter(s=>boardOf(s.id)===ob.board&&s.g!=='Compulsory'&&!no.includes(s.id));
+  $('oH').textContent='Pick your '+ob.board+' Class 12 subjects';$('oEngT').textContent=B.firstT;$('oElT').textContent=B.elT;
+  $('oSubs').innerHTML=GROUPS.map(g=>{const ss=can.filter(s=>s.g===g&&(!q||s.name.toLowerCase().includes(q)));if(!ss.length)return '';
+    return `<div class="grp">${esc(g.toUpperCase())}</div><div class="chips2">${ss.map(s=>`<button class="sbj${ob.subs.includes(s.id)?' on':''}" data-sbj="${s.id}" style="--c:${s.c}" aria-pressed="${ob.subs.includes(s.id)}"><span class="bd" style="--c:${s.c}">${esc(s.b)}</span>${esc(s.name)}</button>`).join('')}</div>`}).join('')||'<p class="note">No subject with that name. You can add your own stations to any line later.</p>';
+  $('oCount').textContent=ob.subs.length+' selected'+(ob.subs.length?': '+ob.subs.map(id=>sylOf(id).name).join(', '):'');
+  $('oEng').innerHTML=B.first.map(id=>`<button data-e="${id}" class="${id===ob.eng?'on':''}" aria-pressed="${id===ob.eng}">${esc(sylOf(id).name)}</button>`).join('')}
 function obSlots(){$('oSlots').innerHTML=ob.slots.map((t,i)=>`<div><input value="${esc(t)}" data-si="${i}" aria-label="Slot ${i+1}"><button data-sx="${i}" aria-label="Remove slot">✕</button></div>`).join('')||'<p class="note">No slots yet. Add one or pick a preset.</p>'}
-$('oSubs').onclick=e=>{const b=e.target.closest('[data-sbj]');if(!b)return;const id=b.dataset.sbj;if(ob.subs.includes(id))ob.subs=ob.subs.filter(x=>x!==id);else{if(ob.subs.length>=5){$('o2Err').textContent='ISC allows up to 5 electives.';return}ob.subs.push(id)}$('o2Err').textContent='';obSubs()};
-$('oEng').onclick=e=>{const b=e.target.closest('button');if(b){ob.eng=b.dataset.e;obSubs()}};
+$('oBoard').onclick=e=>{const b=e.target.closest('[data-bd]');if(b){obBoard(b.dataset.bd);obStep(3)}};
+$('obBack').onclick=()=>obStep(ob.edit?3:1);$('oSwap').onclick=()=>obStep(2);
+$('oSubs').onclick=e=>{const b=e.target.closest('[data-sbj]');if(!b)return;const id=b.dataset.sbj,B=BOARDS[ob.board],x=clashOf(id).find(c=>ob.subs.includes(c));let er='';
+  if(ob.subs.includes(id))ob.subs=ob.subs.filter(x=>x!==id);
+  else if(x)er=`${ob.board} does not allow ${sylOf(id).name} together with ${sylOf(x).name}. Press ${sylOf(x).name} to take it out first.`;
+  else if(ob.subs.length>=B.max)er=B.many;else ob.subs=ob.subs.concat(id);
+  obSubs();$('o2Err').textContent=er;const f=$('oSubs').querySelector(`[data-sbj="${id}"]`);if(f)f.focus({preventScroll:true})};
+$('oEng').onclick=e=>{const b=e.target.closest('button');if(!b)return;ob.eng=b.dataset.e;const no=[ob.eng,...clashOf(ob.eng)];ob.subs=ob.subs.filter(x=>!no.includes(x));$('o2Err').textContent='';obSubs();$('oEng').querySelector('.on').focus({preventScroll:true})};
 $('oFind').oninput=obSubs;
 $('o1Next').onclick=()=>{const n=$('oName').value.trim();if(n.length<2){$('o1Err').textContent='At least 2 characters.';return}$('o1Err').textContent='';obStep(2)};
 $('oName').onkeydown=e=>{if(e.key==='Enter')$('o1Next').click()};
-$('o2Back').onclick=()=>obStep(1);
-$('o2Next').onclick=()=>{if(ob.subs.length<3){$('o2Err').textContent='Pick at least 3 electives.';return}obStep(3)};
-$('o3Back').onclick=()=>obStep(2);
+$('o2Back').onclick=()=>obStep(2);
+$('o2Next').onclick=()=>{const B=BOARDS[ob.board];if(ob.subs.length<B.min){$('o2Err').textContent=B.few;return}obStep(4)};
+$('o3Back').onclick=()=>obStep(3);
 $('oPre').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;ob.slots=b.dataset.p==='clear'?[]:PRESETS[b.dataset.p].slice();obSlots()};
 $('oAdd').onclick=()=>{ob.slots.push('');obSlots();const ins=$('oSlots').querySelectorAll('input');ins[ins.length-1].focus()};
 $('oSlots').oninput=e=>{const i=e.target.dataset.si;if(i!=null)ob.slots[+i]=e.target.value};
@@ -1640,16 +1700,16 @@ $('oSlots').onclick=e=>{const x=e.target.closest('[data-sx]');if(x){ob.slots.spl
 $('o3Go').onclick=async()=>{const p={nickname:$('oName').value.trim().slice(0,24),english:ob.eng,subjects:ob.subs.slice(),slots:ob.slots.map(s=>s.trim()).filter(Boolean).slice(0,10),finishBy:$('oFin').value||'2027-01-15'};
   if(!ob.edit){p.joinedAt=ob.joined||new Date().toISOString();p.start=today()}p.lastActive=new Date().toISOString();
   $('o3Go').disabled=true;try{await Store.saveProfile(p);const full=Object.assign({},PROF||{},p);$('onbG').hidden=true;startRider(full,!ob.edit)}catch(x){toast("Couldn't save. Check your internet.")}$('o3Go').disabled=false};
-function openOnboarding(edit){ob.edit=!!edit;if(edit&&PROF){$('oName').value=PROF.nickname||'';ob.eng=PROF.english||'english';ob.subs=(PROF.subjects||[]).slice();ob.slots=(PROF.slots||[]).slice();$('oFin').value=PROF.finishBy||'2027-01-15'}else{$('oFin').value='2027-01-15'}
-  $('onbG').hidden=false;obStep(edit?2:1)}
+function openOnboarding(edit){ob.edit=!!edit;if(edit&&PROF){$('oName').value=PROF.nickname||'';ob.eng=PROF.english||'english';ob.board=boardOf(ob.eng);ob.kept={};ob.subs=(PROF.subjects||[]).filter(id=>sylOf(id)&&boardOf(id)===ob.board);ob.slots=(PROF.slots||[]).slice();$('oFin').value=PROF.finishBy||'2027-01-15'}else{$('oFin').value='2027-01-15'}
+  $('o1Err').textContent=$('o2Err').textContent='';$('oFind').value='';$('onbG').hidden=false;obStep(edit?3:1)}
 
 /* ---------- start a rider ---------- */
 var watching=false;
-function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hidden=true;
+function startRider(p,isNew){applyProfile(p);moveRider(p,isNew);$('authG').hidden=true;$('onbG').hidden=true;
   $('tlHi').textContent=(isNew?'Welcome aboard, ':'お帰りなさい · Welcome back, ');$('tlNm').textContent=p.nickname;
-  $('acName').textContent=p.nickname;$('bDash').hidden=!Store.isCreator();
+  $('acName').textContent=p.nickname;$('acBoard').textContent=boardOf(p.english)+', Class 12';$('bDash').hidden=!Store.isCreator();
   awayStart(isNew);
-  Friends.start();Crews.start();
+  Friends.start();Crews.start();if(Store.app)Creator.start();
   if(!watching){watching=true;let a=false,b=false,c=false;const ready=()=>{if(a&&b&&c&&!st.ready){st.ready=true;setStat(Store.cloud?'Online · progress syncs to your account':'Local mode · progress saved on this computer');render(true);syncSummary();settle()}};let settled=false;const settle=()=>{if(settled||!st.ready||!daysLive)return;settled=true;rideSettle()};
     Store.watch('custom',m=>{CUSTOM={};Object.keys(m).forEach(k=>CUSTOM[k]=m[k].chapters||[]);applyProfile(PROF);c=true;ready();render();const r=route();if(G&&r.s)G.rebuild(r.s.id)},()=>{c=true;ready()});
     Store.watch('chapters',m=>{st.ch=m;a=true;ready();render()},()=>setStat("Couldn't load progress"));
@@ -1662,6 +1722,25 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
       /* the account's copy can't be read: fall back to what this browser remembers, so nobody misses the tutorial */
       ()=>{fbMeta({});upMeta({},isNew);if(!tutAsked){tutAsked=true;tutMaybe(pref(tutKey(),'')==='1')}})}
   if(location.hash)location.hash='';lastKey='__';render(true)}
+/* ---------- the move to platform-12.github.io (24 December 2026) ----------
+   Riders from before the move have to sign in once more, so they get one apology per browser. The old address adds ?moved for someone who was signed in
+   there, and they see it over the sign-in card. Whoever opens the new link directly gets it right after signing in, before any other pop-up,
+   if the account is older than the move. New riders never get it. Can be removed after MOVE_END. */
+const MOVED=Date.parse('2026-12-24T10:41:00Z'),MOVE_END=Date.parse('2027-02-01T00:00:00+05:30');
+var moveDue=false;
+{const old=/[?&]moved\b/.test(location.search);if(old)history.replaceState(null,'',location.pathname+location.hash);
+  if(Store.cloud&&Date.now()<MOVE_END){$('aMoved').hidden=false;if(pref('moved','')!=='1'){if(old)setPref('moved','old');moveDue=pref('moved','')==='old'}}}
+function moveRider(p,isNew){moveDue=Store.cloud&&Date.now()<MOVE_END&&pref('moved','')!=='1'&&!isNew&&!(Date.parse(p.joinedAt||'')>=MOVED)}
+function moveOpen(){const inn=!!PROF;moveDue=false;$('mvT').textContent=inn?'Sorry you had to sign in again':'Sorry, you have to sign in again';
+  $('mvA').textContent=inn?'Nothing was lost. Your progress, streaks and friends all came along.':'Nothing is lost. Use the same email and password as before, not a new account, and your progress, streaks and friends will be there.';
+  $('mvGo').textContent=inn?'Carry on':'Sign in';$('moveG').hidden=false;$('mvGo').focus({preventScroll:true})}
+function moveShut(){$('moveG').hidden=true;setPref('moved','1');if(!PROF&&!$('authF').hidden)$('aEmail').focus({preventScroll:true})}
+$('aMoved').onclick=moveOpen;
+$('moveG').addEventListener('click',e=>{if(e.target.closest('[data-moved]'))moveShut()});
+addEventListener('keydown',e=>{if($('moveG').hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();moveShut()}
+  else if(e.key==='Tab'){const l=[...$('moveG').querySelectorAll('button')],i=l.indexOf(document.activeElement);e.preventDefault();l[(i+(e.shiftKey?-1:1)+l.length)%l.length].focus()}},true);
+setInterval(()=>{if(!moveDue||!booted||document.hidden)return;if(PROF?st.ready&&!gated():!$('authG').hidden&&!$('authF').hidden&&$('moveG').hidden)moveOpen()},300);
+
 if(Store.cloud){$('authG').hidden=false;$('authF').hidden=true;$('authT').textContent='Connecting to Platform 12…';$('authS').textContent='Checking your ticket.';setTimeout(()=>{if($('authF').hidden&&!$('authG').hidden)$('authS').textContent='Still connecting. Check your internet connection.'},12000)}
 window.__p12t0=performance.now();
 Store.init(async u=>{window.__p12auth=performance.now()-window.__p12t0;if(!u){watching=false;st.ready=false;PROF=null;$('onbG').hidden=true;$('authG').hidden=false;authMode(false);return}
@@ -1701,17 +1780,19 @@ function drawBoard(){if($('lbG').hidden)return;const L=$('lbL'),me=Store.uid();
   $('lbS').textContent='Hours studied since Monday, '+fmt(boardWk)+'. Starts again every Monday.';$('lbH').checked=!!(PROF&&PROF.boardHide);
   if(boardErr||!boardRows){L.innerHTML=`<li class="emp">${esc(boardErr||'Loading the leaderboard…')}</li>`;return}
   const rs=boardRows.filter(r=>r.name&&Number.isFinite(r.mins)&&r.mins>0).sort((a,b)=>b.mins-a.mins||String(a.name).localeCompare(String(b.name)));
-  let p=0;rs.forEach((r,i)=>{if(!i||r.mins<rs[i-1].mins)p=i+1;r.p=p});const mine=rs.findIndex(r=>r.uid===me),tw=window.P12People.twins(rs),show=rs.slice(0,50);if(mine>=50)show.push(rs[mine]);
-  L.innerHTML=show.map(r=>`<li${r.uid===me?' class="me"':''}><span class="p">${r.p}</span><span class="nm">${esc(r.name)}${tw.has(r.uid)?` <small>${tw.get(r.uid)}</small>`:''}${r.uid===me?' (you)':''}${window.P12Login.flame(Login.known(r.uid))}</span><span class="h">${hm(r.mins)}</span><span class="b"><u style="width:${r.mins/rs[0].mins*100}%"></u></span></li>`).join('')||'<li class="emp">Nobody has ridden the study train yet this week. Be the first.</li>'}
+  let p=0;rs.forEach((r,i)=>{if(!i||r.mins<rs[i-1].mins)p=i+1;r.p=p});
+  /* only the first 100 are loaded: a rider further down still sees their own row */
+  if(boardRows.length>=100&&weekMins()&&PROF&&!PROF.boardHide&&!rs.some(r=>r.uid===me))rs.push({uid:me,name:PROF.nickname,mins:weekMins(),p:'100+'});const mine=rs.findIndex(r=>r.uid===me),tw=window.P12People.twins(rs),show=rs.slice(0,50);if(mine>=50)show.push(rs[mine]);
+  L.innerHTML=show.map(r=>`<li${r.uid===me?' class="me"':''}><span class="p">${r.p}</span><span class="nm">${esc(r.name)}${tw.has(r.uid)?` <small>${tw.get(r.uid)}</small>`:''}${r.uid===me?' (you)':''}${window.P12Creator.badge(r.uid)}${window.P12Login.flame(Login.known(r.uid))}</span><span class="h">${hm(r.mins)}</span><span class="b"><u style="width:${r.mins/rs[0].mins*100}%"></u></span></li>`).join('')||'<li class="emp">Nobody has ridden the study train yet this week. Be the first.</li>'}
 function boardStop(){if(boardOff){boardOff();boardOff=null}}
 function boardStart(){boardStop();boardRows=null;boardErr='';boardWk=weekDays()[0];Login.load().then(got=>{if(got)drawBoard()});
-  boardOff=Store.watchBoard(boardWk,l=>{boardRows=l;boardErr='';drawBoard()},e=>{boardOff=null;boardErr=e&&e.code==='permission-denied'?"The leaderboard isn't switched on yet. Your own hours are still saved.":"Couldn't load the leaderboard. Check your internet and open it again.";drawBoard()});drawBoard()}
-function shutHours(){const was=HWIN.some(x=>!$(x).hidden);HWIN.forEach(x=>$(x).hidden=true);boardStop();People.close();Friends.close();Crews.close();return was}
+  boardOff=Store.watchBoard(boardWk,l=>{boardRows=l;boardErr='';drawBoard()},e=>{boardOff=null;boardErr=e&&e.code==='permission-denied'?"The leaderboard isn't switched on yet. Your own hours are still saved.":"Couldn't load the leaderboard. Check your internet and open it again.";drawBoard()},100);drawBoard()}
+function shutHours(){const was=HWIN.some(x=>!$(x).hidden);HWIN.forEach(x=>$(x).hidden=true);boardStop();People.close();Creator.close();Friends.close();Crews.close();return was}
 function openHours(id){if(!guard())return;if(edit)endEdit(true);shutHours();['pSet','pFind'].forEach(x=>$(x).hidden=true);$(id).hidden=false;
-  if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else if(id==='ppG'){People.open();$('ppG').querySelector('[data-shut]').focus()}else if(id==='frG'){Friends.open(frWith);frWith=null;if(!$('frG').contains(document.activeElement))$('frG').querySelector('[data-shut]').focus()}else if(id==='crG'){Crews.open();$('crG').querySelector('[data-shut]').focus()}else if(id==='logG'){Login.draw($('logB'));$('logG').querySelector('[data-shut]').focus()}else if(id==='stkG'){drawStreak();$('stkG').querySelector('[data-shut]').focus()}else if(id==='msG'){Missions.open($('msB'));$('msG').querySelector('[data-shut]').focus()}else if(id==='awayG'){$('awGo').focus()}else if(id==='newG'){$('newL').focus();$('newL').scrollTop=0}else{drawWeek();$('hrsG').querySelector('[data-board]').focus()}}
+  if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else if(id==='ppG'){People.open();$('ppG').querySelector('[data-shut]').focus()}else if(id==='mkG'){Creator.open();$('mkG').querySelector('[data-shut]').focus()}else if(id==='frG'){Friends.open(frWith);frWith=null;if(!$('frG').contains(document.activeElement))$('frG').querySelector('[data-shut]').focus()}else if(id==='crG'){Crews.open();$('crG').querySelector('[data-shut]').focus()}else if(id==='logG'){Login.draw($('logB'));$('logG').querySelector('[data-shut]').focus()}else if(id==='stkG'){drawStreak();$('stkG').querySelector('[data-shut]').focus()}else if(id==='msG'){Missions.open($('msB'));$('msG').querySelector('[data-shut]').focus()}else if(id==='awayG'){$('awGo').focus()}else if(id==='newG'){$('newL').focus();$('newL').scrollTop=0}else{drawWeek();$('hrsG').querySelector('[data-board]').focus()}}
 function closeHours(){if(!$('newG').hidden)upSaw();stkNew=[];if(!shutHours())return;const f=openFrom;openFrom=null;if(!f)return;const b=f.box?$(f.box).querySelector(`[data-open="${f.id}"]`):f.el;if(b)b.focus({preventScroll:true})}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');
-  if(o){if(o.id==='newBtn')upDraw(upSeen||0);if(!o.closest('#hrsG,#msG,#lbG,#stkG,#logG,#awayG,#ppG,#frG,#crG')){const bx=o.closest('#hud,#tSlots');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}stkNew=[];openHours(o.dataset.open);return}
+  if(o){if(o.id==='newBtn')upDraw(upSeen||0);if(!o.closest('#hrsG,#msG,#lbG,#stkG,#logG,#awayG,#ppG,#mkG,#frG,#crG')){const bx=o.closest('#hud,#tSlots');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}stkNew=[];openHours(o.dataset.open);return}
   if(e.target.closest('[data-shut]')||(HWIN.includes(e.target.id)&&!['newG','awayG'].includes(e.target.id)))closeHours()});
 /* capture phase: Escape closes only this window, Tab stays inside it */
 addEventListener('keydown',e=>{const g=HWIN.map($).find(x=>!x.hidden);if(!g)return;
@@ -1742,6 +1823,10 @@ const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends
   me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),
   words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=43')).then(()=>window.P12Train.kit.words),
   mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
+
+/* ---------- the creator's profile, badge and train pop-up (creator.js) ---------- */
+const Creator=window.P12Creator.attach({store:Store,box:$('mkB'),title:$('title').querySelector('.tl-logo>div'),menu:$('mkBtn'),people:People,
+  me:()=>({uid:Store.uid()}),friend:{state:id=>Friends.state(id),add:(id,n)=>Friends.add(id,n),accept:id=>Friends.accept(id),open:id=>{frWith=id;openHours('frG')}},join:at=>{closeHours();(at==='study'?studyTrain:ride)()}});
 
 /* ---------- study crews (crews.js) ---------- */
 const Crews=window.P12Crews.attach({store:Store,box:$('crB'),btn:$('bCrew'),me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24),hide:!!(PROF&&PROF.boardHide)}),free:()=>booted&&!gated(),
@@ -1797,12 +1882,17 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
-  {n:45,at:'2026-12-24T15:41+05:30',h:'Daily and weekly missions',p:'You now get three missions every day and three every week, like studying for 45 minutes, ticking off topics or surviving a Ghost Hour. They count by themselves while you use Platform 12, and finishing them earns new badges. Press See missions at the top of your day panel in the city, or on the title screen.'},
+  {n:47,at:'2026-12-24T16:37+05:30',h:'Daily and weekly missions',p:'You now get three missions every day and three every week, like studying for 45 minutes, ticking off topics or surviving a Ghost Hour. They count by themselves while you use Platform 12, and finishing them earns new badges. Press See missions at the top of your day panel in the city, or on the title screen.'},
+  {at:'2026-12-24T16:30+05:30',h:'Safer, and ready for more riders',p:'The database now checks everything that is saved much more strictly: made-up study hours and streaks are refused, and nobody can fill it with rubbish. New accounts need a password of at least 8 characters. Lists such as Riders and the leaderboard load only what is needed, so the site keeps working when a lot of people are on it.'},
+  {at:'2026-12-24T16:28+05:30',h:'Sorry about signing in again',p:'Riders from before the move to platform-12.github.io now get a short note that explains why they had to sign in once more. Nothing was lost: it is the same account, with the same email and password.'},
+  {n:46,at:'2026-12-24T16:24+05:30',h:'Meet the creator',p:'You can now see who made Platform 12. Their name has a yellow Creator badge on the Riders page, the leaderboard, in Friends and on both trains. Press the button under the logo on the title screen, or the one at the top of Riders, to open their profile, say hi or send a friend request. When the creator gets on your train, a small pop-up tells you. Only the real creator can have the badge.'},
+  {at:'2026-12-24T16:21+05:30',h:'A new address',p:'Platform 12 has moved to platform-12.github.io. Your account and all your progress came along, and the old link brings you here by itself. You only have to sign in once more. Choices kept in your browser, like sounds and riders you muted in the train chat, start fresh, so set those again.'},
+  {n:45,at:'2026-12-24T16:20+05:30',h:'CBSE is here',p:'Platform 12 now runs for CBSE Class 12 as well as ISC. New riders choose their board when they join, and then see their own subjects, with the 2026-27 chapters as stations and the 2027 exam dates on the board. CBSE has 86 subjects to pick from. If you ride with ISC, nothing changes for you. Picked the wrong board? Open Settings, press Edit board, subjects & slots, then Change board. Your ticks for each board are kept. If you have a friend in CBSE, send them the link.'},
   {n:44,at:'2026-12-24T15:37+05:30',h:'Focus together on the study train',p:'Everyone on the study train now shares one focus timer: 25 minutes of focus, then a 5 minute break, starting at every full and half hour. It is at the top left and over the doors between the carriages. When the break starts a bell rings, the lights turn warm, and you can stretch or say hello in the chat. Your study time only pauses if you press Take the break. If you would rather study without the timer, press Turn off next to it.'},
   {n:43,at:'2026-12-24T15:37+05:30',h:'Study crews',p:'Team up with riders you know. Press Crews in the city, give your crew a name, build its logo and share the invite code with up to 7 others. Every minute you study on the study train now counts for your crew too, and the crews race each other until Monday, when the hours start again. You can be in one crew at a time. Other riders can see who is in it.'},
   {n:42,at:'2026-12-24T14:33+05:30',h:'Take a break on the study train',p:'There is now a Take a break button under your timer on the study train. Press it, or the B key, and your timer stops until you come back. Pick what the break is for, such as eating, stretching or a power nap, and the other riders see it above your head. Break time does not count as study time, and what you have studied so far stays safe.'},
-  {n:41,at:'2026-12-24T14:31+05:30',h:'When you were last online',p:'ark can now see the exact time each rider was last online, to the minute, on the creator dashboard. This includes riders who hide from the Riders page. Other riders still only see roughly when you were here, and you can still hide that from them.'},
-  {n:40,at:'2026-12-24T12:27+05:30',h:'Anything can start at any moment',p:'Ghost Hour, the stop at Platform 0 and the city events still come at their usual times. From now on, ark can also start one whenever they like, for everyone at once. So keep an ear out on The Ride, even when the next one seems far away. Scary surprises in Settings (⚙) still turns off everything scary for you.'},
+  {n:41,at:'2026-12-24T14:31+05:30',h:'When you were last online',p:'The creator can now see the exact time each rider was last online, to the minute, on the creator dashboard. This includes riders who hide from the Riders page. Other riders still only see roughly when you were here, and you can still hide that from them.'},
+  {n:40,at:'2026-12-24T12:27+05:30',h:'Anything can start at any moment',p:'Ghost Hour, the stop at Platform 0 and the city events still come at their usual times. From now on, the creator can also start one whenever they like, for everyone at once. So keep an ear out on The Ride, even when the next one seems far away. Scary surprises in Settings (⚙) still turns off everything scary for you.'},
   {at:'2026-12-24T12:18+05:30',h:'This log opens right away',p:'After an update, the update log now pops up as soon as you open Platform 12, before you press Get On Board. The guide to what is new still opens in the city.'},
   {n:39,at:'2026-12-24T12:16+05:30',h:'Ghost Hour: survive together',p:'If he takes one of you, Ghost Hour is now over for everyone on board, so look after each other. Ghost Hour could also fail to start for one rider while everyone else was being hunted. You can now join late if something held you up, and the train tells you why if you are not in it.'},
   {at:'2026-12-24T12:15+05:30',h:'Platform 0 preview fix',p:'The button that stops The Ride at Platform 0 was missing the first time the train was opened. Only the creator has this button.'},
@@ -1866,7 +1956,7 @@ function upSaw(){const n=UPN;if(upSeen>=n)return;upSeen=n;setPref(upKey(),n);Sto
 let gdSeen=0;const gdKey=()=>'guide:'+(Store.uid?Store.uid():'local');
 function gdSaw(){if(gdSeen>=UPN)return;gdSeen=UPN;setPref(gdKey(),UPN);Store.set('meta','guide',{n:UPN}).catch(()=>{})}
 Guide=window.P12Guide.attach({updates:UPDATES,reduce,log:()=>upSeen<UPN,behind:on=>tutBehind(on),tour:then=>{tutThen=then;tutStart()},act:{study:()=>studyTrain(),ride:()=>ride(),avatar:()=>avatarOpen(),badges:()=>badgeOpen(true),
-  board:()=>openHours('lbG'),streak:()=>openHours('stkG'),login:()=>openHours('logG'),missions:()=>openHours('msG'),riders:()=>openHours('ppG'),friends:()=>openHours('frG'),crews:()=>openHours('crG'),
+  board:()=>openHours('lbG'),streak:()=>openHours('stkG'),login:()=>openHours('logG'),missions:()=>openHours('msG'),riders:()=>openHours('ppG'),friends:()=>openHours('frG'),creator:()=>openHours('mkG'),crews:()=>openHours('crG'),
   events:()=>openHours('evG'),settings:()=>{if($('pSet').hidden)$('bSet').click()},map:()=>{if($('mapov').hidden)$('bMap').click()}}});
 const newTour={has:Guide.has,start:after=>Guide.start(after)};
 const gdDue=()=>gdSeen<UPN&&Guide.has(gdSeen);
@@ -1913,7 +2003,7 @@ setInterval(()=>{if(!awayAt||!PROF||document.hidden)return;const now=Date.now();
    study hours change, and every 15 seconds so "ago" stays right. */
 var RIDERS=[],dDead=false,DS={tab:'r',only:'',sort:'seen',up:false,open:new Set(),here:new Map(),mins:null,off:[],err:''};
 async function openDash(tab){dStop();DS.tab=tab||'r';DS.err='';$('dashG').hidden=false;
-  DS.off=[Store.watchRiders(l=>{DS.here=new Map(l.map(r=>[r.uid,r]));drawDash()},()=>{}),Store.watchBoard(weekDays()[0],l=>{DS.mins=new Map(l.map(r=>[r.uid,+r.mins||0]));drawDash()},()=>{})];
+  DS.off=[Store.watchRiders(l=>{DS.here=new Map(l.map(r=>[r.uid,r]));drawDash()},()=>{},true),Store.watchBoard(weekDays()[0],l=>{DS.mins=new Map(l.map(r=>[r.uid,+r.mins||0]));drawDash()},()=>{})];
   dTab(DS.tab);$('dTabs').querySelector(`[data-tab="${DS.tab}"]`).focus({preventScroll:true});
   try{RIDERS=await Store.listUsers()}catch(e){if(!RIDERS.length)DS.err="Couldn't load the riders. Check your internet and press Refresh."}
   if(DS.tab==='f')fbOpened();drawDash()}
@@ -1921,7 +2011,7 @@ function dStop(){DS.off.splice(0).forEach(f=>f&&f())}
 function dTab(t){DS.tab=t;['r','f','o'].forEach(x=>$('dP_'+x).hidden=x!==t);$('dOnly').hidden=t!=='r';$('dFind').hidden=t==='o';if(t==='f')fbOpened();drawDash()}
 /* The last minute a rider was online: the later of their profile and their Riders record. Profiles are saved every minute; a page from before that
    only saves the Riders record, every 4 minutes, so it is given longer before it counts as gone. */
-function lastOn(r){const now=People.now(),v=DS.here.get(r.uid),a=Date.parse(r.lastActive||r.joinedAt||'')||0,b=v&&+v.seen||0,t=Math.min(now,Math.max(a,b)),on=t>0&&now-t<(b>a+9e4?36e4:15e4);
+function lastOn(r){const now=People.now(),v=DS.here.get(r.uid),a=Date.parse(r.lastActive||r.joinedAt||'')||0,b=v&&+v.seen||0,t=Math.min(now,Math.max(a,b)),on=t>0&&now-t<36e4;
   return{t,on,at:on&&v&&v.name&&now-b<36e4?v.at:''}}
 const clock=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 function exact(t){if(!t)return'Not known';const d=new Date(t),n=new Date(People.now()),day=Math.round((new Date(n).setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);
@@ -1951,14 +2041,14 @@ function drawRiders(all_,q,day0,now){const tw=window.P12People.twins(all_.filter
     return `<tr class="r${op?' op':''}" data-row="${id}"><td><button class="dwho" data-id="${id}" aria-expanded="${op}"><span class="pp-f${x.on?' on':''}">${P12Avatar.face(x.uid,v.look)}</span><span>${x.name?`<b>${esc(x.name)}</b>`:'<span style="color:var(--mut)">Still setting up</span>'}${tw.has(x.uid)?`<small>${tw.get(x.uid)}</small>`:''}${x.uid===me?'<small>(you)</small>':''}${window.P12Login.flame(Login.known(x.uid))}</span></button></td>
 <td class="dseen${x.on?' on':''}"><b>${x.on?'Online now':esc(exact(x.t))}</b><small>${x.on?where:agoMin(x.t)}</small></td><td class="num c3">${mins}</td><td class="c4"><span class="dpc"><i><u style="width:${pc}%"></u></i><span class="num">${pc}%</span></span></td>
 <td class="c5">${x.subs.map(i=>{const s=dSub(i);return `<span class="mini" style="--c:${s.c}" title="${esc(s.name)}">${esc(s.b)}</span>`}).join('')||'–'}</td><td class="num c6">${x.join?esc(new Date(x.join).toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'})):'–'}</td></tr>`+(op?`<tr><td colspan="6"><dl class="dmore">${[
-      ['Last online',x.on?'Online now'+(where?', '+where[0].toLowerCase()+where.slice(1):''):exact(x.t)+' ('+agoMin(x.t)+')'],['Joined',x.join?exact(x.join):'Not known'],['Studied this week',x.mins<0?'Hidden from the leaderboard':mins==='–'?'Nothing yet':mins],['Topics cleared',(+r.cleared||0)+' of '+(+r.total||0)],['Stations cleared',+r.stations||0],['XP',(+r.xp||0)+', '+rankOf(+r.xp||0).name],['Target date',/^\d{4}-\d\d-\d\d$/.test(r.finishBy||'')?fmt(r.finishBy)+' '+r.finishBy.slice(0,4):'None'],['Feedback sent',fbList().filter(f=>f.uid===x.uid).length],['Subjects',x.subs.map(i=>dSub(i).name).join(', ')||'Not picked yet',1]
+      ['Last online',x.on?'Online now'+(where?', '+where[0].toLowerCase()+where.slice(1):''):exact(x.t)+' ('+agoMin(x.t)+')'],['Joined',x.join?exact(x.join):'Not known'],['Studied this week',x.mins<0?'Hidden from the leaderboard':mins==='–'?'Nothing yet':mins],['Topics cleared',(+r.cleared||0)+' of '+(+r.total||0)],['Stations cleared',+r.stations||0],['XP',(+r.xp||0)+', '+rankOf(+r.xp||0).name],['Target date',/^\d{4}-\d\d-\d\d$/.test(r.finishBy||'')?fmt(r.finishBy)+' '+r.finishBy.slice(0,4):'None'],['Feedback sent',fbList().filter(f=>f.uid===x.uid).length],['Board',x.subs.length?boardOf(x.subs[0]):'Not picked yet'],['Subjects',x.subs.map(i=>dSub(i).name).join(', ')||'Not picked yet',1]
     ].map(([a,b,w])=>`<div${w?' class="w"':''}><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></td></tr>`:'')}).join('')
     ||`<tr><td colspan="6">${esc(DS.err||(!RIDERS.length?'Loading riders…':q?'No riders match that search.':DS.only==='on'?'Nobody is online right now.':DS.only==='day'?'Nobody has been online today.':'Nobody has been away that long.'))}</td></tr>`)}
 function drawOver(all_,rs){const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-i);days.push([d,all_.filter(x=>x.join&&ymd(new Date(x.join))===ymd(d)).length])}
   const mx=Math.max(1,...days.map(d=>d[1]));dPut($('dNew'),days.map(([d,n],i)=>{const t=d.toLocaleDateString([],{day:'numeric',month:'short'});return `<div title="${esc(t)}: ${n}">${n?`<em>${n}</em>`:''}<i style="height:${n/mx*70}%"></i><small>${(13-i)%3?'&nbsp;':d.getDate()}</small></div>`}).join(''));
   const cnt={};rs.forEach(x=>x.subs.forEach(id=>cnt[id]=(cnt[id]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]),m=Math.max(1,...top.map(t=>t[1]));
-  const avg=rs.length?Math.round(rs.reduce((a,x)=>a+x.done,0)/rs.length*100):0;
-  dPut($('dPop'),`<p class="note" style="margin:0 0 10px">Riders have cleared ${avg}% of their syllabus on average.</p>`+(top.map(([id,n])=>{const s=dSub(id);return `<div class="popr" style="--c:${s.c}"><span>${esc(s.name)}</span><i style="width:${n/m*100}%"></i><em>${n}</em></div>`}).join('')||'<p class="note">No riders yet.</p>'))}
+  const cb=rs.filter(x=>boardOf(x.subs[0])==='CBSE').length,avg=rs.length?Math.round(rs.reduce((a,x)=>a+x.done,0)/rs.length*100):0;
+  dPut($('dPop'),`<p class="note" style="margin:0 0 10px">Riders have cleared ${avg}% of their syllabus on average. ${rs.length-cb} on ISC, ${cb} on CBSE.</p>`+(top.map(([id,n])=>{const s=dSub(id);return `<div class="popr" style="--c:${s.c}"><span>${esc(s.name)}${cb&&rs.length>cb?' <small>'+boardOf(id)+'</small>':''}</span><i style="width:${n/m*100}%"></i><em>${n}</em></div>`}).join('')||'<p class="note">No riders yet.</p>'))}
 $('dFind').oninput=drawDash;$('dRefresh').onclick=()=>dDead?location.reload():openDash(DS.tab);$('dX').onclick=()=>$('dashG').hidden=true;
 $('dTabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)dTab(b.dataset.tab)};
 $('dOnly').onclick=e=>{const b=e.target.closest('[data-only]');if(b){DS.only=b.dataset.only;drawDash()}};
@@ -1991,7 +2081,7 @@ $('fbGo').onclick=async()=>{const text=$('fbT').value.trim().slice(0,500),at=new
   clearTimeout(slow);fbSending=false;$('fbGo').textContent='Send';fbDraw()};
 /* typing or pressing Enter in here must not set off page shortcuts */
 ['fbP','fbNew'].forEach(id=>$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'&&!e.isComposing)id==='fbP'?fbHide():$('fnNo').click()}));
-const fbBusy=()=>!st.ready||!booted||document.hidden||gated()||tutI>=0||!tutSeen||(G&&G.busy)||edit||typing()||['mapov','pSet','pFind'].some(x=>!$(x).hidden);
+const fbBusy=()=>moveDue||!st.ready||!booted||document.hidden||gated()||tutI>=0||!tutSeen||(G&&G.busy)||edit||typing()||['mapov','pSet','pFind'].some(x=>!$(x).hidden);
 setInterval(()=>{if(fbNote&&!fbBusy()&&$('fbP').hidden){fbNotify();return}
   if(fbDay===null||fbDay===today()||Store.isCreator()||!$('fbP').hidden)return;
   if(tutI>=0){fbClear=0;return}if(fbBusy())return;if(++fbClear>=FB_WAIT){fbClear=0;fbShow(false)}},1000);
