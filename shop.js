@@ -79,7 +79,7 @@ const css=`
 `;
 const st=document.createElement('style');st.id='shCss';st.textContent=css;document.head.appendChild(st);
 
-let o=null,got={},own={},live=false,mins=0,tab='wear',sure=null,sureT=0,busy=false,err='',told=null,due=0,dueT=0,wake=[];
+let o=null,got={},own={},live=false,mins=0,tab='wear',sure=null,sureT=0,busy=false,err='',told=null,due=0,dueT=0,wake=[];const hear=new Set();
 const sum=m=>Object.values(m).reduce((a,n)=>a+(+n||0),0);
 const balance=()=>mins+sum(got)-sum(own),has=id=>own[id]!=null;
 const ready=()=>live&&told!==null;
@@ -87,18 +87,22 @@ const ready=()=>live&&told!==null;
 const inLook=v=>ITEMS.filter(i=>i.f&&at(i)>0&&v[i.f]===at(i));
 function save(b,ms){return Promise.race([o.save(b),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),ms||12000))])}
 /* pays for a few things at once. They count as owned as soon as this device has written them down */
-function buy(ids){const l=ids.map(i=>by[i]).filter(i=>i&&!has(i.id)),n=l.reduce((a,i)=>a+i.p,0);if(!l.length)return Promise.resolve(true);
+const buy=ids=>pay(ids.map(i=>by[i]).filter(Boolean));
+function pay(all){const l=all.filter(i=>!has(i.id)),n=l.reduce((a,i)=>a+i.p,0);if(!l.length)return Promise.resolve(true);
   if(busy||!ready()||n>balance())return Promise.resolve(false);if(navigator.onLine===false){return Promise.resolve(false)}
   busy=true;return save({own:Object.fromEntries(l.map(i=>[i.id,i.p]))}).then(()=>true,()=>l.every(i=>has(i.id))).then(ok=>{busy=false;if(ok)o.bought();draw();return ok})}
 /* earnTickets: tickets from somewhere other than studying. key pays once, ever */
 function give(n,why,key){n=Math.round(+n);key=String(key||'');if(!(n>0&&n<=1000)||!key||key.length>80)return Promise.resolve(false);
   return new Promise(f=>ready()?f():wake.push(f)).then(()=>{if(got[key]!=null)return true;return o.save({got:{[key]:n}}).then(()=>{o.toast(String(why||'Tickets earned'),'+'+many(n));return true},()=>false)})}
+/* for things other files sell themselves, such as furniture: id is saved in own like the rest and must never change */
+function spend(id,price,name){id=String(id||'');price=Math.round(+price);if(!id||id.length>60||!(price>0&&price<=5000))return Promise.resolve(false);const had=has(id);
+  return pay([{id,p:price}]).then(ok=>{if(ok&&!had&&name)o.toast(name+' is yours','\u2212'+many(price));return ok})}
 /* called whenever the account's documents or days have changed */
 function meta(d){got={...(d&&d.got)};own={...(d&&d.own)};live=true;sync()}
 function days(n,sure){mins=n;if(!sure)return sync();if(told===null)told=n;else if(n>told){due+=n-told;told=n;if(!dueT)dueT=setInterval(tell,900)}else told=n;sync()}
 /* the train covers the page, so what a ride earned is said after it */
 function tell(){if(o.riding())return;clearInterval(dueT);dueT=0;const n=due;due=0;if(n>0)o.toast('For your time on the study train','+'+many(n))}
-function sync(){if(!o)return;if(ready()){wake.splice(0).forEach(f=>f());const n=balance();document.querySelectorAll('.shN').forEach(e=>{e.hidden=false;e.textContent=n>9999?Math.floor(n/1000)+'k':fmt(n)});document.querySelectorAll('.shL').forEach(e=>e.textContent=many(n)+' to spend')}draw()}
+function sync(){if(!o)return;if(ready()){wake.splice(0).forEach(f=>f());const n=balance();hear.forEach(f=>{try{f(n)}catch(e){console.warn(e)}});document.querySelectorAll('.shN').forEach(e=>{e.hidden=false;e.textContent=n>9999?Math.floor(n/1000)+'k':fmt(n)});document.querySelectorAll('.shL').forEach(e=>e.textContent=many(n)+' to spend')}draw()}
 
 const train=c=>`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#101722"/><g fill="#1b2636"><path d="M0 34h44v110H0zM52 14h50v130H52zM112 46h42v98h-42zM166 22h56v122h-56zM232 52h36v92h-36zM276 8h44v136h-44z"/></g><g fill="#ffcf7a" opacity=".55"><path d="M10 48h8v10h-8zM26 70h8v10h-8zM62 30h8v10h-8zM80 52h8v10h-8zM122 62h8v10h-8zM178 38h8v10h-8zM200 60h8v10h-8zM242 66h8v10h-8zM288 26h8v10h-8zM304 50h8v10h-8z"/></g><rect y="150" width="320" height="50" fill="#0a0e14"/><path d="M0 156h320" stroke="#4a5568" stroke-width="3"/><rect x="26" y="84" width="268" height="66" rx="12" fill="${c}"/><rect x="26" y="84" width="268" height="13" rx="6.500" fill="#fff" opacity=".28"/><rect x="26" y="132" width="268" height="7" fill="#fff" opacity=".75"/><g fill="#fff0cc"><rect x="42" y="102" width="42" height="24" rx="4"/><rect x="128" y="102" width="42" height="24" rx="4"/><rect x="176" y="102" width="42" height="24" rx="4"/><path d="M262 102h20q6 8 8 24h-28z"/></g><g fill="#0d131c" opacity=".55"><rect x="92" y="100" width="28" height="44" rx="3"/><rect x="226" y="100" width="28" height="44" rx="3"/></g><circle cx="288" cy="141" r="4" fill="#fff6d8"/><ellipse cx="160" cy="172" rx="136" ry="8" fill="${c}" opacity=".22"/></svg>`;
 function card(i){const k=kind(i),mine=has(i.id),n=balance(),e=o.esc,q=mine?o.using(i):false,short=i.p-n;
@@ -123,7 +127,7 @@ function click(e){const b=e.target.closest('button');if(!b)return;const d=b.data
     sure=null;buy([i.id]).then(ok=>{if(ok)o.toast(kind(i)==='emote'?i.v+' is on your wheel now':i.v+' is yours','−'+many(i.p));else{err="Couldn't buy that. Check your internet and try again. No tickets were taken.";draw()}});draw()}}
 function keys(e){const l=e.target.closest('[role=tab]'),d=l&&{ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const i=TABS.findIndex(t=>t[0]===tab);tab=TABS[(i+d+TABS.length)%TABS.length][0];draw();document.getElementById('sh-'+tab).focus()}
 
-window.P12Shop={ITEMS,TICKET,has,buy,inLook,balance,many,price:l=>l.reduce((a,i)=>a+(has(i.id)?0:i.p),0),at,meta,days,give,get ready(){return ready()},
+window.P12Shop={ITEMS,TICKET,has,buy,inLook,balance,many,price:l=>l.reduce((a,i)=>a+(has(i.id)?0:i.p),0),at,meta,days,give,spend,/* f(balance) after every change. Returns a function that stops it */onChange(f){hear.add(f);return()=>hear.delete(f)},get ready(){return ready()},
   item:(f,i)=>ITEMS.find(q=>q.f===f&&at(q)===i),
   /* the colour of the city's trains, if this rider owns it */
   city:id=>{const i=by[id];return i&&i.col&&has(id)?{v:i.col}:null},

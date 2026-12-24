@@ -272,8 +272,8 @@ const STYLES=[
 /* shop: sold for tickets, every one needs its line in ITEMS (shop.js). mark: the picture woven into the seats, see MARK */
 {id:'blossom',shop:1,name:'Blossom Express',seat:['#b8587c','#ffe3ec'],mark:'petal',rug:'#7d2f4e',wall:'#f4e3e2',light:[3.4,2.7,2.5],hemi:'#ffe0e4',key:'#ffd9dc',band:'#d8648e',sky:['#1b1033','#6b3565','#f0a0b8']},
 {id:'tide',shop:1,name:'Deep Tide',seat:['#0f4a5c','#7fe0e6'],mark:'wave',rug:'#0d3b52',wood:'#3f6f74',wall:'#cfe3e0',light:[1.9,3.0,3.2],hemi:'#bfeaf0',key:'#d6f6ff',band:'#12708a',sky:['#02101f','#06304a','#1a6a7a']},
-{id:'aurora',shop:1,name:'Northern Lights',seat:['#1d2f52','#8effc9'],mark:'flake',rug:'#1c3a4c',wall:'#dfe8ea',light:[2.6,3.0,3.0],hemi:'#d4f2ee',key:'#e6fff8',band:'#2a9c82',sky:['#04122b','#0f5a56','#58d8a0'],moon:1},
-{id:'arcade',shop:1,name:'Arcade',seat:['#2b1450','#ff5fc8'],mark:'pixel',rug:'#45107a',wood:'#41306e',wall:'#4d3f78',light:[3.3,1.3,3.4],hemi:'#d9a8ff',key:'#ffb0f0',band:'#ff3d9a',sky:['#0d0326','#4a0f6b','#ff5a8a']},
+{id:'aurora',shop:1,name:'Northern Lights',seat:['#1d2f52','#8effc9'],mark:'flake',rug:'#1c3a4c',wall:'#dfe8ea',light:[2.6,3.0,3.0],hemi:'#d4f2ee',key:'#e6fff8',band:'#2a9c82',sky:['#04122b','#0f5a56','#2b8a6c'],moon:1},
+{id:'arcade',shop:1,name:'Arcade',seat:['#2b1450','#ff5fc8'],mark:'pixel',rug:'#45107a',wood:'#41306e',wall:'#4d3f78',light:[3.3,1.3,3.4],hemi:'#d9a8ff',key:'#ffb0f0',band:'#ff3d9a',sky:['#0d0326','#4a0f6b','#a83468']},
 {id:'royal',shop:1,name:'Royal Night',seat:['#4a1f6e','#f2c75c'],mark:'crown',rug:'#3a1658',wood:'#5c2f24',wall:'#efe2cc',light:[3.4,2.7,1.7],hemi:'#ffe6c0',key:'#ffe0b0',band:'#c99a34',sky:['#0b0620','#2a1650','#7a4a7a'],moon:1}
 ];
 /* the pictures on the seats of the styles from the shop, 128 by 128 and repeated */
@@ -716,7 +716,7 @@ function start(ctx){
 /* A page left open during an update holds older files than the ones it fetches next. They need not fit together, so the numbers are
    compared, and the right files fetched, before the ride opens. Raise BUILD here, in train.js, real.js and passengers.js, and after ?v= in
    index.html, all together. */
-const BUILD=41;
+const BUILD=42;
 function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js'],['P12Emotes','emotes.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
   Promise.all(old.map(([,f])=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+BUILD;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))).catch(()=>{}).then(()=>{let ok=false;try{ok=start(ctx)}catch(e){console.error(e)}if(!ok)ctx.onClose()});return true}
 const api=window.P12Metro={open:boarded,live:null,get running(){return !!open}};
