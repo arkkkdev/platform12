@@ -596,7 +596,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <div class="kick">街の行事 · CITY EVENTS</div><h2 id="evT">City events</h2>
   <p class="sub">Something happens in the street every half hour, for about 8 minutes. Everyone in the city sees it at the same moment.</p>
   <ul class="evl" id="evL"></ul>
-  <div id="evP" hidden><p class="note" style="margin:0 0 8px">Start one now. Only you see it, because you are the creator.</p><div class="row2 evp" id="evPb"></div></div>
+  <div id="evP" hidden><p class="note" style="margin:0 0 8px">Creator only: start one now.</p><label class="lbhide" style="margin:0 0 10px"><input type="checkbox" id="evAll" checked>For everybody in the city. Untick to see it alone.</label><div class="row2 evp" id="evPb"></div></div>
   <div class="row2" style="margin-top:16px"><button class="btn" id="evGo" hidden>Watch now</button><button class="btn ghost" data-shut>Close</button></div></div></div>
 <div class="gate2" id="badgeG" role="dialog" aria-modal="true" aria-labelledby="badgeT" hidden><div class="card hcard"><button class="x" id="badgeX" aria-label="Close">✕</button><h2 id="badgeT">Badges</h2><div id="badgeL"></div><button class="btn" id="badgeS" data-open="stkG">Switch streak rewards on</button></div></div>
 <div class="gate2" id="lbG" role="dialog" aria-modal="true" aria-labelledby="lbT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
@@ -656,7 +656,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="streak.js?v=34"></script>
 <script src="people.js?v=34"></script>
 <script src="friends.js?v=37"></script>
-<script src="guide.js?v=41"></script>
+<script src="guide.js?v=42"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -822,12 +822,12 @@ function placeTrain(){cars.forEach((g,c)=>{const d=tf+c*(carL+gap)+carL/2;const 
 let STOPD=0;for(let d=0;d<TL;d+=.5){if(TRK.getPointAt(d/TL).z<-7){STOPD=d;break}}
 placeTrain();
 /* ---------- city events (events.js) ----------
-   evClock is the shared time; evTest is an event the creator started for themselves. */
+   evClock is the shared time; evTest is an event the creator started, for themselves or (all) for everybody. */
 let evOn=pref('events','on')==='on',evW=null,evTest=null,evFree=true;
 const Ev=window.P12Events?window.P12Events.attach({T,sc,cam,C,R:()=>R,high:()=>quality==='high',reduce,batch:C.batch,train:()=>cars[0].position.z,free:()=>camMode==='street'&&evFree,
   audio:()=>sound&&!document.hidden?ac():null,vol:()=>sound&&!document.hidden&&!held?(camMode==='title'?.35:.8):0,
   ray(x,y){ndc.set(x,y);ray.setFromCamera(ndc,cam);return{o:ray.ray.origin.clone(),d:ray.ray.direction.clone()}}}):null;
-function evNow(){if(!Ev)return null;const ms=Date.now();if(evTest){evTest.t=(ms-evTest.at)/1000;if(evTest.t<evTest.len)return evTest;evTest=null}if(!evOn)return null;
+function evNow(){if(!Ev)return null;const ms=Date.now();if(evTest){evTest.t=(ms-evTest.at)/1000;evTest.on=evTest.t>=0;if(evTest.t>=evTest.len)evTest=null;else if(evOn||!evTest.all)return evTest}if(!evOn)return null;
   if(!evW||ms>=evW.at+evW.len*1000||ms<evW.at-window.P12Events.SLOT*1000)evW=window.P12Events.when(ms);evW.t=(ms-evW.at)/1000;evW.on=evW.t>=0;return evW}
 /* set when an event starts or ends */
 let evCur=null,evPR=0,evDone=0;
@@ -960,7 +960,8 @@ ready=true;if(R)redo();
 /* While a train covers the city, the city gives its graphics back. That leaves more for the train, and only one view to lose. */
 let restT=0;
 const api={onEvent:null,get events(){return{on:evOn,now:evNow(),cur:Ev&&Ev.on,test:!!evTest,watching:!!(Ev&&Ev.watching)}},watch(on){if(Ev)Ev.watch(on);if(innerWidth<=820)size()},evFree(v){evFree=v},setEvents(on){evOn=on;setPref('events',on?'on':'off')},
-  tryEvent(id){evTest=id&&Ev?{e:window.P12Events.LIST.find(e=>e.id===id),no:Math.floor(Math.random()*1e6),at:Date.now(),len:window.P12Events.LEN,on:true,t:0}:null},
+  /* at: when it begins, for one that everybody gets */
+  tryEvent(id,at){const e=Ev&&window.P12Events.LIST.find(e=>e.id===id);evTest=e?{e,all:!!at,no:-1-Math.floor(Math.random()*1e6),at:at||Date.now(),len:window.P12Events.LEN,on:true,t:0}:null},
   hold(on){held=on;if(on&&Ev){Ev.watch(false);Ev.quiet()}wake();clearTimeout(restT);if(on)restT=setTimeout(view.rest,1000);else view.wake()},arrive,travel,board,toTitle,updateSigns,rebuild(key){if(curKey===key&&camMode!=='ride')buildCity(key)},setQuality,setRain,onSettle:null,onEgg:null,fx,catBlink(){eyeM.color.setRGB(0,0,0);setTimeout(()=>eyeM.color.setRGB(1,1.6,.7),180)},spinCube(){const t0=performance.now();const sp=()=>{const k=(performance.now()-t0)/1800;cube.rotation.x=k*Math.PI*4;cubeM.color.setHSL(k%1,.9,.6).multiplyScalar(1.6);if(k<1)requestAnimationFrame(sp);else{cube.rotation.x=0;cubeM.color.setScalar(1.35)}};sp()},konami(){fx.konami=performance.now()+25000;fx.konamiOn=true},lastTrain(){fx.last=performance.now()+20000},get busy(){return camMode==='ride'||camMode==='swoop'||!!pending},get mode(){return camMode},get quality(){return quality},get rain(){return rainOn&&!fall&&!evCur},setPerks};return api;
 })();
 let booted=false;function bootDone(){if(booted)return;booted=true;setTimeout(()=>$('boot').classList.add('gone'),300)}
@@ -1273,7 +1274,17 @@ function evList(){const now=Date.now(),v=G.events,l=window.P12Events.next(now,6)
   const h=l.map(s=>{const on=s===v.now&&s.on||now>=s.at&&now<s.at+s.len*1000,m=Math.ceil((s.at-now)/6e4);return `<li style="--c:${s.e.c}"${on?' class="on"':''}><i></i><b>${s.ny?'New Year fireworks':s.e.n}</b><span>${on?'On now':evT_(s.at)+(m<=60?' · in '+m+' min':'')}</span></li>`}).join('');
   if($('evL').innerHTML!==h)$('evL').innerHTML=h;$('evGo').hidden=!v.cur;$('evP').hidden=!(st.ready&&Store.isCreator())}
 if(G&&window.P12Events)$('evPb').innerHTML=window.P12Events.LIST.map(e=>`<button class="tb" data-ev="${e.id}">${e.n}</button>`).join('')+'<button class="tb" data-ev="">Stop</button>';
-$('evPb').onclick=e=>{const b=e.target.closest('button');if(!b)return;G.tryEvent(b.dataset.ev);if(b.dataset.ev){closeHours();setTimeout(()=>evWatch(true),150)}else evDraw()};
+/* spawn/city holds the last event the creator started for everybody: {k: which, or stop, t: server time, d: seconds until it begins}. It is a small
+   web request now and then, not a live connection, for the same reason as the train invite below. Who may write there is in database.rules.json */
+let evAt=0,evGot=0;
+async function evCity(put){const u=new URL(CFG.firebase.databaseURL);u.pathname='/spawn/city.json';u.searchParams.set('auth',await Store.token());
+  const a=await fetch(u,put?{method:'PUT',body:JSON.stringify({...put,t:{'.sv':'timestamp'}})}:{cache:'no-store'});if(!a.ok)throw new Error('city '+a.status);
+  const v=await a.json();if(!v||typeof v.t!=='number'||v.t===evGot)return;evGot=v.t;const at=v.t+(+v.d||0)*1000;if(Date.now()>at+window.P12Events.LEN*1000)return;
+  G.tryEvent(v.k==='stop'?'':v.k,at);evDraw()}
+if(G&&window.P12Events)setInterval(()=>{if(document.hidden||!Store.app||!CFG.firebase.databaseURL||!st.ready||Date.now()-evAt<2e4||(window.P12Metro&&P12Metro.running)||(window.P12Train&&P12Train.running))return;evAt=Date.now();evCity().catch(()=>{})},1000);
+$('evPb').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if($('evAll').checked&&Store.app){const id=b.dataset.ev;evCity({k:id||'stop',d:id?45:0}).then(()=>{closeHours();toast(id?b.textContent+' begins in 45 seconds, for everybody in the city':'Stopped for everybody',true)},()=>toast("That didn't go through. Try again."));return}
+  G.tryEvent(b.dataset.ev);if(b.dataset.ev){closeHours();setTimeout(()=>evWatch(true),150)}else evDraw()};
 function evWatch(on){on=!!(on&&G&&G.events.now&&G.events.now.on&&!onTitle());if(!G||on===document.body.classList.contains('watching'))return;document.body.classList.toggle('watching',on);$('evO').hidden=!on;$('gl').style.touchAction=on?'none':'';G.watch(on);
   if(on){$('pSet').hidden=$('pFind').hidden=true;ac();evDraw();$('evoX').focus({preventScroll:true})}else if(!onTitle())$('evW').focus({preventScroll:true})}
 $('evW').onclick=()=>{if(G.events.now&&G.events.now.on)evWatch(true);else openHours('evG')};$('evoX').onclick=()=>evWatch(false);$('evGo').onclick=()=>{closeHours();evWatch(true)};
@@ -1333,7 +1344,7 @@ $('badgeS').onclick=()=>{$('badgeG').hidden=true};/* the click then opens the st
 let METRO=[],rideLoad=null;
 function rideExam(){const s=D.filter(x=>x.exam&&daysTo(x.exam)>0).sort((a,b)=>daysTo(a.exam)-daysTo(b.exam))[0],c=s&&s.ch.find((_,i)=>!cp(s,i).done),n=s&&daysTo(s.exam);
   return{text:c?`The ${s.name} board is in ${n} day${n===1?'':'s'} and I've read this page six times. I'm on ${c.n}.`:"The boards are coming and I've read this page six times. It's all just shapes now."}}
-const people3D=()=>[window.P12Passengers||addScript('passengers.js?v=38'),window.P12Real||addScript('real.js?v=38'),window.P12Wardrobe||addScript('wardrobe.js?v=34')];
+const people3D=()=>[window.P12Passengers||addScript('passengers.js?v=40'),window.P12Real||addScript('real.js?v=40'),window.P12Wardrobe||addScript('wardrobe.js?v=34')];
 /* opens a full-screen train (metro.js or train.js), fetching its file the first time, and stops the city while it is on screen */
 function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
   const go=()=>{rideLoad=null;if(gated())return;if(edit)endEdit(true);flushNotes();['pSet','pFind','mapov'].forEach(x=>$(x).hidden=true);ac();rumbleStart();
@@ -1342,29 +1353,29 @@ function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
     if(ok){if(G)G.hold(true)}else{done();toast('The train needs 3D graphics, and your browser has them off right now. Try again in two minutes.')}};
   if(window[name])return go();if(rideLoad)return;toast('The train is coming…');
   /* real.js and passengers.js are what both trains are drawn with */
-  rideLoad=Promise.all([...people3D(),addScript(src),window.P12Emotes||addScript('emotes.js?v=38').catch(()=>{})]);
+  rideLoad=Promise.all([...people3D(),addScript(src),window.P12Emotes||addScript('emotes.js?v=40').catch(()=>{})]);
   rideLoad.then(go,()=>{rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")})}
 /* a reported chat message reaches the creator as feedback */
 const chatReport=text=>Store.sendFeedback('f'+Date.now(),{stars:0,text:text.slice(0,500),at:new Date().toISOString()});
-const ride=()=>openTrain('metro.js?v=39','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
+const ride=()=>openTrain('metro.js?v=40','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
   look:AVATAR,uid:Store.uid(),name:String(PROF.nickname||'').slice(0,24),flame:trainFlame,badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),scary,online:!!Store.app,report:chatReport,extra:rideExtra}));
 /* other riders, live: ride-live.js, which shares its connection code with the study train (train.js) */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 function rideRiders(live){if(!Store.app)return;
-  Promise.all([window.P12Train||addScript('train.js?v=38'),window.P12Riders||addScript('ride-live.js?v=38')]).then(()=>{if(window.P12Metro.live===live)P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL})}).catch(()=>{})}
+  Promise.all([window.P12Train||addScript('train.js?v=40'),window.P12Riders||addScript('ride-live.js?v=40'),window.P12Spawn||addScript('spawn.js?v=40').catch(()=>{})]).then(()=>{if(window.P12Metro.live!==live)return;P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL});if(window.P12Spawn)P12Spawn.attach(live)}).catch(()=>{})}
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null,stLoad=null;
 function rideExtra(live){rideRiders(live);
   /* Ghost Hour is off for this rider but the others on the train are in one: say so, once a ride */
   if(!scary){let said=false,n=0;live.hooks.push(dt=>{if(said||!live.riders||live.ride.paused||live.ride.talking||(n+=dt)<1)return;n=0;if([...live.riders.others.values()].some(r=>r.to&&r.to[4])){said=true;live.tell('The others are in a Ghost Hour. You are not, because Scary surprises is off in Settings.',10)}});return}
-  const hunt=()=>ghostLoad().then(()=>{if(P12Metro.live!==live)return;const n=live.wait.length;P12Ghost.attach(live,{audio:()=>sound?ac():null,reduce});return Promise.all(live.wait.slice(n))});
+  const hunt=()=>ghostLoad().then(()=>{if(P12Metro.live!==live)return;const n=live.wait.length;P12Ghost.attach(live,{when:ms=>live.spawn?live.spawn.when('hunt',ms,P12Ghost.when):P12Ghost.when(ms),audio:()=>sound?ac():null,reduce});return Promise.all(live.wait.slice(n))});
   /* if it doesn't load, the ride starts without it and it is tried again */
   const again=n=>setTimeout(()=>{if(P12Metro.live===live&&!live.ghost)hunt().catch(()=>{if(!live.ghost&&n<8)again(n+1)})},4000+4000*n);
   if(live.wait)live.wait.push(hunt().catch(e=>{console.warn('Platform 12: no Ghost Hour yet',e);if(!live.ghost)again(0)}));
   /* station.js: The Abandoned Station. Never on the city's sign: it is not on any map */
-  if(live.wait)live.wait.push((window.P12Station?Promise.resolve():stLoad||(stLoad=addScript('station.js?v=38').catch(e=>{stLoad=null;throw e}))).then(()=>{if(P12Metro.live===live)P12Station.attach(live,{audio:()=>sound?ac():null,reduce})}).catch(()=>{}));
+  if(live.wait)live.wait.push((window.P12Station?Promise.resolve():stLoad||(stLoad=addScript('station.js?v=38').catch(e=>{stLoad=null;throw e}))).then(()=>{if(P12Metro.live===live)P12Station.attach(live,{when:ms=>live.spawn?live.spawn.when('zero',ms,P12Station.when):P12Station.when(ms),audio:()=>sound?ac():null,reduce})}).catch(()=>{}));
   const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{audio:()=>sound?ac():null,reduce})};
-  if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=39';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
+  if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=40';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
   yoruLoad.then(go,()=>{})}
 /* Ghost Hour (ghosthour.js). Its times come from the clock alone, so the city can say when one is on without asking anybody. All of it is off with Scary surprises */
 let ghLoad=null;const ghostLoad=()=>window.P12Ghost?Promise.resolve():ghLoad||(ghLoad=addScript('ghosthour.js?v=39').catch(e=>{ghLoad=null;throw e}));
@@ -1417,7 +1428,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)rideFlush()
 function rideSettle(){if(rideOn)return;rideSegs=rideLeft();const m=rideCredit();if(m)toast('Your last ride was added to your study hours',false,hm(m))}
 /* another rider's login streak, for their name tag on both trains */
 const trainFlame=id=>Login.of(id).then(window.P12Login.flame);
-const studyTrain=()=>openTrain('train.js?v=38','P12Train',()=>({audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,off:rideOff}));
+const studyTrain=()=>openTrain('train.js?v=40','P12Train',()=>({audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,off:rideOff}));
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')){closeHours();studyTrain()}});
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
 /* ---------------- tutorial ----------------
@@ -1668,7 +1679,7 @@ const People=window.P12People.attach({store:Store,box:$('ppB'),btn:$('bPpl'),tit
 let frWith=null;/* the friend whose chat opens with the window */
 const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends'),title:$('title'),
   me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),
-  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=38')).then(()=>window.P12Train.kit.words),
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=40')).then(()=>window.P12Train.kit.words),
   mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
 
 /* ---------- study streak + rewards ----------
@@ -1710,6 +1721,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
+  {n:40,at:'2026-12-24T12:27+05:30',h:'Anything can start at any moment',p:'Ghost Hour, the stop at Platform 0 and the city events still come at their usual times. From now on, ark can also start one whenever they like, for everyone at once. So keep an ear out on The Ride, even when the next one seems far away. Scary surprises in Settings (⚙) still turns off everything scary for you.'},
   {at:'2026-12-24T12:18+05:30',h:'This log opens right away',p:'After an update, the update log now pops up as soon as you open Platform 12, before you press Get On Board. The guide to what is new still opens in the city.'},
   {n:39,at:'2026-12-24T12:16+05:30',h:'Ghost Hour: survive together',p:'If he takes one of you, Ghost Hour is now over for everyone on board, so look after each other. Ghost Hour could also fail to start for one rider while everyone else was being hunted. You can now join late if something held you up, and the train tells you why if you are not in it.'},
   {at:'2026-12-24T12:15+05:30',h:'Platform 0 preview fix',p:'The button that stops The Ride at Platform 0 was missing the first time the train was opened. Only the creator has this button.'},

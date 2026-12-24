@@ -51,6 +51,17 @@
         }
       }
     },
+    "spawn": {
+      ".read": "auth != null",
+      "$to": {
+        ".write": "auth != null && auth.uid === 'tA2kPkHfXKOJP5LxSiHXQP2pwkT2' && $to.matches(/^(city|5[1-9]|[6-8][0-9]|90)$/)",
+        ".validate": "newData.hasChildren(['k', 't', 'd'])",
+        "k": { ".validate": "newData.isString() && newData.val().matches(/^[a-z-]{2,20}$/)" },
+        "t": { ".validate": "newData.val() === now" },
+        "d": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60" },
+        "$other": { ".validate": false }
+      }
+    },
     "relay": {
       ".read": "auth != null"
     }

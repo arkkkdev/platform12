@@ -147,6 +147,15 @@ gl_FragColor=vec4((b.rgb*on+vec3(.588,.635,.667)*mist)/max(a,.001),a*fade);}`}))
   /* ---- what happens, in order ---- */
   const STEPS=[[26,3.3,.7,0],[15.5,2.7,.7,0],[9.6,2.3,.6,1],[5.7,1.8,.9,1],[3.0,1.15,1.7,2]];/* how far away she stands, seconds lit, seconds dark, which picture */
   const go=(st)=>{S.st=st;S.t=0};
+  /* started by hand for the whole train (spawn.js): who, and in how many seconds. It waits for a moment when nothing else goes on, comes
+     without any sign, and leaves the one that is hidden on the train as it was */
+  live.call=(who,sec)=>{if(!S.dead)S.call={him:who==='him',at:now()+sec}};
+  function called(){const c=S.call;if(ride.ended||now()>c.at+45){S.call=null;return false}if(ride.paused||ride.talking)return false;
+    if(c.him?!S.P2:!(S.P&&gh)){c.him?more():first();return false}
+    S.call=null;S.called=c;S.was=S.done;S.stare=0;S.second=c.him;S.blk=S.redo=S.redone=false;sndOn();thread();go('lurk');return true}
+  function first(){if(S.loading)return;S.loading=true;load(audio()).then(p=>{if(S.dead)return;S.P=p;figures(p);more()},()=>{setTimeout(()=>{S.loading=false},20000)})}
+  /* over: everything as before it was called */
+  function done(){end();S.done=S.was;S.second=false;S.called=null;S.quiet=true;if(!S.was&&hand)hand.visible=true}
   const full=()=>reel&&(reel.over||S.t>12);                                                                                       /* the pictures are unpacked */
   /* nothing, for as long as it takes. Either the lamps stay out, or they come back, the train sounds as ever, and they can walk */
   function dark(){if(S.her.way!=='over'){S.k=0;if(S.t>S.after&&full())hit();return}
@@ -261,16 +270,18 @@ gl_FragColor=vec4((b.rgb*on+vec3(.588,.635,.667)*mist)/max(a,.001),a*fade);}`}))
         if(t>wake()){live.cover(false);if(S.second)live.alone(false);S.st='after';S.t=0}}
       else{const u=(t-wake())/2.4;cv.style.opacity=1-sm(u);S.k=sm((t-wake())/3.5);
         if(u>=1&&cv.parentNode){cv.remove();live.lock(false);const tb=root.querySelector('.mt-top');if(tb)tb.inert=false;root.classList.remove('yr')}
-        if(t>wake()+(S.second?3.6:2.5)){S.k=1;if(S.second){end();S.st='gift';S.rest=rnd(2,5.5)}else{hand.visible=false;S.st='calm';S.wait=rnd(1,4)}S.t=0}}
+        if(t>wake()+(S.second?3.6:2.5)){S.k=1;if(S.called){done();S.st='gift';S.rest=rnd(2,4)}else if(S.second){end();S.st='gift';S.rest=rnd(2,5.5)}else{hand.visible=false;S.st='calm';S.wait=rnd(1,4)}S.t=0}}
       return}
     if(ride.paused&&st!=='idle'&&st!=='gift'){return}
     S.t+=dt;
-    if(st==='gift'){if(S.t>(S.rest||.9)&&!ride.paused&&!ride.talking){go('idle');S.gifted=true;gift()}return}
+    if(st==='gift'){if(S.t>(S.rest||.9)&&!ride.paused&&!ride.talking){go('idle');const q=S.quiet;S.quiet=false;if(q&&ctx.badges&&ctx.badges()[BADGE])return;S.gifted=true;gift()}return}
+    if(st==='lurk'){const c=S.called;if(ride.ended||now()>c.at+45){done();return}if(now()>=c.at&&full()&&!ride.talking)S.second?dropNow():hit();return}
     if(SECOND[st]){SECOND[st](dt);return}
     if(st==='idle'){
+      if(S.call&&!live.hunt&&!live.busy&&called())return;
       if(S.done||ride.ended){handU.fade.value=0;return}
       if(live.hunt||live.busy){S.stare=0;handU.fade.value=0;return}
-      if(!S.loading&&me.z>F+4.2){S.loading=true;load(audio()).then(p=>{if(S.dead)return;S.P=p;figures(p);more()},()=>{setTimeout(()=>{S.loading=false},20000)})}
+      if(me.z>F+4.2)first();
       const can=ride.phase==='cruise'&&ride.moving;if(S.P)handU.fade.value=clamp(handU.fade.value+(can?dt:-dt)/1.2,0,1);     /* the mark is only there while something can come of it */
       const ok=can&&facingBack()&&!ride.talking&&!ride.paused&&!me.sitting;
       S.stare=ok&&gh?S.stare+dt:Math.max(0,S.stare-dt*.5);

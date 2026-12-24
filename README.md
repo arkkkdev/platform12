@@ -39,6 +39,11 @@ She (the Echo) has no path-finding. She replays the trail of one rider, `GAP` se
 
 `station/` holds the place (`station.bin`, baked light in `lm_*.webp`, `tiles.webp`), her (`echo.bin`, `skin*.webp`), the attack (`k*.webp`), the sound (`s.mp3`, `x.mp3`) and cannon-es (MIT) for the things you can kick. When one of those changes, raise `VER` in station.js, and raise its `?v=` in index.html when station.js changes. The same limits as Ghost Hour apply: nothing flashes, nobody is caught while the page is out of sight, and Scary surprises turns all of it off.
 
+## The creator's admin panel
+`spawn.js` lets the creator start things for everybody on their Ride train: a Ghost Hour, the stop at Platform 0, the jumpscares and the secret passengers. It opens with the Admin button or P, and two buttons on The Ride's first card do the same. City events are started for everybody from the city events list (`evCity` in index.html).
+
+The panel writes `spawn/{train}` or `spawn/city` = `{k: what, t: server time, d: seconds until it begins}` in the Realtime Database, and every rider's page starts the same thing itself. `database.rules.json` allows only the creator's account to write there, so its id stands in that file as well as in config.js. Each hunt and stop started this way has its own negative `id`, and reaches ghosthour.js and station.js through their `when` option. Riders with Scary surprises off never load the scares, so they can't be reached. Raise `?v=` of spawn.js in index.html when it changes.
+
 ## Avatars
 A rider's avatar is a short code made from the lists in avatar.js. Only add to the end of those lists: reordering or removing an entry changes avatars people have saved. wardrobe.js builds the 3D parts and must use the materials passengers.js already has, so no train needs a new shader. When avatar.js or wardrobe.js changes, also raise their `?v=` in train.js.
 

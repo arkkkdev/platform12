@@ -91,6 +91,6 @@ function attach(live,o){
   live.hooks.push(frame);live.ends.push(()=>{over=true;clearTimeout(slow);if(voice)voice.stop();if(net)net.stop();talk.stop()});
   /* not everybody starts on the same spot */
   me.x=(Math.random()-.5)*.8;me.z=.9+Math.random();
-  live.riders={others,uid:o.uid,state:()=>state};ticks()}
+  live.riders={get net(){return state==='moved'?null:net},others,uid:o.uid,state:()=>state};ticks()}
 window.P12Riders={attach};
 })();

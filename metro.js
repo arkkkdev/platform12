@@ -453,8 +453,8 @@ function start(ctx){
   /* one secret passenger at most, decided now and seated later */
   let secret=null;{let k=Math.random();for(const c of SECRET){if(ctx.preview?ctx.preview===c.id:k<c.odds){const on=1+Math.floor(Math.random()*3),front=Math.random()<.5;secret={...c,secret:true,name:val(c.name),on,off:on+2,side:front?-1:1,z:front?-F-3.7:F+1.3};break}k-=c.odds}}
   /* people are modelled when they get on, so boarding the train stays quick */
-  const people=CAST.concat(secret||[]).map(c=>{const p={c,state:'away',sit:0,walk:0,path:[],root:new T.Group()};
-    const b=$('button','mt-tag'+(c.secret?' sec':''),'<span></span>');b.hidden=true;b.onclick=()=>goTalk(p);tags.appendChild(b);p.tag=b;p.lab=b.firstChild;return p});
+  const person=c=>{const p={c,state:'away',sit:0,walk:0,path:[],root:new T.Group()};
+    const b=$('button','mt-tag'+(c.secret?' sec':''),'<span></span>');b.hidden=true;b.onclick=()=>goTalk(p);tags.appendChild(b);p.tag=b;p.lab=b.firstChild;return p},people=CAST.concat(secret||[]).map(person);
   function model(p){if(p.st)return p;Object.assign(p,PPL.person(p.c.id));p.root.visible=false;sc.add(p.root);return p}
   /* somebody beyond the doors is seen through the glass, so they are drawn into the picture of the city too (layer 2) */
   function beyond(p){const on=Math.abs(p.root.position.x)>CW-.17;if(p.out===on)return;p.out=on;p.root.traverse(e=>on?e.layers.enable(2):e.layers.disable(2))}
@@ -509,7 +509,7 @@ function start(ctx){
   /* ---- ticket, pause, ending ---- */
   let card=null;
   function tick(){const n=CAST.filter(c=>got[c.id]!=null).length;bTick.textContent='Ticket '+n+'/'+CAST.length;bTick.setAttribute('aria-label','Open your ticket. '+n+' of '+CAST.length+' stamps')}
-  function list(end){return '<ul>'+CAST.concat(secret&&f.met[secret.id]?secret:[]).map(c=>{const k=got[c.id],m=k!=null;const sub=m?'“'+c.keep[k]+'”':c.on>stop?'Gets on at '+STOPS[c.on][0]+'.':(end||c.off<=stop&&phase!=='intro')?'Got off at '+STOPS[c.off][0]+(f.met[c.id]?' before you finished talking.':' before you talked.'):f.met[c.id]?'Not finished talking yet.':"On the train now. You haven't talked yet.";
+  function list(end){return '<ul>'+CAST.concat(people.map(p=>p.c).filter(c=>c.secret&&f.met[c.id])).map(c=>{const k=got[c.id],m=k!=null;const sub=m?'“'+c.keep[k]+'”':c.on>stop?'Gets on at '+STOPS[c.on][0]+'.':(end||c.off<=stop&&phase!=='intro')?'Got off at '+STOPS[c.off][0]+(f.met[c.id]?' before you finished talking.':' before you talked.'):f.met[c.id]?'Not finished talking yet.':"On the train now. You haven't talked yet.";
     return `<li class="${m?'yes':'no'}"><span class="mt-st" aria-hidden="true">${c.secret?'★':m||f.met[c.id]?c.age:'?'}</span><span><b>${m||f.met[c.id]?nm(c):c.who} <small>${c.stage}</small></b>${sub}</span></li>`}).join('')+'</ul>'}
   function showCard(html,acts,close){hideCard();relock=locked()||relock;if(locked())document.exitPointerLock();for(const k in keys)keys[k]=false;stick=null;stickE.hidden=true;act.hidden=true;paused=true;card=$('div','mt-card');const d=$('div','',html);const r=$('div','row2');acts.forEach(([t,fn,go])=>{const b=$('button','mt-b'+(go?' go':''));b.textContent=t;b.onclick=fn;r.appendChild(b)});d.appendChild(r);card.appendChild(d);card.close=close;root.appendChild(card);[topB,tags,say].forEach(e=>e.inert=true);const g=r.querySelector('.go');g&&g.focus({preventScroll:true})}
   function hideCard(){if(!card)return;card.remove();card=null;paused=false;[topB,tags,say].forEach(e=>e.inert=false)}
@@ -531,8 +531,15 @@ function start(ctx){
   /* hold: an add-on stops the train between two stations (live.hold). kept: how long it had been cruising */
   let hold=false,kept=0;let doorsTo=0,moved=false,flick=0;
   /* a secret passenger is simply there when the train pulls out. The lights flicker, and that is the only sign. */
-  function appear(){const q=secret&&people[people.length-1];if(!q)return;if(q.state==='away'&&stop===secret.on){seatNow(q);flick=1.6;ctx.play(196,.2,1.6,.05,'sine');ctx.play(293,.5,1.6,.04,'sine');setHint('The lights flicker. Was that seat empty before?',5)}
-    else if(q.state==='seat'&&stop>=secret.off&&!talk){q.state='gone';q.root.visible=false;flick=.8;ctx.play(233,.1,1.2,.04,'sine')}}
+  function sudden(q){seatNow(q);flick=1.6;ctx.play(196,.2,1.6,.05,'sine');ctx.play(293,.5,1.6,.04,'sine');setHint('The lights flicker. Was that seat empty before?',5)}
+  /* one of them, called by the creator for the whole train (spawn.js). False: not possible at this moment */
+  function guest(id){const s=SECRET.find(c=>c.id===id);if(!s||ended)return true;if(solo||frozen||live.away||talk||paused||phase==='intro')return false;
+    let q=people.find(p=>p.c.secret&&p.c.id===id);if(q&&q.state==='seat')return true;
+    /* a seat nobody has or will have. The search starts at the same place for everybody, so friends usually find them in the same seat */
+    const seat=SEATS.filter(a=>Math.abs(a.z)>F-6.5&&!taken(a)&&!(me.sit&&me.sit.s===a.s&&me.sit.z===a.z)&&!CAST.some(c=>c.side===a.s&&Math.abs(c.z-a.z)<.6)&&!people.some(p=>p.c.secret&&p!==q&&p.c.side===a.s&&Math.abs(p.c.z-a.z)<.6))[SECRET.indexOf(s)*3];if(!seat)return false;
+    if(!q){q=person({...s,secret:true,name:val(s.name)});people.push(q)}Object.assign(q.c,{on:stop,off:stop+2,side:seat.s,z:seat.z});label(q);sudden(q);return true}
+  function appear(){people.forEach(q=>{if(!q.c.secret)return;if(q.state==='away'&&stop===q.c.on)sudden(q)
+    else if(q.state==='seat'&&stop>=q.c.off&&!talk){q.state='gone';q.root.visible=false;flick=.8;ctx.play(233,.1,1.2,.04,'sine')}})}
   function head(a,s){nowE.textContent=a+': '+s[0];jE.textContent=s[1];lcd(s[0],s[1],a);dots.forEach((d,i)=>d.classList.toggle('on',i<=stop))}
   function onOff(){moved=true;people.filter(p=>p.c.off===stop&&!p.c.secret&&(p.state==='seat'||p.state==='stand')).forEach((p,i)=>{const d=doorFor(p.c.z);p.state='walk';p.leaving=true;p.delay=i*.7;p.path=[{x:p.c.side*.45,z:p.c.z},{x:.3,z:d},{x:3,z:d},{x:3.9,z:d+6}]});
     if(by.tara.leaving&&!f.toy){toy.visible=false;if(/red toy/.test(quest))quest=''}if(by.tara.leaving)quest='';
@@ -629,7 +636,7 @@ function start(ctx){
   const kd=ev=>{if(live.away&&!card&&!(live.chat&&live.chat.open)&&live.away.key(ev)){ev.preventDefault();ev.stopImmediatePropagation();return}if(live.chat&&live.chat.key(ev,!card&&!talk&&!frozen&&(!solo||!!live.hunt))){blur();return}if(!card&&!talk&&live.voice&&live.voice.key(ev,true)){ev.stopImmediatePropagation();return}if(!card&&!talk&&E&&E.key(ev,!frozen&&(!solo||!!live.hunt))){ev.stopImmediatePropagation();return}if(ev.ctrlKey||ev.metaKey||ev.altKey)return;ev.stopImmediatePropagation();const k=ev.key.toLowerCase();
     if(k==='tab'){const b=[...(card||root).querySelectorAll('button')].filter(x=>!x.disabled&&!x.closest('[hidden]')&&!x.closest('[inert]'));if(b.length){ev.preventDefault();const i=b.indexOf(document.activeElement);b[(i+(ev.shiftKey?-1:1)+b.length)%b.length].focus()}return}
     if(k==='escape'){if(card){card.close&&card.close()}else if(talk){advance()}else bQuit.click();return}
-    if(card)return;
+    if(card)return;if(live.spawn&&live.spawn.key&&live.spawn.key(ev))return;
     if(talk){if(/^[1-9]$/.test(k)){if(!waitC)lineDone();else{const b=say.querySelectorAll('.mt-ch button kbd')[+k-1];b&&b.parentElement.click()}}else if((k===' '||k==='enter')&&!waitC){ev.preventDefault();lineDone()}else if(/^arrow(up|down)$/.test(k)){ev.preventDefault();const b=[...say.querySelectorAll('.mt-ch button')],i=b.indexOf(document.activeElement);b.length&&b[(i+(k==='arrowdown'?1:-1)+b.length)%b.length].focus()}return}
     if(/^(Key[WASD]|Arrow|Shift)/.test(ev.code)){keys[ev.code]=true;if(/^Arrow/.test(ev.code))ev.preventDefault();return}
     const ob=ev.target&&ev.target.closest&&ev.target.closest('button');if(ev.repeat||(ob&&(k===' '||k==='enter')))return;
@@ -669,16 +676,15 @@ function start(ctx){
       ${ctx.online?'<p class="sm">Other riders are on this train live. They see your name, where you are, and how long you have been on board. You can chat with them, and messages are not saved. Everyone gets their own stops and passengers.</p>':''}
       <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd><dt>Button</dt><dd>Talk, pick up, or sit down</dd>':`<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Press Esc to get your mouse back</dd><dt>E</dt><dd>Talk, pick up, or sit down</dd><dt>Space</dt><dd>Jump</dd><dt>Q</dt><dd>Emotes: wave, dance, high five and more</dd>${ctx.online?'<dt>T</dt><dd>Chat with other riders</dd>':''}`}</dl>
       ${owned.length>1?`<h3>Train style</h3><div class="mt-sty">${owned.map(q=>`<button data-sty="${q.id}" aria-pressed="${q===ST}" style="--c:${q.seat[0]}"><i></i>${q.name}</button>`).join('')}</div><p class="sm">${rest?rest+' more to find.':'You have them all.'}</p>`:''}
-      ${ctx.creator&&ctx.scary&&!ctx.preview?`<h3>Creator only: Ghost Hour</h3><div class="mt-sty"><button data-gh aria-pressed="${!!ctx.huntNow}" style="--c:#7a0f12"><i></i>Start a hunt on this ride</button></div><p class="sm">The lamps start failing soon after you board. It is only for you, and previews don't give the badge.</p>`:''}
-      ${ctx.creator&&ctx.scary&&!ctx.preview?`<h3>Creator only: The Abandoned Station</h3><div class="mt-sty"><button data-zs aria-pressed="${!!ctx.stationNow}" style="--c:#1c4035"><i></i>Stop at Platform 0 on this ride</button></div><p class="sm">The train makes an extra stop about half a minute after it leaves. It is only for you, and previews don't give the badge.</p>`:''}
+      ${ctx.creator&&ctx.scary&&!ctx.preview?`<h3>Creator only: start something</h3><div class="mt-sty"><button data-now="hunt" aria-pressed="${ctx.startAll==='hunt'||!!ctx.huntNow}" style="--c:#7a0f12"><i></i>Ghost Hour</button><button data-now="zero" aria-pressed="${ctx.startAll==='zero'||!!ctx.stationNow}" style="--c:#1c4035"><i></i>Stop at Platform 0</button></div><p class="sm">${ctx.online?'It begins soon after you board, for everybody on your train, and it counts: whoever makes it keeps the badge. During the ride, press P for the admin panel.':"It begins soon after you board. You are not online, so it is only for you and doesn't give the badge."}</p>`:''}
       ${ctx.creator?`<h3>Creator only: preview a secret passenger</h3><div class="mt-sty">${SECRET.map(q=>`<button data-pre="${q.id}" aria-pressed="${ctx.preview===q.id}" style="--c:${q.col}"><i></i>${typeof q.name==='string'?q.name:'Older you'}</button>`).join('')}</div><p class="sm">They get on within the first three stops. Previews don't give the badge.</p>`:''}`,[['Start the ride',go,1],['Not now',()=>close()]],()=>close());
     const again=o=>{const c2=Object.assign({},ctx,o,{heard:[...heard]}),oc=ctx.onClose;ctx.onClose=()=>{};close(true);ctx.onClose=oc;start(c2)};
     card.querySelectorAll('[data-sty]').forEach(b=>b.onclick=()=>{if(b.dataset.sty===ST.id)return;ctx.setStyle(b.dataset.sty);again({style:b.dataset.sty})});
-    const gh=card.querySelector('[data-gh]');if(gh)gh.onclick=()=>again({huntNow:!ctx.huntNow,stationNow:false});const zs=card.querySelector('[data-zs]');if(zs)zs.onclick=()=>again({stationNow:!ctx.stationNow,huntNow:false});
+    card.querySelectorAll('[data-now]').forEach(b=>b.onclick=()=>{const k=b.dataset.now,on=b.getAttribute('aria-pressed')!=='true';/* online it goes to the whole train, spawn.js */again({startAll:on&&ctx.online?k:null,huntNow:on&&!ctx.online&&k==='hunt',stationNow:on&&!ctx.online&&k==='zero'})});
     card.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>again({preview:ctx.preview===b.dataset.pre?null:b.dataset.pre}))}
   intro();card.querySelector('.mt-b.go').dataset.go='';load();
   /* for add-ons in their own files: the scene, what the ride is doing, and hooks called with (dt, t) before each frame is drawn */
-  const live={T,scene:sc,camera:cam,get renderer(){return R},root,ctx,
+  const live={/* spawn: what the creator starts for everybody, spawn.js */spawn:null,guest,guests:SECRET.map(c=>({id:c.id,col:c.col,name:typeof c.name==='string'?c.name:'Older you'})),T,scene:sc,camera:cam,get renderer(){return R},root,ctx,
     /* exposure: how bright the picture is. cover(true): something else fills the screen, so the train is not drawn */
     get exposure(){return exposure},set exposure(v){exposure=v;if(R)R.toneMappingExposure=v},cover(on){covered=!!on},hooks:[],/* ends: called once when the ride closes */ends:[],
     /* taken(side, z), set by an add-on: somebody it added sits there. used(side, z): a passenger or your bag is there. tell: the line of text at the bottom */
@@ -694,7 +700,7 @@ function start(ctx){
 /* A page left open during an update holds older files than the ones it fetches next. They need not fit together, so the numbers are
    compared, and the right files fetched, before the ride opens. Raise BUILD here, in train.js, real.js and passengers.js, and after ?v= in
    index.html, all together. */
-const BUILD=38;
+const BUILD=40;
 function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js'],['P12Emotes','emotes.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
   Promise.all(old.map(([,f])=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+BUILD;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))).catch(()=>{}).then(()=>{let ok=false;try{ok=start(ctx)}catch(e){console.error(e)}if(!ok)ctx.onClose()});return true}
 const api=window.P12Metro={open:boarded,live:null,get running(){return !!open}};
