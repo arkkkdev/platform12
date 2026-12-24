@@ -136,7 +136,7 @@ function attach(o){
   const by=q=>o.box.querySelector(q);
   function note(t){by('.fr-s').textContent=t||''}
   /* the flame (login streak, streak.js) and the face are extras: if one fails, the list must still show */
-  const fl=id=>{try{return window.P12Login.flame(o.streak(id))}catch(e){return''}};
+  const fl=id=>{try{return(window.P12Creator?window.P12Creator.badge(id):'')+window.P12Login.flame(o.streak(id))}catch(e){return''}};/* and the Creator badge (creator.js) */
   const face=id=>{try{return window.P12People.face(id,(info.get(id)||{}).look)}catch(e){return''}};
   const here=id=>{const i=info.get(id);return!!(i&&i.name&&Math.abs(Date.now()-i.seen)<36e4)};
   const where=id=>{const i=info.get(id)||{};return here(id)?i.at==='study'?'On the study train now':i.at==='ride'?'On The Ride now':'Here now':'Not here right now'};

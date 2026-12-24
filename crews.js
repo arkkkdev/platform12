@@ -72,7 +72,7 @@ function attach(o){
     words=null,view='home',at=null,edit=null,sure=null,invite='',busy=false,last='',seenAsks=null,joining='',renamed='';
   const later=[],info=new Map(),st=o.store,me=()=>o.me().uid,denied=e=>!!e&&e.code==='permission-denied',by=q=>o.box.querySelector(q);
   if(!document.getElementById('crCss')){const s=$('style');s.id='crCss';s.textContent=css;document.head.appendChild(s)}
-  o.box.className='cr';o.box.innerHTML='<div class="cr-v"></div><p class="cr-s" role="status"></p>';
+  o.box.classList.add('cr');o.box.innerHTML='<div class="cr-v"></div><p class="cr-s" role="status"></p>';
   const V=by('.cr-v'),note=t=>{by('.cr-s').textContent=t||''};
   const off=f=>{if(f)f();return null},cap=()=>!!crew&&crew.own===me();
   /* a save that gets no answer must not leave the buttons dead */

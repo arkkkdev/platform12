@@ -1,0 +1,47 @@
+// Riders' own accounts. Paste inside "match /databases/{database}/documents { ... }"
+// in Firebase console > Firestore Database > Rules, keeping everything already there.
+// Every field has a type and a size, so nobody can fill the database or the creator's dashboard with rubbish.
+// A field that is already saved and isn't being changed is never refused, so an old account can always save.
+// A new profile field has to be added here first, or saving fails.
+match /users/{uid} {
+  function now_() {
+    return request.resource.data;
+  }
+  // left out, or the same as before
+  function kept(k) {
+    return !(k in now_()) || (resource != null && k in resource.data && resource.data[k] == now_()[k]);
+  }
+  function text(k, n) {
+    return kept(k) || (now_()[k] is string && now_()[k].size() <= n);
+  }
+  function many(k, n) {
+    return kept(k) || (now_()[k] is list && now_()[k].size() <= n && now_()[k].join('').size() <= 1000);
+  }
+  function count(k) {
+    return kept(k) || (now_()[k] is number && now_()[k] >= 0 && now_()[k] <= 10000000);
+  }
+  // one message at a time
+  function feedback() {
+    return kept('feedback') || (now_().feedback is map && now_().feedback.size() <= 300
+      && (resource == null || !('feedback' in resource.data) ? now_().feedback.size() <= 1
+        : now_().feedback.diff(resource.data.feedback).affectedKeys().size() <= 1));
+  }
+  // A rider reads their own profile; the creator can read every profile (name, subjects, progress).
+  allow read: if request.auth != null && (request.auth.uid == uid || request.auth.uid == 'tA2kPkHfXKOJP5LxSiHXQP2pwkT2');
+  allow create, update: if request.auth != null && request.auth.uid == uid
+    && now_().keys().hasOnly(['nickname','english','subjects','slots','finishBy','joinedAt','start','lastActive','cleared','total','stations','xp','feedback','boardHide'])
+    && text('nickname', 24) && text('english', 40) && text('finishBy', 40) && text('joinedAt', 40) && text('start', 40) && text('lastActive', 40)
+    && many('subjects', 12) && many('slots', 20)
+    && count('cleared') && count('total') && count('stations') && count('xp')
+    && (kept('boardHide') || now_().boardHide is bool)
+    && feedback();
+  // Chapters, study days, custom stations, secrets, blocked riders: private to the rider.
+  match /{sub}/{doc} {
+    allow read, delete: if request.auth != null && request.auth.uid == uid;
+    allow create, update: if request.auth != null && request.auth.uid == uid
+      && sub in ['chapters', 'days', 'meta', 'custom', 'blocks']
+      && doc.size() <= 80
+      && request.resource.data.size() <= 200
+      && (!('notes' in request.resource.data) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 100000));
+  }
+}

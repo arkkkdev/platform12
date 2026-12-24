@@ -38,9 +38,9 @@ function attach(live,o){
   /* a rider who got off at The Abandoned Station (station.js) sends a text that starts with ~. They are not on the train then */
   const OFF=/^~[0-9a-z]{17}$/;
   function onRider(id,v){const off=OFF.test(v.p);let r=others.get(id);const q=off?[999,0,0,0,0]:parse(v.p);if(!q)return;
-    if(!r){const b=K.rider(id,live.people,false,v.a),tag=$('div','rl-tag','<b></b><span></span>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.016;b.root.add(blob);live.scene.add(b.root);tags.appendChild(tag);if(ctx.flame)ctx.flame(id).then(h=>tag.insertAdjacentHTML('beforeend',h));
-      r={b,tag,blob,nm:tag.querySelector('b'),tm:tag.querySelector('span'),x:q[0],z:q[1],from:q,to:q,k:1,speed:0,aside:0};b.st.yaw=q[2];b.st.sit=q[3]===1?1:0;others.set(id,r);
-      if(state==='live'&&performance.now()-liveAt>1500){live.tell(String(v.n)+' boarded the train.',4);ctx.play(784,0,.18,.03,'triangle');ctx.play(988,.12,.25,.03,'triangle')}}
+    if(!r){const b=K.rider(id,live.people,false,v.a),tag=$('div','rl-tag','<b></b><span></span>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.016;b.root.add(blob);live.scene.add(b.root);tags.appendChild(tag);const mk=window.P12Creator&&window.P12Creator.badge(id);if(mk)tag.firstChild.insertAdjacentHTML('afterend',mk);if(ctx.flame)ctx.flame(id).then(h=>tag.insertAdjacentHTML('beforeend',h));
+      r={id,b,tag,blob,nm:tag.querySelector('b'),tm:tag.querySelector('span'),x:q[0],z:q[1],from:q,to:q,k:1,speed:0,aside:0};b.st.yaw=q[2];b.st.sit=q[3]===1?1:0;others.set(id,r);
+      if(state==='live'&&performance.now()-liveAt>1500){/* the creator gets a pop-up of their own (creator.js), but never during a scare, a talk or a Ghost Hour */if(!(mk&&window.P12Creator.arrived(root,v,()=>ride.paused||ride.talking||live.frozen||live.scare||live.hunt||live.away||live.solo||ride.ended,()=>others.has(id))))live.tell(String(v.n)+' boarded the train.',4);ctx.play(784,0,.18,.03,'triangle');ctx.play(988,.12,.25,.03,'triangle')}}
     else{r.from=[r.x,r.z];r.k=0;if(Math.hypot(q[0]-r.x,q[1]-r.z)>3.5){r.x=q[0];r.z=q[1];r.k=1}if(q[3]===2&&r.to[3]!==2)r.b.st.jump=0;r.to=q}
     r.far=off?v.p:null;r.at=performance.now();if(E&&!off){if(!r.em)r.em=E.rider(r.b,id);r.em.set(v.p)}
     r.name=String(v.n||'Rider').slice(0,24);r.nm.textContent=r.name;if(typeof v.t==='number')r.t=v.t;talk.got(id,r.name,v.c);ticks()}
@@ -54,7 +54,7 @@ function attach(live,o){
   function ticks(){const n=now();others.forEach(r=>set(r.tm,r.far?'Off the train':r.to[3]===3?'Talking to a passenger':K.clock(r.t?n-r.t:0)+' on board'));
     stat.classList.toggle('on',state==='live');set(stat,state==='live'?(others.size?`Live. ${others.size+1} riders on board`:"Live. You're the only rider right now"):TXT[state]);
     const rows=[...others.values()].sort((a,b)=>(a.t||0)-(b.t||0));list.hidden=!rows.length;while(list.children.length>rows.length)list.lastChild.remove();while(list.children.length<rows.length)list.appendChild($('li','','<b></b><span></span>'));
-    rows.forEach((r,i)=>{const z=r.to[1];set(list.children[i].firstChild,r.name);set(list.children[i].lastChild,r.far?'Platform 0':z<-F/2?'Front carriage':z>F/2?'Rear carriage':'Middle carriage')})}
+    rows.forEach((r,i)=>{const z=r.to[1];list.children[i].classList.toggle('mkr',!!window.P12Creator&&window.P12Creator.is(r.id));set(list.children[i].firstChild,r.name);set(list.children[i].lastChild,r.far?'Platform 0':z<-F/2?'Front carriage':z>F/2?'Rear carriage':'Middle carriage')})}
 
   /* ---- what goes out ---- */
   const turn0=a=>Math.atan2(Math.sin(a),Math.cos(a));

@@ -13,14 +13,18 @@
 (function(){
 const CH=[['day','Your day','Today, subjects and finding your way','day'],['study','Study','The study train, hours and streaks','study'],['ride','The Ride','The last train, Ghost Hour and Platform 0','ride'],['people','Together','Chat, voice, emotes and friends','emote'],['you','Make it yours','Avatar, sounds and settings','avatar']];
 const STEPS=[
- {id:'day',c:'day',u:[2,3,27,45],pic:'day',h:'See your day at a glance',p:'The panel on the left of the city has replaced the old study slots. To study with others, just join the study train.',do:[
+ {id:'day',c:'day',u:[2,3,27,47],pic:'day',h:'See your day at a glance',p:'The panel on the left of the city has replaced the old study slots. To study with others, just join the study train.',do:[
   ['Today shows how long you studied and your study streak. Press This week or Rewards for more.',[17.2,66.1,29,25]],
   ['Carry on with brings back the station you worked on last. Press Open to go straight to it.',[17.2,86.3,28.5,15]],
   ['Progress shows every subject against your target. Exams counts down the days to each paper.',[17.2,48.4,29.3,6.9]]]},
- {id:'more',c:'day',u:[45],pic:'more',h:'Find everything in the new menus',p:'Every window has a new look, and the buttons you use less often have moved into one place.',do:[
+ {id:'more',c:'day',u:[47],pic:'more',h:'Find everything in the new menus',p:'Every window has a new look, and the buttons you use less often have moved into one place.',do:[
   ['Press More for your avatar, study hours, rewards, badges, city events, the guide and the update log.',[81.9,46,31.3,47.8]],
   ['Settings is sorted into groups now, with one switch for each thing you can turn on or off.',[94.7,6.6,5.3,7.9]],
   ['Leaderboard, Crews, Riders, Friends, Map and Find are where they were.',[73,6.6,37,7.9]]]},
+ {id:'boards',c:'day',u:[45],pic:'boards',h:'ISC or CBSE, you choose',p:'Platform 12 runs for both boards, Class 12. Each has its own subjects, chapters and exam dates.',do:[
+  ['New riders press their board when they join, then pick their subjects.',[50,53,69.6,20.4]],
+  ['On the wrong board? Open Settings, press Board and subjects, then Change board.',null],
+  ['Changing board deletes nothing. Your ticks for each board are kept, and XP counts the lines you ride now.',null]],go:['Open Settings','settings']},
  {id:'line',c:'day',u:[],pic:'line',h:'Ride a line',p:'Every subject is a metro line, and every chapter is a station on it.',do:[
   ['Press a subject at the top of the city to travel there.',[20.5,16.4,11.5,6.8]],
   ['Press a station to open its chapter. The little train marks the one you are on now.',[87.4,56,8,13]],
@@ -71,7 +75,7 @@ const STEPS=[
   ['Choose an answer with the mouse or the number keys.',[50,81.9,62.5,28.9],'Tap the answer you want to give.'],
   ['Finish a talk and that passenger stamps your ticket. There are 16 to collect.',[87.5,5.9,10,6.5]],
   ['Very rarely, somebody secret gets on. Each one gives you a badge and a new train style.',null]],go:['Start The Ride','ride']},
- {id:'hunt',c:'ride',u:[40,34,39],pic:'hunt',h:'Survive Ghost Hour',p:'About every 20 minutes the lamps on The Ride die, and everyone on board is hunted together. ark can also start one at any moment. You are warned first, and you can sit it out.',do:[
+ {id:'hunt',c:'ride',u:[40,34,39],pic:'hunt',h:'Survive Ghost Hour',p:'About every 20 minutes the lamps on The Ride die, and everyone on board is hunted together. The creator can also start one at any moment. You are warned first, and you can sit it out.',do:[
   ['Light all six lanterns before five minutes are up. Stand next to one and hold [E]. Everyone on board shares them.',[43.6,51,9,14],'Light all six lanterns before five minutes are up. Stand next to one and tap the button. Everyone on board shares them.'],
   ['The time and the lanterns that are lit are at the top.',[45,17.8,14,4]],
   ['He has no eyes. He listens. The bar shows how much noise you make, so do not run, jump or talk when he is near.',[57,17.8,9.7,4]],
@@ -99,9 +103,14 @@ const STEPS=[
   ['Dancers share one beat and one disco ball. Emote sounds can be turned off here.',[46.6,94.4,15.4,6.8]]],go:['Board the study train','study']},
  {id:'riders',c:'people',u:[19,41],pic:'riders',h:'See who else is here',p:'Riders lists everyone who uses Platform 12 and what they are doing right now.',do:[
   ['Pick what you are up to, and other riders will see it.',[53,44.6,60.9,6.2]],
-  ['Say hi, send a friend request, or press Get on too to join somebody on their train.',[32.4,72.2,34.4,21.9]],
+  ['Say hi, send a friend request, or press Get on too to join somebody on their train.',[32.4,86.5,34.4,22]],
   ['Others see your nickname and avatar, never your progress. Hide me is at the bottom of the window.',[50,36.2,69.6,27.3]],
-  ['ark, who runs Platform 12, can also see your progress and the exact time you were last online.',null]],go:['Open Riders','riders']},
+  ['The creator of Platform 12 can also see your progress and the exact time you were last online.',null]],go:['Open Riders','riders']},
+ {id:'creator',c:'people',u:[46],pic:'creator',h:'Meet the creator',p:'See who made Platform 12, and know when they are riding with you.',do:[
+  ['The yellow Creator badge is on the real creator only. A nickname can be copied, the badge can\'t.',[42.4,25.1,8,6]],
+  ['Their profile shows whether they are here. Say hi, or send a friend request.',[50,78.1,41,30]],
+  ['Open it from the title screen, the top of Riders, or Settings.',null],
+  ['When the creator gets on your train, a small pop-up tells you.',null]],go:['See the profile','creator']},
  {id:'friends',c:'people',u:[26,32],pic:'chat',h:'Add friends and chat in private',p:'Once somebody accepts, only the two of you can open that chat on the site.',do:[
   ['Accept or decline a request here. Press Add friends to send one.',[25.2,37.2,26.8,16.7]],
   ['Pick a friend and write. Their dot is green while they are here.',[63.5,72.7,49.5,10]],
@@ -124,8 +133,8 @@ const STEPS=[
   ['Five secrets are hidden in the city as well. Explore, click things and type things.',null]],go:['See your badges','badges']},
  {id:'help',c:'you',u:[1,9,12,35,36],pic:'help',h:'Everything else is in Settings',p:'The city runs slowly on your computer? Set Graphics to Low at the top of Settings.',do:[
   ['Send feedback tells the creator what you want changed.',[80.6,80.3,30.7,7.4]],
-  ['Update log lists every change since Platform 12 opened.',[80.6,72.9,30.7,7.4]],
-  ['Open the guide brings you back here. It also opens by itself after each update, with only what is new.',[80.6,65.5,30.7,7.4]]],go:['Open Settings','settings']}];
+  ['Update log lists every change since Platform 12 opened.',[80.6,65.5,30.7,7.4]],
+  ['Open the guide brings you back here. It also opens by itself after each update, with only what is new.',[80.6,58,30.7,7.4]]],go:['Open Settings','settings']}];
 
 const css=`
 .gd{position:fixed;inset:0;z-index:16;display:grid;place-items:center;padding:16px;background:rgba(4,6,9,.8);color:var(--ink)}
@@ -174,7 +183,7 @@ const css=`
  .gd-b{padding:0 max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}.gd-s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px}.gd-l{margin:0}.gd-l button{padding:6px 8px;font-size:14px}.gd-f{padding:6px 18px 8px}}
 @media(prefers-reduced-motion:reduce){.gd-v .pl,.gd-v .sp,.gd-f .pg u i{transition:none}}
 `;
-const VER=45;/* raise it when a picture in guide/ changes */
+const VER=47;/* raise it when a picture in guide/ changes */
 const src=n=>`guide/${n}.webp?v=${VER}`,$=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const keys=s=>esc(s).replace(/\[(\w+)\]/g,'<kbd>$1</kbd>');
@@ -190,7 +199,7 @@ function attach(o){
 
   /* what a rider who has been shown everything up to `after` hasn't been shown yet, newest first */
   const since=after=>{if(!after)return STEPS;const fresh=o.updates.filter(u=>u.n>after).sort((a,b)=>b.n-a.n),out=[];
-    for(const u of fresh){const s=STEPS.find(s=>s.u.includes(u.n));if(!s)out.push({id:'u'+u.n,u:[u.n],h:u.h,p:u.p,do:[]});else if(!out.includes(s))out.push(s)}return out};
+    for(const u of fresh){const l=STEPS.filter(s=>s.u.includes(u.n));if(!l.length)out.push({id:'u'+u.n,u:[u.n],h:u.h,p:u.p,do:[]});l.forEach(s=>out.includes(s)||out.push(s))}return out};
 
   /* moves the picture so the spot sits near the middle, never past an edge */
   function aim(i){const v=q('.gd-v');if(!v)return;const s=list[at],d=s.do[i],sp=d&&d[1],pl=v.firstChild,mk=v.querySelector('.sp'),small=v.clientWidth<480;mk.classList.toggle('on',!!sp);
