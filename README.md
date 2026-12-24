@@ -1,5 +1,10 @@
 # platform12
-Platform 12: ISC Class 12 board prep as a late-night metro
+Platform 12: ISC and CBSE Class 12 board prep as a late-night metro
+
+## Boards and syllabus
+`syllabus.js` holds the ISC subjects and `syllabus-cbse.js` the CBSE ones (2026-27 syllabus, 2027 date sheet of 6 November 2026). A subject's id says which board it belongs to: every CBSE id starts with `cb`, and no ISC id may. A rider's board is read from their first subject (`boardOf` in index.html), so it is not saved separately and needs no database rule. `BOARDS` in index.html holds what each board allows: the compulsory choices, how many subjects, and which ones can't be taken together.
+
+Progress is saved by subject id, chapter number and topic number (`chapters/{id}-{chapter}`). So never rename an id, and never remove or reorder chapters or topics once live. Add new topics at the end of a chapter. Raise `syllabus-cbse.js?v=` in index.html when that file changes.
 
 ## Study train
 `train.js` is the live study train. Riders' positions go through Firebase Realtime Database (`databaseURL` in `config.js`).
