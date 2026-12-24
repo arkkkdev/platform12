@@ -233,7 +233,7 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
     if(ride.ended)return;
     /* the clock. A preview has its own, which starts once the train is moving */
     const ms=now();let w;if(own){if(S.over===0)return;if(ride.phase==='cruise'&&!S.own0)S.own0=ms+16000;w={id:0,t:S.own0?(ms-S.own0)/1000:-999}}else w=clock();
-    if(w.id===S.over)return;S.id=w.id;const cr=crew(),late=w.t>30&&!cr.on&&unsure();/* joining late is for a rider whose friends are still in it */
+    if(w.id===S.over||live.away||live.busy)return;S.id=w.id;const cr=crew(),late=w.t>30&&!cr.on&&unsure();/* joining late is for a rider whose friends are still in it */
     /* the other scare doesn't start shortly before a hunt or while it can still be joined */
     const ys=live.yoruState;if(ys&&ys.st==='idle'&&w.t>-WARN-30&&w.t<LEN*.8&&!late)ys.stare=0;
     if(S.st==='idle'){if(w.t>=-WARN&&w.t<LEN*.8&&!scare()&&ride.seconds>=8&&!ride.paused&&!late&&!cr.took){warn();S.rush=w.t>-6?6:0}else return}
