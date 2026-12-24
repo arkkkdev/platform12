@@ -1,0 +1,109 @@
+# 0
+GDP to NNP at factor cost? :: GDP_{MP} − depreciation + net factor income from abroad − net indirect taxes = NNP_{FC}
+Three methods of measuring national income? :: Product (value added), income and expenditure.
+How does value added avoid double counting? :: It subtracts intermediate goods at each stage.
+Real vs nominal GDP? :: Real: base year prices. Nominal: current prices. Deflator = nominal/real × 100.
+Are transfer payments counted in national income? :: No. Nothing is produced in return.
+Why is GDP a limited measure of welfare? :: It ignores how income is shared, unpaid work and damage to the environment.
+Stock vs flow? Give an example of each. :: Stock: at a point of time (wealth). Flow: over a period (income).
+Final vs intermediate goods? :: Final: bought for use or investment. Intermediate: used up or resold within the same year.
+Gross vs net investment? :: Net investment = gross investment − depreciation
+Items in GDP by the expenditure method? :: C + I + G + (X − M)
+Items in domestic income by the income method? :: Compensation of employees + operating surplus (rent, interest, profit) + mixed income
+Real flow vs money flow? :: Real: goods and factor services. Money: payments for them, the other way round.
+# 1
+Four functions of money? :: Medium of exchange, measure of value, store of value and standard of deferred payment.
+What is M1? :: Currency with the public + demand deposits + other deposits with the RBI.
+Money (deposit) multiplier? :: 1/reserve ratio. With 10% reserves it is 10.
+Repo rate vs reverse repo rate? :: Repo: the RBI lends to banks. Reverse repo: the RBI borrows from banks.
+What is the central bank's role as lender of last resort? :: It lends to commercial banks when no one else will, to prevent a crisis.
+CRR vs SLR? :: CRR: share of deposits kept with the RBI. SLR: share kept by the bank itself in liquid assets.
+RBI sells securities. What happens to credit? :: Banks' reserves fall, so credit shrinks.
+What is a margin requirement? :: The gap between the value of the security and the loan given on it. A higher margin cuts lending.
+Barter's main problem? :: It needs a double coincidence of wants.
+# 2
+MPC + MPS equals? :: 1
+Investment multiplier? :: K = 1/(1 − MPC) = 1/MPS
+Equilibrium income by the two approaches? :: AD = AS, or saving = investment.
+What is a deflationary gap? :: AD falls short of what full employment needs.
+How is excess demand corrected? :: Higher taxes, less government spending, higher bank rate, CRR and SLR, and selling securities.
+Components of aggregate demand? :: C + I + G + (X − M). In a two-sector model, C + I.
+Consumption function? :: C = c̄ + bY, where c̄ is autonomous consumption and b is the MPC.
+APC and MPC? :: APC = C/Y. MPC = ΔC/ΔY.
+Can APC be greater than 1? :: Yes, at incomes below break-even, when people use up savings.
+Involuntary unemployment? :: People willing to work at the going wage can't find work.
+How is deficient demand corrected? :: Lower taxes, more government spending, lower bank rate, CRR and SLR, and buying securities.
+MPC is 0.8 and investment rises by ₹100 crore. How much does income rise? :: ₹500 crore, as the multiplier is 5.
+# 3
+Revenue, fiscal and primary deficit? :: Revenue: revenue spending − revenue receipts. Fiscal: total spending − receipts without borrowing. Primary: fiscal − interest.
+What does the fiscal deficit show? :: How much the government has to borrow.
+Revenue vs capital receipts? :: Revenue: create no liability and sell no asset (tax). Capital: do one or the other (loans, disinvestment).
+Direct vs indirect tax? :: Direct: the burden can't be shifted (income tax). Indirect: it can (GST).
+Three objectives of a government budget? :: Reallocating resources, reducing inequality, and economic stability.
+Revenue vs capital expenditure? :: Revenue: creates no asset and cuts no liability (salaries). Capital: does one of them (roads, loan repayment).
+Non-tax revenue: two examples? :: Interest on loans given, and dividends from public enterprises.
+Is disinvestment a revenue or a capital receipt? :: Capital, because the government's assets fall.
+What does a revenue deficit warn of? :: The government is borrowing to meet its everyday spending.
+# 4
+Balance of trade vs balance of payments? :: Trade: goods only. Payments: all transactions with the world, current and capital accounts.
+Depreciation vs devaluation? :: Depreciation: value falls through the market. Devaluation: the government lowers it under a fixed rate.
+What does a weaker rupee do to exports? :: It makes them cheaper abroad, so they tend to rise.
+Fixed vs flexible exchange rate? :: Fixed: set by the government. Flexible: set by demand and supply.
+What is a current account deficit? :: Payments for goods, services and transfers are more than receipts.
+What goes in the capital account? :: Foreign investment, loans, and changes in foreign exchange reserves.
+Managed floating? :: The market sets the rate, and the central bank steps in to limit big swings.
+Two sources of supply of foreign exchange? :: Exports, and foreign investment into the country.
+Autonomous vs accommodating transactions? :: Autonomous: done for profit or other reasons. Accommodating: done to cover the BoP gap.
+# 5
+Goals of the Five Year Plans? :: Growth, modernisation, self-reliance and equity
+What did IPR 1956 do? :: Split industries into three groups, with the state in charge of the most important ones.
+What was the Green Revolution? :: A big rise in wheat and rice output from the mid 1960s through HYV seeds, fertiliser and irrigation.
+What is a marketed surplus? :: The part of farm output that farmers sell after their own use.
+What is import substitution? :: Making goods at home in place of importing them, protected by tariffs and quotas.
+State of Indian agriculture at independence? :: Stagnant: low productivity, zamindari, and forced cash crops.
+Tariff vs quota? :: A tariff is a tax on imports. A quota is a limit on their quantity.
+# 6
+Why did India begin reforms in 1991? :: Foreign exchange reserves had almost run out, with high debt, high prices and a large deficit.
+Three parts of the New Economic Policy? :: Liberalisation, privatisation and globalisation
+What is disinvestment? :: Selling part of the government's share in public enterprises.
+What is outsourcing? :: Hiring outside firms, often in other countries, for services such as call centres.
+What was demonetisation in India? :: On 8 November 2016, ₹500 and ₹1,000 notes stopped being legal tender.
+What is GST, and when did it start? :: One indirect tax on goods and services in place of many, from 1 July 2017.
+What did the WTO replace, and when? :: GATT, in 1995
+What was devaluation of the rupee in 1991 for? :: To raise foreign exchange by making exports cheaper.
+# 7
+Physical vs human capital? :: Physical: machines and buildings, can be sold. Human: skills and health in people, can't be separated from them.
+Five sources of human capital formation? :: Education, health, on-the-job training, migration and information
+Human capital vs human development? :: Human capital sees education and health as a means to productivity. Human development sees them as good in themselves.
+Two problems of human capital formation in India? :: Rising population, brain drain, or too little spending on education and health.
+Share of GDP the Education Commission (1964-66) wanted for education? :: At least 6%
+# 8
+What is rural development? :: A plan of action for the parts of the rural economy that lag behind.
+Institutional vs non-institutional rural credit? :: Institutional: banks, cooperatives, RRBs. Non-institutional: moneylenders and traders.
+What is NABARD? :: The apex body for rural credit, set up in 1982.
+What are self-help groups? :: Small groups that save together and lend to members without security.
+What is agricultural diversification? :: Growing different crops, and moving into work such as dairy, fisheries and horticulture.
+One benefit and one limit of organic farming? :: Safer food and soil. Limit: lower yield at first and shorter shelf life.
+What was Operation Flood? :: The White Revolution: milk cooperatives that pooled, processed and sold milk.
+Name two steps by the government to improve farm marketing. :: Regulated markets, cooperative marketing, MSP, or storage and roads.
+# 9
+Worker-population ratio? :: Workers ÷ population × 100
+Self-employed, casual and regular workers? :: Work for themselves, hired day by day, and on the payroll all the time.
+Formal vs informal sector? :: Formal: public sector and private firms with 10 or more hired workers. Informal: all the rest.
+What is casualisation of the workforce? :: A growing share of casual workers among all workers.
+What is disguised unemployment? :: More people work than are needed, so removing some doesn't cut output. Common in farming.
+What is jobless growth? :: GDP rises but employment does not rise with it.
+# 10
+Define sustainable development. :: Meeting the needs of the present without hurting the ability of future generations to meet theirs (Brundtland).
+Four functions of the environment? :: Supplies resources, takes in waste, sustains life, and gives beauty.
+What is carrying capacity? :: Use of resources stays below the rate at which they renew, and waste stays within what nature can absorb.
+Global warming: main cause? :: More greenhouse gases, mainly CO_2 from burning fossil fuels, and deforestation.
+Name three strategies for sustainable development. :: Solar and wind power, LPG or gobar gas in villages, and CNG in cities.
+# 11
+What was the Great Leap Forward? :: China's drive from 1958 to industrialise quickly, with people setting up industries at home.
+What was the commune system? :: Chinese farmers farmed together on shared land.
+When did India, Pakistan and China begin their first plans? :: India 1951, China 1953, Pakistan 1956
+When did reforms begin in China, Pakistan and India? :: China 1978, Pakistan 1988, India 1991
+What did the one-child policy lead to in China? :: Slower population growth, and later a larger share of old people.
+What are SEZs? :: Special Economic Zones, set up to bring in foreign investment. China used them early.
+What does the liberty indicator measure? :: How far people take part in social and political decisions.

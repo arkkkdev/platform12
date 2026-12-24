@@ -1,0 +1,57 @@
+# 0
+Overhead vs underground cables? :: Overhead: cheaper, easy to repair, open to weather. Underground: safer and neater, but costly and hard to repair.
+Why is power sent at high voltage? :: Less current for the same power, so less I^2R loss.
+Line and phase values in star and delta? :: Star: V_L = √3 V_{ph}, I_L = I_{ph}. Delta: V_L = V_{ph}, I_L = √3 I_{ph}.
+# 1
+EMF equation of a DC generator? :: E = PΦZN/60A
+Parallel paths in lap and wave winding? :: Lap: A = P. Wave: A = 2.
+What does the commutator do? :: It turns the AC made in the armature into DC at the brushes.
+Back emf of a DC motor? :: E_b = V − I_aR_a
+Why does a DC motor need a starter? :: At rest there is no back emf, so the current would be dangerously large.
+Which DC motor has high starting torque? :: The series motor. It must never run without a load.
+# 2
+Why is a plain single-phase induction motor not self-starting? :: One phase gives a pulsating field, not a rotating one.
+How do split-phase and capacitor-start motors start? :: An auxiliary winding carries current out of phase with the main winding, which makes a rotating field.
+Synchronous speed? :: N_s = 120f/P
+# 3
+What does a fuse do, and where does it go? :: It melts and breaks the circuit when the current is too large. It goes in the live wire.
+Why is earthing needed? :: A fault current flows safely to earth, so the metal case does not give a shock.
+What does an MCB do better than a fuse? :: It trips quickly and can be reset without replacing anything.
+How are household lamps connected, and why? :: In parallel, so each gets full voltage and works on its own.
+# 4
+Why must a switch be in the live wire? :: So the appliance is not live when it is switched off.
+What is a two-way switch used for? :: Controlling one lamp from two places, such as a staircase.
+What does a ceiling rose do? :: It connects the fixed wiring to the flexible cord of a hanging lamp.
+# 5
+Resistor colours from 0 to 9? :: Black, brown, red, orange, yellow, green, blue, violet, grey, white.
+Tolerance of a gold and a silver band? :: Gold ±5%, silver ±10%.
+Value of yellow, violet, red? :: 47 × 10^2 = 4.7 kΩ
+Reactance of a coil and a capacitor? :: X_L = 2πfL and X_C = 1/2πfC
+# 6
+What is thermionic emission? :: Electrons leaving a hot metal surface, as in a vacuum diode.
+Dopants for n-type and p-type silicon? :: n-type: phosphorus or arsenic. p-type: boron or aluminium.
+Knee voltage of silicon and germanium diodes? :: About 0.7 V and 0.3 V.
+# 7
+Ripple factor of half-wave and full-wave rectifiers? :: 1.21 and 0.48
+Highest efficiency of half-wave and full-wave rectifiers? :: 40.6% and 81.2%
+What does a filter do? :: It smooths the pulsating output, using capacitors and inductors.
+How does a Zener diode regulate voltage? :: In reverse breakdown its voltage stays almost constant while its current changes.
+# 8
+Three triode parameters and their link? :: Amplification factor μ, plate resistance r_p, mutual conductance g_m: μ = r_p × g_m.
+Job of the control grid in a triode? :: It controls the plate current. It is kept negative.
+Voltage gain of a triode amplifier? :: A = μR_L/(R_L + r_p)
+# 9
+Current relation in a transistor? :: I_E = I_B + I_C
+Link between α and β? :: β = α/(1 − α)
+Which configuration is used most for amplifiers, and its phase shift? :: Common emitter. The output is 180° out of phase.
+Common collector amplifier: other name and use? :: Emitter follower, used for impedance matching.
+What does the coupling capacitor do in an RC-coupled amplifier? :: It passes AC to the next stage and blocks DC.
+Class A, B and C amplifiers conduct for? :: The full cycle, half the cycle, less than half the cycle.
+# 10
+How does a moving coil (dynamic) microphone work? :: Sound moves a coil in a magnetic field, which induces a voltage.
+How does a loudspeaker work? :: Audio current in a coil in a magnetic field moves a paper cone.
+Woofer vs tweeter? :: Woofer: low notes. Tweeter: high notes.
+# 11
+What can a cathode ray oscilloscope measure? :: Voltage, frequency, phase and waveform shape.
+Advantage of a VTVM over an ordinary voltmeter? :: Very high input resistance, so it hardly loads the circuit.
+What does a multimeter measure? :: Voltage, current and resistance.

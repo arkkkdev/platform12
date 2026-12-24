@@ -268,8 +268,23 @@ const STYLES=[
 {id:'you',badge:'ride-you',name:'Golden hour',seat:['#a8662a','#ffe2a8'],wall:'#ead9bd',light:[2.6,2.2,1.7],hemi:'#ffd2a0',key:'#ffbf7a',band:'#a8662a',sky:['#5b4a7d','#f08a4b','#ffd08a']},
 {id:'higan',badge:'ride-yoru',name:'Higanbana',seat:['#74101c','#0d0507'],lily:1,wall:'#3a3034',light:[3.3,1.7,1.5],hemi:'#ffab9c',key:'#ff9c8a',band:'#74101c',sky:['#070104','#33060f','#8a1a1c'],moon:1},
 {id:'hunt',badge:'ride-hunt',name:'Last Lantern',seat:['#1b2030','#8f6a2c'],wall:'#6d6353',light:[3.4,2.1,.95],hemi:'#ffb870',key:'#ffb060',band:'#7a0f12',sky:['#030407','#0a0d14','#1c1a22']},
-{id:'zero',badge:'ride-zero',name:'Platform Zero',seat:['#1d4639','#c9b78c'],wall:'#b9bba9',light:[2.7,3.2,3.0],hemi:'#cfe6dc',key:'#e6fff4',band:'#1d4639',sky:['#04080a','#0a171a','#1d3236']}
+{id:'zero',badge:'ride-zero',name:'Platform Zero',seat:['#1d4639','#c9b78c'],wall:'#b9bba9',light:[2.7,3.2,3.0],hemi:'#cfe6dc',key:'#e6fff4',band:'#1d4639',sky:['#04080a','#0a171a','#1d3236']},
+/* shop: sold for tickets, every one needs its line in ITEMS (shop.js). mark: the picture woven into the seats, see MARK */
+{id:'blossom',shop:1,name:'Blossom Express',seat:['#b8587c','#ffe3ec'],mark:'petal',rug:'#7d2f4e',wall:'#f4e3e2',light:[3.4,2.7,2.5],hemi:'#ffe0e4',key:'#ffd9dc',band:'#d8648e',sky:['#1b1033','#6b3565','#f0a0b8']},
+{id:'tide',shop:1,name:'Deep Tide',seat:['#0f4a5c','#7fe0e6'],mark:'wave',rug:'#0d3b52',wood:'#3f6f74',wall:'#cfe3e0',light:[1.9,3.0,3.2],hemi:'#bfeaf0',key:'#d6f6ff',band:'#12708a',sky:['#02101f','#06304a','#1a6a7a']},
+{id:'aurora',shop:1,name:'Northern Lights',seat:['#1d2f52','#8effc9'],mark:'flake',rug:'#1c3a4c',wall:'#dfe8ea',light:[2.6,3.0,3.0],hemi:'#d4f2ee',key:'#e6fff8',band:'#2a9c82',sky:['#04122b','#0f5a56','#2b8a6c'],moon:1},
+{id:'arcade',shop:1,name:'Arcade',seat:['#2b1450','#ff5fc8'],mark:'pixel',rug:'#45107a',wood:'#41306e',wall:'#4d3f78',light:[3.3,1.3,3.4],hemi:'#d9a8ff',key:'#ffb0f0',band:'#ff3d9a',sky:['#0d0326','#4a0f6b','#a83468']},
+{id:'royal',shop:1,name:'Royal Night',seat:['#4a1f6e','#f2c75c'],mark:'crown',rug:'#3a1658',wood:'#5c2f24',wall:'#efe2cc',light:[3.4,2.7,1.7],hemi:'#ffe6c0',key:'#ffe0b0',band:'#c99a34',sky:['#0b0620','#2a1650','#7a4a7a'],moon:1}
 ];
+/* the pictures on the seats of the styles from the shop, 128 by 128 and repeated */
+const MARK={
+ petal(x){[[34,38,17],[98,100,17],[96,30,9],[30,98,9]].forEach(([a,b,r],j)=>{for(let i=0;i<5;i++){const u=i*Math.PI*.4+j*.5;x.beginPath();x.ellipse(a+Math.cos(u)*r*.58,b+Math.sin(u)*r*.58,r*.50,r*.34,u,0,7);x.fill()}})},
+ wave(x){x.lineWidth=2.2;for(let j=0;j<4;j++)for(let i=-1;i<5;i++)for(let k=0;k<3;k++){x.beginPath();x.arc(i*32+(j%2?16:0),j*32+34,15-k*5,Math.PI,0);x.stroke()}},
+ flake(x){x.lineWidth=1.8;x.lineCap='round';[[34,36,19],[98,100,19],[98,32,10],[32,100,10]].forEach(([a,b,r])=>{for(let i=0;i<6;i++){const u=i*Math.PI/3,c=Math.cos(u),s=Math.sin(u),L=(q,w,p,v)=>{x.beginPath();x.moveTo(a+c*q-s*w,b+s*q+c*w);x.lineTo(a+c*p-s*v,b+s*p+c*v);x.stroke()};L(0,0,r,0);L(r*.5,0,r*.78,r*.24);L(r*.5,0,r*.78,-r*.24)}})},
+ pixel(x){const P=['..#.....#..','...#...#...','..#######..','.##.###.##.','###########','#.#######.#','#.#.....#.#','...##.##...'];[[17,20],[81,84]].forEach(([a,b])=>P.forEach((r,j)=>[...r].forEach((k,i)=>{if(k==='#')x.fillRect(a+i*3,b+j*3,3,3)})));[[94,34],[30,98]].forEach(([a,b])=>{x.fillRect(a-6,b-2,12,4);x.fillRect(a-2,b-6,4,12)})},
+ crown(x){[[34,38],[98,102]].forEach(([a,b])=>{x.beginPath();x.moveTo(a-17,b+10);x.lineTo(a-19,b-9);x.lineTo(a-9,b);x.lineTo(a,b-14);x.lineTo(a+9,b);x.lineTo(a+19,b-9);x.lineTo(a+17,b+10);x.fill();x.fillRect(a-17,b+12,34,3)});[[98,36],[34,100]].forEach(([a,b])=>{x.beginPath();x.moveTo(a,b-11);x.lineTo(a+7,b);x.lineTo(a,b+11);x.lineTo(a-7,b);x.fill()})}
+};
+const hasStyle=(q,badges)=>q.shop?!!(window.P12Shop&&P12Shop.has('ride-'+q.id)):!q.badge||!!badges[q.badge];
 
 /* ================= STYLES ================= */
 const css=`
@@ -376,7 +391,7 @@ function start(ctx){
   const gfx=window.P12GL({canvas:cv,opts:{antialias:true,powerPreference:'high-performance'},down(){R=null},up(r,c){R=r;cv=c;if(ready)dress()}});
   if(!gfx||!gfx.R||!gfx.R.capabilities.isWebGL2){if(gfx)gfx.stop();return false}
   if(!document.getElementById('mtCss')){const s=$('style');s.id='mtCss';s.textContent=css;document.head.appendChild(s)}
-  const touch=matchMedia('(pointer:coarse)').matches,badges=ctx.badges(),owned=STYLES.filter(q=>!q.badge||badges[q.badge]),ST=owned.find(q=>q.id===ctx.style)||STYLES[0];
+  const touch=matchMedia('(pointer:coarse)').matches,badges=ctx.badges(),owned=STYLES.filter(q=>hasStyle(q,badges)),ST=owned.find(q=>q.id===ctx.style)||STYLES[0];
   seed=7;const reduce=ctx.reduce,back=document.activeElement;
   const root=$('div','mt');root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','The Last Train, a first-person train ride');
   const fade=$('div','fade'),tags=$('div'),topB=$('div','mt-top'),line=$('div','mt-line'),btns=$('div','mt-btns'),hint=$('div','mt-hint'),say=$('div','mt-say');say.hidden=true;hint.setAttribute('aria-live','polite');
@@ -392,9 +407,10 @@ function start(ctx){
   function dress(){pace.use();R.setPixelRatio(pace.pixels);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=exposure;city.lost();if(loaded)drop=X.probe(R,sc,0);easy=performance.now()/1000+3;if(ready)size()}
   dress();
   /* the seat cover: a woven check in the colours of the train's style */
-  const [qc,qx]=cvs(512,512);{const k=64;qx.fillStyle=ST.seat[0];qx.fillRect(0,0,512,512);for(let y=0;y<8;y++)for(let x=0;x<8;x++){qx.fillStyle=(x+y)%2?'rgba(255,255,255,.02)':'rgba(0,0,0,.04)';qx.fillRect(x*k,y*k,k,k);if(!ST.paw&&!ST.lily&&(x+y)%2===0){qx.fillStyle=ST.seat[1];qx.beginPath();qx.moveTo(x*k+32,y*k+27);qx.lineTo(x*k+37,y*k+32);qx.lineTo(x*k+32,y*k+37);qx.lineTo(x*k+27,y*k+32);qx.fill()}}
+  const [qc,qx]=cvs(512,512);{const k=64;qx.fillStyle=ST.seat[0];qx.fillRect(0,0,512,512);for(let y=0;y<8;y++)for(let x=0;x<8;x++){qx.fillStyle=(x+y)%2?'rgba(255,255,255,.02)':'rgba(0,0,0,.04)';qx.fillRect(x*k,y*k,k,k);if(!ST.paw&&!ST.lily&&!ST.mark&&(x+y)%2===0){qx.fillStyle=ST.seat[1];qx.beginPath();qx.moveTo(x*k+32,y*k+27);qx.lineTo(x*k+37,y*k+32);qx.lineTo(x*k+32,y*k+37);qx.lineTo(x*k+27,y*k+32);qx.fill()}}
     qx.fillStyle='rgba(8,10,12,.20)';qx.fillRect(0,0,512,512);
     qx.scale(4,4);if(ST.lily){qx.strokeStyle=ST.seat[1];qx.lineWidth=1.3;qx.lineCap='round';[[34,44],[98,104]].forEach(([a,b])=>{for(let i=0;i<9;i++){const an=-Math.PI/2+(i-4)*.36,r=19+(i%2)*5;qx.beginPath();qx.moveTo(a,b);qx.quadraticCurveTo(a+Math.cos(an)*r*.9,b+Math.sin(an)*r*1.25,a+Math.cos(an)*r*1.25-Math.sign(i-4)*5,b+Math.sin(an)*r*.55);qx.stroke()}qx.beginPath();qx.moveTo(a,b);qx.lineTo(a+2,b+20);qx.stroke()})}
+    if(ST.mark){qx.fillStyle=qx.strokeStyle=ST.seat[1];qx.globalAlpha=.8;MARK[ST.mark](qx);qx.globalAlpha=1}
     if(ST.paw){qx.fillStyle=ST.seat[1];[[34,40],[98,100]].forEach(([a,b])=>{qx.beginPath();qx.ellipse(a,b,11,9,0,0,7);qx.fill();[[-13,-9],[-5,-17],[5,-17],[13,-9]].forEach(([i,j])=>{qx.beginPath();qx.arc(a+i,b+j,4.4,0,7);qx.fill()})})}}
   const cloth=tex(qc,1,1),mats={trim:M('#54301b',.4),metal:M('#eebc62',.28,.62),rubber:M('#1b1d20',.65)};
   const CARS=[-F,0,F],each=f=>CARS.forEach(c=>[-1,1].forEach(s=>f(c,s)));
@@ -489,7 +505,7 @@ function start(ctx){
     else{const end=last&&!node.next,b=$('button','nx mt-b'+(end?' go':''),end?'Goodbye':'Continue');b.onclick=advance;box.appendChild(b)}
     const b=box.querySelector('button');b&&b.focus({preventScroll:true})}
   function advance(){if(!talk)return;if(!waitC){lineDone();return}if(node.c&&lineI===node.t.length-1)return;if(lineI<node.t.length-1){lineI++;showLine();return}if(node.next){enter(val(node.next));return}endTalk()}
-  function endTalk(){const p=talk.p,c=p.c;if(node.keep!=null&&got[c.id]!==0){const k=val(node.keep),nw=got[c.id]==null;got[c.id]=k;const id=c.id+k;if(!c.secret&&!heard.has(id)){heard.add(id);fresh++;ctx.save([...heard])}
+  function endTalk(){const p=talk.p,c=p.c;if(node.keep!=null&&got[c.id]!==0){const k=val(node.keep),nw=got[c.id]==null;got[c.id]=k;if(nw&&!ctx.preview&&ctx.did)ctx.did('talk');const id=c.id+k;if(!c.secret&&!heard.has(id)){heard.add(id);fresh++;ctx.save([...heard])}
       if(c.secret){gift(c,nw);return}
       setHint(nw?c.name+"'s stamp is on your ticket.":c.name+' gave you a new line for your ticket.',4);[523,659,784].forEach((q,i)=>ctx.play(q,i*.09,.4,.045,'triangle'))}
     if(node.quest)quest=node.quest;leaveTalk(p)}
@@ -671,12 +687,12 @@ function start(ctx){
   function load(){failed=false;startB();Promise.all([X.tiles(),X.carriage('ride',BRIGHT*LIFT)]).then(async([,c])=>{if(!alive)return;fit(c);if(live.wait.length){await Promise.race([Promise.all(live.wait).catch(()=>{}),new Promise(k=>setTimeout(k,6000))]);if(!alive)return}const r=R;const d=r&&await X.ready(r,sc,cam,city,true);if(!alive)return;loaded=true;if(d&&R===r)drop=d;else if(R)try{drop=X.probe(R,sc,0)}catch(e){console.warn(e)}easy=performance.now()/1000+3;startB();const b=card&&card.querySelector('.mt-b.go');if(b&&document.activeElement===document.body)b.focus({preventScroll:true})}).catch(()=>{if(alive){failed=true;startB()}})}
   root.focus({preventScroll:true});
   const go=()=>{if(!loaded){if(failed)load();return}hideCard();root.focus({preventScroll:true});if(!touch){relock=false;lock()}setHint(hints,12)};
-  function intro(){const rest=STYLES.length-owned.length;
+  function intro(){const rest=STYLES.filter(q=>!q.shop).length-owned.filter(q=>!q.shop).length;
     showCard(`<h2>The Last Train</h2><p class="lead">The night line from Platform 12 to the harbour. Sixteen passengers, aged 6 to 81, get on and off in three carriages. Walk up and talk to them before their stop, and each one stamps your ticket. Very rarely, somebody else is on board too.</p>
       ${ctx.online?'<p class="sm">Other riders are on this train live. They see your name, where you are, and how long you have been on board. You can chat with them, and messages are not saved. Everyone gets their own stops and passengers.</p>':''}
       <div class="mt-pc"></div>
       <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd><dt>Button</dt><dd>Talk, pick up, or sit down</dd>':`<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Press Esc to get your mouse back</dd><dt>E</dt><dd>Talk, pick up, or sit down</dd><dt>Space</dt><dd>Jump</dd><dt>Q</dt><dd>Emotes: wave, dance, high five and more</dd>${ctx.online?'<dt>T</dt><dd>Chat with other riders</dd>':''}`}</dl>
-      ${owned.length>1?`<h3>Train style</h3><div class="mt-sty">${owned.map(q=>`<button data-sty="${q.id}" aria-pressed="${q===ST}" style="--c:${q.seat[0]}"><i></i>${q.name}</button>`).join('')}</div><p class="sm">${rest?rest+' more to find.':'You have them all.'}</p>`:''}
+      ${owned.length>1?`<h3>Train style</h3><div class="mt-sty">${owned.map(q=>`<button data-sty="${q.id}" aria-pressed="${q===ST}" style="--c:${q.seat[0]}"><i></i>${q.name}</button>`).join('')}</div><p class="sm">${rest?rest+' more to find on the train.':'You have found every hidden one.'}${owned.filter(q=>q.shop).length<STYLES.filter(q=>q.shop).length?' There are more in the shop, in the city.':''}</p>`:''}
       ${ctx.creator&&ctx.scary&&!ctx.preview?`<h3>Creator only: start something</h3><div class="mt-sty"><button data-now="hunt" aria-pressed="${ctx.startAll==='hunt'||!!ctx.huntNow}" style="--c:#7a0f12"><i></i>Ghost Hour</button><button data-now="zero" aria-pressed="${ctx.startAll==='zero'||!!ctx.stationNow}" style="--c:#1c4035"><i></i>Stop at Platform 0</button></div><p class="sm">${ctx.online?'It begins soon after you board, for everybody on your train, and it counts: whoever makes it keeps the badge. During the ride, press P for the admin panel.':"It begins soon after you board. You are not online, so it is only for you and doesn't give the badge."}</p>`:''}
       ${ctx.creator?`<h3>Creator only: preview a secret passenger</h3><div class="mt-sty">${SECRET.map(q=>`<button data-pre="${q.id}" aria-pressed="${ctx.preview===q.id}" style="--c:${q.col}"><i></i>${typeof q.name==='string'?q.name:'Older you'}</button>`).join('')}</div><p class="sm">They get on within the first three stops. Previews don't give the badge.</p>`:''}`,[['Start the ride',go,1],['Not now',()=>close()]],()=>close());
     if(ctx.carriage)ctx.carriage.pick(card.querySelector('.mt-pc'));
@@ -702,7 +718,7 @@ function start(ctx){
 /* A page left open during an update holds older files than the ones it fetches next. They need not fit together, so the numbers are
    compared, and the right files fetched, before the ride opens. Raise BUILD here, in train.js, real.js and passengers.js, and after ?v= in
    index.html, all together. */
-const BUILD=42;
+const BUILD=51;
 function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js'],['P12Emotes','emotes.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
   Promise.all(old.map(([,f])=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+BUILD;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))).catch(()=>{}).then(()=>{let ok=false;try{ok=start(ctx)}catch(e){console.error(e)}if(!ok)ctx.onClose()});return true}
 const api=window.P12Metro={open:boarded,live:null,get running(){return !!open}};

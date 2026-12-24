@@ -36,7 +36,6 @@ function table(crews,board,wk){const l=crews.map(c=>({c,mins:total(c,board,wk)})
   let p=0;l.forEach((x,i)=>{if(!i||x.mins<l[i-1].mins)p=i+1;x.p=x.mins?p:0});return l}
 
 const css=`
-#crG .card{background:#101317}
 .cr-lg{flex:none;width:48px;height:48px}.cr-lg svg{display:block;width:100%;height:100%}.cr-lg.xl{width:92px;height:92px}
 .cr .tb{color:var(--ink);min-height:44px}.cr .tb.go{background:var(--am);border-color:var(--am);color:#0b0d10;font-weight:600}
 .cr h3{margin:22px 0 8px;font-size:16px;font-weight:600}.cr p{margin:0;font-size:14px;line-height:1.5;color:var(--mut)}
@@ -63,7 +62,7 @@ const css=`
 .cr-k button:hover{background:rgba(255,255,255,.14)}.cr-k button[aria-pressed=true]{border-color:var(--am);background:rgba(255,182,39,.16)}.cr-k svg{width:100%;height:100%}.cr-k i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 .cr-s{min-height:21px;margin:10px 0 0!important;color:#ffcf6e!important}
 .cr .priv{font-size:12.500px}
-@media(max-width:620px){#crG{padding:10px}#crG .card{padding:22px 14px 16px}.cr-st{grid-template-columns:minmax(0,1fr)}.cr-e{grid-template-columns:minmax(0,1fr);gap:14px}.cr-pv .cr-lg{width:104px;height:104px}.cr-o{padding:10px 4px;gap:2px 10px;grid-template-columns:22px 42px minmax(0,1fr) auto}.cr-o .cr-lg{width:42px;height:42px}.cr-lg.xl{width:72px;height:72px}}
+@media(max-width:620px){.cr-st{grid-template-columns:minmax(0,1fr)}.cr-e{grid-template-columns:minmax(0,1fr);gap:14px}.cr-pv .cr-lg{width:104px;height:104px}.cr-o{padding:10px 4px;gap:2px 10px;grid-template-columns:22px 42px minmax(0,1fr) auto}.cr-o .cr-lg{width:42px;height:42px}.cr-lg.xl{width:72px;height:72px}}
 `;
 
 /* o = {store, box: the window's body, btn: the top bar button, me: ()=>{uid, name, hide: hidden from the leaderboard}, free(): nothing else is open, week(n): the Monday n weeks from now,
@@ -73,7 +72,7 @@ function attach(o){
     words=null,view='home',at=null,edit=null,sure=null,invite='',busy=false,last='',seenAsks=null,joining='',renamed='';
   const later=[],info=new Map(),st=o.store,me=()=>o.me().uid,denied=e=>!!e&&e.code==='permission-denied',by=q=>o.box.querySelector(q);
   if(!document.getElementById('crCss')){const s=$('style');s.id='crCss';s.textContent=css;document.head.appendChild(s)}
-  o.box.className='cr';o.box.innerHTML='<div class="cr-v"></div><p class="cr-s" role="status"></p>';
+  o.box.classList.add('cr');o.box.innerHTML='<div class="cr-v"></div><p class="cr-s" role="status"></p>';
   const V=by('.cr-v'),note=t=>{by('.cr-s').textContent=t||''};
   const off=f=>{if(f)f();return null},cap=()=>!!crew&&crew.own===me();
   /* a save that gets no answer must not leave the buttons dead */

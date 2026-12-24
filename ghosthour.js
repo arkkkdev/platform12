@@ -132,7 +132,7 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
   const E=live.emotes;
   /* everything back as it was. k: seconds the lamps take */
   function finish(k){const was=S.st;S.st='back';S.t=0;S.back=k||1;S.vis=false;S.alive=false;live.hunt=null;live.lock(false);if(was!=='idle'&&live.solo)live.alone(false);root.classList.remove('gh-on','gh-w');bar.hidden=ring.hidden=true;vig.style.opacity=0;grp.visible=false;uH.value=0;X.u.uSweep.value=sweep0;hush(1.5);if(E)E.block=false;S.over=S.id}
-  function win(){S.st='won';S.t=0;S.vis=false;S.strike=-1;ring.hidden=true;hush(.3);play('gone',1,[S.x,1.8,S.z],{reach:14});play('surge',.9,null);say('All six are burning. He is gone.',5)}
+  function win(){if(!own&&ctx.did)ctx.did('hunt');S.st='won';S.t=0;S.vis=false;S.strike=-1;ring.hidden=true;hush(.3);play('gone',1,[S.x,1.8,S.z],{reach:14});play('surge',.9,null);say('All six are burning. He is gone.',5)}
   function reward(){const b=ctx.badgeInfo&&ctx.badgeInfo(BADGE);if(!b||!live.card||ride.paused||ride.talking)return;const had=!!(ctx.badges&&ctx.badges()[BADGE]);if(!own&&!had&&ctx.badge)ctx.badge(BADGE);
     live.card(`<div class="mt-gift"><span style="--c:${b.color}">${b.icon}</span><div><h2>${own?'You survived':b.name}</h2><p class="lead" style="margin:4px 0 0">All six lanterns are lit, and he never laid a hand on you.</p></div></div><p class="lead">${own?"This was a preview. Survive a real Ghost Hour to keep the badge and its train style.":had?'You have survived him again.':'You unlocked the <b>Last Lantern</b> train style. Pick it when you start a ride.'}</p>`,[['Back to the ride',live.resume,1]],live.resume)}
 
