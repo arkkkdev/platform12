@@ -6,6 +6,10 @@ function riderNow(t) {
 function riderListed(id) {
   return get(/databases/$(database)/documents/riders/$(id)).data.name != '';
 }
+// login streaks began on 23 December 2026, so nobody can have a longer one than the days since then (14 hours of room for time zones)
+function riderDays() {
+  return (request.time.toMillis() - 1797984000000 + 50400000) / 86400000 + 1;
+}
 match /riders/{uid} {
   allow read: if request.auth != null;
   allow create, update: if request.auth != null
@@ -18,7 +22,7 @@ match /riders/{uid} {
     && request.resource.data.at in ['city', 'study', 'ride']
     && request.resource.data.mood in ['', 'study', 'test', 'brk', 'late', 'chat']
     && (!('look' in request.resource.data) || (request.resource.data.look is string && request.resource.data.look.matches('^[0-9a-z]{0,40}$')))
-    && (!('days' in request.resource.data) || (request.resource.data.days is int && request.resource.data.days >= 1 && request.resource.data.days <= 9999))
+    && (!('days' in request.resource.data) || (request.resource.data.days is int && request.resource.data.days >= 1 && request.resource.data.days <= riderDays()))
     && request.resource.data.since is string
     && request.resource.data.since.matches('^([0-9]{4}-[0-9]{2})?$');
   allow delete: if request.auth != null && request.auth.uid == uid;
