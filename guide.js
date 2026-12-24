@@ -17,10 +17,10 @@ const STEPS=[
   ['Studied today shows your time and what your study streak still needs. Below it are your flashcards and missions.',[17.2,60.6,29,37.6]],
   ['Carry on with brings back the station you worked on last. Press Open to go straight to it.',[17.2,86.4,28.5,15]],
   ['Progress shows every subject against your target. Exams counts down the days to each paper.',[17.2,36.8,29.3,6.9]]]},
- {id:'more',c:'day',u:[49],pic:'more',h:'Find everything in the new menus',p:'Every window has a new look, and the buttons you use less often have moved into one place.',do:[
-  ['Press More for your avatar, the shop, study hours, flashcards, missions, rewards, badges, city events, the guide and the update log.',[81.9,53.4,31.3,62.7]],
+ {id:'more',c:'day',u:[49,51],pic:'more',h:'Find everything in the new menus',p:'Every window has a new look, and the buttons you use less often have moved into one place.',do:[
+  ['Press More for the shop, your avatar, study hours, flashcards, missions, rewards, badges, city events, the guide and the update log. Yellow words mean something is waiting for you.',[81.9,55.2,31.3,66.4]],
   ['Settings is sorted into groups now, with one switch for each thing you can turn on or off.',[94.7,6.6,5.3,7.9]],
-  ['Leaderboard, Crews, Riders, Friends, Map and Find are where they were.',[73,6.6,37,7.9]]]},
+  ['Leaderboard, Crews, Riders, Friends, Map and Find are where they were. Find suggests stations before you type.',[73,6.6,37,7.9]]]},
  {id:'boards',c:'day',u:[45],pic:'boards',h:'ISC or CBSE, you choose',p:'Platform 12 runs for both boards, Class 12. Each has its own subjects, chapters and exam dates.',do:[
   ['New riders press their board when they join, then pick their subjects.',[50,52.2,69.6,20.4]],
   ['On the wrong board? Open Settings, press Board and subjects, then Change board.',null],
@@ -201,7 +201,7 @@ const css=`
  .gd-b{padding:0 max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}.gd-s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px}.gd-l{margin:0}.gd-l button{padding:6px 8px;font-size:14px}.gd-f{padding:6px 18px 8px}}
 @media(prefers-reduced-motion:reduce){.gd-v .pl,.gd-v .sp,.gd-f .pg u i{transition:none}}
 `;
-const VER=50;/* raise it when a picture in guide/ changes */
+const VER=51;/* raise it when a picture in guide/ changes */
 const src=n=>`guide/${n}.webp?v=${VER}`,$=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const keys=s=>esc(s).replace(/\[(\w+)\]/g,'<kbd>$1</kbd>');
