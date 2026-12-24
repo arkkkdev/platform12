@@ -13,14 +13,14 @@
 (function(){
 const CH=[['day','Your day','Today, subjects and finding your way','day'],['study','Study','The study train, hours and streaks','study'],['ride','The Ride','The last train, Ghost Hour and Platform 0','ride'],['people','Together','Chat, voice, emotes and friends','emote'],['you','Make it yours','Avatar, sounds and settings','avatar']];
 const STEPS=[
- {id:'day',c:'day',u:[2,3,27,43],pic:'day',h:'See your day at a glance',p:'The panel on the left of the city has replaced the old study slots. To study with others, just join the study train.',do:[
+ {id:'day',c:'day',u:[2,3,27,45],pic:'day',h:'See your day at a glance',p:'The panel on the left of the city has replaced the old study slots. To study with others, just join the study train.',do:[
   ['Today shows how long you studied and your study streak. Press This week or Rewards for more.',[17.2,66.1,29,25]],
   ['Carry on with brings back the station you worked on last. Press Open to go straight to it.',[17.2,86.3,28.5,15]],
   ['Progress shows every subject against your target. Exams counts down the days to each paper.',[17.2,48.4,29.3,6.9]]]},
- {id:'more',c:'day',u:[43],pic:'more',h:'Find everything in the new menus',p:'Every window has a new look, and the buttons you use less often have moved into one place.',do:[
+ {id:'more',c:'day',u:[45],pic:'more',h:'Find everything in the new menus',p:'Every window has a new look, and the buttons you use less often have moved into one place.',do:[
   ['Press More for your avatar, study hours, rewards, badges, city events, the guide and the update log.',[81.9,46,31.3,47.8]],
   ['Settings is sorted into groups now, with one switch for each thing you can turn on or off.',[94.7,6.6,5.3,7.9]],
-  ['Leaderboard, Riders, Friends, Map and Find are where they were.',[75.6,6.6,31.5,7.9]]]},
+  ['Leaderboard, Crews, Riders, Friends, Map and Find are where they were.',[73,6.6,37,7.9]]]},
  {id:'line',c:'day',u:[],pic:'line',h:'Ride a line',p:'Every subject is a metro line, and every chapter is a station on it.',do:[
   ['Press a subject at the top of the city to travel there.',[20.5,16.4,11.5,6.8]],
   ['Press a station to open its chapter. The little train marks the one you are on now.',[87.4,56,8,13]],
@@ -46,10 +46,19 @@ const STEPS=[
   ['Press Take a break under your timer, or the [B] key. The timer stops right away.',[12.6,19.9,19.3,6.8],'Press Take a break under your timer. The timer stops right away.'],
   ['Pick what the break is for, such as eating or stretching. Other riders see it above your head.',[41.3,31,11.4,8]],
   ['Press Back to studying and the timer goes on from where it stopped. Break time never counts as study time.',[12.6,19.9,19.3,6.8]]],go:['Board the study train','study']},
+ {id:'focus',c:'study',u:[44],pic:'focus',h:'Focus together',p:'Everyone on the study train shares one timer: 25 minutes of focus, then a 5 minute break. A round starts at every full and half hour, so you can join at any time.',do:[
+  ['The focus timer counts down to the next break. It is over the doors between the carriages too.',[12.6,30.5,19.3,10.6]],
+  ['When the break starts, the lights turn warm. Press Take the break to pause your study time, or keep studying.',[50,15.7,33,26.5]],
+  ['Rather study without it? Press Turn off. Only your own timer goes away.',[20.2,34.3,5.5,5.6]]],go:['Board the study train','study']},
  {id:'board',c:'study',u:[6,23],pic:'board',h:'Climb the leaderboard',p:'See who studied the most this week. It starts again every Monday.',do:[
   ['You are the highlighted row. Only time on the study train counts, so it stays fair.',[50,49.1,34.9,8.6]],
   ['Two riders with the same name? A small number after the name tells them apart.',[50,31.8,34.9,8.6]],
   ['Rather not be on it? Tick Hide me. Your hours are still saved for you.',[50,88.2,34.9,6.8]]],go:['Open the leaderboard','board']},
+ {id:'crews',c:'study',u:[43],pic:'crews',h:'Race with a study crew',p:'Team up with riders you know and see which crew studies the most by Sunday night.',do:[
+  ['Press Crews in the city to start one, or type in the invite code a friend gave you. You can also ask a crew to join.',null],
+  ['Open your crew to see what everyone added and to copy its invite code. A crew holds up to 8 riders.',[80.3,35.6,8.1,7]],
+  ['Every minute on the study train counts for your crew, from the moment you join. Yours is the highlighted row.',[50,71.6,71.6,11.7]],
+  ['The hours start again every Monday, and the winner keeps this label for a week.',[38.7,58,8.6,3]]],go:['Open study crews','crews']},
  {id:'streak',c:'study',u:[7],pic:'streak',h:'Build a study streak',p:'Study 30 minutes or more on the study train in a day and that day counts.',do:[
   ['Keep going day after day and the number grows. Miss a day and it starts again.',[34,23.8,6,10]],
   ['Rewards unlock at 3, 7, 14, 21, 30 and 50 days: coloured trains, snow, cherry blossom and more.',[50,61,34.9,43]],
@@ -165,7 +174,7 @@ const css=`
  .gd-b{padding:0 max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}.gd-s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px}.gd-l{margin:0}.gd-l button{padding:6px 8px;font-size:14px}.gd-f{padding:6px 18px 8px}}
 @media(prefers-reduced-motion:reduce){.gd-v .pl,.gd-v .sp,.gd-f .pg u i{transition:none}}
 `;
-const VER=43;/* raise it when a picture in guide/ changes */
+const VER=45;/* raise it when a picture in guide/ changes */
 const src=n=>`guide/${n}.webp?v=${VER}`,$=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const keys=s=>esc(s).replace(/\[(\w+)\]/g,'<kbd>$1</kbd>');

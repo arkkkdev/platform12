@@ -502,6 +502,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
     <button class="tb" data-open="lbG" aria-label="Live leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-7h5v7M9 20V5h6v15M15 20v-10h5v10M3 20h18"/></svg><span class="wid">Leaderboard</span><span class="nar">Leaders</span></button>
     <button class="tb" id="bPpl" data-open="ppG"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2.2.8 3.5 2.7 3.5 5.5"/></svg>Riders<span class="pp-n" hidden></span></button>
     <button class="tb" id="bFriends" data-open="frG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg>Friends<span class="pp-n" hidden></span></button>
+    <button class="tb" id="bCrew" data-open="crG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.500 2.500v6c0 4.500-3 7.700-7.500 9.500-4.500-1.800-7.500-5-7.500-9.500v-6zM12 8l1.200 2.500 2.800.4-2 1.900.5 2.700-2.500-1.300-2.500 1.300.5-2.700-2-1.900 2.800-.4z"/></svg>Crews<span class="pp-n" hidden></span></button>
     <button class="tb" id="bMap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6H14a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h6.5"/></svg>Map</button>
     <button class="tb" id="bFind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Find</button>
     <button class="tb" id="bInst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg><span class="wid">Install app</span><span class="nar">Install</span></button>
@@ -657,12 +658,14 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <div class="hh"><div class="kick">記念 · COLLECTION</div><h2 id="badgeT">Badges</h2><p class="sub" id="badgeC"></p></div><div class="hb" id="badgeL" tabindex="-1"></div><div class="hf"><button class="btn" id="badgeS" data-open="stkG">Switch streak rewards on</button></div></div></div>
 <div class="gate2" id="lbG" role="dialog" aria-modal="true" aria-labelledby="lbT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="hh"><div class="kick"><span class="live"></span>今週 · THIS WEEK</div><h2 id="lbT">Live leaderboard</h2><p class="sub" id="lbS"></p></div>
-  <div class="hb"><ol class="lbl" id="lbL"></ol></div><div class="hf"><button class="btn am" data-board>Board the study train</button>
+  <div class="hb"><ol class="lbl" id="lbL"></ol></div><div class="hf"><button class="btn am" data-board>Board the study train</button><button class="btn ghost" data-open="crG">Crew leaderboard</button>
   <label class="lbhide"><input type="checkbox" id="lbH">Hide me from the leaderboard</label></div></div></div>
 <div class="gate2" id="ppG" role="dialog" aria-modal="true" aria-labelledby="ppT" hidden><div class="card wide hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="hh"><div class="kick">乗客 · RIDERS</div><h2 id="ppT">Who rides Platform 12</h2><p class="sub">The people studying here with you. Say hi to someone.</p></div><div class="hb" id="ppB"></div></div></div>
 <div class="gate2" id="frG" role="dialog" aria-modal="true" aria-labelledby="frT" hidden><div class="card wide hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="hh"><div class="kick">友達 · FRIENDS</div><h2 id="frT">Friends</h2><p class="sub">Add riders you know, and chat in private once they accept.</p></div><div class="hb" id="frB"></div></div></div>
+<div class="gate2" id="crG" role="dialog" aria-modal="true" aria-labelledby="crT" hidden><div class="card wide hcard"><button class="x" data-shut aria-label="Close">✕</button>
+  <div class="hh"><div class="kick">班 · STUDY CREWS</div><h2 id="crT">Study crews</h2><p class="sub">Team up with riders you know. Every minute you study on the study train counts for your crew.</p></div><div class="hb" id="crB"></div></div></div>
 <div class="gate2" id="awayG" role="dialog" aria-modal="true" aria-labelledby="awT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="hh"><div class="kick" id="awK"></div><h2 id="awT"></h2><p class="sub" id="awS" style="font-size:15px"></p></div><div class="hb">
   <p class="adv" id="awA"></p><p class="note" id="awN"></p></div>
@@ -709,10 +712,11 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="rain.js?v=18"></script>
 <script src="sounds.js?v=18"></script>
 <script src="avatar.js?v=34"></script>
-<script src="streak.js?v=43"></script>
-<script src="people.js?v=43"></script>
-<script src="friends.js?v=43"></script>
-<script src="guide.js?v=45"></script>
+<script src="streak.js?v=45"></script>
+<script src="people.js?v=45"></script>
+<script src="friends.js?v=45"></script>
+<script src="crews.js?v=45"></script>
+<script src="guide.js?v=47"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -1040,7 +1044,7 @@ const PERKS=[
   {d:50,k:'ticket',id:'ticket',n:'Golden ticket',t:'A golden ticket by your name on the title screen'}];
 var EQUIP={train:null,weather:null},stkNew=[];
 const days_=n=>n+' day'+(n===1?'':'s');
-const HWIN=['evG','hrsG','lbG','ppG','frG','stkG','logG','newG','awayG'];
+const HWIN=['evG','hrsG','lbG','ppG','frG','crG','stkG','logG','newG','awayG'];
 var Login=null;/* login streaks (streak.js), set further down */
 /* where to go on: the unfinished station the rider worked on last, or the first one left on the line with the nearest exam */
 function nextStop(){let best=null;D.forEach(s=>s.ch.forEach((_,i)=>{const u=(st.ch[cid(s,i)]||{}).updated;if(u&&!cp(s,i).done&&(!best||u>best.u))best={s,i,u}}));if(best)return best;
@@ -1277,7 +1281,7 @@ function egg(id){if(id==='cat'){meow();G.catBlink();eggFound('cat','にゃー. T
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kI=0,typed='';
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
 let Guide=null;/* the illustrated guide (guide.js) */
-const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','ppG','frG','stkG','logG','newG','awayG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open);
+const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','ppG','frG','crG','stkG','logG','newG','awayG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1394,7 +1398,7 @@ $('badgeS').onclick=()=>{$('badgeG').hidden=true};/* the click then opens the st
 let METRO=[],rideLoad=null;
 function rideExam(){const s=D.filter(x=>x.exam&&daysTo(x.exam)>0).sort((a,b)=>daysTo(a.exam)-daysTo(b.exam))[0],c=s&&s.ch.find((_,i)=>!cp(s,i).done),n=s&&daysTo(s.exam);
   return{text:c?`The ${s.name} board is in ${n} day${n===1?'':'s'} and I've read this page six times. I'm on ${c.n}.`:"The boards are coming and I've read this page six times. It's all just shapes now."}}
-const people3D=()=>[window.P12Passengers||addScript('passengers.js?v=41'),window.P12Real||addScript('real.js?v=41'),window.P12Wardrobe||addScript('wardrobe.js?v=34')];
+const people3D=()=>[window.P12Passengers||addScript('passengers.js?v=42'),window.P12Real||addScript('real.js?v=42'),window.P12Wardrobe||addScript('wardrobe.js?v=34')];
 /* opens a full-screen train (metro.js or train.js), fetching its file the first time, and stops the city while it is on screen */
 function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
   const go=()=>{rideLoad=null;if(gated())return;flushNotes();['pSet','pFind','pMore','mapov'].forEach(x=>$(x).hidden=true);ac();rumbleStart();
@@ -1403,16 +1407,16 @@ function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
     if(ok){if(G)G.hold(true)}else{done();toast('The train needs 3D graphics, and your browser has them off right now. Try again in two minutes.')}};
   if(window[name])return go();if(rideLoad)return;toast('The train is coming…');
   /* real.js and passengers.js are what both trains are drawn with */
-  rideLoad=Promise.all([...people3D(),addScript(src),window.P12Emotes||addScript('emotes.js?v=41').catch(()=>{})]);
+  rideLoad=Promise.all([...people3D(),addScript(src),window.P12Emotes||addScript('emotes.js?v=42').catch(()=>{})]);
   rideLoad.then(go,()=>{rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")})}
 /* a reported chat message reaches the creator as feedback */
 const chatReport=text=>Store.sendFeedback('f'+Date.now(),{stars:0,text:text.slice(0,500),at:new Date().toISOString()});
-const ride=()=>openTrain('metro.js?v=41','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
+const ride=()=>openTrain('metro.js?v=42','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
   look:AVATAR,uid:Store.uid(),name:String(PROF.nickname||'').slice(0,24),flame:trainFlame,badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),scary,online:!!Store.app,report:chatReport,extra:rideExtra}));
 /* other riders, live: ride-live.js, which shares its connection code with the study train (train.js) */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 function rideRiders(live){if(!Store.app)return;
-  Promise.all([window.P12Train||addScript('train.js?v=41'),window.P12Riders||addScript('ride-live.js?v=40'),window.P12Spawn||addScript('spawn.js?v=40').catch(()=>{})]).then(()=>{if(window.P12Metro.live!==live)return;P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL});if(window.P12Spawn)P12Spawn.attach(live)}).catch(()=>{})}
+  Promise.all([window.P12Train||addScript('train.js?v=42'),window.P12Riders||addScript('ride-live.js?v=40'),window.P12Spawn||addScript('spawn.js?v=40').catch(()=>{})]).then(()=>{if(window.P12Metro.live!==live)return;P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL});if(window.P12Spawn)P12Spawn.attach(live)}).catch(()=>{})}
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null,stLoad=null;
 function rideExtra(live){rideRiders(live);
@@ -1481,7 +1485,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)rideFlush()
 function rideSettle(){if(rideOn)return;rideSegs=rideLeft();const m=rideCredit();if(m)toast('Your last ride was added to your study hours',false,hm(m))}
 /* another rider's login streak, for their name tag on both trains */
 const trainFlame=id=>Login.of(id).then(window.P12Login.flame);
-const studyTrain=()=>openTrain('train.js?v=41','P12Train',()=>({audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,rest:ridePause,off:rideOff}));
+const studyTrain=()=>openTrain('train.js?v=42','P12Train',()=>({audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,rest:ridePause,off:rideOff}));
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')){closeHours();studyTrain()}});
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
 /* ---------------- tutorial ----------------
@@ -1561,6 +1565,23 @@ const Store=CLOUD?(()=>{const F=window.FB;
     sendMsg(id,m){const b=F.writeBatch(fs),t=F.serverTimestamp();b.set(F.doc(F.collection(fs,'friends',id,'msgs')),{f:uid,m,t});b.update(F.doc(fs,'friends',id),{lt:t,lf:uid});return b.commit()},
     async listBlocks(){const l=[];(await F.getDocs(F.collection(fs,'users',uid,'blocks'))).forEach(d=>l.push({...d.data(),uid:d.id}));return l},
     setBlock:(id,b)=>b?F.setDoc(F.doc(fs,'users',uid,'blocks',id),b):F.deleteDoc(F.doc(fs,'users',uid,'blocks',id)),
+    /* crews/{id} with its secret code and asks, crewOf/{uid} and crewCodes/{code}: study crews (crews.js) */
+    ...(()=>{const T=()=>F.serverTimestamp(),one=(cb,sn)=>cb(sn.exists()?{...sn.data({serverTimestamps:'estimate'}),id:sn.id}:null,sn.metadata.fromCache),many=(cb,sn)=>{const l=[];sn.forEach(d=>l.push({...d.data({serverTimestamps:'estimate'}),id:d.id}));cb(l,sn.metadata.fromCache)};
+      const on=(ref,f,cb,err)=>{const x=F.onSnapshot(ref,{includeMetadataChanges:true},sn=>f(cb,sn),err);unsubs.push(x);return x},crew=(...a)=>F.doc(fs,'crews',...a);
+      return{
+        watchCrewOf:(cb,err)=>on(F.doc(fs,'crewOf',uid),one,cb,err),watchCrew:(id,cb,err)=>on(crew(id),one,cb,err),watchCrews:(cb,err)=>on(F.collection(fs,'crews'),many,cb,err),
+        watchAsks:(id,cb,err)=>on(F.collection(fs,'crews',id,'asks'),many,cb,err),watchAsk:(id,cb,err)=>on(crew(id,'asks',uid),one,cb,err),
+        async getCrew(id){const s=await F.getDoc(crew(id));return s.exists()?s.data():null},
+        async getBoard(wk){const l=[];(await F.getDocs(F.collection(fs,'leaderboard',wk,'riders'))).forEach(d=>l.push({...d.data(),uid:d.id}));return l},
+        async crewCode(id){const s=await F.getDoc(crew(id,'secret','code'));return s.exists()?s.data().k:''},
+        async findCode(k){const s=await F.getDoc(F.doc(fs,'crewCodes',k));return s.exists()?s.data().c:null},
+        async newCrew(o,e,k){const b=F.writeBatch(fs),r=F.doc(F.collection(fs,'crews'));b.set(r,{...o,own:uid,t:T(),m:{[uid]:{...e,t:T()}}});b.set(F.doc(fs,'crewOf',uid),{c:r.id});b.set(crew(r.id,'secret','code'),{k});b.set(F.doc(fs,'crewCodes',k),{c:r.id});await b.commit();return r.id},
+        joinCrew(id,e,k){const b=F.writeBatch(fs);b.update(crew(id),{['m.'+uid]:{...e,t:T()}});b.set(F.doc(fs,'crewOf',uid),k?{c:id,k}:{c:id});return b.commit()},
+        leaveCrew(id,m,own){const b=F.writeBatch(fs);b.update(crew(id),{m,own});b.delete(F.doc(fs,'crewOf',uid));return b.commit()},
+        endCrew(id,k,asks){const b=F.writeBatch(fs);asks.forEach(a=>b.delete(crew(id,'asks',a)));if(k){b.delete(F.doc(fs,'crewCodes',k));b.delete(crew(id,'secret','code'))}b.delete(crew(id));b.delete(F.doc(fs,'crewOf',uid));return b.commit()},
+        setCrew:(id,b)=>F.updateDoc(crew(id),b),dropCrew:id=>F.deleteDoc(crew(id)),dropCrewOf:()=>F.deleteDoc(F.doc(fs,'crewOf',uid)),
+        newCode(id,old,k){const b=F.writeBatch(fs);if(old)b.delete(F.doc(fs,'crewCodes',old));b.set(F.doc(fs,'crewCodes',k),{c:id});b.set(crew(id,'secret','code'),{k});return b.commit()},
+        askCrew:(id,n)=>F.setDoc(crew(id,'asks',uid),{n,t:T()}),okAsk:(id,who)=>F.updateDoc(crew(id,'asks',who),{ok:true}),dropAsk:(id,who)=>F.deleteDoc(crew(id,'asks',who||uid))}})(),
     watchUsers(cb,err){unsubs.push(F.onSnapshot(F.collection(fs,'users'),sn=>{const out=[];sn.forEach(d=>out.push(Object.assign({uid:d.id},d.data())));cb(out)},err))},
     sendFeedback:(id,body)=>F.setDoc(uref(),{feedback:{[id]:body}},{merge:true}),
     uid:()=>uid,token:()=>auth.currentUser?auth.currentUser.getIdToken():Promise.reject(new Error('signed out')),
@@ -1576,6 +1597,7 @@ const Store=CLOUD?(()=>{const F=window.FB;
     async setRider(b){put('rider',b);subs.riders&&subs.riders()},async getRider(){return get('rider')},async listRiders(){const b=get('rider');return b?[{...b,uid:'local'}]:[]},
     watchRiders(cb){const f=()=>this.listRiders().then(cb);subs.riders=f;f();return()=>{delete subs.riders}},async sendWave(){},watchWaves(cb){cb([]);return()=>{}},
     now:()=>0,watchFriends(cb){cb([]);return()=>{}},async listBlocks(){return[]},async setBlock(){},
+    watchCrewOf(cb){cb(null);return()=>{}},watchCrews(cb){cb([]);return()=>{}},async getBoard(){return[]},
     async listUsers(){const p=get('profile');return p?[Object.assign({uid:'local'},p)]:[]},
     watchUsers(cb){subs.users=cb;this.listUsers().then(cb)},
     async sendFeedback(id,body){const p=get('profile')||{};p.feedback=Object.assign({},p.feedback,{[id]:body});put('profile',p);if(subs.users)subs.users(await this.listUsers())},isCreator:()=>true}})();
@@ -1635,7 +1657,7 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
   $('tlHi').textContent=(isNew?'Welcome aboard, ':'お帰りなさい · Welcome back, ');$('tlNm').textContent=p.nickname;
   $('acName').textContent=p.nickname;$('bDash').hidden=!Store.isCreator();
   awayStart(isNew);
-  Friends.start();
+  Friends.start();Crews.start();
   if(!watching){watching=true;let a=false,b=false,c=false;const ready=()=>{if(a&&b&&c&&!st.ready){st.ready=true;setStat(Store.cloud?'Online · progress syncs to your account':'Local mode · progress saved on this computer');render(true);syncSummary();settle()}};let settled=false;const settle=()=>{if(settled||!st.ready||!daysLive)return;settled=true;rideSettle()};
     Store.watch('custom',m=>{CUSTOM={};Object.keys(m).forEach(k=>CUSTOM[k]=m[k].chapters||[]);applyProfile(PROF);c=true;ready();render();const r=route();if(G&&r.s)G.rebuild(r.s.id)},()=>{c=true;ready()});
     Store.watch('chapters',m=>{st.ch=m;a=true;ready();render()},()=>setStat("Couldn't load progress"));
@@ -1643,7 +1665,7 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
     let tutAsked=false;
     Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};AVATAR=P12Avatar.parse(m.avatar&&m.avatar.v)?m.avatar.v:'';avatarFace();EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();
       render();
-      if(!cached){fbMeta(m);upMeta(m,isNew);Login.meta(m.login);People.meta(m.people);Friends.meta(m.friends)}
+      if(!cached){fbMeta(m);upMeta(m,isNew);Login.meta(m.login);People.meta(m.people);Friends.meta(m.friends);Crews.meta(m.crew)}
       if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},
       /* the account's copy can't be read: fall back to what this browser remembers, so nobody misses the tutorial */
       ()=>{fbMeta({});upMeta({},isNew);if(!tutAsked){tutAsked=true;tutMaybe(pref(tutKey(),'')==='1')}})}
@@ -1667,7 +1689,7 @@ document.addEventListener('submit',async e=>{if(!e.target||e.target.id!=='addCh'
   try{await Store.set('custom',sid,{chapters:list});toast('New station added to the line',false,'+')}catch(x){toast("Couldn't save the station")}});
 
 /* ---------- study hours + live leaderboard ----------
-   Minutes sit in the rider's own days/{date} document. Older days also hold `slots`, from the study slots that were removed in update 43: nothing reads them, and they are kept. Only the week's total is shared. */
+   Minutes sit in the rider's own days/{date} document. Older days also hold `slots`, from the study slots that were removed in update 45: nothing reads them, and they are kept. Only the week's total is shared. */
 var boardSent='',boardOff=null,boardRows=null,boardErr='',boardWk='',openFrom=null;
 function weekDays(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return[0,1,2,3,4,5,6].map(i=>{const x=new Date(d);x.setDate(d.getDate()+i);return ymd(x)})}
 function minsOn(day){const m=st.slots[day]&&st.slots[day].mins;return Number.isFinite(m)?Math.max(0,Math.min(1440,Math.round(m))):0}
@@ -1691,12 +1713,12 @@ function drawBoard(){if($('lbG').hidden)return;const L=$('lbL'),me=Store.uid();
 function boardStop(){if(boardOff){boardOff();boardOff=null}}
 function boardStart(){boardStop();boardRows=null;boardErr='';boardWk=weekDays()[0];Login.load().then(got=>{if(got)drawBoard()});
   boardOff=Store.watchBoard(boardWk,l=>{boardRows=l;boardErr='';drawBoard()},e=>{boardOff=null;boardErr=e&&e.code==='permission-denied'?"The leaderboard isn't switched on yet. Your own hours are still saved.":"Couldn't load the leaderboard. Check your internet and open it again.";drawBoard()});drawBoard()}
-function shutHours(){const was=HWIN.some(x=>!$(x).hidden);HWIN.forEach(x=>$(x).hidden=true);boardStop();People.close();Friends.close();return was}
+function shutHours(){const was=HWIN.some(x=>!$(x).hidden);HWIN.forEach(x=>$(x).hidden=true);boardStop();People.close();Friends.close();Crews.close();return was}
 function openHours(id){if(!guard())return;shutHours();['pSet','pFind','pMore'].forEach(x=>$(x).hidden=true);$(id).hidden=false;
-  if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else if(id==='ppG'){People.open();$('ppG').querySelector('[data-shut]').focus()}else if(id==='frG'){Friends.open(frWith);frWith=null;if(!$('frG').contains(document.activeElement))$('frG').querySelector('[data-shut]').focus()}else if(id==='logG'){Login.draw($('logB'));$('logG').querySelector('[data-shut]').focus()}else if(id==='stkG'){drawStreak();$('stkG').querySelector('[data-shut]').focus()}else if(id==='awayG'){$('awGo').focus()}else if(id==='newG'){$('newL').focus();$('newL').scrollTop=0}else{drawWeek();$('hrsG').querySelector('[data-board]').focus()}}
+  if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else if(id==='ppG'){People.open();$('ppG').querySelector('[data-shut]').focus()}else if(id==='frG'){Friends.open(frWith);frWith=null;if(!$('frG').contains(document.activeElement))$('frG').querySelector('[data-shut]').focus()}else if(id==='crG'){Crews.open();$('crG').querySelector('[data-shut]').focus()}else if(id==='logG'){Login.draw($('logB'));$('logG').querySelector('[data-shut]').focus()}else if(id==='stkG'){drawStreak();$('stkG').querySelector('[data-shut]').focus()}else if(id==='awayG'){$('awGo').focus()}else if(id==='newG'){$('newL').focus();$('newL').scrollTop=0}else{drawWeek();$('hrsG').querySelector('[data-board]').focus()}}
 function closeHours(){if(!$('newG').hidden)upSaw();stkNew=[];if(!shutHours())return;const f=openFrom;openFrom=null;if(!f)return;const b=f.box?$(f.box).querySelector(`[data-open="${f.id}"]`):f.el;if(b)(b.closest('#pMore')?$('bMore'):b).focus({preventScroll:true})}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');
-  if(o){if(o.id==='newBtn'||o.dataset.log!=null)upDraw(upSeen||0);if(!o.closest('#hrsG,#lbG,#stkG,#logG,#awayG,#ppG,#frG')){const bx=o.closest('#hudT,#tDay');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}stkNew=[];openHours(o.dataset.open);return}
+  if(o){if(o.id==='newBtn'||o.dataset.log!=null)upDraw(upSeen||0);if(!o.closest('#hrsG,#lbG,#stkG,#logG,#awayG,#ppG,#frG,#crG')){const bx=o.closest('#hudT,#tDay');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}stkNew=[];openHours(o.dataset.open);return}
   if(e.target.closest('[data-shut]')||(HWIN.includes(e.target.id)&&!['newG','awayG'].includes(e.target.id)))closeHours()});
 /* capture phase: Escape closes only this window, Tab stays inside it */
 addEventListener('keydown',e=>{const g=HWIN.map($).find(x=>!x.hidden);if(!g)return;
@@ -1725,8 +1747,13 @@ const People=window.P12People.attach({store:Store,box:$('ppB'),btn:$('bPpl'),tit
 let frWith=null;/* the friend whose chat opens with the window */
 const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends'),title:$('title'),
   me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),
-  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=41')).then(()=>window.P12Train.kit.words),
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=42')).then(()=>window.P12Train.kit.words),
   mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
+
+/* ---------- study crews (crews.js) ---------- */
+const Crews=window.P12Crews.attach({store:Store,box:$('crB'),btn:$('bCrew'),me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24),hide:!!(PROF&&PROF.boardHide)}),free:()=>booted&&!gated(),
+  week:n=>{const d=new Date(weekDays()[0]+'T12:00');d.setDate(d.getDate()+7*(n||0));return ymd(d)},mins:weekMins,sync:quietSync,hm,blocked:id=>Friends.state(id)==='blocked',
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=42')).then(()=>window.P12Train.kit.words),creator:()=>Store.isCreator(),report:chatReport,toast,sound:()=>blip(true)});
 
 /* ---------- study streak + rewards ----------
    Nothing about the streak itself is stored: it is worked out from the minutes in days/{date}, so it can't drift from the
@@ -1766,7 +1793,9 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
-  {n:43,at:'@@',h:'Cleaner menus everywhere',p:'Study slots are gone, because you can simply join the study train. In their place, Today shows how long you studied, your streak and the station to carry on with. The title screen, Settings, Riders, Badges, the leaderboard and every other window have a tidier look, on phones too. Avatar, study hours, rewards, badges and city events are now together under More. Your progress, hours and streaks are all still there.'},
+  {n:45,at:'@@',h:'Cleaner menus everywhere',p:'Study slots are gone, because you can simply join the study train. In their place, Today shows how long you studied, your streak and the station to carry on with. The title screen, Settings, Riders, Badges, the leaderboard and every other window have a tidier look, on phones too. Avatar, study hours, rewards, badges and city events are now together under More. Your progress, hours and streaks are all still there.'},
+  {n:44,at:'2026-12-24T15:37+05:30',h:'Focus together on the study train',p:'Everyone on the study train now shares one focus timer: 25 minutes of focus, then a 5 minute break, starting at every full and half hour. It is at the top left and over the doors between the carriages. When the break starts a bell rings, the lights turn warm, and you can stretch or say hello in the chat. Your study time only pauses if you press Take the break. If you would rather study without the timer, press Turn off next to it.'},
+  {n:43,at:'2026-12-24T15:37+05:30',h:'Study crews',p:'Team up with riders you know. Press Crews in the city, give your crew a name, build its logo and share the invite code with up to 7 others. Every minute you study on the study train now counts for your crew too, and the crews race each other until Monday, when the hours start again. You can be in one crew at a time. Other riders can see who is in it.'},
   {n:42,at:'2026-12-24T14:33+05:30',h:'Take a break on the study train',p:'There is now a Take a break button under your timer on the study train. Press it, or the B key, and your timer stops until you come back. Pick what the break is for, such as eating, stretching or a power nap, and the other riders see it above your head. Break time does not count as study time, and what you have studied so far stays safe.'},
   {n:41,at:'2026-12-24T14:31+05:30',h:'When you were last online',p:'ark can now see the exact time each rider was last online, to the minute, on the creator dashboard. This includes riders who hide from the Riders page. Other riders still only see roughly when you were here, and you can still hide that from them.'},
   {n:40,at:'2026-12-24T12:27+05:30',h:'Anything can start at any moment',p:'Ghost Hour, the stop at Platform 0 and the city events still come at their usual times. From now on, ark can also start one whenever they like, for everyone at once. So keep an ear out on The Ride, even when the next one seems far away. Scary surprises in Settings (⚙) still turns off everything scary for you.'},
@@ -1833,7 +1862,7 @@ function upSaw(){const n=UPN;if(upSeen>=n)return;upSeen=n;setPref(upKey(),n);Sto
 let gdSeen=0;const gdKey=()=>'guide:'+(Store.uid?Store.uid():'local');
 function gdSaw(){if(gdSeen>=UPN)return;gdSeen=UPN;setPref(gdKey(),UPN);Store.set('meta','guide',{n:UPN}).catch(()=>{})}
 Guide=window.P12Guide.attach({updates:UPDATES,reduce,log:()=>upSeen<UPN,behind:on=>tutBehind(on),tour:then=>{tutThen=then;tutStart()},act:{study:()=>studyTrain(),ride:()=>ride(),avatar:()=>avatarOpen(),badges:()=>badgeOpen(true),
-  board:()=>openHours('lbG'),streak:()=>openHours('stkG'),login:()=>openHours('logG'),riders:()=>openHours('ppG'),friends:()=>openHours('frG'),
+  board:()=>openHours('lbG'),streak:()=>openHours('stkG'),login:()=>openHours('logG'),riders:()=>openHours('ppG'),friends:()=>openHours('frG'),crews:()=>openHours('crG'),
   events:()=>openHours('evG'),settings:()=>{if($('pSet').hidden)$('bSet').click()},map:()=>{if($('mapov').hidden)$('bMap').click()}}});
 const newTour={has:Guide.has,start:after=>Guide.start(after)};
 const gdDue=()=>gdSeen<UPN&&Guide.has(gdSeen);
