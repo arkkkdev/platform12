@@ -1,5 +1,5 @@
 /* Platform 12: the illustrated guide. It opens by itself on the first visit to the city after each update, shows only what the rider
-   hasn't been shown yet, and hands over to the update log. It opens in full from Settings.
+   hasn't been shown yet. The update log opens before it, on the title screen, or after it for whoever missed it there. It opens in full from Settings.
 
    EVERY UPDATE THAT GOES LIVE NEEDS A STEP HERE, in the same commit as its line in UPDATES (index.html):
    - something new: add a step to STEPS in the chapter where it belongs, with the update's number in `u`
@@ -160,7 +160,7 @@ const src=n=>`guide/${n}.webp?v=${VER}`,$=(t,c,h)=>{const e=document.createEleme
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const keys=s=>esc(s).replace(/\[(\w+)\]/g,'<kbd>$1</kbd>');
 
-/* o = {updates: UPDATES, reduce, act: {name: f}, behind(on), tour(): the short tour of the city screen} */
+/* o = {updates: UPDATES, reduce, log(): is the update log still to come, act: {name: f}, behind(on), tour(): the short tour of the city screen} */
 function attach(o){
   const touch=matchMedia('(pointer:coarse)').matches,HOLD=5200;
   if(!document.getElementById('gdCss')){const s=$('style');s.id='gdCss';s.textContent=css;document.head.appendChild(s)}
@@ -190,7 +190,7 @@ function attach(o){
     body.scrollTop=0;body.hidden=!s.pic;root.classList.toggle('gd-p',!s.pic);
     body.querySelectorAll('.gd-l button').forEach((b,k)=>b.onclick=()=>line(k,true));const g=q('.gd-go');if(g)g.onclick=()=>tryIt(s.go[1]);
     q('.pg').hidden=list.length<2;q('.pg span').textContent=`${i+1} of ${list.length}`;q('.pg i').style.width=(i+1)/list.length*100+'%';
-    A('all').hidden=!full;A('skip').hidden=full||last;A('back').hidden=!i;A('next').hidden=false;A('next').textContent=!last?'Next':done?'See the update log':'Done';
+    A('all').hidden=!full;A('skip').hidden=full||last;A('back').hidden=!i;A('next').hidden=false;A('next').textContent=!last?'Next':done&&o.log()?'See the update log':'Done';
     const n=list[i+1];if(n&&n.pic)new Image().src=src(n.pic);play();focus()}
   /* the first page of the full guide */
   function index(){stop();at=-1;full=true;list=STEPS;head('使い方 · GUIDE','Everything you can do here','Platform 12 has grown a lot. Go through it all in a few minutes, or pick what you want to know.');body.hidden=false;root.classList.remove('gd-p');
