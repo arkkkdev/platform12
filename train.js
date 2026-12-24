@@ -34,7 +34,7 @@ const css=`
 .st-w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
 .st-w button{white-space:normal;padding:6px 8px;line-height:1.2;min-height:50px}
 .st-w button[aria-pressed=true]{background:#9fd8ff;border-color:#9fd8ff;color:#0b0d10}
-.st-card p.st-bt{font:500 44px/1.1 var(--N);color:#9fd8ff;margin:0 0 12px}
+.st-card p.st-bt{font:500 44px/1.1 var(--N);color:#9fd8ff;margin:0 0 12px}.st-bt small{font:500 15px/1 var(--F);color:#d5d7da;margin-left:12px}
 .st-m{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.2);margin-top:5px;overflow:hidden}
 .st-m u{display:block;height:100%;width:100%;background:var(--am);transform-origin:0 50%;transform:scaleX(0)}
 .st-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 16px) max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px));pointer-events:none}
@@ -362,10 +362,10 @@ function start(ctx){
     const m=new Date().toTimeString().slice(0,5);if(m!==minute){minute=m;screen()}remind()}
   let tk=0,snd=0;
   /* ---- breaks ---- the timer stands still from the moment the button is pressed. What the break is for can be picked or changed at any time. */
-  function restDraw(){const c=card&&card.querySelector('.st-bt');if(c)c.textContent=clock(Date.now()-restAt);if(bRest.dataset.rest===String(!!rest))return;bRest.dataset.rest=!!rest;me.classList.toggle('rest',!!rest);word.textContent=rest?'paused':'studied';
+  function restDraw(){const c=card&&card.querySelector('.st-bt span');if(c)c.textContent=clock(Date.now()-restAt);if(bRest.dataset.rest===String(!!rest))return;bRest.dataset.rest=!!rest;me.classList.toggle('rest',!!rest);word.textContent=rest?'paused':'studied';
     bRest.innerHTML=(rest?'Back to studying':'Take a break')+(touch?'':'<kbd>B</kbd>')}
   function restStart(why){if(!going||rest||card)return;ticks();restMs=since();ctx.rest();restAt=Date.now();rest=BREAKS[why-1]?why:1;if(p.y)p.y=p.vy=0;ctx.play(660,0,.25,.04,'triangle');ctx.play(523,.14,.35,.04,'triangle');restCard()}
-  function restCard(){show(`<h2>Your timer is paused</h2><p class="st-bt" role="timer">0:00</p><p>What is your break for?${ctx.app?' Other riders see it above your head.':''}</p>
+  function restCard(){show(`<h2>Your timer is paused</h2><p class="st-bt"><span>0:00</span><small>on your break</small></p><p>What is your break for?${ctx.app?' Other riders see it above your head.':''}</p>
       <div class="st-w">${[1,2,3,4,5,6,7,8,0].map(i=>`<button class="st-b" type="button" data-r="${i+1}" aria-pressed="${rest===i+1}">${BREAKS[i]}</button>`).join('')}</div>
       <p>Your study time stays safe, and break time doesn't count.</p>
       <div class="st-row"><button class="st-b go" id="stBack">Back to studying</button><button class="st-b" id="stWalk">Look around the train</button></div>`,d=>{
