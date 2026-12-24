@@ -1,0 +1,109 @@
+# 0
+Order of courts from the top? :: Supreme Court, High Courts, then District and subordinate courts
+Retirement age of Supreme Court and High Court judges? :: 65 and 62
+How is a judge of the Supreme Court removed? :: By the President, after both Houses pass a motion with a special majority, for proved misbehaviour or incapacity.
+Who is the Attorney General? :: The first law officer of India and the government's chief legal adviser (Article 76).
+Original, appellate and advisory jurisdiction? :: Hears a case first, hears appeals, and advises the President (Article 143)
+What is judicial review? :: The power of courts to strike down laws that go against the Constitution.
+Which case set out the basic structure doctrine? :: Kesavananda Bharati v. State of Kerala (1973)
+Article 32 vs Article 226? :: Writs from the Supreme Court for Fundamental Rights, and from High Courts for those and other legal rights
+What is a tribunal? :: A body that decides special kinds of disputes, such as the National Green Tribunal.
+# 1
+Adversarial vs inquisitorial system? :: Two sides argue before a neutral judge, and a judge who investigates. India's is adversarial.
+What does ADR stand for? :: Alternative (or alternate) dispute resolution: settling disputes outside court.
+Arbitration vs mediation? :: An arbitrator gives a binding award. A mediator only helps the parties agree.
+Mediation vs conciliation? :: A conciliator may suggest terms. A mediator mostly helps the parties to talk.
+What law covers arbitration in India? :: The Arbitration and Conciliation Act 1996
+What is special about a Lok Adalat award? :: It is final and binding, with no appeal, and court fees are refunded.
+Lokpal and Lokayukta? :: Look into corruption at the centre, and in the states
+What is an ombudsman? :: An independent official who looks into complaints against an organisation.
+# 2
+Essentials of a valid contract? :: Offer and acceptance, consideration, capacity, free consent, and a lawful object
+Agreement vs contract? :: A contract is an agreement the law will enforce.
+Who can't make a contract? :: Minors, people of unsound mind, and those barred by law. A minor's agreement is void (Mohori Bibee, 1903).
+What spoils free consent? :: Coercion, undue influence, fraud, misrepresentation and mistake
+Void vs voidable contract? :: Void: no legal effect. Voidable: valid until the wronged party cancels it.
+Four ways a contract ends? :: Performance, agreement, impossibility (frustration) and breach
+Remedies for breach? :: Damages, specific performance, injunction, rescission, and quantum meruit
+Rule in Hadley v. Baxendale? :: Damages cover only losses that arise naturally or were foreseen by both sides.
+Case on social agreements? :: Balfour v. Balfour (1919): no intention to make a legal contract.
+# 3
+What is a tort? :: A civil wrong, other than a breach of contract, for which the remedy is unliquidated damages.
+Tort vs crime? :: Tort: against a person, compensation. Crime: against society, punishment.
+Assault vs battery? :: Fear of being touched, and the actual touching
+Libel vs slander? :: Lasting form such as writing, and spoken
+Three parts of negligence? :: Duty of care, breach of it, and damage caused by the breach
+Case that set the duty of care? :: Donoghue v. Stevenson (1932), the snail in the bottle
+Strict vs absolute liability? :: Strict: Rylands v. Fletcher (1868), with exceptions. Absolute: M.C. Mehta v. Union of India (1987), without them.
+Three defences to defamation? :: Truth, fair comment and privilege
+Injuria sine damno vs damnum sine injuria? :: A right broken without loss (a case lies), and loss without a right broken (no case)
+# 4
+Movable vs immovable property? :: Can be moved, and land or things fixed to it. Standing timber, growing crops and grass are not immovable.
+Which Act covers transfer of immovable property? :: The Transfer of Property Act 1882
+Sale vs exchange vs gift? :: For a price, for another thing, and for nothing
+Lease: who are the two parties? :: Lessor, who gives the use, and lessee, who gets it for rent.
+Can property be transferred to an unborn child? :: Not directly. A prior interest must come first, and the child must get the whole of what is left (Section 13).
+Essentials of a valid gift? :: Free will, no payment, and acceptance while the giver is alive
+What is the doctrine of lis pendens? :: Property in a pending case can't be transferred so as to harm the other party (Section 52).
+# 5
+Copyright lasts how long for a book? :: The author's life and 60 years
+A patent lasts how long? :: 20 years from filing
+Three conditions for a patent? :: New, an inventive step, and useful in industry
+A trademark lasts how long? :: 10 years, and can be renewed again and again
+What is a geographical indication? Give one. :: A sign that goods come from a place that gives them their quality. Darjeeling tea.
+What is WIPO? :: The World Intellectual Property Organization, a UN agency in Geneva
+Industrial design protects? :: How a product looks, for 10 years, plus 5 more
+# 6
+Stockholm 1972 and Rio 1992? :: First UN conference on the environment, and the Earth Summit with Agenda 21
+Which articles protect the environment? :: 48A (state) and 51A(g) (citizens). The right to a clean environment is read into Article 21.
+Polluter pays principle? :: Whoever pollutes bears the cost of putting it right.
+Precautionary principle? :: Lack of full proof is no excuse for not preventing serious harm.
+Which event led to the Environment Protection Act 1986? :: The Bhopal gas disaster of December 1984
+What do pollution control boards do? :: Set standards, give permission, inspect and test
+# 7
+Sole proprietorship: main risk? :: Unlimited liability. The owner and the business are one in law.
+LLP: what is it, and which Act? :: Partnership with limited liability and its own legal identity. LLP Act 2008.
+Private vs public company: members? :: Private: 2 to 200. Public: at least 7, no upper limit.
+One person company: which Act? :: Companies Act 2013. One member, with a nominee.
+What does separate legal entity mean? :: The company is a person in law, apart from its owners (Salomon v. Salomon, 1897).
+# 8
+Which three laws took over on 1 July 2024? :: Bharatiya Nyaya Sanhita (for the IPC), Bharatiya Nagarik Suraksha Sanhita (CrPC), Bharatiya Sakshya Adhiniyam (Evidence Act)
+Actus reus and mens rea? :: The guilty act and the guilty mind
+Intention vs motive? :: Intention: the aim of the act. Motive: the reason behind it. Motive alone makes no crime.
+Four stages of a crime? :: Intention, preparation, attempt and commission
+Is a confession to a police officer proof in court? :: No. It can't be proved against the accused.
+Admission vs confession? :: An admission is a statement about a fact in any case. A confession admits guilt in a criminal case.
+# 9
+UDHR: when? :: 10 December 1948, by the UN General Assembly
+Which part of the Constitution has Fundamental Rights, and which has Directive Principles? :: Part III (Articles 12 to 35), and Part IV (Articles 36 to 51)
+Fundamental Rights vs Directive Principles? :: Rights can be enforced in court. Principles can't, but guide the state.
+Article 21? :: Protection of life and personal liberty
+Article 21A? :: Free and compulsory education from 6 to 14 years
+How many Fundamental Duties, and in which article? :: 11, in Article 51A
+Which words did the 42nd Amendment add to the Preamble? :: Socialist, secular and integrity
+# 10
+National Human Rights Commission: when, and under which Act? :: 1993, Protection of Human Rights Act
+Can the NHRC punish? :: No. It inquires, recommends and can go to court.
+Time limit for a complaint to the NHRC? :: One year from the event
+Articles for the commissions for Scheduled Castes and Scheduled Tribes? :: 338 and 338A
+National Commission for Women: when? :: 1992, under an Act of 1990
+What does the NCPCR watch over? :: The rights of children, 0 to 18 years. Set up in 2007.
+# 11
+Sources of international law (Article 38 of the ICJ statute)? :: Treaties, custom, general principles, and court decisions and writers as a help
+Where is the International Court of Justice? :: The Hague. 15 judges for nine years.
+Monism vs dualism? :: International and national law are one system, or two separate ones. India mostly follows dualism.
+Hard law vs soft law? :: Binding, such as treaties, and not binding, such as declarations
+Peaceful ways to settle disputes between states? :: Negotiation, mediation, arbitration and the ICJ
+Which article asks India to respect international law? :: Article 51
+# 12
+Which Act covers advocates? :: The Advocates Act 1961
+Who sets rules for the legal profession? :: The Bar Council of India, with State Bar Councils
+Can lawyers advertise in India? :: No, apart from basic details on a website (Rule 36).
+First woman to practise law in India? :: Cornelia Sorabji
+Who was the first woman judge of the Supreme Court? :: Fathima Beevi, in 1989
+# 13
+Which article asks for free legal aid? :: 39A
+NALSA: under which Act? :: The Legal Services Authorities Act 1987, in force from 9 November 1995
+Who gets free legal aid whatever their income? :: Women, children, SC and ST members, persons in custody, disabled persons, and victims of trafficking or disasters
+Hussainara Khatoon case? :: 1979: speedy trial and free legal aid are part of Article 21.
+What is a PIL? :: Public interest litigation: a case brought for people who can't come to court themselves.

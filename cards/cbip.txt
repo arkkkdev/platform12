@@ -1,0 +1,67 @@
+# 0
+Series vs DataFrame? :: Series: one-dimensional with an index. DataFrame: two-dimensional with rows and columns.
+What happens to the dictionary keys in pd.Series({...})? :: They become the index.
+pd.Series(5, index=[1, 2, 3]) gives? :: 5 three times. A scalar needs an index to repeat.
+Adding two Series with different labels? :: Values with the same label add up. The rest become NaN.
+s.head() and s.tail() by default? :: The first 5 and the last 5
+s[1:3] vs s.loc['a':'c']? :: Positions leave out the end. Labels include the end.
+What does s[s > 10] do? :: It keeps only the values above 10.
+What is NaN? :: "Not a Number": a missing value
+# 1
+loc vs iloc? :: loc uses labels (end included). iloc uses positions (end left out).
+Add a column, and delete a column? :: df['new'] = ... and df.drop('new', axis=1)
+axis=0 vs axis=1 in drop()? :: 0: rows. 1: columns.
+Rename a column? :: df.rename(columns={'old': 'new'})
+Does drop() change the DataFrame itself? :: No, unless inplace=True. It returns a new one.
+Read and write a CSV file? :: pd.read_csv('a.csv') and df.to_csv('a.csv', index=False)
+What does df.shape give? :: (rows, columns)
+iterrows() vs items()? :: iterrows goes row by row. items goes column by column.
+df[df['marks'] > 80] does what? :: Boolean indexing: it shows the rows with marks above 80.
+A list of dictionaries turned into a DataFrame: what do the keys become? :: Columns. Missing keys give NaN.
+# 2
+Which import for plotting? :: import matplotlib.pyplot as plt
+Line plot, bar graph and histogram: when? :: Change over time, comparing categories, and how often values fall in ranges
+plt.plot, plt.bar, plt.hist: which takes bins? :: plt.hist
+Add a title, axis labels and a legend? :: plt.title(), plt.xlabel(), plt.ylabel(), plt.legend() (with label= in the plot)
+Save a plot? :: plt.savefig('a.png'), before plt.show()
+Which function draws horizontal bars? :: plt.barh()
+Histogram vs bar graph? :: Histogram bars touch and show ranges of numbers. Bar graph bars are apart and show categories.
+# 3
+ROUND(15.193, 1) and ROUND(15.193, -1)? :: 15.2 and 20
+MOD(11, 4) and POWER(2, 3)? :: 3 and 8
+UCASE, LCASE, LENGTH, TRIM? :: Capitals, small letters, number of characters, and removing spaces at both ends
+SUBSTR('Informatics', 3, 4)? :: 'form'. SQL counts from 1.
+INSTR('Informatics', 'for')? :: 3
+LEFT('Pandas', 2) and RIGHT('Pandas', 2)? :: 'Pa' and 'as'
+NOW() vs DATE()? :: NOW() gives the date and time. DATE(x) gives only the date part.
+MONTH, MONTHNAME, YEAR, DAY and DAYNAME of '2026-12-25'? :: 12, December, 2026, 25 and Friday
+COUNT(*) vs COUNT(col)? :: COUNT(*) counts all rows. COUNT(col) leaves out NULLs.
+# 4
+WHERE vs HAVING? :: WHERE filters rows before grouping. HAVING filters groups.
+Order of clauses in a SELECT? :: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY
+Default order of ORDER BY? :: Ascending. Add DESC for descending.
+What does an equi-join need? :: A common column: WHERE a.id = b.id
+Number of employees in each department? :: SELECT dept, COUNT(*) FROM emp GROUP BY dept;
+Departments with more than 5 employees? :: SELECT dept, COUNT(*) FROM emp GROUP BY dept HAVING COUNT(*) > 5;
+# 5
+PAN, LAN, MAN and WAN in order of size? :: PAN (a person), LAN (a building), MAN (a city), WAN (countries)
+Hub vs switch? :: A hub sends data to all. A switch sends it only to the right device.
+What do a router, gateway, repeater and modem do? :: Join networks, join networks with different protocols, strengthen a signal, and turn digital into analogue and back.
+Star vs bus topology? :: Star: all joined to a central device, easy to find faults. Bus: one shared cable, cheap, and fails if it breaks.
+Mesh topology: one advantage and one problem? :: Very reliable, as every device is linked to every other. Costly in cable.
+Static vs dynamic web page? :: Static: the same for everyone. Dynamic: made at the time, may change with the user.
+Website vs web page? :: A web page is one document. A website is a set of linked pages.
+What is a cookie? :: A small file a website stores in the browser to remember you.
+Add-on vs plug-in? :: An add-on extends the browser itself. A plug-in helps it show a kind of content.
+What does a web server do? :: It stores web pages and sends them when a browser asks.
+# 6
+Active vs passive digital footprint? :: Active: what you share on purpose. Passive: what is collected without you noticing.
+Copyright, patent and trademark? :: Protect creative works, inventions, and brand names or logos
+What is plagiarism? :: Using someone's work or ideas as your own, without credit.
+FOSS vs proprietary software? :: FOSS: free to use, change and share, with source code. Proprietary: owned, source closed.
+Freeware vs FOSS? :: Freeware costs nothing, but its source code is not open.
+What is phishing? :: Fake messages or sites that trick people into giving passwords or bank details.
+Which Indian law covers cybercrime? :: The Information Technology Act 2000, amended in 2008
+What is e-waste, and why is it dangerous? :: Thrown-away electronics. Lead, mercury and cadmium poison soil and water.
+Three Rs for e-waste? :: Reduce, reuse and recycle
+Name two health problems from long screen use. :: Eye strain and back or neck pain. Also wrist strain and poor sleep.

@@ -1,0 +1,130 @@
+# 0
+What does "charge is quantised" mean? :: Charge only comes in whole multiples of e: q = ±ne, with e = 1.6 × 10^{-19} C.
+State Coulomb's law for two point charges in vacuum. :: F = (1/4πε_0) · q_1q_2/r^2, along the line joining the charges.
+What is the value of 1/4πε_0? :: 9 × 10^9 N m^2 C^{-2}
+Define electric dipole moment, with its direction and unit. :: p = q × 2a, directed from the negative to the positive charge. Unit: C m.
+Field of a short dipole: axial and equatorial points? :: Axial: E = 2p/4πε_0r^3, along p. Equatorial: E = p/4πε_0r^3, opposite to p.
+Torque on a dipole in a uniform field? :: τ = pE sin θ, or τ = p × E. The net force is zero.
+State Gauss's law. :: The total electric flux through a closed surface is q_{enclosed}/ε_0.
+Field due to an infinitely long straight charged wire? :: E = λ/2πε_0r
+Field due to an infinite plane sheet of charge? :: E = σ/2ε_0. It does not depend on distance.
+Field inside and outside a charged thin spherical shell? :: Inside: zero. Outside: E = q/4πε_0r^2, as if all the charge were at the centre.
+Why can two electric field lines never cross? :: At the crossing point the field would have two directions, which is impossible.
+# 1
+Potential due to a point charge q at distance r? :: V = q/4πε_0r. It is a scalar.
+How are electric field and potential related? :: E = −dV/dr. The field points from high to low potential.
+Potential due to a short dipole at angle θ? :: V = p cos θ/4πε_0r^2. It is zero on the equatorial line.
+What angle do field lines make with an equipotential surface, and why? :: 90°. No work is done moving a charge along the surface, so E has no component along it.
+Potential energy of a dipole in a uniform field? :: U = −pE cos θ. Minimum (stable) at θ = 0°.
+Capacitance of a parallel-plate capacitor in vacuum? :: C = ε_0A/d
+What happens to C when a dielectric of constant K fills the gap? :: It becomes K times larger: C = Kε_0A/d.
+Capacitors in series and in parallel? :: Series: 1/C = 1/C_1 + 1/C_2 + … Parallel: C = C_1 + C_2 + …
+Energy stored in a capacitor (three forms)? :: ½CV^2 = Q^2/2C = ½QV
+Energy density of an electric field in vacuum? :: u = ½ε_0E^2
+# 2
+Current in terms of drift velocity? :: I = neAv_d
+Define mobility of a charge carrier. :: Drift velocity per unit electric field: μ = v_d/E. Unit: m^2 V^{-1} s^{-1}.
+Resistivity in terms of relaxation time? :: ρ = m/ne^2τ
+How does resistance change with temperature in metals and semiconductors? :: Metals: it rises, because τ falls. Semiconductors: it falls, because n rises.
+Terminal voltage of a cell giving current I, and being charged? :: Giving current: V = E − Ir. Being charged: V = E + Ir.
+State Kirchhoff's two laws and what each one conserves. :: Junction law: ΣI = 0 (charge). Loop law: ΣE = ΣIR (energy).
+Balance condition of a Wheatstone bridge? :: P/Q = R/S. No current flows through the galvanometer.
+A wire is stretched to twice its length. What happens to its resistance? :: It becomes 4 times larger, because the length doubles and the area halves.
+Power dissipated in a resistor (three forms)? :: P = VI = I^2R = V^2/R
+Cells in series: total emf and internal resistance? :: E = E_1 + E_2 and r = r_1 + r_2, when both push current the same way.
+# 3
+State the Biot-Savart law. :: dB = (μ_0/4π) · I dl sin θ/r^2, perpendicular to both dl and r.
+Field at the centre of a circular coil of N turns? :: B = μ_0NI/2R
+Field at distance r from a long straight wire? :: B = μ_0I/2πr
+State Ampere's circuital law. :: The line integral of B around a closed loop equals μ_0 times the current enclosed: ∮B·dl = μ_0I.
+Field inside a long solenoid with n turns per metre? :: B = μ_0nI
+Force on a moving charge in electric and magnetic fields (Lorentz force)? :: F = q(E + v × B)
+Radius and time period of a charge moving perpendicular to B? :: r = mv/qB and T = 2πm/qB. T does not depend on speed.
+Force per metre between two long parallel currents? :: F/l = μ_0I_1I_2/2πd. Same direction attract, opposite directions repel.
+Torque on a current loop in a magnetic field? :: τ = NIAB sin θ, where θ is between the normal to the loop and B.
+How is a galvanometer turned into an ammeter and a voltmeter? :: Ammeter: small shunt in parallel, S = I_gG/(I − I_g). Voltmeter: large resistance in series, R = V/I_g − G.
+Current sensitivity and voltage sensitivity of a galvanometer? :: I_s = NBA/k and V_s = NBA/kR. More turns raises I_s but may leave V_s the same.
+Define the ampere from the force between two wires. :: The steady current in two long parallel wires 1 m apart in vacuum that gives a force of 2 × 10^{-7} N per metre.
+# 4
+Magnetic moment of a current loop? :: m = NIA, along the normal given by the right-hand rule.
+Susceptibility of dia-, para- and ferromagnetic materials? :: Dia: small and negative. Para: small and positive. Ferro: large and positive.
+Relation between relative permeability and susceptibility? :: μ_r = 1 + χ
+What happens to a ferromagnet above its Curie temperature? :: It becomes paramagnetic, because its domains break up.
+Gauss's law for magnetism, and what it means? :: ∮B·dS = 0. Isolated magnetic poles do not exist.
+Potential energy of a bar magnet in a field B? :: U = −mB cos θ
+Give one example each of a dia-, para- and ferromagnetic substance. :: Dia: copper or bismuth. Para: aluminium or oxygen. Ferro: iron, cobalt or nickel.
+Field of a bar magnet on its axis and on its equator, far away? :: Axis: B = μ_0 2m/4πr^3. Equator: B = μ_0m/4πr^3, opposite to m.
+# 5
+State Faraday's law of induction. :: The induced emf equals the rate of change of magnetic flux: e = −N dΦ/dt.
+What does Lenz's law say, and which conservation law is behind it? :: The induced current opposes the change that causes it. It follows from conservation of energy.
+Motional emf of a rod moving perpendicular to B? :: e = Blv
+Emf of a rod of length l rotating with angular speed ω in B? :: e = ½Bωl^2
+Self-inductance of a long solenoid? :: L = μ_0n^2Al, or μ_0N^2A/l
+Energy stored in an inductor? :: U = ½LI^2
+Define mutual inductance and give its unit. :: Flux linked with one coil per unit current in the other: M = N_2Φ_2/I_1. Unit: henry.
+Emf of an AC generator? :: e = NBAω sin ωt, with peak value NBAω.
+# 6
+Relation between rms and peak current? :: I_{rms} = I_0/√2 ≈ 0.707 I_0
+Phase of current relative to voltage in a pure L and a pure C circuit? :: Inductor: current lags by 90°. Capacitor: current leads by 90°.
+Inductive and capacitive reactance? :: X_L = ωL and X_C = 1/ωC
+Impedance of a series LCR circuit? :: Z = √(R^2 + (X_L − X_C)^2)
+Resonant frequency of an LCR circuit? :: f = 1/2π√(LC). At resonance Z = R, so the current is largest.
+Average power in an AC circuit, and the power factor? :: P = V_{rms}I_{rms} cos φ, where cos φ = R/Z.
+What is wattless current? :: Current in a pure L or C circuit. φ = 90°, so the average power is zero.
+Transformer equation for an ideal transformer? :: V_s/V_p = N_s/N_p = I_p/I_s
+# 7
+What is displacement current? :: Current due to a changing electric flux: I_d = ε_0 dΦ_E/dt.
+Speed of electromagnetic waves in vacuum? :: c = 1/√(μ_0ε_0) = 3 × 10^8 m/s
+How are E and B arranged in an electromagnetic wave? :: Perpendicular to each other and to the direction of travel, in phase, with E_0/B_0 = c.
+Order the EM spectrum from longest to shortest wavelength. :: Radio, microwave, infrared, visible, ultraviolet, X-rays, gamma rays.
+Which EM waves are used in radar, and which in TV remotes? :: Radar: microwaves. Remotes: infrared.
+# 8
+Mirror formula and magnification? :: 1/v + 1/u = 1/f and m = −v/u
+Refractive index in terms of critical angle? :: n = 1/sin C, for light going from the medium to air.
+Two conditions for total internal reflection? :: Light goes from a denser to a rarer medium, and the angle of incidence is greater than the critical angle.
+Lens maker's formula? :: 1/f = (n − 1)(1/R_1 − 1/R_2)
+Lens formula, magnification and power? :: 1/v − 1/u = 1/f, m = v/u, P = 1/f (f in metres, P in dioptres).
+Refraction at a single spherical surface? :: n_2/v − n_1/u = (n_2 − n_1)/R
+Refractive index of a prism from minimum deviation? :: n = sin((A + D_m)/2) / sin(A/2)
+Focal length of two thin lenses in contact? :: 1/F = 1/f_1 + 1/f_2, so powers add up.
+Magnifying power of a simple microscope? :: Image at the near point: 1 + D/f. Image at infinity: D/f. (D = 25 cm)
+Magnifying power and length of an astronomical telescope in normal adjustment? :: M = f_o/f_e (size) and L = f_o + f_e
+# 9
+State Huygens' principle. :: Every point on a wavefront is a source of secondary wavelets. Their forward envelope is the new wavefront.
+Fringe width in Young's double-slit experiment? :: β = λD/d
+Path difference for bright and dark fringes? :: Bright: nλ. Dark: (n + ½)λ, n = 0, 1, 2…
+What makes two sources coherent? :: Same frequency and a constant phase difference.
+Angular position of the first minimum in single-slit diffraction? :: a sin θ = λ, so the central maximum has angular width 2λ/a.
+Interference vs diffraction: how do the fringes differ? :: Interference: equal widths and equal brightness. Diffraction: a wide, bright central maximum, then narrower and dimmer ones.
+What happens to the fringe width if the whole set-up is put in water? :: It becomes smaller, β/n, because the wavelength becomes λ/n.
+# 10
+Einstein's photoelectric equation? :: hν = φ_0 + K_{max}, or eV_0 = hν − φ_0
+What does the slope of stopping potential against frequency give? :: h/e. It is the same for every metal.
+What happens when intensity rises but frequency stays the same? :: More photoelectrons, so more current. K_{max} and stopping potential do not change.
+Why can't wave theory explain the threshold frequency? :: It predicts that bright enough light of any frequency would free electrons after some time.
+De Broglie wavelength? :: λ = h/p = h/mv
+De Broglie wavelength of an electron accelerated through V volts? :: λ = h/√(2meV) ≈ 1.227/√V nm
+Momentum of a photon? :: p = h/λ = E/c
+# 11
+Bohr's quantisation condition? :: mvr = nh/2π
+Energy of the nth level of hydrogen? :: E_n = −13.6/n^2 eV
+How does the Bohr radius depend on n and Z? :: r ∝ n^2/Z. For hydrogen, r_1 = 0.53 Å.
+Formula for the wavelengths in the hydrogen spectrum? :: 1/λ = R(1/n_1^2 − 1/n_2^2), R ≈ 1.097 × 10^7 m^{-1}
+Which series of hydrogen is visible, and which level does it end on? :: Balmer, n_1 = 2. (Lyman ends on 1 and is ultraviolet.)
+What did Rutherford conclude from the few alpha particles that bounced back? :: All the positive charge and nearly all the mass are packed into a tiny nucleus.
+# 12
+How does nuclear radius depend on mass number? :: R = R_0A^{1/3}, R_0 ≈ 1.2 fm. So nuclear density is the same for all nuclei.
+Define mass defect and binding energy. :: Δm = mass of separate nucleons − mass of nucleus. Binding energy = Δm c^2.
+Energy equivalent of 1 u? :: About 931.5 MeV
+Which nuclei have the highest binding energy per nucleon? :: Those around iron, A ≈ 56, with about 8.8 MeV per nucleon.
+Why do both fission and fusion release energy? :: Both move nuclei towards higher binding energy per nucleon.
+Name three properties of the nuclear force. :: Short range, strongest force known, and independent of charge. It also saturates.
+What are isotopes, isobars and isotones? :: Same Z, same A, and same number of neutrons.
+# 13
+How do n-type and p-type semiconductors differ? :: n-type: doped with group 15, electrons are the majority. p-type: doped with group 13, holes are the majority.
+What is the depletion region? :: The layer at a p-n junction with no free carriers, left with fixed ions that set up the barrier potential.
+Forward and reverse bias: what happens to the depletion region? :: Forward: it narrows and current flows. Reverse: it widens and only a tiny current flows.
+Output frequency of half-wave and full-wave rectifiers for 50 Hz input? :: Half-wave: 50 Hz. Full-wave: 100 Hz.
+Band gaps of conductors, semiconductors and insulators? :: Conductors: bands overlap. Semiconductors: less than about 3 eV. Insulators: more than about 3 eV.
+Relation between electrons and holes in a doped semiconductor? :: n_en_h = n_i^2
+Band gap of silicon and germanium? :: Silicon: about 1.1 eV. Germanium: about 0.7 eV.

@@ -59,7 +59,7 @@ const STEPS=[
   ['Open your crew to see what everyone added and to copy its invite code. A crew holds up to 8 riders.',[80.3,35.6,8.1,7]],
   ['Every minute on the study train counts for your crew, from the moment you join. Yours is the highlighted row.',[50,71.6,71.6,11.7]],
   ['The hours start again every Monday, and the winner keeps this label for a week.',[38.7,58,8.6,3]]],go:['Open study crews','crews']},
- {id:'cards',c:'study',u:[47],pic:'cards',h:'Learn with flashcards',p:'Ready-made cards for most subjects, chapter by chapter. The site remembers which ones you miss and brings them back.',do:[
+ {id:'cards',c:'study',u:[47],pic:'cards',h:'Learn with flashcards',p:'Ready-made cards for most ISC subjects and the main CBSE ones, chapter by chapter. The site remembers which ones you miss and brings them back.',do:[
   ['Press Start for the cards that are due today. Look at the question, answer in your head, then show the answer.',[74,24.6,4.9,5.7]],
   ['Say honestly if you knew it. Missed cards come back in the same round and again tomorrow. Known cards wait longer each time.',null],
   ['Cards you miss again and again collect here until you know them well.',[50,35.7,55.7,9.2]],
