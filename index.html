@@ -656,7 +656,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="streak.js?v=34"></script>
 <script src="people.js?v=34"></script>
 <script src="friends.js?v=37"></script>
-<script src="guide.js?v=40"></script>
+<script src="guide.js?v=41"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -1354,15 +1354,20 @@ function rideRiders(live){if(!Store.app)return;
   Promise.all([window.P12Train||addScript('train.js?v=38'),window.P12Riders||addScript('ride-live.js?v=38')]).then(()=>{if(window.P12Metro.live===live)P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL})}).catch(()=>{})}
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null,stLoad=null;
-function rideExtra(live){rideRiders(live);if(!scary)return;
-  if(live.wait)live.wait.push(ghostLoad().then(()=>{if(P12Metro.live!==live)return;const n=live.wait.length;P12Ghost.attach(live,{audio:()=>sound?ac():null,reduce});return Promise.all(live.wait.slice(n))}).catch(()=>{}));
+function rideExtra(live){rideRiders(live);
+  /* Ghost Hour is off for this rider but the others on the train are in one: say so, once a ride */
+  if(!scary){let said=false,n=0;live.hooks.push(dt=>{if(said||!live.riders||live.ride.paused||live.ride.talking||(n+=dt)<1)return;n=0;if([...live.riders.others.values()].some(r=>r.to&&r.to[4])){said=true;live.tell('The others are in a Ghost Hour. You are not, because Scary surprises is off in Settings.',10)}});return}
+  const hunt=()=>ghostLoad().then(()=>{if(P12Metro.live!==live)return;const n=live.wait.length;P12Ghost.attach(live,{audio:()=>sound?ac():null,reduce});return Promise.all(live.wait.slice(n))});
+  /* if it doesn't load, the ride starts without it and it is tried again */
+  const again=n=>setTimeout(()=>{if(P12Metro.live===live&&!live.ghost)hunt().catch(()=>{if(!live.ghost&&n<8)again(n+1)})},4000+4000*n);
+  if(live.wait)live.wait.push(hunt().catch(e=>{console.warn('Platform 12: no Ghost Hour yet',e);if(!live.ghost)again(0)}));
   /* station.js: The Abandoned Station. Never on the city's sign: it is not on any map */
   if(live.wait)live.wait.push((window.P12Station?Promise.resolve():stLoad||(stLoad=addScript('station.js?v=38').catch(e=>{stLoad=null;throw e}))).then(()=>{if(P12Metro.live===live)P12Station.attach(live,{audio:()=>sound?ac():null,reduce})}).catch(()=>{}));
   const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{audio:()=>sound?ac():null,reduce})};
   if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=39';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
   yoruLoad.then(go,()=>{})}
 /* Ghost Hour (ghosthour.js). Its times come from the clock alone, so the city can say when one is on without asking anybody. All of it is off with Scary surprises */
-let ghLoad=null;const ghostLoad=()=>window.P12Ghost?Promise.resolve():ghLoad||(ghLoad=addScript('ghosthour.js?v=38').catch(e=>{ghLoad=null;throw e}));
+let ghLoad=null;const ghostLoad=()=>window.P12Ghost?Promise.resolve():ghLoad||(ghLoad=addScript('ghosthour.js?v=39').catch(e=>{ghLoad=null;throw e}));
 function ghostSign(){const w=scary&&window.P12Ghost&&P12Ghost.when(Date.now()),on=!!(w&&(w.on||w.warn));['rideBtn','bRide'].forEach(i=>{const b=$(i),d=b.querySelector('.d');if(b.classList.contains('hunt')===on)return;b.classList.toggle('hunt',on);if(on){b.dataset.d=d.textContent;d.textContent='Ghost Hour is on. Everyone on board is being hunted.'}else d.textContent=b.dataset.d});
   if(w&&w.on&&sound&&AC&&!gated()&&!(window.P12Metro&&P12Metro.running)&&!(window.P12Train&&P12Train.running))P12Ghost.city(()=>sound?ac():null)}
 setTimeout(()=>{if(scary)ghostLoad().then(ghostSign,()=>{});setInterval(()=>{if(document.hidden)return;if(scary&&!window.P12Ghost)ghostLoad().catch(()=>{});ghostSign()},5000)},6000);
@@ -1705,7 +1710,8 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
-  {at:'2026-12-24T12:17+05:30',h:'This log opens right away',p:'After an update, the update log now pops up as soon as you open Platform 12, before you press Get On Board. The guide to what is new still opens in the city.'},
+  {at:'2026-12-24T12:18+05:30',h:'This log opens right away',p:'After an update, the update log now pops up as soon as you open Platform 12, before you press Get On Board. The guide to what is new still opens in the city.'},
+  {n:39,at:'2026-12-24T12:16+05:30',h:'Ghost Hour: survive together',p:'If he takes one of you, Ghost Hour is now over for everyone on board, so look after each other. Ghost Hour could also fail to start for one rider while everyone else was being hunted. You can now join late if something held you up, and the train tells you why if you are not in it.'},
   {at:'2026-12-24T12:15+05:30',h:'Platform 0 preview fix',p:'The button that stops The Ride at Platform 0 was missing the first time the train was opened. Only the creator has this button.'},
   {at:'2026-12-24T12:06+05:30',h:'Scary surprises fix',p:'The hidden scare could sometimes start and then never happen. Now, once it starts, there is no getting out of it. You can still turn it off with Scary surprises in Settings.'},
   {n:38,at:'2026-12-24T12:09+05:30',h:'The Abandoned Station',p:"About every 40 minutes, The Ride stops at a station that isn't on the map. You can stay on, or get off with your friends and explore it: start the machines, find the code, and get back to the train before it leaves. You won't be alone. She walks exactly where you walked and does exactly what you did, only later, so think about every step you take. Make it back for the Platform Zero badge and a new train style. It takes about five minutes, and Scary surprises in Settings (⚙) turns it off."},
