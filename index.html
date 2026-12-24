@@ -470,7 +470,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 #tlTk{display:inline-block;margin:10px 0 0;padding:5px 12px;border-radius:5px;background:linear-gradient(100deg,#b57b12,#ffe08a 45%,#d99a1e);color:#231703;font-size:13px;font-weight:700}#tlTk[hidden]{display:none}
 .lbhide{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:var(--mut);cursor:pointer}.lbhide input{width:18px;height:18px;accent-color:var(--am)}
 
-#newG .card,#awayG .card{background:#101317}
+#newG .card,#awayG .card,#moveG .card{background:#101317}
 .adv{margin:0 0 14px;padding:12px 14px;border-left:3px solid var(--am);background:rgba(255,255,255,.05);font-size:15px;line-height:1.5}
 .upl{margin:0 0 16px;max-height:max(200px,calc(100vh - 320px));overflow:auto;outline:0;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}
 .upl:focus-visible{outline:2px solid #8fd3ff;outline-offset:2px}
@@ -571,6 +571,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
       <p class="err" id="aErr"></p>
       <div class="row2"><button class="btn" id="aGo" type="submit">Sign in</button><button class="btn ghost" id="aSwap" type="button">Create an account</button></div>
       <button class="btn link" id="aForgot" type="button">Forgot password?</button>
+      <br><button class="btn link" id="aMoved" type="button" hidden>Been here before? Why you have to sign in again</button>
     </form>
   </div>
 </div>
@@ -667,6 +668,10 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <div class="kick" id="awK"></div><h2 id="awT"></h2><p class="sub" id="awS" style="font-size:15px"></p>
   <p class="adv" id="awA"></p><p class="note" id="awN" style="margin-bottom:16px"></p>
   <div class="row2"><button class="btn" id="awGo" data-shut>Back to studying</button><button class="btn ghost" data-board>Board the study train</button></div></div></div>
+<div class="gate2" id="moveG" role="dialog" aria-modal="true" aria-labelledby="mvT" aria-describedby="mvS" hidden><div class="card hcard"><button class="x" data-moved aria-label="Close">✕</button>
+  <div class="kick">お詫び · SORRY ABOUT THIS</div><h2 id="mvT"></h2><p class="sub" id="mvS" style="font-size:15px">Platform 12 has a new link: <b style="white-space:nowrap">platform-12.github.io</b>. Browsers keep a separate sign-in for every link, so yours couldn't come along by itself.</p>
+  <p class="adv" id="mvA"></p><p class="note" style="margin-bottom:16px">Please save the new link. Sounds and riders you muted in the train chat need setting once more.</p>
+  <div class="row2"><button class="btn" id="mvGo" data-moved></button></div></div></div>
 <div class="gate2" id="newG" role="dialog" aria-modal="true" aria-labelledby="newT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="kick">お知らせ · WHAT'S NEW</div><h2 id="newT">Update log</h2><p class="sub" id="newS"></p>
   <div class="upl" id="newL" role="region" tabindex="0" aria-labelledby="newT"></div><div class="upb"><button class="btn" id="newGuide" hidden>Show me how</button><button class="btn" data-shut>Got it</button></div></div></div>
@@ -1291,7 +1296,7 @@ function egg(id){if(id==='cat'){meow();G.catBlink();eggFound('cat','にゃー. T
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kI=0,typed='';
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
 let Guide=null;/* the illustrated guide (guide.js) */
-const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open);
+const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG','moveG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1693,7 +1698,7 @@ function openOnboarding(edit){ob.edit=!!edit;if(edit&&PROF){$('oName').value=PRO
 
 /* ---------- start a rider ---------- */
 var watching=false;
-function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hidden=true;
+function startRider(p,isNew){applyProfile(p);moveRider(p,isNew);$('authG').hidden=true;$('onbG').hidden=true;
   $('tlHi').textContent=(isNew?'Welcome aboard, ':'お帰りなさい · Welcome back, ');$('tlNm').textContent=p.nickname;
   $('acName').textContent=p.nickname;$('acBoard').textContent=boardOf(p.english)+', Class 12';$('bDash').hidden=!Store.isCreator();
   awayStart(isNew);
@@ -1710,6 +1715,25 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
       /* the account's copy can't be read: fall back to what this browser remembers, so nobody misses the tutorial */
       ()=>{fbMeta({});upMeta({},isNew);if(!tutAsked){tutAsked=true;tutMaybe(pref(tutKey(),'')==='1')}})}
   if(location.hash)location.hash='';lastKey='__';render(true)}
+/* ---------- the move to platform-12.github.io (24 December 2026) ----------
+   Riders from before the move have to sign in once more, so they get one apology per browser. The old address adds ?moved for someone who was signed in
+   there, and they see it over the sign-in card. Whoever opens the new link directly gets it right after signing in, before any other pop-up,
+   if the account is older than the move. New riders never get it. Can be removed after MOVE_END. */
+const MOVED=Date.parse('2026-12-24T10:41:00Z'),MOVE_END=Date.parse('2027-02-01T00:00:00+05:30');
+var moveDue=false;
+{const old=/[?&]moved\b/.test(location.search);if(old)history.replaceState(null,'',location.pathname+location.hash);
+  if(Store.cloud&&Date.now()<MOVE_END){$('aMoved').hidden=false;if(pref('moved','')!=='1'){if(old)setPref('moved','old');moveDue=pref('moved','')==='old'}}}
+function moveRider(p,isNew){moveDue=Store.cloud&&Date.now()<MOVE_END&&pref('moved','')!=='1'&&!isNew&&!(Date.parse(p.joinedAt||'')>=MOVED)}
+function moveOpen(){const inn=!!PROF;moveDue=false;$('mvT').textContent=inn?'Sorry you had to sign in again':'Sorry, you have to sign in again';
+  $('mvA').textContent=inn?'Nothing was lost. Your progress, streaks and friends all came along.':'Nothing is lost. Use the same email and password as before, not a new account, and your progress, streaks and friends will be there.';
+  $('mvGo').textContent=inn?'Carry on':'Sign in';$('moveG').hidden=false;$('mvGo').focus({preventScroll:true})}
+function moveShut(){$('moveG').hidden=true;setPref('moved','1');if(!PROF&&!$('authF').hidden)$('aEmail').focus({preventScroll:true})}
+$('aMoved').onclick=moveOpen;
+$('moveG').addEventListener('click',e=>{if(e.target.closest('[data-moved]'))moveShut()});
+addEventListener('keydown',e=>{if($('moveG').hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();moveShut()}
+  else if(e.key==='Tab'){const l=[...$('moveG').querySelectorAll('button')],i=l.indexOf(document.activeElement);e.preventDefault();l[(i+(e.shiftKey?-1:1)+l.length)%l.length].focus()}},true);
+setInterval(()=>{if(!moveDue||!booted||document.hidden)return;if(PROF?st.ready&&!gated():!$('authG').hidden&&!$('authF').hidden&&$('moveG').hidden)moveOpen()},300);
+
 if(Store.cloud){$('authG').hidden=false;$('authF').hidden=true;$('authT').textContent='Connecting to Platform 12…';$('authS').textContent='Checking your ticket.';setTimeout(()=>{if($('authF').hidden&&!$('authG').hidden)$('authS').textContent='Still connecting. Check your internet connection.'},12000)}
 window.__p12t0=performance.now();
 Store.init(async u=>{window.__p12auth=performance.now()-window.__p12t0;if(!u){watching=false;st.ready=false;PROF=null;$('onbG').hidden=true;$('authG').hidden=false;authMode(false);return}
@@ -1841,7 +1865,8 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
-  {at:'2026-12-24T16:31+05:30',h:'Safer, and ready for more riders',p:'The database now checks everything that is saved much more strictly: made-up study hours and streaks are refused, and nobody can fill it with rubbish. New accounts need a password of at least 8 characters. Lists such as Riders and the leaderboard load only what is needed, so the site keeps working when a lot of people are on it.'},
+  {at:'2026-12-24T16:30+05:30',h:'Safer, and ready for more riders',p:'The database now checks everything that is saved much more strictly: made-up study hours and streaks are refused, and nobody can fill it with rubbish. New accounts need a password of at least 8 characters. Lists such as Riders and the leaderboard load only what is needed, so the site keeps working when a lot of people are on it.'},
+  {at:'2026-12-24T16:28+05:30',h:'Sorry about signing in again',p:'Riders from before the move to platform-12.github.io now get a short note that explains why they had to sign in once more. Nothing was lost: it is the same account, with the same email and password.'},
   {n:46,at:'2026-12-24T16:24+05:30',h:'Meet the creator',p:'You can now see who made Platform 12. Their name has a yellow Creator badge on the Riders page, the leaderboard, in Friends and on both trains. Press the button under the logo on the title screen, or the one at the top of Riders, to open their profile, say hi or send a friend request. When the creator gets on your train, a small pop-up tells you. Only the real creator can have the badge.'},
   {at:'2026-12-24T16:21+05:30',h:'A new address',p:'Platform 12 has moved to platform-12.github.io. Your account and all your progress came along, and the old link brings you here by itself. You only have to sign in once more. Choices kept in your browser, like sounds and riders you muted in the train chat, start fresh, so set those again.'},
   {n:45,at:'2026-12-24T16:20+05:30',h:'CBSE is here',p:'Platform 12 now runs for CBSE Class 12 as well as ISC. New riders choose their board when they join, and then see their own subjects, with the 2026-27 chapters as stations and the 2027 exam dates on the board. CBSE has 86 subjects to pick from. If you ride with ISC, nothing changes for you. Picked the wrong board? Open Settings, press Edit board, subjects & slots, then Change board. Your ticks for each board are kept. If you have a friend in CBSE, send them the link.'},
@@ -2038,7 +2063,7 @@ $('fbGo').onclick=async()=>{const text=$('fbT').value.trim().slice(0,500),at=new
   clearTimeout(slow);fbSending=false;$('fbGo').textContent='Send';fbDraw()};
 /* typing or pressing Enter in here must not set off page shortcuts */
 ['fbP','fbNew'].forEach(id=>$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'&&!e.isComposing)id==='fbP'?fbHide():$('fnNo').click()}));
-const fbBusy=()=>!st.ready||!booted||document.hidden||gated()||tutI>=0||!tutSeen||(G&&G.busy)||edit||typing()||['mapov','pSet','pFind'].some(x=>!$(x).hidden);
+const fbBusy=()=>moveDue||!st.ready||!booted||document.hidden||gated()||tutI>=0||!tutSeen||(G&&G.busy)||edit||typing()||['mapov','pSet','pFind'].some(x=>!$(x).hidden);
 setInterval(()=>{if(fbNote&&!fbBusy()&&$('fbP').hidden){fbNotify();return}
   if(fbDay===null||fbDay===today()||Store.isCreator()||!$('fbP').hidden)return;
   if(tutI>=0){fbClear=0;return}if(fbBusy())return;if(++fbClear>=FB_WAIT){fbClear=0;fbShow(false)}},1000);
