@@ -9,6 +9,13 @@ Time on board is the only source of study hours. `index.html` saves it during th
 
 A break (`restStart`, `restEnd` and `BREAKS` in train.js, `ridePause` in index.html) stops the timer: no study time is counted until the rider goes back to studying. What the break is for is a third decimal of x in the rider's position, 1 to 9, so it needs no database rule. Never change what a number means.
 
+## Private carriages
+`carriage.js` lets a rider take a train of their own, on both trains. A private carriage is an ordinary train whose name under `train/` is its invite code (`S` or `R` and 7 characters) instead of a number, so chat, voice, emotes and the rest work without knowing about it. The code is the only thing that keeps strangers out:
+- `database.rules.json` may never let anybody read the whole of `train`, `voice`, `signal`, `spawn` or anything else kept per train, only one train at a time. Listing the names would give away the codes.
+- Never put a code where other riders can read it. The Riders page shows somebody in a private carriage only as here.
+
+Each rider's own two codes are in their private `meta/carriage`. `?carriage=CODE` in the address opens the right train. A new add-on that keeps something per train should use `net.room` as it is, and accept text as well as numbers.
+
 ## Voice chat
 `voice.js` is the proximity voice chat on both trains, `voice-gate.js` its noise gate. Voices go through a WebRTC relay (TURN). Its servers are kept in the Realtime Database at `relay/ice`, as the code snippet the relay's dashboard gives (or a JSON list), set by hand in the Firebase console. Delete that value to switch voice chat off for everybody.
 
@@ -19,6 +26,9 @@ A break (`restStart`, `restEnd` and `BREAKS` in train.js, `ridePause` in index.h
 `friends.js` is the Friends window: requests, private chats, blocking and reporting. The access rules are in `firestore.friends.rules`; paste them in the Firebase console under Firestore Database > Rules, together with `firestore.riders.rules`, which they use.
 
 `lib/firebase/fb.js` is Firebase 10.12.5 (app, auth, firestore) bundled with esbuild into `window.FB`. To use another Firestore function, bundle it again with that function added to the list.
+
+## Study crews
+`crews.js` is the Crews window: teams of up to 8 with a name, a logo and an invite code, ranked by weekly study hours. A crew's hours are never stored. They are added up from `leaderboard/{Monday}/riders`, minus what a member had already studied in the week they joined. The access rules are in `firestore.crews.rules`; publish them together with `firestore.friends.rules`, which they use. A logo is four characters, one for each list in crews.js: only add to the end of those lists.
 
 ## The guide
 `guide.js` is the illustrated guide. After each update it opens by itself in the city with only what the rider hasn't been shown, then leads into the update log. The last update it covered is kept in the rider's own `meta/guide`. Every new line in `UPDATES` (index.html) needs a step in `STEPS` (guide.js) in the same commit: a new one, or its number added to the step it changes. Raise `?v=` of guide.js in index.html each time, and `VER` in guide.js when a picture in `guide/` changes. Pictures are 1440 x 810 with made-up riders, and never show or hint at the hidden scares.

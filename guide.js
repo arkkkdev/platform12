@@ -46,6 +46,11 @@ const STEPS=[
   ['You are the highlighted row. Only time on the study train counts, so it stays fair.',[50,52.7,34.9,7.5]],
   ['Two riders with the same name? A small number after the name tells them apart.',[50,37.8,34.9,7.5]],
   ['Rather not be on it? Tick Hide me. Your hours are still saved for you.',[43,84.2,21,4]]],go:['Open the leaderboard','board']},
+ {id:'crews',c:'study',u:[43],pic:'crews',h:'Race with a study crew',p:'Team up with riders you know and see which crew studies the most by Sunday night.',do:[
+  ['Press Crews in the city to start one, or type in the invite code a friend gave you. You can also ask a crew to join.',null],
+  ['Open your crew to see what everyone added and to copy its invite code. A crew holds up to 8 riders.',[80.3,35.6,8.1,7]],
+  ['Every minute on the study train counts for your crew, from the moment you join. Yours is the highlighted row.',[50,71.6,71.6,11.7]],
+  ['The hours start again every Monday, and the winner keeps this label for a week.',[38.7,58,8.6,3]]],go:['Open study crews','crews']},
  {id:'streak',c:'study',u:[7],pic:'streak',h:'Build a study streak',p:'Study 30 minutes or more on the study train in a day and that day counts.',do:[
   ['Keep going day after day and the number grows. Miss a day and it starts again.',[34,23.9,6,10]],
   ['Rewards unlock at 3, 7, 14, 21, 30 and 50 days: coloured trains, snow, cherry blossom and more.',[50,70.5,35.5,57]],
@@ -72,6 +77,11 @@ const STEPS=[
   ['Walk with [W] [A] [S] [D], hold [Shift] to run, and press or hold [E] to use things. The top of the screen says what to do next.',[13,7.8,23.5,11],'Drag on the left to walk, all the way to run. Drag on the right to look. The button uses things, and the top of the screen says what to do next.'],
   ['Somebody gets off behind you. She walks exactly where you walked and does exactly what you did, a little later. Keep moving, and never turn back into her.',null],
   ['Alone? Some jobs need two pairs of hands. She copies everything you do, so make her help.',null]],note:'It is dark and frightening, and it takes about five minutes. Turn Scary surprises off in Settings and the train never stops there.'},
+ {id:'carriage',c:'people',u:[44],pic:'carriage',h:'Ride in a private carriage',p:'Your own train, only for the people you invite. It works on the study train and on The Ride.',do:[
+  ['Open the study train or The Ride and press Private carriage.',[50,50,20,20]],
+  ['Send the code or the invite link to your friends. Nobody can get on without it.',[50,50,20,20]],
+  ['Got a code from a friend? Enter it here and press Use code.',[50,50,20,20]],
+  ['On board, press Invite to ask your friends on Platform 12. They get a message with a button that brings them to you.',null]],go:['Open the study train','study'],note:'Only share your code with people you know. If the wrong person has it, make a new one.'},
  {id:'talk',c:'people',u:[15],pic:'talk',h:'Chat on both trains',p:'Talk to everyone in your train while you ride.',do:[
   ['Press [T], type a message and press Enter.',[12.5,75.6,19.5,6.8],'Press Chat, type a message and press Send.'],
   ['Press a name to mute or report that rider.',[4.3,59.7,5,9]],
@@ -161,7 +171,7 @@ const css=`
  .gd-b{padding:0 max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}.gd-s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px}.gd-l{margin:0}.gd-l button{padding:6px 8px;font-size:14px}.gd-f{padding:6px 18px 8px}}
 @media(prefers-reduced-motion:reduce){.gd-v .pl,.gd-v .sp,.gd-f .pg u i{transition:none}}
 `;
-const VER=41;/* raise it when a picture in guide/ changes */
+const VER=43;/* raise it when a picture in guide/ changes */
 const src=n=>`guide/${n}.webp?v=${VER}`,$=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const keys=s=>esc(s).replace(/\[(\w+)\]/g,'<kbd>$1</kbd>');
