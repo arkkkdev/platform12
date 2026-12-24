@@ -51,6 +51,68 @@
         }
       }
     },
+    "battle": {
+      "$id": {
+        ".read": "auth != null",
+        ".write": "auth != null && $id.matches(/^[2-9B-DF-HJ-NP-TV-Z]{5}$/) && ((newData.exists() && (!data.exists() || data.child('h/t').val() < now - 3600000) && newData.child('h/by').val() === auth.uid) || (!newData.exists() && data.child('p/' + auth.uid).exists() && ((data.child('h/by').val() === auth.uid && !data.child('h/g').exists()) || data.child('h/t').val() < now - 1800000)))",
+        ".validate": "newData.hasChildren(['h', 'p'])",
+        "h": {
+          ".validate": "newData.hasChildren(['by', 'n', 's', 'q', 'k', 't'])",
+          "by": { ".validate": "newData.val() === auth.uid" },
+          "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24" },
+          "s": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+          "q": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9.,]{4,240}$/)" },
+          "k": { ".validate": "newData.val() === 5 || newData.val() === 10" },
+          "t": { ".validate": "newData.val() === now" },
+          "g": {
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('battle/' + $id + '/p/' + auth.uid).exists() && (root.child('battle/' + $id + '/h/by').val() === auth.uid || root.child('battle/' + $id + '/p/' + root.child('battle/' + $id + '/h/by').val() + '/x').exists())",
+            ".validate": "newData.val() === now"
+          },
+          "r": {
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('battle/' + $id + '/p/' + auth.uid).exists()",
+            ".validate": "newData.isString() && newData.val().matches(/^[2-9B-DF-HJ-NP-TV-Z]{5}$/)"
+          },
+          "$other": { ".validate": false }
+        },
+        "p": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && newData.exists() && root.child('battle/' + $id + '/h').exists() && (!root.child('battle/' + $id + '/h/g').exists() || data.exists())",
+            ".validate": "auth.uid === $uid && newData.hasChildren(['n', 'j']) && (!root.child('battle/' + $id + '/h/g').exists() || !data.child('x').exists() || newData.child('x').val() === data.child('x').val())",
+            "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24" },
+            "a": { ".validate": "newData.isString() && newData.val().matches(/^[0-9a-z]{1,40}$/)" },
+            "j": { ".validate": "newData.val() === now || newData.val() === data.val()" },
+            "x": { ".validate": "newData.val() === now || newData.val() === data.val()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "a": {
+          "$uid": {
+            "$i": {
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && $i.matches(/^[0-9]$/) && root.child('battle/' + $id + '/p/' + auth.uid).exists() && root.child('battle/' + $id + '/h/g').exists()",
+              ".validate": "root.child('battle/' + $id + '/h/g').exists() && newData.hasChildren(['c', 't'])",
+              "c": { ".validate": "newData.val() === 0 || newData.val() === 1 || newData.val() === 2 || newData.val() === 3" },
+              "t": { ".validate": "newData.val() === now" },
+              "$other": { ".validate": false }
+            }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    "battleat": {
+      "$train": {
+        ".read": "auth != null",
+        ".write": "auth != null && newData.exists() && root.child('train/' + $train + '/' + auth.uid).exists() && (!data.exists() || data.child('by').val() === auth.uid || data.child('t').val() < now - 45000)",
+        ".validate": "newData.hasChildren(['id', 'by', 'n', 's', 'k', 't'])",
+        "id": { ".validate": "newData.isString() && newData.val().matches(/^[2-9B-DF-HJ-NP-TV-Z]{5}$/)" },
+        "by": { ".validate": "newData.val() === auth.uid" },
+        "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24" },
+        "s": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,12}$/)" },
+        "k": { ".validate": "newData.val() === 5 || newData.val() === 10" },
+        "t": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    },
     "spawn": {
       ".read": "auth != null",
       "$to": {
