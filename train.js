@@ -403,7 +403,7 @@ function start(ctx){
     if(!touch){lock();setHint('Move the mouse to look around. W A S D to walk, E to sit.',8)}else setHint('Drag on the left to walk, on the right to look around.',7);
     tk=setInterval(ticks,1000);
     if(!ctx.app){onState('solo');return}
-    onState('wait');loadLive().then(()=>{if(!open)return;net=live(ctx,{state:onState,rider:onRider,gone:onGone,moved});net.first(line());addVoice();snd=setInterval(()=>net.send(line(),others.size),50);ticks()}).catch(()=>onState('lost'));
+    onState('wait');loadLive().then(()=>{if(!open)return;net=live(ctx,{state:onState,rider:onRider,gone:onGone,moved});net.first(line());addVoice();if(ctx.battle)ctx.battle({net,root,bar:right,btn:'st-b',count:()=>others.size,ok:()=>going&&!card&&!talk.open,alarm:()=>false});snd=setInterval(()=>net.send(line(),others.size),50);ticks()}).catch(()=>onState('lost'));
     slow=setTimeout(()=>{if(state==='wait')onState('lost')},9000)}
   let slow=0;
   /* voice chat (voice.js). It stays out of the way if it can't load. */
@@ -476,7 +476,7 @@ function start(ctx){
 /* A page left open during an update holds older files than the ones it fetches next. They need not fit together, so the numbers are
    compared, and the right files fetched, before the ride opens. Raise BUILD here, in metro.js, real.js and passengers.js, and after ?v= in
    index.html, all together. */
-const BUILD=41;
+const BUILD=43;
 function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js'],['P12Emotes','emotes.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
   Promise.all(old.map(([,f])=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+BUILD;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))).catch(()=>{}).then(()=>{let ok=false;try{ok=start(ctx)}catch(e){console.error(e)}if(!ok)ctx.onClose()});return true}
 const api=window.P12Train={open:boarded,running:false,kit:{live,loadLive,loadVoice,rider,clock,chat,speech,mutes,words:{tidy,soften,contact:s=>CONTACT.test(s)},css:style}};

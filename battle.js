@@ -256,7 +256,7 @@ ${fr.length?`<h3>Ask more friends</h3><ul class="qb-l sc">${fr.map(x=>`<li>${fac
   const typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
   /* capture phase, and added before the trains', so a train never sees keys meant for the battle */
   addEventListener('keydown',e=>{const plain=!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat;
-    if(!isOpen){if(!plain||typing()||e.code!=='KeyB')return;if(!card.hidden){e.preventDefault();e.stopImmediatePropagation();take()}else if(ride&&ride.ok()){e.preventDefault();e.stopImmediatePropagation();open()}return}
+    if(!isOpen){if(!plain||typing()||e.code!=='KeyK')return;if(!card.hidden){e.preventDefault();e.stopImmediatePropagation();take()}else if(ride&&ride.ok()){e.preventDefault();e.stopImmediatePropagation();open()}return}
     e.stopImmediatePropagation();
     if(e.key==='Escape'){e.preventDefault();shut()}
     else if(e.key==='Tab'){const f=[...root.querySelectorAll('button,input,summary')].filter(x=>!x.disabled&&x.offsetParent&&x.checkVisibility?.()!==false),k=f.indexOf(document.activeElement);if(f.length&&(k<0||(e.shiftKey?k===0:k===f.length-1))){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}
@@ -273,14 +273,14 @@ ${fr.length?`<h3>Ask more friends</h3><ul class="qb-l sc">${fr.map(x=>`<li>${fac
   function hide(){clearTimeout(invT);card.hidden=true;inv=null}
   function invite(x){/* x = {id, name, text, until} */if(isOpen||inv&&inv.id===x.id)return;const w=()=>ride?ride.ok():!riding()&&o.free();
     if(!w()){if(Date.now()<x.until)setTimeout(()=>invite(x),1500);return}
-    inv=x;card.className='qb-i'+(ride?' tr1':'');card.innerHTML=`<b>${esc(x.name)} challenges you to a quiz battle</b><p>${esc(x.text)}</p><div><button type="button" class="tb go">Join${matchMedia('(pointer:coarse)').matches?'':' <kbd>B</kbd>'}</button><button type="button" class="tb">Not now</button>${x.train?'<button type="button" class="tb">Not on this ride</button>':''}</div>`;
+    inv=x;card.className='qb-i'+(ride?' tr1':'');card.innerHTML=`<b>${esc(x.name)} challenges you to a quiz battle</b><p>${esc(x.text)}</p><div><button type="button" class="tb go">Join${matchMedia('(pointer:coarse)').matches?'':' <kbd>K</kbd>'}</button><button type="button" class="tb">Not now</button>${x.train?'<button type="button" class="tb">Not on this ride</button>':''}</div>`;
     const[y,n,q]=card.querySelectorAll('button');y.onclick=take;n.onclick=hide;if(q)q.onclick=()=>{if(ride)ride.quiet=true;hide()};card.hidden=false;o.play(784,0,.14,.05,'triangle');o.play(988,.14,.22,.05,'triangle');clearTimeout(invT);invT=setTimeout(hide,Math.max(4000,Math.min(45000,x.until-Date.now())))}
   function take(){const x=inv;if(!x)return;hide();open(x.id)}
   /* a private message that is a challenge, found by friends.js. t: when it was sent */
   function fromFriend(id,nm,text,t){const m=ASK.exec(text);if(!m||Date.now()-t>5*6e4)return false;invite({id:m[3],name:nm,text:m[1]+', '+m[2]+' questions',until:t+5*6e4});return true}
 
   /* A train calls this once its live part is running. r = {net, bar: where the button goes, btn: its class, root, count(): other riders, ok(): the rider is free to play, alarm(): something is hunting them} */
-  function board(r){const n=r.net,b=$('button',r.btn,'Quiz battle'+(matchMedia('(pointer:coarse)').matches?'':' (B)'));b.type='button';b.onclick=()=>{if(r.ok())open()};ride=r;r.quiet=false;r.bar.appendChild(b);let off=null,room=0;
+  function board(r){const n=r.net,b=$('button',r.btn,'Quiz battle'+(matchMedia('(pointer:coarse)').matches?'':' (K)'));b.type='button';b.onclick=()=>{if(r.ok())open()};ride=r;r.quiet=false;r.bar.appendChild(b);let off=null,room=0;
     const iv=setInterval(()=>{if(n.S.over||!r.root.isConnected){clearInterval(iv);if(off)off();b.remove();if(ride===r){ride=null;hide();if(isOpen)close()}return}
       if(inv&&!r.ok())card.hidden=true;else if(inv)card.hidden=false;
       if(n.S.live&&n.room!==room){if(off)off();room=n.room;off=window.FBRT.onValue(window.FBRT.ref(n.db,'battleat/'+room),s=>{const v=s.val();if(!v||v.by===me()||r.quiet||!CODE.test(v.id)||n.now()-v.t>FRESH||o.muted(v.by))return;
