@@ -493,17 +493,15 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 .lbhide{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:var(--mut);cursor:pointer}.lbhide input{width:18px;height:18px;accent-color:var(--am)}
 
 .adv{margin:0 0 14px;padding:12px 14px;border-left:3px solid var(--am);background:rgba(255,255,255,.05);font-size:15px;line-height:1.5}
-.upl{flex:1 1 auto;padding-top:0;outline:0}
+.hcard .upl{flex:1 1 auto;padding-top:0;outline:0}
 .upl:focus-visible{outline:2px solid #8fd3ff;outline-offset:2px}
-.upl h3{position:sticky;top:0;z-index:1;display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0;padding:10px 12px 8px 0;background:#101317;border-bottom:1px solid rgba(255,255,255,.2);font-size:15px;font-weight:600;color:var(--am)}
-.upl h3 small{flex:none;font-weight:400;font-size:13px;color:var(--mut)}
-.upl ul{list-style:none;margin:0 0 14px;padding:0}.upl ul:last-child{margin-bottom:0}
-.upl li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:2px 12px;padding:12px 12px 12px 0}
-.upl li+li{border-top:1px solid var(--ln)}
-.upl time{font-size:13px;line-height:24px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
-.upl b{display:block;font-size:16px;line-height:24px}.upl span{display:block;margin-top:2px;font-size:14px;line-height:1.45;color:#d5d7da}
+.upl h3{position:sticky;top:0;z-index:1;margin:0;padding:10px 0 8px;background:#101317;font-size:14px;font-weight:600;color:var(--am)}
+.upl ul{list-style:none;margin:0 0 20px;padding:0}.upl ul:last-child{margin-bottom:0}
+.upl li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:baseline;padding:9px 0}
+.upl b{font-size:16px;font-weight:600;line-height:1.4}.upl .sm b{font-size:14px;font-weight:400;color:var(--mut)}
+.upl time{font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.upl span{grid-column:1;font-size:14px;line-height:1.45;color:#c4c7cc;text-wrap:pretty}
 .upl em{display:inline-block;margin-left:6px;padding:0 7px;border-radius:4px;background:var(--am);color:#0b0d10;font-style:normal;font-size:12px;font-weight:700;line-height:18px;vertical-align:1px}
-@media(max-width:520px){.upl li{grid-template-columns:minmax(0,1fr)}.upl time{line-height:18px}}
 .gate2{overflow:auto;align-items:start}.gate2>.card{margin:auto 0}.gate2>.card:not(.hcard){max-height:none}
 /* a phone on its side: too low for parts that stay put, so the whole window scrolls */
 @media(max-height:480px){.gate2>.hcard{display:block;overflow:auto;max-height:calc(100dvh - 16px)}.gate2{padding:8px}.hb{overflow:visible}}
@@ -1946,77 +1944,79 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    To announce a change, add a line at the TOP of UPDATES with the next number and `at`, the time it goes live (with +05:30),
    in the same commit that puts it live. Every rider then gets the log as a pop-up as soon as they open the website: every
    update since release, newest first, with a New tag on what they haven't seen. An entry without `n` is a small change that
-   is listed but opens no pop-up. Times are shown in the rider's own time zone. The newest
+   is listed but opens no pop-up: give it a heading alone. Keep it crisp, or nobody reads it: `h` is a few words, `p` is ONE
+   short sentence of at most 70 characters that says what riders get. How it works belongs in the guide, not here. Times are shown in the rider's own time zone. The newest
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
-  {n:51,at:'2026-12-24T17:09+05:30',h:'Smarter menus',p:'More now tells you what is waiting: tickets to spend, cards to review, missions left, your streak and the next city event. Find suggests where to go before you type anything, and Enter opens the first result. Badges puts the ones you have first and shows how far you are. Study hours shows your total for the week, with a line for the 30 minutes a day needs to count.'},
-  {n:50,at:'2026-12-24T17:07+05:30',h:'Tickets and a shop',p:'Every minute on the study train now earns you a ticket, and the hours you already rode there count too. Missions pay tickets as well. Spend them in the new Shop, under More or on the title screen, on 16 outfit pieces, from pixel shades to phoenix wings, 4 emotes, 5 looks for The Ride and 3 colours for the city trains. You can try outfits on before you buy. Everything you had before stays free.'},
-  {n:49,at:'2026-12-24T16:56+05:30',h:'Cleaner menus everywhere',p:'Study slots are gone, because you can simply join the study train. In their place, Today shows how long you studied, your streak, flashcards, missions and the station to carry on with. The title screen, Settings, Riders, Badges, the leaderboard and every other window have a tidier look, on phones too. Avatar, study hours, flashcards, missions, rewards, badges and city events are now together under More. Your progress, hours and streaks are all still there.'},
-  {n:48,at:'2026-12-24T16:52+05:30',h:'Flashcards for your subjects',p:'Press Start beside Flashcards in your day panel, or F on the study train, for ready-made flashcards. There are more than 3,000, chapter by chapter, for 34 ISC subjects and the 25 CBSE subjects most students take. Say whether you knew each one: the ones you miss come back sooner, and the ones you know wait longer. Cards you keep getting wrong get their own pile. You can add your own cards to any chapter, and only you can see them.'},
-  {n:47,at:'2026-12-24T16:37+05:30',h:'Daily and weekly missions',p:'You now get three missions every day and three every week, like studying for 45 minutes, ticking off topics or surviving a Ghost Hour. They count by themselves while you use Platform 12, and finishing them earns new badges. Press See missions at the top of your day panel in the city, or on the title screen.'},
-  {at:'2026-12-24T16:30+05:30',h:'Safer, and ready for more riders',p:'The database now checks everything that is saved much more strictly: made-up study hours and streaks are refused, and nobody can fill it with rubbish. New accounts need a password of at least 8 characters. Lists such as Riders and the leaderboard load only what is needed, so the site keeps working when a lot of people are on it.'},
-  {at:'2026-12-24T16:28+05:30',h:'Sorry about signing in again',p:'Riders from before the move to platform-12.github.io now get a short note that explains why they had to sign in once more. Nothing was lost: it is the same account, with the same email and password.'},
-  {n:46,at:'2026-12-24T16:24+05:30',h:'Meet the creator',p:'You can now see who made Platform 12. Their name has a yellow Creator badge on the Riders page, the leaderboard, in Friends and on both trains. Press the button under the logo on the title screen, or the one at the top of Riders, to open their profile, say hi or send a friend request. When the creator gets on your train, a small pop-up tells you. Only the real creator can have the badge.'},
-  {at:'2026-12-24T16:21+05:30',h:'A new address',p:'Platform 12 has moved to platform-12.github.io. Your account and all your progress came along, and the old link brings you here by itself. You only have to sign in once more. Choices kept in your browser, like sounds and riders you muted in the train chat, start fresh, so set those again.'},
-  {n:45,at:'2026-12-24T16:20+05:30',h:'CBSE is here',p:'Platform 12 now runs for CBSE Class 12 as well as ISC. New riders choose their board when they join, and then see their own subjects, with the 2026-27 chapters as stations and the 2027 exam dates on the board. CBSE has 86 subjects to pick from. If you ride with ISC, nothing changes for you. Picked the wrong board? Open Settings, press Edit board, subjects & slots, then Change board. Your ticks for each board are kept. If you have a friend in CBSE, send them the link.'},
-  {n:44,at:'2026-12-24T15:37+05:30',h:'Focus together on the study train',p:'Everyone on the study train now shares one focus timer: 25 minutes of focus, then a 5 minute break, starting at every full and half hour. It is at the top left and over the doors between the carriages. When the break starts a bell rings, the lights turn warm, and you can stretch or say hello in the chat. Your study time only pauses if you press Take the break. If you would rather study without the timer, press Turn off next to it.'},
-  {n:43,at:'2026-12-24T15:37+05:30',h:'Study crews',p:'Team up with riders you know. Press Crews in the city, give your crew a name, build its logo and share the invite code with up to 7 others. Every minute you study on the study train now counts for your crew too, and the crews race each other until Monday, when the hours start again. You can be in one crew at a time. Other riders can see who is in it.'},
-  {n:42,at:'2026-12-24T14:33+05:30',h:'Take a break on the study train',p:'There is now a Take a break button under your timer on the study train. Press it, or the B key, and your timer stops until you come back. Pick what the break is for, such as eating, stretching or a power nap, and the other riders see it above your head. Break time does not count as study time, and what you have studied so far stays safe.'},
-  {n:41,at:'2026-12-24T14:31+05:30',h:'When you were last online',p:'The creator can now see the exact time each rider was last online, to the minute, on the creator dashboard. This includes riders who hide from the Riders page. Other riders still only see roughly when you were here, and you can still hide that from them.'},
-  {n:40,at:'2026-12-24T12:27+05:30',h:'Anything can start at any moment',p:'Ghost Hour, the stop at Platform 0 and the city events still come at their usual times. From now on, the creator can also start one whenever they like, for everyone at once. So keep an ear out on The Ride, even when the next one seems far away. Scary surprises in Settings (⚙) still turns off everything scary for you.'},
-  {at:'2026-12-24T12:18+05:30',h:'This log opens right away',p:'After an update, the update log now pops up as soon as you open Platform 12, before you press Get On Board. The guide to what is new still opens in the city.'},
-  {n:39,at:'2026-12-24T12:16+05:30',h:'Ghost Hour: survive together',p:'If he takes one of you, Ghost Hour is now over for everyone on board, so look after each other. Ghost Hour could also fail to start for one rider while everyone else was being hunted. You can now join late if something held you up, and the train tells you why if you are not in it.'},
-  {at:'2026-12-24T12:15+05:30',h:'Platform 0 preview fix',p:'The button that stops The Ride at Platform 0 was missing the first time the train was opened. Only the creator has this button.'},
-  {at:'2026-12-24T12:06+05:30',h:'Scary surprises fix',p:'The hidden scare could sometimes start and then never happen. Now, once it starts, there is no getting out of it. You can still turn it off with Scary surprises in Settings.'},
-  {n:38,at:'2026-12-24T12:09+05:30',h:'The Abandoned Station',p:"About every 40 minutes, The Ride stops at a station that isn't on the map. You can stay on, or get off with your friends and explore it: start the machines, find the code, and get back to the train before it leaves. You won't be alone. She walks exactly where you walked and does exactly what you did, only later, so think about every step you take. Make it back for the Platform Zero badge and a new train style. It takes about five minutes, and Scary surprises in Settings (⚙) turns it off."},
-  {n:37,at:'2026-12-24T11:17+05:30',h:'City events',p:'Something now happens in the city every half hour, and everyone sees it at the same moment. A snowstorm buries the street and you can throw snowballs. A lantern festival brings a dragon flying between the buildings. Fireworks light up the sky and you can launch your own. In a blackout the power fails block by block and the stars come out. Press Watch over the train buttons for the best view. You can turn events off in Settings (⚙).'},
-  {n:36,at:'2026-12-24T00:21+05:30',h:'A guide that keeps you up to date',p:'Platform 12 now has a guide with pictures of everything you can do here. It opens by itself after each update and shows you only what is new, before this list. Open the guide any time from Settings (⚙).'},
-  {n:35,at:'2026-12-24T00:01+05:30',h:'Every update, with dates',p:'This list now goes all the way back to the day Platform 12 opened. The newest update is at the top, with a New tag on everything you have not seen yet. Scroll down to catch up on older ones. You can open it any time with Update log in Settings (⚙).'},
-  {n:34,at:'2026-12-23T23:53+05:30',h:'Ghost Hour on The Ride',p:'About every 20 minutes, day and night, the lamps on The Ride die and everyone on board is hunted together. He has no eyes, so he listens: running, jumping, loud emotes and talking in voice chat all give you away. Light the six lanterns before five minutes are up, and stand completely still when he is close. You get a warning first and can sit it out. Survive and you keep a badge and a new train style. It is extremely frightening and very loud. To turn it off, set Scary surprises to off in Settings.'},
-  {n:33,at:'2026-12-23T23:37+05:30',h:'Scary surprises: no more warnings',p:'The hidden scare in Platform 12 has been rebuilt. You will not see it coming any more, the quiet parts mean nothing, and she is no longer alone. It is very loud and very frightening. You can turn it off with Scary surprises in Settings.'},
-  {n:32,at:'2026-12-23T20:47+05:30',h:'Friends works properly now',p:'The Friends window could get stuck looking for your friends. It now always opens, and shows riders you can add right there, so you no longer need to go to Riders first.'},
-  {n:31,at:'2026-12-23T20:21+05:30',h:'Emotes on both trains',p:'Press Q on the study train or The Ride, or tap Emotes, and pick one of twelve: wave, high five, disco, breakdance, backflip, celebrate, send love, laugh, cry, mind blown, fall asleep or power up. The camera swings round so you can watch your own avatar, and everyone on board sees it live. Do a high five next to someone who does it too and your hands meet. Dancers share one beat and one disco ball. On The Ride, passengers may join in. You can turn emote sounds off in the same menu.'},
-  {n:30,at:'2026-12-23T19:50+05:30',h:'Login streaks',p:'Open Platform 12 every day and a flame grows next to your name, one number a day. It changes colour on days 7, 30 and 100, and starts again if you miss a day. Other riders see it on both trains, Riders, Friends and the leaderboard, unless you hide yourself in Riders. Press your flame to see your week. Your study streak and its rewards stay as they are.'},
-  {n:29,at:'2026-12-23T19:47+05:30',h:'Make your own avatar',p:'Choose your hair, face, clothes, shoes, hats, glasses, wings and much more, in any colours you like. Press Avatar at the top of the city, or Your avatar on the title screen. Everyone sees your avatar on the study train, The Ride and the Riders page.'},
-  {at:'2026-12-23T19:44+05:30',h:'A smoother start to every ride',p:'The trains now get their graphics ready before you board, so a ride no longer freezes as it starts. For a few minutes before this, The Ride could not be boarded. That is fixed too.'},
-  {n:28,at:'2026-12-23T19:32+05:30',h:'All new trains',p:'The Ride is now a cozy old-time train with polished wood, brass, curtains and warm lamps, plus live screens and phone sockets. The study train is bigger and has new light and reflections. Outside both, a neon city moves past in real 3D. Everything adjusts itself to run smoothly on your device.'},
-  {n:27,at:'2026-12-23T19:29+05:30',h:'A new city menu',p:'The study train and The Ride now have big buttons of their own, with how many people are on board. Your slots, progress and exam dates are together on the left, and Leaderboard, Riders, Friends, Map, Find and Settings are at the top right.'},
-  {n:26,at:'2026-12-23T19:27+05:30',h:'Add friends and chat in private',p:'Press Friends on the title screen or in the city. Add someone from the Riders page, and once they accept you can send each other private messages. Only the two of you can open your chat on the site. You can remove, block or report anyone from Options, or stop all friend requests at the bottom of Friends.'},
-  {n:25,at:'2026-12-23T19:03+05:30',h:'See when others are on The Ride',p:'The small pop-up that tells you who is on the study train now does the same for The Ride. If both have people on board, you can pick which one to join.'},
-  {at:'2026-12-23T19:01+05:30',h:'Slow internet fix for Scary surprises',p:'On a slow or patchy connection, part of Scary surprises could go missing. It now always loads in full.'},
-  {n:24,at:'2026-12-23T18:40+05:30',h:'A little honesty reminder',p:'Every 25 minutes on the study train, a small note reminds everyone to stay on board only while they are studying. It goes away by itself and never stops your time.'},
-  {at:'2026-12-23T18:36+05:30',h:'The old trains came back for a while',p:'The new trains were too heavy for some computers, so the old ones returned while they were being fixed.'},
-  {n:23,at:'2026-12-23T18:34+05:30',h:'Same name, different rider',p:'When two riders have the same nickname, the leaderboard and the Riders page now show a small number after each name, so you can tell who is who. To change your nickname, open Settings (⚙) and press Edit subjects & slots.'},
-  {at:'2026-12-23T18:32+05:30',h:'First try at bigger, realistic trains',p:'Both trains were rebuilt bigger and wider, with realistic people, soft light and a rainy city outside the windows.'},
-  {n:21,at:'2026-12-23T17:29+05:30',h:'Scary surprises got much worse',p:'If you have already met the hidden scare in Platform 12, you have not seen all of it. It is now different every time. It is very loud and very frightening. You can turn it off with Scary surprises in Settings.'},
-  {n:20,at:'2026-12-23T16:54+05:30',h:'Study hours count themselves',p:'Your time on the study train now goes into your study hours by itself, even if you close the page or lose your internet. To keep the leaderboard fair, you can no longer type hours in. The hours you already have stay.'},
-  {n:19,at:'2026-12-23T16:50+05:30',riders:1,h:'See who else rides Platform 12',p:'Press Riders to see everyone here, who is on right now, and say hi. You are on the page too, with your nickname only. Nobody can see your progress. To leave it, tick Hide me at the bottom of Riders.'},
-  {n:18,at:'2026-12-23T16:47+05:30',h:'Choose your background sound',p:'Tired of the rain? Open Settings (⚙) and press Background sound for lo-fi beats, soft piano, ocean waves, a fireplace and more. The rain is quieter now, and there is a volume slider.'},
-  {n:17,at:'2026-12-23T16:38+05:30',h:'See when others are studying',p:'When people are on the study train, a small pop-up now tells you how many. Press Join to go and study with them.'},
-  {n:16,at:'2026-12-23T16:36+05:30',h:'Talk to riders near you',p:'Both trains now have voice chat. Stand close to someone to hear them clearly, and walk away to let their voice fade. Press V or the Voice chat button to start. It is off until you turn it on.'},
-  {n:15,at:'2026-12-23T16:10+05:30',h:'Chat on both trains',p:'You can now chat with the other riders on the study train and The Ride. Press T, or the Chat button on a phone. Press a name to mute or report someone. You can also turn chat off.'},
-  {n:14,at:'2026-12-23T14:49+05:30',h:'Scary surprises got scarier',p:'The hidden scare in Platform 12 now looks worse and comes for you sooner. It is still a secret where. You can turn it off with Scary surprises in Settings.'},
-  {n:13,at:'2026-12-23T14:46+05:30',h:'Ride with other people',p:'The Ride is now live, like the study train. You can see who else is on board, with their name and how long they have been riding.'},
-  {n:12,at:'2026-12-23T07:44+05:30',h:'No more white screen',p:'If your browser drops the 3D picture while you are on another tab, the city and both trains now bring it back by themselves.'},
-  {at:'2026-12-23T07:17+05:30',h:'Scary surprises wait for you',p:'If you switch to another tab or window, they stop and stay silent until you come back.'},
-  {n:11,at:'2026-12-23T07:07+05:30',h:'Scary surprises',p:'Platform 12 now has something frightening and loud hidden in it. Nobody will tell you where. It only happens while you are on the page. If you would rather not meet it, turn off Scary surprises in Settings.'},
-  {n:10,at:'2026-12-22T23:02+05:30',h:'Walk around the last train',p:'The Ride now moves like the study train, with W A S D and the mouse. There are three carriages and 16 passengers to meet.'},
-  {n:9,at:'2026-12-22T22:58+05:30',h:'Fun facts instead of news',p:'The daily headlines are gone. You now get silly but true facts instead. Press Another one on the title screen for more.'},
-  {at:'2026-12-22T22:52+05:30',h:"A what's new pop-up, and a nudge if you vanish",p:'News about each update started popping up when you enter the city. Riders who stay away for more than a day also get a playful telling-off with a study tip.'},
-  {n:7,at:'2026-12-22T22:44+05:30',h:'Study streaks and rewards',p:'Study 30 minutes a day on the study train to build a streak. It unlocks coloured trains, snow, cherry blossom and more.'},
-  {n:4,at:'2026-12-22T21:30+05:30',h:'A more realistic city',p:'New buildings, wet streets, traffic and people, with new rain sound. It should run more smoothly too.'},
-  {n:8,at:'2026-12-22T21:26+05:30',h:'Study with other riders',p:'Press Study train to walk around a live train and see who else is studying, and for how long.'},
-  {at:'2026-12-22T21:04+05:30',h:'Title screen fits short laptops',p:'The Platform 12 logo no longer slips off the top of the title screen on short laptop screens.'},
-  {n:5,at:'2026-12-22T21:01+05:30',h:'The Last Train',p:'A new minigame. Press Ride to take the last train of the night and talk to the passengers.'},
-  {n:6,at:'2026-12-22T20:58+05:30',h:'Study hours and leaderboard',p:'See how long you studied each day and how you rank this week.'},
-  {n:1,at:'2026-12-22T20:56+05:30',h:'Tell us what you think',p:'Rate Platform 12 and ask for changes with Send feedback in Settings (⚙).'},
-  {at:'2026-12-22T20:53+05:30',h:'A faster city',p:'The city now runs more smoothly, above all on laptops without a gaming graphics card.'},
-  {n:2,at:'2026-12-22T20:46+05:30',h:'Clearer buttons',p:'Slot status and subject buttons now stand out. Press a slot status to change it to Done, Partly or Skipped.'},
-  {n:3,at:'2026-12-22T20:39+05:30',h:'Name your study slots',p:'Press the pencil on a slot to call it anything you like.'},
-  {at:'2026-12-22T20:39+05:30',h:'A tutorial for new riders',p:'A short tour now shows new riders around the first time they get on. You can watch it again from Settings (⚙).'},
-  {at:'2026-12-20T21:17+05:30',h:'First round of fixes',p:'Fixed problems with the route map, notes, study slots, keyboard shortcuts, custom stations and the layout on phones.'},
-  {at:'2026-12-20T21:01+05:30',h:'Platform 12 opens',p:'The very first version. Your subjects are train lines through a rainy night city and your chapters are stations. Tick off topics to earn XP, plan your study slots, count down to exams, keep notes, and look for the hidden secrets.'}];
+  {at:'2026-12-24T17:13+05:30',h:'A shorter update log'},
+  {n:51,at:'2026-12-24T17:09+05:30',h:'Smarter menus',p:'More shows what is waiting for you, and Find suggests where to go.'},
+  {n:50,at:'2026-12-24T17:07+05:30',h:'Tickets and a shop',p:'Study to earn tickets. Spend them on outfits, emotes and train looks.'},
+  {n:49,at:'2026-12-24T16:56+05:30',h:'Cleaner menus everywhere',p:'Study slots are gone. Today shows your hours, streak and missions.'},
+  {n:48,at:'2026-12-24T16:52+05:30',h:'Flashcards',p:'Over 3,000 ready-made cards for ISC and CBSE. Add your own too.'},
+  {n:47,at:'2026-12-24T16:37+05:30',h:'Missions',p:'Three every day and three every week, with badges to earn.'},
+  {at:'2026-12-24T16:30+05:30',h:'Safer accounts, and room for more riders'},
+  {at:'2026-12-24T16:28+05:30',h:'A note about signing in again'},
+  {n:46,at:'2026-12-24T16:24+05:30',h:'Meet the creator',p:'See who made Platform 12, say hi or send a friend request.'},
+  {at:'2026-12-24T16:21+05:30',h:'New address: platform-12.github.io'},
+  {n:45,at:'2026-12-24T16:20+05:30',h:'CBSE is here',p:'86 subjects with their 2027 exam dates. Nothing changes for ISC.'},
+  {n:44,at:'2026-12-24T15:37+05:30',h:'Focus together',p:'One shared timer on the study train: 25 minutes on, 5 off.'},
+  {n:43,at:'2026-12-24T15:37+05:30',h:'Study crews',p:'Team up with up to 7 riders and race other crews every week.'},
+  {n:42,at:'2026-12-24T14:33+05:30',h:'Take a break',p:'Press B on the study train to pause your timer.'},
+  {n:41,at:'2026-12-24T14:31+05:30',h:'Last online',p:'The creator can see when you were last here, even if you hide.'},
+  {n:40,at:'2026-12-24T12:27+05:30',h:'Anything, any moment',p:'The creator can now start Ghost Hour or a city event at any time.'},
+  {at:'2026-12-24T12:18+05:30',h:'This log opens right away'},
+  {n:39,at:'2026-12-24T12:16+05:30',h:'Ghost Hour: survive together',p:'If he takes one of you, it is over for everyone on board.'},
+  {at:'2026-12-24T12:15+05:30',h:'Platform 0 preview fixed for the creator'},
+  {at:'2026-12-24T12:06+05:30',h:'Scary surprises always finish what they start'},
+  {n:38,at:'2026-12-24T12:09+05:30',h:'The Abandoned Station',p:"The Ride now stops somewhere that isn't on the map. Dare to get off?"},
+  {n:37,at:'2026-12-24T11:17+05:30',h:'City events',p:'Snow, lanterns, fireworks or a blackout, every half hour.'},
+  {n:36,at:'2026-12-24T00:21+05:30',h:'The guide',p:'Pictures that show you how each new thing works.'},
+  {n:35,at:'2026-12-24T00:01+05:30',h:'Every update, with dates',p:'This list now goes back to the very first day.'},
+  {n:34,at:'2026-12-23T23:53+05:30',h:'Ghost Hour',p:'He hunts The Ride by sound. You can turn it off in Settings.'},
+  {n:33,at:'2026-12-23T23:37+05:30',h:'Scary surprises: no more warnings',p:'You will not see it coming. You can turn it off in Settings.'},
+  {n:32,at:'2026-12-23T20:47+05:30',h:'Friends, fixed',p:'It no longer gets stuck, and you can add riders right there.'},
+  {n:31,at:'2026-12-23T20:21+05:30',h:'Emotes',p:'Press Q on either train to dance, wave or high five.'},
+  {n:30,at:'2026-12-23T19:50+05:30',h:'Login streaks',p:'Come back every day and the flame by your name grows.'},
+  {n:29,at:'2026-12-23T19:47+05:30',h:'Make your own avatar',p:'Hair, clothes, hats, wings and more, in any colour.'},
+  {at:'2026-12-23T19:44+05:30',h:'Rides start without freezing'},
+  {n:28,at:'2026-12-23T19:32+05:30',h:'All new trains',p:'A cozy Ride, a bigger study train and a neon city outside.'},
+  {n:27,at:'2026-12-23T19:29+05:30',h:'A new city menu',p:'Big buttons for both trains, and everything else tidied up.'},
+  {n:26,at:'2026-12-23T19:27+05:30',h:'Friends and private chat',p:'Add riders you know and message them privately.'},
+  {n:25,at:'2026-12-23T19:03+05:30',h:"See who's on The Ride",p:'A small pop-up tells you when others are on board.'},
+  {at:'2026-12-23T19:01+05:30',h:'Scary surprises work on slow internet'},
+  {n:24,at:'2026-12-23T18:40+05:30',h:'Honesty reminder',p:'A small note now and then: stay on board only while you study.'},
+  {at:'2026-12-23T18:36+05:30',h:'Old trains back while the new ones were fixed'},
+  {n:23,at:'2026-12-23T18:34+05:30',h:'Same name, different rider',p:'A small number now tells riders with the same nickname apart.'},
+  {at:'2026-12-23T18:32+05:30',h:'First try at bigger, realistic trains'},
+  {n:21,at:'2026-12-23T17:29+05:30',h:'Scary surprises got much worse',p:'Different every time. You can turn it off in Settings.'},
+  {n:20,at:'2026-12-23T16:54+05:30',h:'Study hours count themselves',p:'Time on the study train is added for you. No more typing it in.'},
+  {n:19,at:'2026-12-23T16:50+05:30',riders:1,h:'Riders',p:'See who else is here and say hi. You can hide yourself too.'},
+  {n:18,at:'2026-12-23T16:47+05:30',h:'Background sounds',p:'Lo-fi, piano, ocean, fireplace and more, in Settings.'},
+  {n:17,at:'2026-12-23T16:38+05:30',h:"See who's studying",p:'A small pop-up tells you when others are on the study train.'},
+  {n:16,at:'2026-12-23T16:36+05:30',h:'Voice chat',p:'Talk to riders near you on both trains. Press V to start.'},
+  {n:15,at:'2026-12-23T16:10+05:30',h:'Train chat',p:'Press T to chat with everyone on board.'},
+  {n:14,at:'2026-12-23T14:49+05:30',h:'Scary surprises got scarier',p:'It comes sooner now. You can turn it off in Settings.'},
+  {n:13,at:'2026-12-23T14:46+05:30',h:'The Ride goes live',p:'See who else is on board with you.'},
+  {n:12,at:'2026-12-23T07:44+05:30',h:'No more white screen',p:'The 3D picture now comes back by itself.'},
+  {at:'2026-12-23T07:17+05:30',h:'Scary surprises wait while you are away'},
+  {n:11,at:'2026-12-23T07:07+05:30',h:'Scary surprises',p:'Something loud is hidden here. You can turn it off in Settings.'},
+  {n:10,at:'2026-12-22T23:02+05:30',h:'Walk around The Ride',p:'Three carriages and 16 passengers to meet.'},
+  {n:9,at:'2026-12-22T22:58+05:30',h:'Fun facts',p:'Silly but true, instead of the daily news.'},
+  {at:'2026-12-22T22:52+05:30',h:"What's new pop-up, and a nudge if you vanish"},
+  {n:7,at:'2026-12-22T22:44+05:30',h:'Study streaks',p:'Study 30 minutes a day to unlock trains, snow and blossom.'},
+  {n:4,at:'2026-12-22T21:30+05:30',h:'A more realistic city',p:'New buildings, wet streets, traffic, people and rain.'},
+  {n:8,at:'2026-12-22T21:26+05:30',h:'The study train',p:'Study live beside other riders.'},
+  {at:'2026-12-22T21:04+05:30',h:'Title screen fits short laptops'},
+  {n:5,at:'2026-12-22T21:01+05:30',h:'The Last Train',p:'Take the last train of the night and talk to its passengers.'},
+  {n:6,at:'2026-12-22T20:58+05:30',h:'Hours and leaderboard',p:'See how long you studied and how you rank this week.'},
+  {n:1,at:'2026-12-22T20:56+05:30',h:'Send feedback',p:'Rate Platform 12 and ask for changes in Settings.'},
+  {at:'2026-12-22T20:53+05:30',h:'A faster city'},
+  {n:2,at:'2026-12-22T20:46+05:30',h:'Clearer buttons',p:'Subjects and slots are easier to spot and press.'},
+  {n:3,at:'2026-12-22T20:39+05:30',h:'Name your study slots',p:'Call them anything you like.'},
+  {at:'2026-12-22T20:39+05:30',h:'A tour for new riders'},
+  {at:'2026-12-20T21:17+05:30',h:'First round of fixes'},
+  {at:'2026-12-20T21:01+05:30',h:'Platform 12 opens',p:'Subjects became train lines, and chapters became stations.'}];
 const UPN=UPDATES.reduce((m,u)=>Math.max(m,u.n||0),0);
 const upKey=()=>'new:'+(Store.uid?Store.uid():'local');
 let upSeen=null,upClear=0;
@@ -2036,10 +2036,10 @@ function upStart(){if(gdDue())Guide.start(gdSeen,()=>{gdSaw();if(upSeen<UPN)upOp
 let upAfter=0;
 function upDraw(after){const seen=UPDATES.reduce((m,u)=>u.n<=after?Math.max(m,Date.parse(u.at)):m,0),isNew=u=>u.n?u.n>after:Date.parse(u.at)>seen;
   const l=[...UPDATES].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)),fresh=l.filter(isNew).length,days=[];
-  l.forEach(u=>{const d=new Date(u.at),k=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'});let g=days[days.length-1];if(!g||g.k!==k)days.push(g={k,l:[]});
-    g.l.push(`<li${isNew(u)?' class="new"':''}><time datetime="${u.at}">${d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true})}</time><div><b>${esc(u.h)}${isNew(u)?' <em>New</em>':''}</b><span>${esc(u.p)}</span></div></li>`)});
-  $('newS').textContent=(fresh?fresh+' new since your last visit. ':'')+l.length+' updates since Platform 12 opened, newest first.';
-  $('newL').innerHTML=days.map(g=>`<h3>${g.k}<small>${g.l.length} update${g.l.length===1?'':'s'}</small></h3><ul>${g.l.join('')}</ul>`).join('');
+  l.forEach(u=>{const d=new Date(u.at),k=d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});let g=days[days.length-1];if(!g||g.k!==k)days.push(g={k,l:[]});
+    g.l.push(`<li class="${isNew(u)?'new':''}${u.p?'':' sm'}"><b>${esc(u.h)}${isNew(u)?' <em>New</em>':''}</b><time datetime="${u.at}">${d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true})}</time>${u.p?`<span>${esc(u.p)}</span>`:''}</li>`)});
+  $('newS').textContent=fresh?fresh+' new since your last visit':l.length+' updates since Platform 12 opened';
+  $('newL').innerHTML=days.map(g=>`<h3>${g.k}</h3><ul>${g.l.join('')}</ul>`).join('');
   upAfter=after<UPN?after:UPN-1;$('newGuide').hidden=onTitle()||!newTour.has(upAfter)}/* the guide needs the city, and opens there by itself */
 $('newGuide').onclick=()=>{const a=upAfter;closeHours();newTour.start(a)};
 function upOpen(){upDraw(upSeen);openHours('newG')}

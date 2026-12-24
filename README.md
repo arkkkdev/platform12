@@ -99,4 +99,4 @@ A rider's avatar is a short code made from the lists in avatar.js. Only add to t
 - The creator account has preview buttons in the city events list. Settings has an On/Off switch for everyone.
 
 ## Update log
-Every change riders would notice gets an entry at the top of `UPDATES` in index.html, in the same commit, with the next `n` and `at` (the time it goes live, with its time zone). A new `n` opens the log for everybody as soon as they open the website. Leave `n` out for a small fix that should be listed without a pop-up.
+Every change riders would notice gets an entry at the top of `UPDATES` in index.html, in the same commit, with the next `n` and `at` (the time it goes live, with its time zone). A new `n` opens the log for everybody as soon as they open the website. Leave `n` out for a small fix that should be listed without a pop-up. Give that one a heading (`h`) alone. Keep entries crisp: a few words in `h`, and one sentence of at most 70 characters in `p`. How something works belongs in guide.js.
