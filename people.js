@@ -23,7 +23,6 @@ const face=(id,look)=>window.P12Avatar.face(id,look);
 const css=`
 .pp-f{position:relative;flex:none;width:52px;height:52px}.pp-f svg{display:block;width:100%;height:100%;border-radius:50%}
 .pp-f.on::after{content:"";position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;background:#5fdc93;border:3px solid #101317}
-#ppG .card{background:#101317}
 .pp-me{display:flex;gap:16px;align-items:flex-start;padding:14px 16px;margin-bottom:16px;border-radius:8px;background:rgba(255,255,255,.05)}
 .pp-me>div:last-child{min-width:0;flex:1}.pp-me b{font-size:16px;overflow-wrap:anywhere}.pp-me p{margin:2px 0 10px;font-size:13.5px;color:var(--mut)}
 .pp-av{color:var(--ink);min-height:40px;margin:0 0 12px}
@@ -36,18 +35,18 @@ const css=`
 .pp-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.pp-bar h3{margin-right:auto}
 .pp-bar .seg2{margin:0}.pp-bar .dsearch{width:180px;min-height:44px}
 .pp-l{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:10px}
-.pp-l>li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 14px;border:1px solid var(--ln);border-radius:8px;background:rgba(255,255,255,.025)}
+.pp-l>li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px 14px;align-items:center;align-content:start;padding:12px 14px;border:1px solid var(--ln);border-radius:8px;background:rgba(255,255,255,.025)}
 .pp-l>li.on{border-color:rgba(95,220,147,.4)}
 .pp-t b{display:block;font-size:15.5px;font-weight:600;overflow-wrap:anywhere}.pp-t span{display:block;font-size:13px;line-height:1.4;color:var(--mut)}.pp-t .m{color:#ffcf6e}.pp-l .on .pp-t .s{color:#7fe3a8}
-.pp-b{display:grid;gap:6px}.pp-b .tb{color:var(--ink);min-height:44px;white-space:nowrap}
-.pp-hi{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:8px}.pp-hi .tb{color:var(--ink);min-height:44px}
+.pp-b{grid-column:1/-1;display:flex;gap:8px}.pp-b .tb{flex:1;padding:8px 6px;color:var(--ink);min-height:44px;white-space:nowrap}.pp-b [data-act=join]{background:var(--am);border-color:var(--am);color:#0b0d10;font-weight:600}
+.pp-hi{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.pp-hi .tb{color:var(--ink);min-height:44px}
 .pp-l>.emp{display:block;grid-column:1/-1;color:var(--mut);font-size:14.5px;line-height:1.5}
 .pp-n{display:inline-grid;place-items:center;min-width:19px;height:19px;margin-left:7px;padding:0 5px;border-radius:10px;background:var(--am);color:#0b0d10;font:700 11.5px/1 var(--F)}.pp-n[hidden]{display:none}
 .pp-pill{position:absolute;right:max(48px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 32px);display:flex;align-items:center;gap:14px;padding:8px 18px 8px 10px;min-height:52px;font-size:13px;line-height:1.35;text-align:left;color:#d5d7da;cursor:pointer}
 .pp-pill[hidden]{display:none}.pp-pill:hover{border-color:var(--am)}.pp-pill b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
 .pp-fs{display:flex}.pp-fs .pp-f{width:36px;height:36px;margin-left:-10px;border-radius:50%;box-shadow:0 0 0 2px #101317}.pp-fs .pp-f:first-child{margin-left:0}
 @media(max-width:820px){.pp-pill{right:16px;top:calc(env(safe-area-inset-top,0px) + 16px)}}
-@media(max-width:560px){#ppG{padding:10px}#ppG .card{padding:22px 16px 16px}.pp-bar .dsearch{width:100%}.pp-l>li{padding:12px 10px;gap:4px 12px}}
+@media(max-width:560px){.pp-bar .dsearch{width:100%}.pp-l>li{padding:12px}}
 `;
 
 /* o = {store, box: the window's body, btn: the top bar button, title: the title screen, me: ()=>{uid, name, since, boardHide}, agreed: ()=>the rider was told about the list,
