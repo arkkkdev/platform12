@@ -1,0 +1,9 @@
+# 0
+At what height is a plan of a building usually cut? :: About 1 m above floor level, just over the window sills.
+Plan, elevation and section? :: View from above of a cut, outside view, and view of a vertical cut.
+What is the job of a foundation? :: To spread the building's load safely to the ground.
+What is a lintel, and an arch? :: A beam over an opening, and a curved structure that carries load by compression.
+English vs Flemish bond? :: English: courses of headers and stretchers take turns. Flemish: headers and stretchers take turns in each course.
+Riser vs tread? :: Riser: the upright part of a step. Tread: the flat part.
+What is a DPC for? :: The damp proof course stops moisture rising through walls.
+King post vs queen post truss? :: King: one central post, for smaller spans. Queen: two posts, for larger ones.

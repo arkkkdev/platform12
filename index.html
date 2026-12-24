@@ -465,6 +465,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
     <button class="tb" id="bFriends" data-open="frG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg>Friends<span class="pp-n" hidden></span></button>
     <button class="tb" id="bMap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6H14a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h6.5"/></svg>Map</button>
     <button class="tb" id="bFind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Find</button>
+    <button class="tb" id="bCards" data-cards="" aria-label="Flashcards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.5" width="13" height="13" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v10.500M6.500 12.500h6M6.500 16h4"/></svg>Cards</button>
     <button class="tb" id="bInst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg><span class="wid">Install app</span><span class="nar">Install</span></button>
     <button class="tb" id="bAvatar" data-avatar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5 3 6.5 5 11l2-.8v10.3h10V10.2l2 .8 2-4.5-5.5-3a3.5 3.5 0 0 1-7 0z"/></svg>Avatar</button>
     <button class="tb" id="bSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Settings</button>
@@ -656,7 +657,8 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="streak.js?v=34"></script>
 <script src="people.js?v=34"></script>
 <script src="friends.js?v=37"></script>
-<script src="guide.js?v=42"></script>
+<script src="cards.js?v=1"></script>
+<script src="guide.js?v=43"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -1009,7 +1011,7 @@ function flameBtn(){const n=Login?Login.mine():0;return n?`<button class="flb" d
 function hud(){if(edit&&edit.box==='hud')return;const a=all(),t=target(),need=Math.round(t*a.n),x=xp(),r=rankOf(x),sk=streak();const d=daySlots();
   const pace=a.k>=need?'On schedule':(need-a.k)+' behind';
   $('hudS').innerHTML=`<div><b>${esc(r.name)}${flameBtn()}</b><span>${a.k} / ${a.n} topics</span></div><div class="bar"><b style="width:${a.p*100}%"></b><u style="left:calc(${t*100}% - 1px)"></u></div>`;
-  $('hudT').innerHTML=slotList(d)+hoursRow();
+  $('hudT').innerHTML=slotList(d)+hoursRow()+cardsRow();
   $('hudP').innerHTML=`<div class="n"><b>${pct(a.p)}</b><span>target ${pct(t)}</span></div>
     <div class="row" style="margin-top:12px">Pace for ${esc(PROF&&PROF.finishBy?fmt(PROF.finishBy):'15 Jan')}<b>${pace}</b></div>
     <div class="row">Subtopics cleared<b>${a.k} / ${a.n}</b></div>
@@ -1058,7 +1060,7 @@ let shell=null;
 function stationView(s,i){const c=s.ch[i],x=chS(cid(s,i));
   $('drwIn').innerHTML=`<div class="lh" style="--c:${s.c}"><a class="crumb" href="#${s.id}">← ${esc(s.name)} Line</a>
    <div class="ttl"><span class="code">${code(s,i)}</span><div><span class="j">${JP[s.id]}線 · ${i+1}番目の駅</span><h1>${esc(c.n)}</h1></div></div>
-   <div class="meta" id="cm"></div><button class="cta" id="whole" data-whole="1" style="--c:${s.c}"></button></div>
+   <div class="meta" id="cm"></div><button class="cta" id="whole" data-whole="1" style="--c:${s.c}"></button><button class="tb" data-cards="${cid(s,i)}" style="width:100%;margin-top:8px;min-height:44px;font-size:14px;color:var(--ink)">Flashcards for this chapter</button></div>
   <ul class="gates" id="subs" style="--c:${s.c}"></ul>
   <div class="sec"><h3><span class="j">メモ</span>Notes</h3><textarea id="notes" placeholder="Shaky bits, questions left, page numbers…"></textarea><p class="note" id="ns" style="margin-top:6px"></p></div>
   <div class="nav2">${i>0?`<a href="#${cid(s,i-1)}">← ${code(s,i-1)} ${esc(s.ch[i-1].n)}</a>`:'<span></span>'}${i<s.ch.length-1?`<a href="#${cid(s,i+1)}">${code(s,i+1)} ${esc(s.ch[i+1].n)} →</a>`:''}</div>`;
@@ -1100,7 +1102,7 @@ function render(full){linesBar();const r=route(),q=$('q').value.trim();
 function titleUI(){if(edit&&edit.box==='tSlots')return;const d=daySlots();const a=all();
   document.querySelectorAll('#boardBtn .stripes i').forEach((el,k)=>{if(D.length)el.style.setProperty('--c',D[k%D.length].c)});
   $('tSlots').innerHTML=`<div class="hd"><b><span class="j">本日の運行</span>Today's service</b><span>${esc(fmt(today()).toUpperCase())}</span></div><div class="bdy">
-   ${slotList(d)}${hoursRow()}
+   ${slotList(d)}${hoursRow()}${cardsRow()}
    <div class="row" style="border-top:1px solid var(--ln);margin-top:4px;padding-top:10px">Syllabus cleared<b>${a.k} / ${a.n} · ${pct(a.p)}</b></div></div>`;
   const nx=D.filter(s=>s.exam&&daysTo(s.exam)>=0)[0];$('boardSub').textContent=(nx?daysTo(nx.exam)+' days to '+(nx.id==='english'?'English P1':nx.name)+'  ·  ':'')+'Press Enter';}
 if(G){G.onSettle=()=>render(false);G.onEgg=id=>egg(id)}
@@ -1232,7 +1234,8 @@ function egg(id){if(id==='cat'){meow();G.catBlink();eggFound('cat','にゃー. T
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kI=0,typed='';
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
 let Guide=null;/* the illustrated guide (guide.js) */
-const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','ppG','frG','stkG','logG','newG','awayG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open);
+let Cards=null;/* flashcards (cards.js) */
+const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','ppG','frG','stkG','logG','newG','awayG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open)||!!(Cards&&Cards.open_);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1486,6 +1489,8 @@ const Store=CLOUD?(()=>{const F=window.FB;
     /* cached: not yet confirmed by the database. A listener that began while the connection was down is told again once it is confirmed, even if nothing changed */
     watch(col,cb,err){let was;unsubs.push(F.onSnapshot(sub(col),{includeMetadataChanges:true},sn=>{const c=sn.metadata.fromCache;if(was!==undefined&&(c||!was)&&!sn.docChanges().length)return;was=c;const m={};sn.forEach(d=>m[d.id]=d.data());cb(m,c)},err))},
     set:(col,id,body)=>F.setDoc(F.doc(sub(col),id),body),
+    /* changes only the fields in body, also inside maps */
+    merge:(col,id,body)=>F.setDoc(F.doc(sub(col),id),body,{merge:true}),
     /* fresh: it came from the server, not from this browser's memory */
     async getMeta(id){const s=await F.getDoc(F.doc(sub('meta'),id));return{data:s.exists()?s.data():null,fresh:!s.metadata.fromCache}},
     async listUsers(){const sn=await F.getDocs(F.collection(fs,'users'));const out=[];sn.forEach(d=>out.push(Object.assign({uid:d.id},d.data())));return out},
@@ -1519,6 +1524,7 @@ const Store=CLOUD?(()=>{const F=window.FB;
     async getProfile(){return get('profile')},async saveProfile(p){put('profile',Object.assign(get('profile')||{},p))},
     watch(col,cb){subs[col]=cb;cb(get(col)||{},false)},
     async set(col,id,body){const m=get(col)||{};m[id]=body;put(col,m);subs[col]&&subs[col](m,false)},
+    merge(col,id,body){const mix=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?mix(o[k]&&typeof o[k]==='object'?o[k]:{},b[k]):b[k];return o};return this.set(col,id,mix((get(col)||{})[id]||{},body))},
     async getMeta(id){return{data:(get('meta')||{})[id]||null,fresh:true}},
     uid:()=>'local',watchBoard(wk,cb){const f=()=>{const b=get('board:'+wk);cb(b?[Object.assign({uid:'local'},b)]:[])};subs.board=f;f();return()=>{delete subs.board}},
     async setBoard(wk,b){put('board:'+wk,b);subs.board&&subs.board()},
@@ -1594,7 +1600,7 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
     Store.watch('chapters',m=>{st.ch=m;a=true;ready();render()},()=>setStat("Couldn't load progress"));
     Store.watch('slots',(m,cached)=>{st.slots=m;b=true;ready();render();if(!cached)daysLive=true;settle()},()=>{b=true;ready()});
     let tutAsked=false;
-    Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};AVATAR=P12Avatar.parse(m.avatar&&m.avatar.v)?m.avatar.v:'';avatarFace();EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();
+    Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};AVATAR=P12Avatar.parse(m.avatar&&m.avatar.v)?m.avatar.v:'';avatarFace();EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();if(Cards)Cards.meta(m);
       NAMES=new Map(((m.slots&&m.slots.names)||[]).map(x=>[x.t,x.name]));render();
       if(!cached){fbMeta(m);upMeta(m,isNew);Login.meta(m.login);People.meta(m.people);Friends.meta(m.friends)}
       if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},
@@ -1682,6 +1688,11 @@ const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends
   words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=40')).then(()=>window.P12Train.kit.words),
   mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
 
+/* ---------- flashcards (cards.js) ---------- */
+Cards=window.P12Cards.attach({store:Store,uid:()=>Store.uid(),lines:()=>D.map(s=>({id:s.id,name:s.name,b:LET[s.id],c:s.c,exam:s.exam,ch:s.ch})),day:()=>dayNum(today()),daysTo,ready:()=>st.ready,
+  ticked:id=>Object.keys(chS(id).subs||{}).length>0||!!chS(id).done,done:id=>!!chS(id).done,toast,sound:ok=>blip(ok),report:chatReport,behind:on=>tutBehind(on),
+  train:()=>!!(window.P12Train&&window.P12Train.running),changed(){if(!PROF||!st.ready)return;hud();titleUI()}});
+
 /* ---------- study streak + rewards ----------
    Nothing about the streak itself is stored: it is worked out from the minutes in days/{date}, so it can't drift from the
    hours the rider studied. Rewards follow the longest streak ever, so they stay after a streak ends.
@@ -1693,6 +1704,8 @@ function studyStreak(){const t=dayNum(today()),ds=Object.keys(st.slots).filter(d
 function streakLine(s){const left=hm(STREAK_MIN-Math.min(STREAK_MIN,minsOn(today())));
   return s.done?`Today counts. Ride ${STREAK_MIN} minutes tomorrow for day ${s.n+1}.`:s.n?`Spend ${left} more on the study train today to keep your ${s.n}-day streak.`:`Spend ${left}${minsOn(today())?' more':''} on the study train today to start a streak.`}
 function streakRow(){const s=studyStreak();return `<div class="hrow skrow">Study streak<b>${days_(s.n)}</b><span class="kp">${s.done?'Today counts ✓':hm(STREAK_MIN-minsOn(today()))+' to go today'}</span><button class="tb" data-open="stkG">Rewards</button></div>`}
+/* flashcards for today, in the city's Today panel and on the title screen */
+function cardsRow(){const c=Cards&&Cards.sum;return `<div class="hrow">Flashcards<b>${!c?'':c.due?c.due+' to review':c.fresh?c.fresh+' new':'Done today'}</b><button class="tb" data-cards="${c&&c.n?'today':''}">${c&&c.n?'Start':'Open'}</button></div>`}
 function perkOn(k,best){return PERKS.find(p=>p.k===k&&p.id===EQUIP[k]&&p.d<=best)}
 /* runs on every redraw, so rewards appear as soon as the account has loaded */
 function applyPerks(){const best=st.ready?studyStreak().best:0,t=perkOn('train',best),w=perkOn('weather',best);$('tlTk').hidden=best<PERKS[PERKS.length-1].d;
@@ -1786,7 +1799,7 @@ let gdSeen=0;const gdKey=()=>'guide:'+(Store.uid?Store.uid():'local');
 function gdSaw(){if(gdSeen>=UPN)return;gdSeen=UPN;setPref(gdKey(),UPN);Store.set('meta','guide',{n:UPN}).catch(()=>{})}
 Guide=window.P12Guide.attach({updates:UPDATES,reduce,log:()=>upSeen<UPN,behind:on=>tutBehind(on),tour:then=>{tutThen=then;tutStart()},act:{study:()=>studyTrain(),ride:()=>ride(),avatar:()=>avatarOpen(),badges:()=>badgeOpen(true),
   board:()=>openHours('lbG'),streak:()=>openHours('stkG'),login:()=>openHours('logG'),riders:()=>openHours('ppG'),friends:()=>openHours('frG'),
-  events:()=>openHours('evG'),settings:()=>{if($('pSet').hidden)$('bSet').click()},map:()=>{if($('mapov').hidden)$('bMap').click()}}});
+  events:()=>openHours('evG'),settings:()=>{if($('pSet').hidden)$('bSet').click()},map:()=>{if($('mapov').hidden)$('bMap').click()},cards:()=>Cards.open('')}});
 const newTour={has:Guide.has,start:after=>Guide.start(after)};
 const gdDue=()=>gdSeen<UPN&&Guide.has(gdSeen);
 function upStart(){if(gdDue())Guide.start(gdSeen,()=>{gdSaw();if(upSeen<UPN)upOpen()});else upOpen()}

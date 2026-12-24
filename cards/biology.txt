@@ -1,0 +1,59 @@
+# 0
+What is double fertilisation? :: One male gamete fuses with the egg (zygote), the other with the two polar nuclei (primary endosperm nucleus).
+Ploidy of the endosperm in most flowering plants? :: Triploid (3n)
+Autogamy, geitonogamy and xenogamy? :: Pollination within one flower, between flowers of the same plant, and between different plants.
+Where is sperm made, and where does it mature? :: Made in the seminiferous tubules. Matures in the epididymis.
+What do Leydig cells and Sertoli cells do? :: Leydig cells make testosterone. Sertoli cells nourish the developing sperm.
+Which hormone surge triggers ovulation, and about when? :: LH, around day 14 of a 28-day cycle.
+What does the corpus luteum secrete? :: Mainly progesterone, which maintains the endometrium.
+Where does fertilisation normally happen in humans? :: In the ampulla of the fallopian tube (ampullary-isthmic junction in some books).
+At what stage does the embryo implant? :: As a blastocyst, in the endometrium.
+What is colostrum? :: The first milk after birth, rich in antibodies, mainly IgA.
+What do IVF, ZIFT and GIFT stand for? :: In vitro fertilisation, zygote intrafallopian transfer, gamete intrafallopian transfer.
+# 1
+Phenotypic ratios of monohybrid and dihybrid F_2? :: 3 : 1 and 9 : 3 : 3 : 1
+Incomplete dominance vs codominance? :: Incomplete: the heterozygote is in between (pink Antirrhinum). Codominance: both show (AB blood group).
+What is a test cross? :: Crossing an individual that shows the dominant trait with a homozygous recessive, to find its genotype.
+Why are X-linked recessive disorders commoner in men? :: Men have one X, so a single recessive allele shows. Example: haemophilia.
+Karyotypes of Down, Turner and Klinefelter syndromes? :: Down: trisomy 21. Turner: 45, X. Klinefelter: 47, XXY.
+What did Meselson and Stahl prove? :: DNA replication is semiconservative. They used ^{15}N in E. coli.
+What does a tRNA do? :: It reads a codon with its anticodon and brings the matching amino acid to the ribosome.
+Start codon and stop codons? :: Start: AUG. Stop: UAA, UAG, UGA.
+What switches the lac operon on? :: Lactose (as allolactose) binds the repressor, so it leaves the operator and transcription starts.
+What are VNTRs used for? :: DNA fingerprinting. Their number varies from person to person.
+State the Hardy-Weinberg principle. :: Allele frequencies stay constant from generation to generation without outside influences: p^2 + 2pq + q^2 = 1.
+What did Miller's experiment show? :: Amino acids can form from methane, ammonia, hydrogen and water vapour with electric sparks.
+Homologous vs analogous organs? :: Homologous: same origin, different function (divergent). Analogous: different origin, same function (convergent).
+# 2
+Active vs passive immunity? :: Active: the body makes its own antibodies, slow but lasting. Passive: ready-made antibodies, fast but short.
+What do B cells and T cells do? :: B cells: antibodies (humoral immunity). T cells: cell-mediated immunity.
+Which cells does HIV attack? :: Helper T cells (CD4). It is a retrovirus.
+Cause and carrier of malaria? :: Plasmodium, carried by the female Anopheles mosquito.
+Benign vs malignant tumour? :: Benign stays in place. Malignant invades and spreads to other parts (metastasis).
+What is BOD? :: Biochemical oxygen demand: oxygen used by microbes to break down organic matter in water. Higher means more polluted.
+Which microbe is used for biogas, and which for bread? :: Biogas: methanogens such as Methanobacterium. Bread: Saccharomyces cerevisiae.
+What is totipotency? :: The ability of a single plant cell to grow into a whole plant. Tissue culture depends on it.
+What are somatic hybrids? :: Plants grown from fused protoplasts of two varieties or species.
+What is inbreeding depression, and how is it fixed? :: Loss of fertility and yield after repeated inbreeding. Fixed by outcrossing with an unrelated animal.
+# 3
+What do restriction enzymes do? :: They cut DNA at specific palindromic sequences, often leaving sticky ends.
+What does DNA ligase do? :: It joins DNA fragments together.
+Three features of a good cloning vector? :: Origin of replication, a selectable marker and unique restriction sites.
+Three steps of PCR? :: Denaturation, annealing of primers and extension by Taq polymerase.
+Why is Taq polymerase used in PCR? :: It comes from Thermus aquaticus and survives the high temperatures.
+How does Bt cotton kill bollworms? :: The cry protein becomes active in the alkaline gut and makes pores in its lining.
+What is RNA interference used for in tobacco? :: Double-stranded RNA silences a gene of the nematode Meloidogyne incognita.
+Which disease was treated by the first gene therapy (1990)? :: ADA deficiency (adenosine deaminase).
+What does ELISA detect? :: An antigen or antibody, by antigen-antibody binding and a colour change.
+What is biopiracy? :: Using a country's biological resources or traditional knowledge without permission or fair payment.
+# 4
+Exponential and logistic growth equations? :: dN/dt = rN, and dN/dt = rN(K − N)/K
+Name the interaction: +/+, +/−, +/0, −/0. :: Mutualism, predation or parasitism, commensalism, amensalism.
+State the 10% law. :: Only about 10% of the energy at one trophic level passes to the next.
+Why is the pyramid of energy always upright? :: Energy is lost as heat at every trophic level.
+GPP and NPP? :: GPP: all organic matter made by photosynthesis. NPP = GPP − respiration.
+In situ vs ex situ conservation? :: In situ: in the natural habitat (national parks). Ex situ: outside it (zoos, seed banks).
+What makes a biodiversity hotspot? :: Very many endemic species and heavy habitat loss.
+What is eutrophication? :: Nutrients enrich a lake, algae bloom, and their decay uses up the oxygen.
+What is biomagnification? :: A poison such as DDT gets more concentrated at each step up the food chain.
+Which gases damage the ozone layer, and which treaty limits them? :: CFCs. The Montreal Protocol (1987).
