@@ -11,7 +11,7 @@
 /* [kind, how many, tickets]. Changing a list changes everybody's missions at once, so do it only for good reasons. */
 const DAY=[[['study',30,15],['study',45,20],['study',30,15],['study',60,30],['study',45,20]],
   [['topics',3,15],['topics',5,25],['topics',2,15],['topics',4,20]],
-  [['talk',3,15],['hunt',1,30],['event',1,15],['talk',5,25]]];
+  [['quiz',1,20],['hunt',1,30],['event',1,15],['talk',5,25]]];
 const WEEK=[[['study',240,100],['study',300,120],['study',360,150]],
   [['topics',15,100],['days',4,120],['topics',20,130],['days',5,150]],
   [['hunt',2,130],['talk',12,100],['zero',1,130],['event',4,100]]];
@@ -21,9 +21,9 @@ const SAVED=['study','topics','days'];
 const s_=(n,w)=>n+' '+w+(n===1?'':'s');
 const hrs=m=>m%60?m+' minutes':s_(m/60,'hour');
 const SAY={study:n=>`Study for ${hrs(n)} on the study train`,topics:n=>`Tick off ${s_(n,'topic')}`,days:n=>`Study 30 minutes on ${n} different days`,
-  talk:n=>`Finish talking to ${s_(n,'passenger')} on The Ride`,hunt:n=>n===1?'Survive a Ghost Hour on The Ride':`Survive ${n} Ghost Hours on The Ride`,event:n=>n===1?'Watch a city event':`Watch ${n} different city events`,zero:()=>'Make it back from the Abandoned Station'};
-const GO={study:['study','Board'],days:['study','Board'],topics:['map','Map'],talk:['ride','Ride'],hunt:['ride','Ride'],zero:['ride','Ride'],event:['events','Events']};
-const ICO={study:'<path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>',topics:'<path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7"/>',days:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
+  talk:n=>`Finish talking to ${s_(n,'passenger')} on The Ride`,hunt:n=>n===1?'Survive a Ghost Hour on The Ride':`Survive ${n} Ghost Hours on The Ride`,event:n=>n===1?'Watch a city event':`Watch ${n} different city events`,quiz:()=>'Finish a quiz battle, or practise one alone',zero:()=>'Make it back from the Abandoned Station'};
+const GO={study:['study','Board'],days:['study','Board'],topics:['map','Map'],talk:['ride','Ride'],hunt:['ride','Ride'],zero:['ride','Ride'],event:['events','Events'],quiz:['quiz','Play']};
+const ICO={quiz:'<path d="M13 2 5 13.500h6L10 22l9-12.500h-6.500z"/>',study:'<path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>',topics:'<path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7"/>',days:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
   talk:'<path d="M4 5h16v11H11l-4 4v-4H4z"/>',hunt:'<path d="M9 4h6M12 4v2M7 9h10M7 19h10M8 9c-2 3-2 7 0 10M16 9c2 3 2 7 0 10M9 6h6l1 3H8z"/><circle cx="12" cy="14" r="1.500"/>',event:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.600 5.600l3.500 3.500M14.900 14.900l3.500 3.500M18.400 5.600l-3.500 3.500M9.100 14.900l-3.500 3.500"/>',zero:'<path d="M5 21V6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v15M3 21h18M12 3v18"/>'};
 const css=`
 

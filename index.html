@@ -576,6 +576,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <button class="tb" data-open="stkG"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9C9 9 7 7.500 7 6s2-2.500 3-1.500S12 9 12 9s1-3.500 2-4.500S17 4.500 17 6s-2 3-5 3"/></svg><span>Rewards<small data-m="skr"></small></span></button>
   <button class="tb" id="mBadge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.500 13.500 7 21l5-2.500L17 21l-1.500-7.500"/></svg><span>Badges<small data-m="bdg"></small></span></button>
   <button class="tb" data-cards=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.500" width="13" height="13" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v10.500M6.500 12.500h6M6.500 16h4"/></svg><span>Flashcards<small data-m="crd"></small></span></button>
+  <button class="tb" id="bBattle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13.500h6L10 22l9-12.500h-6.500z"/></svg><span>Quiz battle<small data-m="qz"></small></span></button>
   <button class="tb" data-open="msG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7"/></svg><span>Missions<small data-m="mis"></small></span></button>
   <button class="tb" data-open="evG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.600 5.600l2.800 2.800M15.600 15.600l2.800 2.800M18.400 5.600l-2.800 2.800M8.400 15.600l-2.800 2.800"/></svg><span>City events<small data-m="evt"></small></span></button>
   <button class="tb" id="mGuide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg><span>Guide<small data-m="gd"></small></span></button>
@@ -766,11 +767,13 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="streak.js?v=48"></script>
 <script src="creator.js?v=46"></script>
 <script src="people.js?v=49"></script>
-<script src="friends.js?v=49"></script>
+<script src="friends.js?v=53"></script>
+<script src="battle.js?v=53"></script>
+<script src="carriage.js?v=1"></script>
 <script src="cards.js?v=1"></script>
 <script src="crews.js?v=49"></script>
-<script src="guide.js?v=55"></script>
-<script src="missions.js?v=2"></script>
+<script src="guide.js?v=57"></script>
+<script src="missions.js?v=53"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -1340,7 +1343,8 @@ const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight',
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
 let Guide=null;/* the illustrated guide (guide.js) */
 let Cards=null;/* flashcards (cards.js) */
-const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['msG','authG','onbG','dashG','shopG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG','moveG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open)||!!(Cards&&Cards.open_);
+var Battle=null;/* quiz battles (battle.js), set further down */
+const gated=()=>!!(Battle&&Battle.open)||!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['msG','authG','onbG','dashG','shopG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG','moveG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open)||!!(Cards&&Cards.open_);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1359,7 +1363,7 @@ $('bFind').onclick=()=>togglePop('pFind');$('bSet').onclick=()=>{togglePop('pSet
 /* the line under each tile in More. hot = something is waiting there */
 function moreUI(){const k=studyStreak(),m=Missions&&Missions.tally(),c=Cards&&Cards.sum,w=G&&G.events.now,on=!!(w&&w.on),l=UPDATES.reduce((a,u)=>u.at>a?u.at:a,''),d=dayNum(today())-dayNum(ymd(new Date(l)));
   const T={av:['Your look'],hrs:[hm(weekMins())+' so far'],skr:[k.n+'-day streak'],bdg:[BADGES.filter(b=>hasBadge(b.id)).length+' of '+BADGES.length],crd:!c?['Every chapter']:c.due?[c.due+' to review',1]:c.fresh?[c.fresh+' new',1]:['Done today'],
-    mis:m?[m.d<3?m.d+' of 3 today':'Done today ✓',m.d<3]:['Three a day'],evt:on?['On now',1]:[w?evT_(w.at):'Every half hour'],gd:['How it all works'],log:[d<=0?'New today':d===1?'New yesterday':'Latest '+fmt(ymd(new Date(l)))]};
+    mis:m?[m.d<3?m.d+' of 3 today':'Done today ✓',m.d<3]:['Three a day'],evt:on?['On now',1]:[w?evT_(w.at):'Every half hour'],gd:['How it all works'],qz:['Challenge a friend'],log:[d<=0?'New today':d===1?'New yesterday':'Latest '+fmt(ymd(new Date(l)))]};
   document.querySelectorAll('#pMore [data-m]').forEach(e=>{const[t,h]=T[e.dataset.m];e.textContent=t;e.classList.toggle('hot',!!h)})}
 
 /* whatever closes the panel, the button says so */
@@ -1451,14 +1455,17 @@ const BADGES=[
   {id:'ride-you',group:'ride',name:'See You Later',how:'Met somebody very familiar',icon:'🪞',color:'#ffd98a',hidden:true},
   {id:'ride-yoru',group:'ride',name:'Still Breathing',how:'Met her, and stayed on the train',icon:'👁',color:'#d1263a',hidden:true},
   {id:'ride-hunt',group:'ride',name:'Lamplighter',how:'Survived a Ghost Hour on The Ride',icon:'🏮',color:'#ff9a3c'},
-  {id:'ride-zero',group:'ride',name:'Platform Zero',how:'Got back on the train at a station that is not on the map',icon:'🚉',color:'#7fd8c4'}];
+  {id:'ride-zero',group:'ride',name:'Platform Zero',how:'Got back on the train at a station that is not on the map',icon:'🚉',color:'#7fd8c4'},
+  {id:'quiz-first',group:'quiz',name:'Challenger',how:'Played a quiz battle against somebody',icon:'⚡',color:'#8fd3ff'},
+  {id:'quiz-win',group:'quiz',name:'Quiz Champion',how:'Won a quiz battle',icon:'🏆',color:'#ffcf6e'},
+  {id:'quiz-perfect',group:'quiz',name:'Full Marks',how:'Got 10 out of 10 in a quiz battle',icon:'💯',color:'#ff8f8f'}];
 [['ms-day','Full Service','Finished all three missions of one day','📋','#8fd3ff',()=>Missions.full()],['ms-week','Express Week','Finished all three missions of one week','🚄','#b79bff',()=>Missions.week()],
   ['ms-10','Regular','Finished 10 missions','🎟','#7fd8a4',()=>Missions.count()>=10],['ms-50','Season Pass','Finished 50 missions','🏅','#ffb627',()=>Missions.count()>=50]].forEach(([id,name,how,icon,color,f])=>BADGES.push({id,group:'mission',name,how,icon,color,has:()=>!!Missions&&f()}));
 PERKS.forEach(p=>BADGES.push({id:'streak-'+p.id,group:'streak',name:p.n,how:p.d+'-day study streak',icon:String(p.d),color:'#ffb627',has:()=>st.ready&&studyStreak().best>=p.d}));
 let GOT={};
 const hasBadge=id=>{const b=BADGES.find(x=>x.id===id);return!!(b&&(b.has?b.has():GOT[id]))};
 function awardBadge(id){if(GOT[id])return;GOT={...GOT,[id]:today()};write('meta','badges',{got:GOT});badgeUI()}
-const GROUPN={ride:['Secret passengers','Somebody rare is sometimes on the last train. Each one gives a badge and a train style.'],mission:['Missions','Every day has three missions, and so does every week.'],streak:['Study streaks','']};
+const GROUPN={quiz:['Quiz battles',''],ride:['Secret passengers','Somebody rare is sometimes on the last train. Each one gives a badge and a train style.'],mission:['Missions','Every day has three missions, and so does every week.'],streak:['Study streaks','']};
 function badgeUI(){$('bBadgeN').textContent=BADGES.filter(b=>hasBadge(b.id)).length+' / '+BADGES.length;if($('badgeG').hidden)return;
   const got=BADGES.filter(b=>hasBadge(b.id)),li=b=>{const on=got.includes(b),q=!on&&b.hidden;return `<li class="${on?'on':''}" style="--c:${b.color}"><span aria-hidden="true">${q?'?':esc(b.icon)}</span><div><b>${q?'Not found yet':esc(b.name)}</b><small>${q?'Very rare':esc(b.how)}${on&&GOT[b.id]?' · '+esc(fmt(GOT[b.id])):''}</small></div></li>`};
   $('badgeC').textContent=got.length?`You have ${got.length} of ${BADGES.length}.`:`${BADGES.length} to collect. Your first one could be today.`;
@@ -1474,25 +1481,26 @@ $('badgeS').onclick=()=>{$('badgeG').hidden=true};/* the click then opens the st
 let METRO=[],rideLoad=null;
 function rideExam(){const s=D.filter(x=>x.exam&&daysTo(x.exam)>0).sort((a,b)=>daysTo(a.exam)-daysTo(b.exam))[0],c=s&&s.ch.find((_,i)=>!cp(s,i).done),n=s&&daysTo(s.exam);
   return{text:c?`The ${s.name} board is in ${n} day${n===1?'':'s'} and I've read this page six times. I'm on ${c.n}.`:"The boards are coming and I've read this page six times. It's all just shapes now."}}
-const people3D=()=>[window.P12Passengers||addScript('passengers.js?v=50'),window.P12Real||addScript('real.js?v=50'),window.P12Wardrobe||addScript('wardrobe.js?v=50')];
+const people3D=()=>[window.P12Passengers||addScript('passengers.js?v=53'),window.P12Real||addScript('real.js?v=53'),window.P12Wardrobe||addScript('wardrobe.js?v=50')];
 /* opens a full-screen train (metro.js or train.js), fetching its file the first time, and stops the city while it is on screen */
 function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
   const go=()=>{rideLoad=null;if(gated())return;flushNotes();['pSet','pFind','pMore','mapov'].forEach(x=>$(x).hidden=true);ac();rumbleStart();
     const done=()=>{tutBehind(false);if(amb)amb.bg.hush(1);if(G)G.hold(false);ambSet()};tutBehind(true);
-    const ok=window[name].open({reduce,high:!G||G.quality==='high',rumble:rumbleSet,hush:k=>{if(amb)amb.bg.hush(k)},onClose:done,play:(f,dl,d,v,ty)=>{if(sound&&ac())note(f,AC.currentTime+dl,d,v,ty)},sfx:()=>sound?ac():null,...opts()});
+    const ok=window[name].open({reduce,high:!G||G.quality==='high',rumble:rumbleSet,hush:k=>{if(amb)amb.bg.hush(k)},onClose:done,play:(f,dl,d,v,ty)=>{if(sound&&ac())note(f,AC.currentTime+dl,d,v,ty)},sfx:()=>sound?ac():null,battle:r=>Battle.board(r),...opts()});
     if(ok){if(G)G.hold(true)}else{done();toast('The train needs 3D graphics, and your browser has them off right now. Try again in two minutes.')}};
   if(window[name])return go();if(rideLoad)return;toast('The train is coming…');
   /* real.js and passengers.js are what both trains are drawn with */
-  rideLoad=Promise.all([...people3D(),addScript(src),window.P12Emotes||addScript('emotes.js?v=50').catch(()=>{})]);
+  rideLoad=Promise.all([...people3D(),addScript(src),window.P12Emotes||addScript('emotes.js?v=53').catch(()=>{})]);
   rideLoad.then(go,()=>{rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")})}
 /* a reported chat message reaches the creator as feedback */
 const chatReport=text=>Store.sendFeedback('f'+Date.now(),{stars:0,text:text.slice(0,500),at:new Date().toISOString()});
-const ride=()=>openTrain('metro.js?v=50','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
-  look:AVATAR,uid:Store.uid(),name:String(PROF.nickname||'').slice(0,24),flame:trainFlame,badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,did:k=>Missions.did(k),badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),scary,online:!!Store.app,report:chatReport,extra:rideExtra}));
+const rideTrain=()=>openTrain('metro.js?v=53','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
+  look:AVATAR,uid:Store.uid(),name:String(PROF.nickname||'').slice(0,24),flame:trainFlame,badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),carriage:Store.app?Carriage.of('ride'):null,badge:awardBadge,did:k=>Missions.did(k),badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),scary,online:!!Store.app,report:chatReport,extra:rideExtra}));
+const ride=()=>{Carriage.board('ride');rideTrain()};
 /* other riders, live: ride-live.js, which shares its connection code with the study train (train.js) */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 function rideRiders(live){if(!Store.app)return;
-  Promise.all([window.P12Train||addScript('train.js?v=50'),window.P12Riders||addScript('ride-live.js?v=43'),window.P12Spawn||addScript('spawn.js?v=43').catch(()=>{})]).then(()=>{if(window.P12Metro.live!==live)return;P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL});if(window.P12Spawn)P12Spawn.attach(live)}).catch(()=>{})}
+  Promise.all([window.P12Train||addScript('train.js?v=53'),window.P12Riders||addScript('ride-live.js?v=53'),window.P12Spawn||addScript('spawn.js?v=43').catch(()=>{})]).then(()=>{if(window.P12Metro.live!==live)return;P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL});if(window.P12Spawn)P12Spawn.attach(live)}).catch(()=>{})}
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null,stLoad=null;
 function rideExtra(live){rideRiders(live);
@@ -1573,9 +1581,21 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)rideFlush()
 function rideSettle(){if(rideOn)return;rideSegs=rideLeft();const m=rideCredit();if(m)toast('Your last ride was added to your study hours',false,hm(m))}
 /* another rider's login streak, for their name tag on both trains */
 const trainFlame=id=>Login.of(id).then(window.P12Login.flame);
-const studyTrain=()=>openTrain('train.js?v=50','P12Train',()=>({audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,rest:ridePause,off:rideOff}));
+const studyOpen=()=>openTrain('train.js?v=53','P12Train',()=>({carriage:Store.app?Carriage.of('study'):null,audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,rest:ridePause,off:rideOff}));
+const studyTrain=()=>{Carriage.board('study');studyOpen()};
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')){closeHours();studyTrain()}});
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
+/* ---------------- private carriages (carriage.js) ----------------
+   The buttons above always start with the public trains. An invite, from a friend's message or a link, opens the right train with its carriage already chosen. */
+const Carriage=window.P12Carriage.attach({save:c=>write('meta','carriage',c),friends:()=>Friends.list(),invite:(id,t)=>Friends.invite(id,t),
+  async count(c){const u=new URL(CFG.firebase.databaseURL);u.pathname='/train/'+c+'.json';u.searchParams.set('shallow','true');u.searchParams.set('auth',await Store.token());
+    const a=await fetch(u,{cache:'no-store'});if(!a.ok)throw new Error('count '+a.status);const me=Store.uid();return Object.keys(await a.json()||{}).filter(x=>x!==me).length}});
+function carriageOn(c){closeHours();const k=P12Carriage.kindOf(c);Carriage.board(k,c);(k==='ride'?rideTrain:studyOpen)()}
+/* ?carriage=CODE. It is kept for this tab only, until the rider has signed in and nothing else is open */
+{const k='p12carriage',keep=v=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch(e){}};let c='';
+  if(/[?&]carriage=/.test(location.search)){c=P12Carriage.parse(location.search);if(!c)setTimeout(()=>toast('That invite link is not complete. Ask your friend for the code.',true),3000);history.replaceState(null,'',location.pathname+location.hash)}
+  else try{c=P12Carriage.parse(sessionStorage.getItem(k))}catch(e){}
+  keep(c);if(c){const w=setInterval(()=>{if(!st.ready||!booted||!Store.app||document.hidden||gated()||moveDue||tutI>=0||(G&&G.busy))return;clearInterval(w);keep('');carriageOn(c)},400)}}
 /* ---------------- tutorial ----------------
    A short tour of the screen. It opens by itself once for each new account (remembered in the rider's own meta/tutorial document), and again
    from the first page of the guide (guide.js), which has everything else. */
@@ -1654,6 +1674,7 @@ const Store=CLOUD?(()=>{const F=window.FB;
     /* the messages go first: once the friendship is gone nobody can open or delete them */
     async endFriend(id,chat){if(chat)for(;;){const sn=await F.getDocs(F.query(F.collection(fs,'friends',id,'msgs'),F.limit(20)));if(sn.empty)break;await Promise.all(sn.docs.map(d=>F.deleteDoc(d.ref)))}await F.deleteDoc(F.doc(fs,'friends',id))},
     watchMsgs:(id,n,cb,err)=>F.onSnapshot(F.query(F.collection(fs,'friends',id,'msgs'),F.orderBy('t'),F.limitToLast(n)),{includeMetadataChanges:true},sn=>{const l=[];sn.forEach(d=>l.push({...d.data({serverTimestamps:'estimate'}),id:d.id,wait:d.metadata.hasPendingWrites}));cb(l)},err),
+    async lastMsg(id){let m=null;(await F.getDocs(F.query(F.collection(fs,'friends',id,'msgs'),F.orderBy('t','desc'),F.limit(1)))).forEach(d=>m=d.data({serverTimestamps:'estimate'}));return m},
     sendMsg(id,m){const b=F.writeBatch(fs),t=F.serverTimestamp();b.set(F.doc(F.collection(fs,'friends',id,'msgs')),{f:uid,m,t});b.update(F.doc(fs,'friends',id),{lt:t,lf:uid});return b.commit()},
     async listBlocks(){const l=[];(await F.getDocs(F.collection(fs,'users',uid,'blocks'))).forEach(d=>l.push({...d.data(),uid:d.id}));return l},
     setBlock:(id,b)=>b?F.setDoc(F.doc(fs,'users',uid,'blocks',id),b):F.deleteDoc(F.doc(fs,'users',uid,'blocks',id)),
@@ -1779,7 +1800,7 @@ function startRider(p,isNew){applyProfile(p);moveRider(p,isNew);$('authG').hidde
     let tutAsked=false;
     Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};AVATAR=P12Avatar.parse(m.avatar&&m.avatar.v)?m.avatar.v:'';avatarFace();P12Shop.meta(m.tickets);EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();if(Cards)Cards.meta(m);
       render();
-      if(!cached){fbMeta(m);upMeta(m,isNew);Login.meta(m.login);People.meta(m.people);Missions.meta(m.missions);Friends.meta(m.friends);Crews.meta(m.crew)}
+      if(!cached){fbMeta(m);upMeta(m,isNew);Login.meta(m.login);People.meta(m.people);Missions.meta(m.missions);Friends.meta(m.friends);Carriage.meta(m.carriage);Crews.meta(m.crew)}
       if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},
       /* the account's copy can't be read: fall back to what this browser remembers, so nobody misses the tutorial */
       ()=>{fbMeta({});upMeta({},isNew);if(!tutAsked){tutAsked=true;tutMaybe(pref(tutKey(),'')==='1')}})}
@@ -1876,7 +1897,8 @@ Login=window.P12Login.attach({store:Store,today,dayNum,ymd,uid:()=>Store.uid(),f
 const People=window.P12People.attach({store:Store,box:$('ppB'),btn:$('bPpl'),title:$('title'),onTitle,
   me:()=>({uid:Store.uid(),look:AVATAR,name:String(PROF&&PROF.nickname||'').slice(0,24),since:/^\d{4}-\d\d/.test(PROF&&PROF.joinedAt||'')?PROF.joinedAt.slice(0,7):'',boardHide:!!(PROF&&PROF.boardHide),days:Login.mine()}),learn:l=>Login.learn(l),streak:id=>Login.known(id),
   agreed:()=>upSeen>=UPDATES.find(u=>u.riders).n,
-  at:()=>window.P12Train&&window.P12Train.running?'study':window.P12Metro&&window.P12Metro.running?'ride':'city',
+  /* somebody in a private carriage is only shown as here: others could not get on, and it is nobody's business */
+  at:()=>window.P12Train&&window.P12Train.running&&!Carriage.inside('study')?'study':window.P12Metro&&window.P12Metro.running&&!Carriage.inside('ride')?'ride':'city',
   free:()=>booted&&!gated(),join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true),
   friend:{state:id=>Friends.state(id),add:(id,n)=>Friends.add(id,n),accept:id=>Friends.accept(id),unblock:id=>Friends.unblock(id),open:id=>{frWith=id;openHours('frG')}}});
 
@@ -1884,8 +1906,18 @@ const People=window.P12People.attach({store:Store,box:$('ppB'),btn:$('bPpl'),tit
 let frWith=null;/* the friend whose chat opens with the window */
 const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends'),title:$('title'),
   me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),
-  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=50')).then(()=>window.P12Train.kit.words),
-  mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=53')).then(()=>window.P12Train.kit.words),
+  mute:(id,v)=>People.mute(id,v),battle:{show:()=>battleOpen(),join:c=>battleOpen(c),codeIn:t=>window.P12Battle.codeIn(t),fromFriend:(...a)=>Battle&&Battle.fromFriend(...a)},changed:()=>People.refresh(),carriage:carriageOn,report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
+
+/* ---------- quiz battles (battle.js) ----------
+   done() runs once at the end of each battle, and of each practice (solo). */
+Battle=window.P12Battle.attach({app:()=>Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,subjects:SYL.map(s=>({id:s.id,name:s.name})),mine:()=>D.map(d=>d.id),board:()=>SYL.map(s=>s.id).filter(id=>boardOf(id)===boardOf(PROF&&PROF.english)),
+  me:()=>({uid:Store.uid(),look:AVATAR,name:String(PROF&&PROF.nickname||'').slice(0,24)}),friends:()=>Friends.pals(),send:(id,t)=>Friends.send(id,t),free:()=>booted&&!gated()&&!awayMs&&tutI<0&&!(G&&G.busy)&&!(upSeen!==null&&upSeen<UPN),guard,behind:on=>tutBehind(on),
+  say:t=>toast(t,true),play:(f,dl,d,v,ty)=>{if(sound&&ac())note(f,AC.currentTime+dl,d,v,ty)},muted:id=>Friends.state(id)==='blocked'||!!(window.P12Train&&window.P12Train.kit.mutes.has(id)),report:chatReport,
+  cards:id=>Cards&&D.some(d=>d.id===id)?()=>Cards.open(id):null,
+  done(r){Missions.did('quiz');if(r.solo)return;awardBadge('quiz-first');if(r.place===1)awardBadge('quiz-win');if(r.of===10&&r.right===10)awardBadge('quiz-perfect')}});
+const battleOpen=id=>{closeHours();['pSet','pFind','pMore','mapov'].forEach(x=>$(x).hidden=true);Friends.refresh();if(id)Battle.join(id);else Battle.show()};
+$('bBattle').onclick=()=>battleOpen();
 
 /* ---------- flashcards (cards.js) ---------- */
 Cards=window.P12Cards.attach({store:Store,uid:()=>Store.uid(),lines:()=>D.map(s=>({id:s.id,name:s.name,b:LET[s.id],c:s.c,exam:s.exam,ch:s.ch})),day:()=>dayNum(today()),daysTo,ready:()=>st.ready,
@@ -1898,7 +1930,7 @@ const Creator=window.P12Creator.attach({store:Store,box:$('mkB'),title:$('title'
 /* ---------- study crews (crews.js) ---------- */
 const Crews=window.P12Crews.attach({store:Store,box:$('crB'),btn:$('bCrew'),me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24),hide:!!(PROF&&PROF.boardHide)}),free:()=>booted&&!gated(),
   week:n=>{const d=new Date(weekDays()[0]+'T12:00');d.setDate(d.getDate()+7*(n||0));return ymd(d)},mins:weekMins,sync:quietSync,hm,blocked:id=>Friends.state(id)==='blocked',
-  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=50')).then(()=>window.P12Train.kit.words),creator:()=>Store.isCreator(),report:chatReport,toast,sound:()=>blip(true)});
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=53')).then(()=>window.P12Train.kit.words),creator:()=>Store.isCreator(),report:chatReport,toast,sound:()=>blip(true)});
 
 /* ---------- missions (missions.js) ----------
    To count a new kind of thing, call Missions.did(kind) where it happens, and add the kind to the lists in missions.js. */
@@ -1908,7 +1940,7 @@ Missions=window.P12Missions.attach({store:Store,today,dayNum,hm,mins:minsOn,stre
   scary:()=>scary&&!!G,events:()=>!!(G&&G.events.on),moved:()=>{if(PROF&&st.ready)render()},
   tickets:()=>typeof earnTickets==='function'?earnTickets:null,done(t){toast(t,true,'Mission done');blip(true)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(!b)return;const k=b.dataset.ms;
-  if(k==='events'){openHours('evG');return}closeHours();if(k==='study')studyTrain();else if(k==='ride')ride();else if(k==='map'){if(onTitle())enterCity();if($('mapov').hidden)$('bMap').click()}});
+  if(k==='events'){openHours('evG');return}if(k==='quiz'){battleOpen();return}closeHours();if(k==='study')studyTrain();else if(k==='ride')ride();else if(k==='map'){if(onTitle())enterCity();if($('mapov').hidden)$('bMap').click()}});
 
 /* ---------- study streak + rewards ----------
    Nothing about the streak itself is stored: it is worked out from the minutes in days/{date}, so it can't drift from the
@@ -1949,6 +1981,8 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
+  {n:53,at:'2026-12-24T20:52+05:30',h:'Quiz battles',p:'Challenge a friend or your whole train to a live quiz.'},
+  {n:52,at:'2026-12-24T20:38+05:30',h:'Private carriages',p:'Take your own train, just for friends with your invite code.'},
   {at:'2026-12-24T17:13+05:30',h:'A shorter update log'},
   {n:51,at:'2026-12-24T17:09+05:30',h:'Smarter menus',p:'More shows what is waiting for you, and Find suggests where to go.'},
   {n:50,at:'2026-12-24T17:07+05:30',h:'Tickets and a shop',p:'Study to earn tickets. Spend them on outfits, emotes and train looks.'},
@@ -2028,7 +2062,7 @@ function upSaw(){const n=UPN;if(upSeen>=n)return;upSeen=n;setPref(upKey(),n);Sto
 let gdSeen=0;const gdKey=()=>'guide:'+(Store.uid?Store.uid():'local');
 function gdSaw(){if(gdSeen>=UPN)return;gdSeen=UPN;setPref(gdKey(),UPN);Store.set('meta','guide',{n:UPN}).catch(()=>{})}
 Guide=window.P12Guide.attach({updates:UPDATES,reduce,log:()=>upSeen<UPN,behind:on=>tutBehind(on),tour:then=>{tutThen=then;tutStart()},act:{study:()=>studyTrain(),ride:()=>ride(),avatar:()=>avatarOpen(),badges:()=>badgeOpen(true),
-  board:()=>openHours('lbG'),streak:()=>openHours('stkG'),login:()=>openHours('logG'),missions:()=>openHours('msG'),shop:()=>openHours('shopG'),riders:()=>openHours('ppG'),friends:()=>openHours('frG'),creator:()=>openHours('mkG'),crews:()=>openHours('crG'),
+  board:()=>openHours('lbG'),streak:()=>openHours('stkG'),login:()=>openHours('logG'),missions:()=>openHours('msG'),shop:()=>openHours('shopG'),riders:()=>openHours('ppG'),friends:()=>openHours('frG'),battle:()=>battleOpen(),creator:()=>openHours('mkG'),crews:()=>openHours('crG'),
   events:()=>openHours('evG'),settings:()=>{if($('pSet').hidden)$('bSet').click()},map:()=>{if($('mapov').hidden)$('bMap').click()},cards:()=>Cards.open('')}});
 const newTour={has:Guide.has,start:after=>Guide.start(after)};
 const gdDue=()=>gdSeen<UPN&&Guide.has(gdSeen);

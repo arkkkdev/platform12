@@ -27,6 +27,13 @@ Time on board is the only source of study hours. `index.html` saves it during th
 
 A break (`restStart`, `restEnd` and `BREAKS` in train.js, `ridePause` in index.html) stops the timer: no study time is counted until the rider goes back to studying. What the break is for is a third decimal of x in the rider's position, 1 to 9, so it needs no database rule. Never change what a number means.
 
+## Private carriages
+`carriage.js` lets a rider take a train of their own, on both trains. A private carriage is an ordinary train whose name under `train/` is its invite code (`S` or `R` and 7 characters) instead of a number, so chat, voice, emotes and the rest work without knowing about it. The code is the only thing that keeps strangers out:
+- `database.rules.json` may never let anybody read the whole of `train`, `voice`, `signal`, `spawn` or anything else kept per train, only one train at a time. Listing the names would give away the codes.
+- Never put a code where other riders can read it. The Riders page shows somebody in a private carriage only as here.
+
+Each rider's own two codes are in their private `meta/carriage`. `?carriage=CODE` in the address opens the right train. A new add-on that keeps something per train should use `net.room` as it is, and accept text as well as numbers.
+
 `focus.js` is the focus timer everybody on the study train shares: 25 minutes, then a 5 minute break. The rounds come from the clock (`phase`), the same for every train, so nothing is sent and no database rule is involved. It never changes study hours; its Take the break button starts the rider's own break in train.js. Raise `focus.js?v=` in train.js when it changes.
 
 ## Flashcards
@@ -59,6 +66,9 @@ Progress and a rider's own cards are in their private `meta/cards-{subject}`, sa
 
 ## Study crews
 `crews.js` is the Crews window: teams of up to 8 with a name, a logo and an invite code, ranked by weekly study hours. A crew's hours are never stored. They are added up from `leaderboard/{Monday}/riders`, minus what a member had already studied in the week they joined. The access rules are in `firestore.crews.rules`; publish them together with `firestore.friends.rules`, which they use. A logo is four characters, one for each list in crews.js: only add to the end of those lists.
+
+## Quiz battles
+`battle.js` is the Quiz battle window: 5 or 10 questions, live against a friend, everybody on the same train, or anyone with the code. The questions are in `quiz/`, one a line, and are known by their line number, so only add at the end of a subject. `CBSE` in battle.js says which ISC questions a CBSE subject shares. A battle lives in the Realtime Database under `battle/{code}`, and `battleat/{train}` holds the newest invitation on a train (rules: `database.rules.json`). Every page works out the question, clock and score from the database's own times, so no page is in charge and a battle goes on whoever leaves. Never allow reading `battle` or `battleat` as a whole: the codes, and the names of private carriages, are what keep strangers out. When battle.js or a question file changes, raise its `?v=` (the question files' is in `FILES`).
 
 ## The guide
 `guide.js` is the illustrated guide. After each update it opens by itself in the city with only what the rider hasn't been shown, then leads into the update log. The last update it covered is kept in the rider's own `meta/guide`. Every new line in `UPDATES` (index.html) needs a step in `STEPS` (guide.js) in the same commit: a new one, or its number added to the step it changes. Raise `?v=` of guide.js in index.html each time, and `VER` in guide.js when a picture in `guide/` changes. Pictures are 1440 x 810 with made-up riders, and never show or hint at the hidden scares.

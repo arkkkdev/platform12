@@ -10,7 +10,8 @@
    train/{number}/{uid} = {n: name, t: time boarded, s: which window this is, p: "x,z,heading,pose" (heading also carries emotes, see emotes.js, and x a break, see BREAKS), a: avatar, c: {m: text, t: time sent}}.
    c is the rider's latest chat message. Each one replaces the one before, so no chat history is kept anywhere. Nothing else is shared.
    The database deletes a rider's entry by itself when their connection drops. Rules: database.rules.json.
-   Trains 1 to 40 are study trains. Trains 51 to 90 are The Last Train: ride-live.js borrows the live part, the riders and the chat from here (api.kit). */
+   Trains 1 to 40 are study trains. Trains 51 to 90 are The Last Train: ride-live.js borrows the live part, the riders and the chat from here (api.kit).
+   A private carriage has its invite code instead of a number (carriage.js, ctx.carriage). */
 (function(){
 const T=window.THREE;
 const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
@@ -66,6 +67,7 @@ const css=`
 .st-card dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;margin:0 0 16px;font-size:15px;align-items:baseline}
 .st-card dt{font:500 14px/1.2 var(--N);color:#ffcf6e}.st-card dd{margin:0}
 .st-row{display:flex;gap:10px;flex-wrap:wrap}
+.st-b[hidden]{display:none}
 .st-touch{display:none}
 .st :focus-visible{outline:2px solid #8fd3ff;outline-offset:2px}
 .st-stick{position:absolute;width:110px;height:110px;margin:-55px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(10,12,16,.3);pointer-events:none}.st-stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,255,255,.6)}
@@ -152,7 +154,8 @@ function live(ctx,on,o){
   let room=0,mine=null,last='';
   let look=ctx.look||'';/* their avatar (avatar.js) */
   const val=(first)=>({n:ctx.name,t:first||!S.joined?F.serverTimestamp():S.joined,s:sid,p:last,...(look?{a:look}:{})});
-  async function board(){/* first train with a free place */
+  async function board(){/* the private carriage (ctx.room, carriage.js), or the first train with a free place */
+    if(!room&&ctx.room){const sn=await F.get(F.ref(db,'train/'+ctx.room));if(S.over)return;let n=0;sn.forEach(c=>{if(c.key!==ctx.uid)n++});if(n>=full){on.state('full');return}room=ctx.room}
     if(!room)for(let r=from;r<=to;r++){const sn=await F.get(F.ref(db,'train/'+r));if(S.over)return;let n=0;sn.forEach(c=>{if(c.key!==ctx.uid)n++});if(n<full||r===to){room=r;break}}
     mine=F.ref(db,'train/'+room+'/'+ctx.uid);await F.onDisconnect(mine).remove();if(S.over)return;
     /* after a dropped connection the original boarding time is kept, unless the ride is too old for the rules */
@@ -184,7 +187,7 @@ const script=src=>new Promise((ok,no)=>{const s=document.createElement('script')
 /* a page opened before avatars existed doesn't have their files: fetch them, but never let that keep anybody from riding */
 const dress=()=>Promise.race([Promise.all([window.P12Avatar||script('avatar.js?v=50'),window.P12Wardrobe||script('wardrobe.js?v=50')]).catch(()=>{}),new Promise(f=>setTimeout(f,4000))]);
 const loadLive=()=>Promise.all([window.FBRT||script('lib/firebase/rtdb.js'),dress()]);
-const loadVoice=()=>window.P12Voice?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='voice.js?v=16';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
+const loadVoice=()=>window.P12Voice?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='voice.js?v=42';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 
 /* ================= CHAT ================= */
 /* Riders are students who don't know each other. So: no links, phone numbers, emails or usernames, swear words are starred out,
@@ -272,10 +275,10 @@ function start(ctx){
   style();
   const reduce=ctx.reduce,back=document.activeElement,touch=matchMedia('(pointer:coarse)').matches;
   const root=$('div','st');root.tabIndex=-1;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Study train');
-  const tags=$('div','st-tags'),dot=$('div','st-dot'),top=$('div','st-top'),me=$('div','st-me'),hint=$('div','st-hint'),bLeave=$('button','st-b','Leave train'),bSit=$('button','st-b st-touch','Sit'),tip=$('div','st-tip','<div role="status"></div><button class="st-b" type="button">OK</button>');dot.hidden=true;hint.setAttribute('aria-live','polite');
+  const tags=$('div','st-tags'),dot=$('div','st-dot'),top=$('div','st-top'),me=$('div','st-me'),hint=$('div','st-hint'),bLeave=$('button','st-b','Leave train'),bInv=$('button','st-b','Invite'),bSit=$('button','st-b st-touch','Sit'),tip=$('div','st-tip','<div role="status"></div><button class="st-b" type="button">OK</button>');dot.hidden=true;hint.setAttribute('aria-live','polite');
   me.innerHTML='<div class="t"><span>0:00</span><small>studied</small></div><i class="st-m"><u></u></i><p class="s" role="status"></p><button class="st-b go st-pz" type="button"></button><ul hidden></ul>';
   const myT=me.querySelector('.t span'),myBar=me.querySelector('u'),stat=me.querySelector('.s'),list=me.querySelector('ul'),bRest=me.querySelector('.st-pz'),word=me.querySelector('small');
-  const right=$('div','st-r');right.append(bLeave);top.append(me,right);root.append(cv,tags,dot,top,hint,bSit,tip);document.body.appendChild(root);
+  const right=$('div','st-r');bInv.hidden=true;right.append(bLeave,bInv);top.append(me,right);root.append(cv,tags,dot,top,hint,bSit,tip);document.body.appendChild(root);
   const talk=chat(root,{touch,bar:right,me:ctx.name,now:()=>now(),send:t=>net?net.say(t):Promise.reject(new Error('offline')),report:ctx.report,bubble(id,t){const o=others.get(id);if(o)o.bh=speech(o.tag,t)}});
 
   let rest=0,restAt=0,restMs=0;/* your break: its number in BREAKS (0: none), when it began, and what your timer said */
@@ -347,7 +350,8 @@ function start(ctx){
   function onGone(id){const o=others.get(id);if(!o)return;if(o.em)o.em.gone();sc.remove(o.b.root);o.b.dispose();o.tag.remove();others.delete(id);if(state==='live')setHint(o.name+' got off the train.',3);crowd()}
   function crowd(){screen();ticks()}
   let liveAt=0;
-  const TXT={wait:'Connecting to other riders…',lost:"Can't reach other riders right now. You're riding solo, and your time still counts.",off:"Live riders aren't switched on yet. You're riding solo.",solo:"You're riding solo on this computer."};
+  const TXT={wait:'Connecting to other riders…',lost:"Can't reach other riders right now. You're riding solo, and your time still counts.",off:"Live riders aren't switched on yet. You're riding solo.",solo:"You're riding solo on this computer.",full:'That private carriage is full. You are riding solo, and your time still counts.'};
+  const priv=()=>!!(ctx.carriage&&ctx.carriage.room());
   let voice=null;
   function onState(s){const was=state;state=s;if(s==='live'){if(was!=='live')liveAt=performance.now()}else if(s!=='wait')[...others.keys()].forEach(onGone);talk.ready(s==='live');if(voice&&s==='live')voice.up();crowd()}
   const now=()=>net?net.now():Date.now(),since=()=>{if(net&&net.S.joined)t0=net.S.joined;return rest?restMs:now()-t0};
@@ -356,7 +360,7 @@ function start(ctx){
   let minute='';
   function meter(ms,tm,bar,word){const t=clock(ms)+word;if(tm.textContent!==t)tm.textContent=t;bar.style.transform='scaleX('+((ms/36e5)%1).toFixed(3)+')'}
   function ticks(){if(!t0||!going)return;const z=rest?0:ctx.note(now());if(z){t0=Math.min(now(),t0+z);if(net)net.skip(z)}meter(since(),myT,myBar,'');const n=now();others.forEach(o=>{o.tm.classList.toggle('rest',!!o.rest);o.bar.parentNode.hidden=!!o.rest;if(o.rest){const t=o.rest>1?'Break: '+BREAKS[o.rest-1]:'On a break';if(o.tm.textContent!==t)o.tm.textContent=t}else meter(o.t?n-o.t:0,o.tm,o.bar,' studying')});restDraw();
-    stat.classList.toggle('on',state==='live');const s=rest?restText(rest):state==='live'?(others.size?`Live. ${others.size+1} riders on board`:"Live. You're the first on board"):TXT[state];if(stat.textContent!==s)stat.textContent=s;
+    stat.classList.toggle('on',state==='live');const s=rest?restText(rest):state==='live'?priv()?others.size?`Private carriage. ${others.size+1} riders on board`:'Private carriage. Nobody else is here yet':others.size?`Live. ${others.size+1} riders on board`:"Live. You're the first on board":TXT[state];if(stat.textContent!==s)stat.textContent=s;
     const rows=[...others.values()].sort((a,b)=>(a.t||0)-(b.t||0));list.hidden=!rows.length;while(list.children.length>rows.length)list.lastChild.remove();while(list.children.length<rows.length)list.appendChild($('li','','<b></b><span></span>'));
     rows.forEach((o,i)=>{const li=list.children[i];li.classList.toggle('mkr',!!window.P12Creator&&window.P12Creator.is(o.id));const c=o.rest?BREAKS[o.rest-1]:'Carriage '+carOf(o.to[1]);if(li.firstChild.textContent!==o.name)li.firstChild.textContent=o.name;if(li.lastChild.textContent!==c)li.lastChild.textContent=c});
     const m=new Date().toTimeString().slice(0,5);if(m!==minute){minute=m;screen()}if(focus)focus.tick();remind()}
@@ -395,10 +399,11 @@ function start(ctx){
     show(`<h2>Study train</h2><p>A shared train for studying. Walk around, pick a seat, and stay as long as you like. Other riders are here live.</p>
       <p>Your time on board goes into your study hours by itself, even if you close the page.</p>
       <p>Everyone on board shares one focus timer: 25 minutes of focus, then a 5 minute break.</p>
+      <div id="stPc"></div>
       <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd>':'<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Click the train first, press Esc to get your mouse back</dd><dt>E</dt><dd>Sit down or stand up</dd><dt>Space</dt><dd>Jump</dd><dt>Q</dt><dd>Emotes: wave, dance, high five and more</dd><dt>T</dt><dd>Chat</dd>'+(ctx.rest?'<dt>B</dt><dd>Take a break, or go back to studying</dd>':'')}</dl>
       <p>${ctx.app?'Riders on this train see your name <b class="nm"></b>, your login streak, where you are, how long you have studied, and what your break is for. You can chat with them. Messages are not saved.':''}</p>
       <div class="st-row"><button class="st-b go" id="stGo"></button><button class="st-b" id="stNo">Not now</button></div>`,d=>{
-      const nm=d.querySelector('.nm');if(nm)nm.textContent=ctx.name;goText();d.querySelector('#stGo').onclick=()=>{if(failed)load();else if(loaded)board()};d.querySelector('#stNo').onclick=()=>end()})}
+      const nm=d.querySelector('.nm');if(nm)nm.textContent=ctx.name;if(ctx.carriage)ctx.carriage.pick(d.querySelector('#stPc'));goText();d.querySelector('#stGo').onclick=()=>{if(failed)load();else if(loaded)board()};d.querySelector('#stNo').onclick=()=>end()})}
   /* the carriages come from files. Boarding opens when they are here. */
   let failed=false;
   function goText(){const b=card&&card.querySelector('#stGo');if(!b)return;b.disabled=!loaded&&!failed;b.textContent=loaded?'Get on board':failed?"The train didn't load. Try again":'The train is pulling in…';if(!b.disabled&&(document.activeElement===document.body||document.activeElement===root))b.focus({preventScroll:true})}
@@ -406,11 +411,11 @@ function start(ctx){
     const r=R;const d=r&&await X.ready(r,sc,cam,city,false);if(!open)return;loaded=true;if(d&&R===r)drops=d;else if(R)try{drops=X.probe(R,sc,0)}catch(e){console.warn(e)}easy=performance.now()+3000;goText()}).catch(()=>{if(open){failed=true;goText()}})}
   const mins=(a,b)=>Math.floor((b-a)/6e4);
   let going=false;
-  function board(){if(going)return;going=true;t0=Date.now();tipAt=performance.now()+TIPEVERY;resume();ctx.play(988,0,.35,.05,'triangle');ctx.play(784,.3,.6,.05,'triangle');ctx.rumble(.22);
+  function board(){if(going)return;going=true;bInv.hidden=!priv();t0=Date.now();tipAt=performance.now()+TIPEVERY;resume();ctx.play(988,0,.35,.05,'triangle');ctx.play(784,.3,.6,.05,'triangle');ctx.rumble(.22);
     if(!touch){lock();setHint('Move the mouse to look around. W A S D to walk, E to sit.',8)}else setHint('Drag on the left to walk, on the right to look around.',7);
     tk=setInterval(ticks,1000);addFocus();
     if(!ctx.app){onState('solo');return}
-    onState('wait');loadLive().then(()=>{if(!open)return;net=live(ctx,{state:onState,rider:onRider,gone:onGone,moved});net.first(line());addVoice();snd=setInterval(()=>net.send(line(),others.size),50);ticks()}).catch(()=>onState('lost'));
+    onState('wait');loadLive().then(()=>{if(!open)return;net=live({...ctx,room:priv()?ctx.carriage.room():''},{state:onState,rider:onRider,gone:onGone,moved});net.first(line());addVoice();if(ctx.battle)ctx.battle({net,root,bar:right,btn:'st-b',count:()=>others.size,ok:()=>going&&!card&&!talk.open,alarm:()=>false});snd=setInterval(()=>net.send(line(),others.size),50);ticks()}).catch(()=>onState('lost'));
     slow=setTimeout(()=>{if(state==='wait')onState('lost')},9000)}
   let slow=0;
   /* voice chat (voice.js). It stays out of the way if it can't load. */
@@ -422,6 +427,7 @@ function start(ctx){
   function askLeave(){if(!going){end();return}if(card)return;const m=mins(0,since());if(m<1){end();return}
     show(`<h2>You studied for ${ctx.hm(m)}</h2><p>This time goes into your study hours by itself. It also counts towards your streak and the leaderboard.</p><div class="st-row"><button class="st-b go" id="stOut">Leave the train</button><button class="st-b" id="stStay">Stay on board</button></div>`,d=>{
       d.querySelector('#stOut').onclick=()=>end();d.querySelector('#stStay').onclick=resume})}
+  bInv.onclick=()=>{if(card||!going)return;show('<h2>Invite to this carriage</h2><div></div><div class="st-row"><button class="st-b go">Back to the train</button></div>',d=>{ctx.carriage.panel(d.children[1]);d.querySelector('.go').onclick=resume})};
   bLeave.onclick=askLeave;bSit.onclick=sit;
 
   /* ---- controls ---- */
@@ -438,7 +444,7 @@ function start(ctx){
     lk=()=>{dot.hidden=!locked();if(!locked()&&!paused&&!touch&&!talk.open)setHint('Click the train to look around again.',5)},
     blur=()=>{for(const k in keys)keys[k]=false},
     kd=e=>{if(talk.key(e,!card)){blur();return}if(!card&&voice&&voice.key(e,true)){e.stopImmediatePropagation();return}if(!card&&E&&E.key(e,true)){e.stopImmediatePropagation();return}const b=e.target&&e.target.closest&&e.target.closest('button');
-      if(e.key==='Tab'){const f=[...(card||root).querySelectorAll('button')].filter(x=>x.offsetParent),i=f.indexOf(document.activeElement);if(f.length&&(i<0||(e.shiftKey?i===0:i===f.length-1))){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}e.stopImmediatePropagation();return}
+      if(e.key==='Tab'){const f=[...(card||root).querySelectorAll('button,input')].filter(x=>x.offsetParent),i=f.indexOf(document.activeElement);if(f.length&&(i<0||(e.shiftKey?i===0:i===f.length-1))){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}e.stopImmediatePropagation();return}
       e.stopImmediatePropagation();if(e.ctrlKey||e.metaKey||e.altKey)return;
       if(e.key==='Escape'){e.preventDefault();if(card){if(going)resume();else end()}else askLeave();return}
       if(e.code==='KeyB'&&!e.repeat&&ctx.rest&&going){if(rest&&(!card||card.querySelector('.st-bt')))restEnd();else restStart();return}
@@ -483,7 +489,7 @@ function start(ctx){
 /* A page left open during an update holds older files than the ones it fetches next. They need not fit together, so the numbers are
    compared, and the right files fetched, before the ride opens. Raise BUILD here, in metro.js, real.js and passengers.js, and after ?v= in
    index.html, all together. */
-const BUILD=50;
+const BUILD=53;
 function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js'],['P12Emotes','emotes.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
   Promise.all(old.map(([,f])=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+BUILD;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))).catch(()=>{}).then(()=>{let ok=false;try{ok=start(ctx)}catch(e){console.error(e)}if(!ok)ctx.onClose()});return true}
 const api=window.P12Train={open:boarded,running:false,kit:{live,loadLive,loadVoice,rider,clock,chat,speech,mutes,words:{tidy,soften,contact:s=>CONTACT.test(s)},css:style}};
