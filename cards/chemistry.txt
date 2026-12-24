@@ -1,0 +1,103 @@
+# 0
+Define molality, and say why it beats molarity when temperature changes. :: Moles of solute per kg of solvent. It uses mass, so temperature does not affect it.
+State Henry's law. :: The partial pressure of a gas over a solution is proportional to its mole fraction in it: p = K_Hx.
+State Raoult's law for volatile liquids. :: p_1 = x_1p_1°: the partial vapour pressure of each component is proportional to its mole fraction.
+Relative lowering of vapour pressure equals? :: The mole fraction of the solute: (p_1° − p_1)/p_1° = x_2
+Four colligative properties? :: Relative lowering of vapour pressure, boiling point elevation, freezing point depression, osmotic pressure.
+Formulas for boiling point elevation and freezing point depression? :: ΔT_b = iK_bm and ΔT_f = iK_fm
+Osmotic pressure of a solution? :: π = iCRT
+Van 't Hoff factor for full dissociation of K_2SO_4? :: i = 3 (2 K^+ and one SO_4^{2−})
+Positive deviation from Raoult's law: cause and example? :: A–B attractions are weaker than A–A and B–B. Example: ethanol and acetone. Forms a minimum boiling azeotrope.
+What is an azeotrope? :: A liquid mixture that boils at a constant temperature with the same composition in liquid and vapour.
+# 1
+Nernst equation at 298 K? :: E_{cell} = E°_{cell} − (0.059/n) log Q
+How are ΔG° and E° related? :: ΔG° = −nFE°_{cell}
+E°_{cell} and the equilibrium constant at 298 K? :: E°_{cell} = (0.059/n) log K_c
+Molar conductivity from conductivity? :: Λ_m = κ × 1000/M, with κ in S cm^{-1} and M in mol/L.
+State Kohlrausch's law. :: Limiting molar conductivity is the sum of the contributions of the separate ions: Λ°_m = ν_+λ°_+ + ν_−λ°_−
+How does molar conductivity change on dilution for strong and weak electrolytes? :: Strong: rises slowly. Weak: rises steeply near infinite dilution, because dissociation increases.
+State Faraday's first law of electrolysis. :: The mass deposited is proportional to the charge passed: m = ZIt.
+What is one faraday? :: The charge on one mole of electrons, about 96,500 C.
+Reactions in a lead storage battery on discharge? :: Anode: Pb to PbSO_4. Cathode: PbO_2 to PbSO_4. H_2SO_4 is used up.
+What happens at the anode and cathode when iron rusts? :: Anode: Fe → Fe^{2+} + 2e^−. Cathode: O_2 + 4H^+ + 4e^− → 2H_2O.
+# 2
+Order vs molecularity? :: Order is found by experiment and can be zero or a fraction. Molecularity is the number of particles in an elementary step, always a whole number.
+Integrated rate law for a first order reaction? :: k = (2.303/t) log([R]_0/[R])
+Half-life of zero and first order reactions? :: Zero: [R]_0/2k. First: 0.693/k, which does not depend on concentration.
+Units of k for zero, first and second order? :: mol L^{-1} s^{-1}, s^{-1}, L mol^{-1} s^{-1}
+Arrhenius equation? :: k = Ae^{−E_a/RT}
+Slope of a graph of ln k against 1/T? :: −E_a/R
+What does a catalyst do to activation energy and to ΔG? :: It lowers E_a by giving another path. ΔG and the equilibrium position do not change.
+Give an example of a pseudo first order reaction. :: Acid hydrolysis of ethyl acetate, or inversion of cane sugar. Water is in large excess.
+Rate constants at two temperatures? :: log(k_2/k_1) = (E_a/2.303R) × (T_2 − T_1)/T_1T_2
+# 3
+Why do transition metals show variable oxidation states? :: The (n−1)d and ns electrons are close in energy, so both can take part in bonding.
+Why are many transition metal ions coloured? :: Unpaired d electrons absorb visible light and jump between split d levels (d–d transition).
+Spin-only magnetic moment? :: μ = √(n(n + 2)) BM, where n is the number of unpaired electrons.
+What is lanthanoid contraction, and what causes it? :: The steady decrease in size from La to Lu, because 4f electrons shield the nuclear charge poorly.
+One effect of lanthanoid contraction? :: Zr and Hf have almost the same radius, so they are hard to separate.
+Why is Zn not usually counted as a transition element? :: Its d subshell is full in both the atom and Zn^{2+}.
+Half reaction of KMnO_4 in acidic medium? :: MnO_4^− + 8H^+ + 5e^− → Mn^{2+} + 4H_2O
+What happens to dichromate when alkali is added? :: Orange Cr_2O_7^{2−} changes to yellow CrO_4^{2−}. Acid reverses it.
+Why do Cr and Cu have unusual configurations? :: Half-filled and filled d subshells are extra stable: Cr is 3d^54s^1 and Cu is 3d^{10}4s^1.
+# 4
+Coordination number of cobalt in [Co(en)_3]^{3+}? :: 6. Each en is bidentate.
+What is a chelate? :: A ring formed when a bidentate or polydentate ligand binds a metal through two or more atoms. Chelates are extra stable.
+Hybridisation and magnetism of [Ni(CN)_4]^{2−} and [NiCl_4]^{2−}? :: [Ni(CN)_4]^{2−}: dsp^2, square planar, diamagnetic. [NiCl_4]^{2−}: sp^3, tetrahedral, paramagnetic.
+Hybridisation of [Fe(CN)_6]^{3−}, and inner or outer orbital? :: d^2sp^3, inner orbital, with one unpaired electron.
+How do d orbitals split in an octahedral field? :: t_{2g} goes down by 0.4Δ_o, e_g goes up by 0.6Δ_o.
+When is a complex high spin? :: When Δ_o is less than the pairing energy, which happens with weak field ligands such as F^− and H_2O.
+Linkage isomerism: what is it and which ligands show it? :: The ligand can bind through different atoms, such as NO_2^− (N or O) and SCN^− (S or N).
+Which isomerism do [Co(NH_3)_5Br]SO_4 and [Co(NH_3)_5SO_4]Br show? :: Ionisation isomerism.
+IUPAC name of K_4[Fe(CN)_6]? :: Potassium hexacyanidoferrate(II)
+# 5
+SN1 vs SN2: steps, order and stereochemistry? :: SN1: two steps, first order, racemisation. SN2: one step, second order, inversion.
+Reactivity order of alkyl halides in SN2 and SN1? :: SN2: 1° > 2° > 3°. SN1: 3° > 2° > 1°.
+State Zaitsev's (Saytzeff) rule. :: In elimination, the more substituted alkene is the main product.
+What is the Wurtz reaction? :: 2R–X + 2Na → R–R + 2NaX, in dry ether.
+What is the Finkelstein reaction? :: R–Cl or R–Br + NaI → R–I, in dry acetone.
+What is the Swarts reaction? :: An alkyl chloride or bromide heated with a metal fluoride such as AgF gives an alkyl fluoride.
+Why are haloarenes less reactive to nucleophilic substitution? :: Resonance gives the C–X bond partial double bond character, and the carbon is sp^2.
+What does an alkyl halide give with KCN and with AgCN? :: KCN: nitrile (R–CN). AgCN: isonitrile (R–NC).
+Why is chloroform kept in dark, closed bottles? :: Light and air oxidise it to poisonous phosgene, COCl_2.
+# 6
+How does the Lucas test tell alcohols apart? :: With conc. HCl and ZnCl_2: 3° turns cloudy at once, 2° in about 5 minutes, 1° not at room temperature.
+Why is phenol more acidic than ethanol? :: The phenoxide ion is stabilised by resonance. The ethoxide ion is not.
+Kolbe's reaction? :: Sodium phenoxide with CO_2, then acid, gives salicylic acid.
+Reimer-Tiemann reaction? :: Phenol with CHCl_3 and NaOH, then acid, gives salicylaldehyde.
+Williamson synthesis? :: R–X + R'–ONa → R–O–R' + NaX. Works best with a primary halide.
+Phenol with bromine water gives? :: A white precipitate of 2,4,6-tribromophenol.
+What do 1°, 2° and 3° alcohols give over hot copper at 573 K? :: 1°: aldehyde. 2°: ketone. 3°: alkene.
+Products when anisole reacts with HI? :: Phenol and methyl iodide.
+Ethanol with conc. H_2SO_4 at 443 K and 413 K? :: 443 K: ethene. 413 K: ethoxyethane (diethyl ether).
+# 7
+Which carbonyl compounds undergo aldol condensation? :: Those with at least one α-hydrogen, with dilute alkali.
+What is the Cannizzaro reaction? :: Aldehydes without α-hydrogen, in conc. alkali, give an alcohol and a carboxylate salt. Example: HCHO.
+Clemmensen and Wolff-Kishner reduction? :: Both turn C=O into CH_2. Clemmensen: Zn-Hg and conc. HCl. Wolff-Kishner: NH_2NH_2 then KOH in glycol, heat.
+Which compounds give a positive iodoform test? :: Those with CH_3CO–, or CH_3CH(OH)–, joined to H or carbon.
+Tollens' and Fehling's test: who gives both? :: Aliphatic aldehydes. Benzaldehyde gives Tollens' but not Fehling's.
+Rosenmund reduction? :: Acid chloride + H_2 with Pd on BaSO_4 gives an aldehyde.
+Hell-Volhard-Zelinsky reaction? :: A carboxylic acid with α-hydrogen + Cl_2 or Br_2 and red P gives an α-halo acid.
+Why is chloroacetic acid stronger than acetic acid? :: Cl pulls electrons away (−I effect) and stabilises the carboxylate ion.
+Why are aldehydes more reactive than ketones to nucleophiles? :: Less crowding, and only one alkyl group giving electrons to the carbonyl carbon.
+What does a carboxylic acid give with NaHCO_3? :: Brisk effervescence of CO_2. Phenol does not do this.
+# 8
+Hoffmann bromamide reaction? :: R–CONH_2 + Br_2 + 4NaOH → R–NH_2 + Na_2CO_3 + 2NaBr + 2H_2O. One carbon fewer.
+How does the Hinsberg test tell amines apart? :: 1°: product soluble in alkali. 2°: product insoluble in alkali. 3°: no reaction.
+What is the carbylamine test? :: A 1° amine warmed with CHCl_3 and alcoholic KOH gives a foul-smelling isocyanide.
+Why is aniline a weaker base than methylamine? :: The lone pair on nitrogen is spread into the ring by resonance.
+What is diazotisation? :: Aniline + NaNO_2 + HCl at 273 to 278 K gives benzenediazonium chloride.
+Sandmeyer reaction? :: A diazonium salt with CuCl/HCl, CuBr/HBr or CuCN/KCN gives Ar–Cl, Ar–Br or Ar–CN.
+Coupling of benzenediazonium chloride with phenol gives? :: p-hydroxyazobenzene, an orange dye.
+Gabriel phthalimide synthesis makes which amines? :: Only primary aliphatic amines. Aryl halides don't react.
+Order of basic strength of methylamines in water? :: (CH_3)_2NH > CH_3NH_2 > (CH_3)_3N > NH_3
+# 9
+Is sucrose a reducing sugar? :: No. Both anomeric carbons are tied up in the glycosidic bond.
+What are the units of sucrose, maltose and lactose? :: Sucrose: glucose + fructose. Maltose: glucose + glucose. Lactose: galactose + glucose.
+What is a zwitterion? :: An amino acid carrying both charges, –NH_3^+ and –COO^−, so it is neutral overall.
+What is a peptide bond? :: The –CO–NH– link between the COOH of one amino acid and the NH_2 of the next.
+What does denaturation of a protein change? :: It breaks the secondary and tertiary structure. The primary structure stays.
+How do DNA and RNA differ chemically? :: DNA: deoxyribose and thymine. RNA: ribose and uracil.
+Which vitamins are fat soluble? :: A, D, E and K.
+Diseases from lack of vitamins A, B_1, C and D? :: A: night blindness. B_1: beriberi. C: scurvy. D: rickets.
+Amylose vs amylopectin? :: Amylose: unbranched α-1,4 chain, water soluble. Amylopectin: branched at α-1,6, insoluble.

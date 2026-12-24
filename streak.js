@@ -15,7 +15,6 @@ p12-fl i{margin-left:-.42em;padding-top:.2em;letter-spacing:-.02em;-webkit-text-
 .toast div:has(p12-fl){display:flex;align-items:center;white-space:nowrap}
 .toast p12-fl{flex:none;margin:0 10px 0 0;font-size:26px;animation:flIn .55s cubic-bezier(.2,1.7,.4,1) both}
 @keyframes flIn{from{transform:scale(.2) rotate(-25deg)}}
-#logG .card{background:#101317}
 .lg-n{display:flex;align-items:center;gap:18px;margin:10px 0 4px}.lg-n p12-fl{margin:0;font-size:58px;padding:.25em 0}.lg-n b{display:block;font-size:20px}.lg-n span{display:block;margin-top:2px;font-size:14px;color:var(--mut)}
 .lg-w{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 0;padding:0;list-style:none;text-align:center;font-size:12.5px;color:var(--mut)}
 .lg-w li{padding:9px 0 7px;border-radius:8px;background:rgba(255,255,255,.05)}.lg-w svg{display:block;width:26px;height:31px;margin:0 auto 6px}.lg-w .no svg{opacity:.28;filter:grayscale(1)}

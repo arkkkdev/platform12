@@ -1,0 +1,52 @@
+# 0
+State the law of diminishing marginal utility. :: As more units of a good are consumed, the extra satisfaction from each unit falls.
+Consumer's equilibrium with two goods (utility approach)? :: MU_x/P_x = MU_y/P_y = MU of money
+Movement along vs shift of a demand curve? :: Movement: own price changes. Shift: anything else changes, such as income or taste.
+Price elasticity of demand by the percentage method? :: % change in quantity demanded ÷ % change in price
+Elasticity on a straight-line demand curve by the point method? :: Lower segment ÷ upper segment. It is 1 at the midpoint.
+What is a Giffen good? :: An inferior good whose demand rises when its price rises.
+Price falls and total spending rises. What is the elasticity? :: More than 1 (elastic).
+# 1
+What happens with a price ceiling below equilibrium? :: Excess demand, which can lead to rationing and black markets.
+Three stages of the law of variable proportions, by MP? :: MP rises, then MP falls but stays positive, then MP is negative.
+Where does MC cut AC and AVC? :: At their lowest points.
+Why does AFC keep falling? :: The same fixed cost is spread over more units.
+Link between AR and MR under perfect competition? :: AR = MR = price.
+Two conditions for producer's equilibrium? :: MC = MR, and MC cuts MR from below (MC is rising).
+# 2
+Three features of perfect competition? :: Many buyers and sellers, identical products, free entry and exit. Each firm is a price taker.
+Why is demand under monopolistic competition elastic? :: There are many close substitutes.
+Main feature of oligopoly? :: A few firms that depend on each other's decisions.
+What is monopsony? :: A market with only one buyer.
+What do firms earn in the long run under perfect competition? :: Normal profit only, because of free entry and exit.
+# 3
+MPC + MPS equals? :: 1
+Investment multiplier? :: K = 1/(1 − MPC) = 1/MPS
+Equilibrium income by the two approaches? :: AD = AS, or saving = investment.
+What is a deflationary gap? :: AD falls short of what full employment needs.
+How is excess demand corrected? :: Higher taxes, less government spending, higher bank rate, CRR and SLR, and selling securities.
+# 4
+Four functions of money? :: Medium of exchange, measure of value, store of value and standard of deferred payment.
+What is M1? :: Currency with the public + demand deposits + other deposits with the RBI.
+Money (deposit) multiplier? :: 1/reserve ratio. With 10% reserves it is 10.
+Demand-pull vs cost-push inflation? :: Demand-pull: too much demand. Cost-push: rising costs of production.
+Repo rate vs reverse repo rate? :: Repo: the RBI lends to banks. Reverse repo: the RBI borrows from banks.
+# 5
+Balance of trade vs balance of payments? :: Trade: goods only. Payments: all transactions with the world, current and capital accounts.
+Depreciation vs devaluation? :: Depreciation: value falls through the market. Devaluation: the government lowers it under a fixed rate.
+What does a weaker rupee do to exports? :: It makes them cheaper abroad, so they tend to rise.
+Fixed vs flexible exchange rate? :: Fixed: set by the government. Flexible: set by demand and supply.
+What is a current account deficit? :: Payments for goods, services and transfers are more than receipts.
+# 6
+Direct vs indirect tax? :: Direct: the burden can't be shifted (income tax). Indirect: it can (GST).
+Revenue, fiscal and primary deficit? :: Revenue: revenue spending − revenue receipts. Fiscal: total spending − receipts without borrowing. Primary: fiscal − interest.
+What does the fiscal deficit show? :: How much the government has to borrow.
+Revenue vs capital receipts? :: Revenue: create no liability and sell no asset (tax). Capital: do one or the other (loans, disinvestment).
+Progressive, proportional and regressive taxes? :: The rate rises with income, stays the same, or the burden falls as income rises.
+# 7
+GDP to NNP at factor cost? :: GDP_{MP} − depreciation + net factor income from abroad − net indirect taxes = NNP_{FC}
+Three methods of measuring national income? :: Product (value added), income and expenditure.
+How does value added avoid double counting? :: It subtracts intermediate goods at each stage.
+Real vs nominal GDP? :: Real: base year prices. Nominal: current prices. Deflator = nominal/real × 100.
+Are transfer payments counted in national income? :: No. Nothing is produced in return.
+Why is GDP a limited measure of welfare? :: It ignores how income is shared, unpaid work and damage to the environment.

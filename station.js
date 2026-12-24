@@ -473,7 +473,7 @@ ${END}}`}));
   function ready0(){/* the train again, exactly as it was */if(live.away){live.away=null;live.hunt=null}live.cover(false);root.classList.remove('zs-on');obj.hidden=dotE.hidden=ring.hidden=true;vig.style.opacity=0;uH.value=0;X.u.uSweep.value=sweep0;live.light(0,0);live.exposure=E0;const g=live.ghostState;if(g&&window.P12Ghost){const w=window.P12Ghost.when(now());if(w.t>-60&&!own)g.over=w.id}}
   function home(how){if(S.st==='home')return;S.st='home';S.t=0;S.how=how;S.over=S.id;S.gone=how==='won'?2:1;shut();P.hold=0;ring.hidden=true;hush(how==='caught'?.1:1.2)}
   function leave(){say('');play('doors',.8,null);home('left')}
-  function win(){if(S.st!=='in')return;S.st='won';S.t=0;S.gone=2;P.hold=0;msg.textContent='';obj.hidden=dotE.hidden=true;hush(.5);play('doors',1,null);E.on=false}
+  function win(){if(S.st!=='in')return;if(!own&&ctx.did)ctx.did('zero');S.st='won';S.t=0;S.gone=2;P.hold=0;msg.textContent='';obj.hidden=dotE.hidden=true;hush(.5);play('doors',1,null);E.on=false}
   function finish(){const h=S.how;ready0();live.city(0);back(3);S.k0=0;S.after=h;setTimeout(()=>{if(!S.dead&&!live.away)drop()},400)}
   function gift(h){if(!live.card||ride.paused||ride.ended)return;
     if(h==='caught')return live.card('<h2>She caught up with you</h2><p class="lead">You woke up in your seat with wet shoes. The train is moving again, and that station is not on any map.</p>',[['Back to the ride',live.resume,1]],live.resume);

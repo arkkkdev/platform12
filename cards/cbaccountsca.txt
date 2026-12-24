@@ -1,0 +1,70 @@
+# 0
+Without a partnership deed, what are the rules on profit, salary and loans? :: Profits are shared equally, no salary or interest on capital, and 6% interest a year on partners' loans.
+Fixed vs fluctuating capital method? :: Fixed: separate capital and current accounts. Fluctuating: everything goes through one capital account.
+What is a partnership deed? :: The written agreement between partners, covering profit share, capital, salary, interest and so on.
+Is partners' interest on capital a charge or an appropriation? :: An appropriation of profit, unless the deed says it is a charge.
+Interest on drawings of a fixed sum each month: average period for start, middle and end of month? :: 6½, 6 and 5½ months
+Interest on a partner's loan: which account? :: Profit and Loss Account. It is a charge, paid even when there is a loss.
+What is a guarantee of profit? :: A promise that a partner gets at least a fixed amount. The shortfall is borne by whoever gave the guarantee.
+What is a past adjustment? :: One entry that puts right a mistake in earlier years' appropriations, through the partners' capital or current accounts.
+Minimum and maximum partners in a firm? :: 2, and 50 (under the Companies Rules, 2014).
+# 1
+Goodwill by the super profit method? :: Super profit × number of years' purchase. Super profit = average profit − normal profit.
+What is goodwill? :: The value of a firm's good name, which lets it earn more than normal profit. It is an intangible asset.
+Goodwill by the average profit method? :: Average profit × number of years' purchase
+Capitalisation of super profit? :: Super profit × 100/normal rate of return
+Capitalisation of average profit? :: (average profit × 100/normal rate) − net assets (capital employed)
+Normal profit formula? :: Capital employed × normal rate of return/100
+In averaging profits, what happens to an abnormal loss and an abnormal gain? :: Add back the loss. Take away the gain.
+Purchased vs self-generated goodwill: which goes in the books? :: Only purchased goodwill, under AS 26.
+# 2
+Sacrificing ratio and gaining ratio? :: Sacrificing = old share − new share. Gaining = new share − old share.
+How is a gain or loss on revaluation shared? :: Among the old partners in the old ratio.
+How is an increase in liabilities shown in the Revaluation Account? :: On the debit side, as a loss.
+How are reserves shared when the ratio changes? :: Among all partners in the old ratio.
+Entry for goodwill when the ratio changes? :: Debit the gaining partners' capital accounts and credit the sacrificing partners'.
+What happens to a workmen compensation reserve with no claim? :: The whole of it goes to the partners in the old ratio.
+An investment fluctuation reserve is more than the fall in market value. What then? :: The fall is met from it, and the rest goes to the partners in the old ratio.
+# 3
+Who gets the premium for goodwill a new partner brings? :: The sacrificing partners, in their sacrificing ratio.
+Two rights a new partner gets? :: A share in the assets, and a share in future profits.
+What happens to old goodwill in the balance sheet on admission? :: It is written off among the old partners in the old ratio.
+The new partner can't bring goodwill in cash. What is the entry? :: Debit the new partner's current account and credit the sacrificing partners' capital accounts.
+How do you find hidden goodwill? :: (new partner's capital × reciprocal of their share) − total capital of the new firm.
+New partner gets 1/5 and the old ratio stays between A and B (3 : 2). New ratio? :: 12 : 8 : 5
+# 4
+Gaining ratio on retirement? :: New share − old share, for each partner who stays.
+Who pays the retiring partner's share of goodwill? :: The partners who gain, in the gaining ratio.
+Where does the balance due to a retiring partner go if it isn't paid at once? :: To the retiring partner's loan account.
+Two ways to work out a dead partner's profit up to the date of death? :: On the basis of time, or on the basis of sales (turnover).
+Account used for a dead partner's profit share when the ratio of the others doesn't change? :: Profit and Loss Suspense Account
+Who is paid what is due to a dead partner? :: Their executor, through the Executor's Account.
+Interest if the balance is unpaid and there is no agreement (Section 37)? :: 6% a year, or a share of profit made with that money, as the executor chooses.
+# 5
+Which account closes the books on dissolution? :: The Realisation Account.
+Dissolution of partnership vs of the firm? :: Of partnership: the agreement changes but the business goes on. Of the firm: the business closes.
+Order of paying off on dissolution (Section 48)? :: Outside debts, then partners' loans, then capital, then any surplus in the profit-sharing ratio.
+Which assets do not go to the Realisation Account? :: Cash, bank and fictitious assets.
+A partner takes over an asset. Entry? :: Debit the partner's capital account and credit the Realisation Account, at the agreed value.
+Is a partner's spouse's loan paid before a partner's loan? :: Yes. It is an outside debt and goes through the Realisation Account.
+Realisation vs Revaluation Account? :: Realisation: closes the firm, all assets sold. Revaluation: values change and the firm goes on.
+# 6
+Highest discount and reissue rule for forfeited shares? :: The discount on reissue can't be more than the amount forfeited on those shares.
+Where does the gain on reissue of forfeited shares go? :: To Capital Reserve.
+Calls in arrears vs calls in advance? :: Arrears: called but not paid. Advance: paid before it is called.
+Equity vs preference shares? :: Preference shares get a fixed dividend and their capital back first. Equity shares carry the vote and the risk.
+Authorised, issued and subscribed capital? :: The most a company may issue, the part offered, and the part taken up.
+What are the uses of securities premium (Section 52)? :: Bonus shares, writing off preliminary expenses and issue costs, premium on redemption, and buy-back.
+What is pro-rata allotment? :: On over subscription, applicants get shares in proportion to what they applied for.
+What is private placement? :: Offering shares to a chosen group of people instead of the public.
+Sweat equity shares? :: Shares given to directors or employees at a discount or for know-how, not for cash.
+Minimum subscription under SEBI rules? :: 90% of the issue
+Can a company issue shares at a discount? :: No, except sweat equity shares (Section 53).
+# 7
+How is loss on issue of debentures made? :: From a discount on issue, a premium payable on redemption, or both.
+What is a debenture? :: A written acknowledgement of a debt by a company, usually with fixed interest.
+Shareholder vs debenture holder? :: A shareholder is an owner and gets dividend. A debenture holder is a creditor and gets interest.
+Debentures issued as collateral security: is interest paid on them? :: No. They only back a loan, and interest is paid on the loan.
+Issued for ₹100, repayable at ₹105: what is the ₹5? :: Loss on issue of debentures (debit), with premium on redemption credited.
+In which order is loss on issue written off? :: First from securities premium, then from the Statement of Profit and Loss, in the year of issue.
+Is interest on debentures payable when there is a loss? :: Yes. It is a charge against profit.

@@ -1,0 +1,156 @@
+// Study crews (crews.js). Paste inside "match /databases/{database}/documents { ... }"
+// in Firebase console > Firestore Database > Rules, keeping everything already there. It uses friendBlocked() from firestore.friends.rules.
+// crews/{id} is one crew with its members inside, so its size limit can't be slipped past. crewOf/{uid} says which crew a rider is in:
+// there is one per rider, and it always changes together with the crew, so nobody is in two crews.
+function crewWho(e) {
+  return e.n is string && e.n.size() > 0 && e.n.size() <= 24;
+}
+function crewWeek(w) {
+  // a Monday that is this week's, wherever the rider lives
+  return w is string && w.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+    && timestamp.date(int(w[0:4]), int(w[5:7]), int(w[8:10])).dayOfWeek() == 1
+    && timestamp.date(int(w[0:4]), int(w[5:7]), int(w[8:10])) < request.time + duration.value(15, 'h')
+    && timestamp.date(int(w[0:4]), int(w[5:7]), int(w[8:10])) > request.time - duration.value(180, 'h');
+}
+// a new member brings no hours: b is what they had studied that week before joining, and it is taken off
+function crewEntry(e) {
+  return e.keys().hasOnly(['n', 't', 'wk', 'b']) && e.keys().hasAll(['n', 't', 'wk', 'b'])
+    && crewWho(e)
+    && e.t == request.time
+    && crewWeek(e.wk)
+    && e.b is int && e.b >= 0 && e.b <= 10080
+    && (!exists(/databases/$(database)/documents/leaderboard/$(e.wk)/riders/$(request.auth.uid))
+      || e.b >= get(/databases/$(database)/documents/leaderboard/$(e.wk)/riders/$(request.auth.uid)).data.mins);
+}
+function crewLook(d) {
+  return d.name is string && d.name.size() >= 3 && d.name.size() <= 24
+    && d.logo is string && d.logo.matches('^[0-9a-z]{4}$')
+    && d.open is bool;
+}
+function crewCreator() {
+  return request.auth.uid == 'tA2kPkHfXKOJP5LxSiHXQP2pwkT2';
+}
+function crewCode(k) {
+  return k.matches('^[A-Z2-9]{6}$');
+}
+match /crews/{crew} {
+  function me() {
+    return request.auth.uid;
+  }
+  function changed() {
+    return request.resource.data.diff(resource.data).affectedKeys();
+  }
+  function members() {
+    return request.resource.data.m.diff(resource.data.m);
+  }
+  function invited() {
+    return getAfter(/databases/$(database)/documents/crewOf/$(me())).data.get('k', '') == get(/databases/$(database)/documents/crews/$(crew)/secret/code).data.k
+      || (exists(/databases/$(database)/documents/crews/$(crew)/asks/$(me()))
+        && get(/databases/$(database)/documents/crews/$(crew)/asks/$(me())).data.get('ok', false) == true);
+  }
+  allow read: if request.auth != null;
+  allow create: if request.auth != null
+    && request.resource.data.keys().hasOnly(['name', 'logo', 'open', 'own', 't', 'm'])
+    && request.resource.data.keys().hasAll(['name', 'logo', 'open', 'own', 't', 'm'])
+    && crewLook(request.resource.data)
+    && request.resource.data.own == me()
+    && request.resource.data.t == request.time
+    && request.resource.data.m.keys().hasOnly([me()])
+    && crewEntry(request.resource.data.m[me()])
+    && !exists(/databases/$(database)/documents/crewOf/$(me()))
+    && getAfter(/databases/$(database)/documents/crewOf/$(me())).data.c == crew;
+  allow update: if request.auth != null && ((
+      // joining, with the code or after the captain said yes
+      changed().hasOnly(['m'])
+      && !(me() in resource.data.m)
+      && members().affectedKeys().hasOnly([me()])
+      && request.resource.data.m.size() <= 8
+      && crewEntry(request.resource.data.m[me()])
+      && !exists(/databases/$(database)/documents/crewOf/$(me()))
+      && getAfter(/databases/$(database)/documents/crewOf/$(me())).data.c == crew
+      && invited()
+    ) || (
+      // leaving. A captain hands the crew to another member
+      changed().hasOnly(['m', 'own'])
+      && me() in resource.data.m
+      && !(me() in request.resource.data.m)
+      && members().affectedKeys().hasOnly([me()])
+      && (resource.data.own == me() ? request.resource.data.own in request.resource.data.m : request.resource.data.own == resource.data.own)
+      && !existsAfter(/databases/$(database)/documents/crewOf/$(me()))
+    ) || (
+      // the captain removes a member
+      resource.data.own == me()
+      && changed().hasOnly(['m'])
+      && me() in request.resource.data.m
+      && members().addedKeys().size() == 0
+      && members().changedKeys().size() == 0
+      && members().removedKeys().size() == 1
+    ) || (
+      // the captain changes the name, the logo or who may ask, or hands the crew over
+      resource.data.own == me()
+      && changed().hasOnly(['name', 'logo', 'open', 'own'])
+      && crewLook(request.resource.data)
+      && request.resource.data.own in resource.data.m
+    ) || (
+      // a new nickname
+      changed().hasOnly(['m'])
+      && me() in resource.data.m
+      && me() in request.resource.data.m
+      && members().affectedKeys().hasOnly([me()])
+      && request.resource.data.m[me()].diff(resource.data.m[me()]).affectedKeys().hasOnly(['n'])
+      && crewWho(request.resource.data.m[me()])
+    ));
+  allow delete: if request.auth != null && (crewCreator() || (
+    resource.data.own == me() && resource.data.m.size() == 1
+    && !existsAfter(/databases/$(database)/documents/crewOf/$(me()))));
+  // the invite code: only members can see it
+  match /secret/code {
+    allow read: if request.auth != null && me() in get(/databases/$(database)/documents/crews/$(crew)).data.m;
+    allow create, update: if request.auth != null
+      && getAfter(/databases/$(database)/documents/crews/$(crew)).data.own == me()
+      && request.resource.data.keys().hasOnly(['k'])
+      && crewCode(request.resource.data.k);
+    allow delete: if request.auth != null && get(/databases/$(database)/documents/crews/$(crew)).data.own == me();
+  }
+  // asking to join: only the one who asked and the captain see it
+  match /asks/{uid} {
+    allow read, delete: if request.auth != null
+      && (me() == uid || get(/databases/$(database)/documents/crews/$(crew)).data.own == me());
+    allow create: if request.auth != null
+      && me() == uid
+      && request.resource.data.keys().hasOnly(['n', 't'])
+      && crewWho(request.resource.data)
+      && request.resource.data.t == request.time
+      && get(/databases/$(database)/documents/crews/$(crew)).data.open == true
+      && get(/databases/$(database)/documents/crews/$(crew)).data.m.size() < 8
+      && !exists(/databases/$(database)/documents/crewOf/$(uid))
+      && !friendBlocked(get(/databases/$(database)/documents/crews/$(crew)).data.own, uid);
+    allow update: if request.auth != null
+      && get(/databases/$(database)/documents/crews/$(crew)).data.own == me()
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok'])
+      && request.resource.data.ok == true;
+  }
+}
+match /crewOf/{uid} {
+  allow read: if request.auth != null && request.auth.uid == uid;
+  allow create: if request.auth != null
+    && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['c', 'k'])
+    && request.resource.data.c is string
+    && uid in getAfter(/databases/$(database)/documents/crews/$(request.resource.data.c)).data.m;
+  allow delete: if request.auth != null
+    && request.auth.uid == uid
+    && (!existsAfter(/databases/$(database)/documents/crews/$(resource.data.c))
+      || !(uid in getAfter(/databases/$(database)/documents/crews/$(resource.data.c)).data.m));
+}
+// finds the crew a code belongs to. It can be looked up but not listed, and an old one opens nothing
+match /crewCodes/{code} {
+  allow get: if request.auth != null;
+  allow create: if request.auth != null
+    && crewCode(code)
+    && request.resource.data.keys().hasOnly(['c'])
+    && getAfter(/databases/$(database)/documents/crews/$(request.resource.data.c)).data.own == request.auth.uid;
+  allow delete: if request.auth != null
+    && exists(/databases/$(database)/documents/crews/$(resource.data.c))
+    && get(/databases/$(database)/documents/crews/$(resource.data.c)).data.own == request.auth.uid;
+}

@@ -11,8 +11,8 @@ const LINE=300,GAP=1200,PAGE=50,DAY=864e5;/* longest message, ms between two, me
 const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const css=`
-#frG .card{background:#101317;width:min(940px,100%)}
-.fr{display:grid;grid-template-columns:310px minmax(0,1fr);height:clamp(360px,calc(100vh - 270px),600px);border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+#frG .card{width:min(940px,100%)}
+.fr{display:grid;grid-template-columns:310px minmax(0,1fr);height:clamp(320px,calc(100vh - 290px),560px);border:1px solid var(--ln);border-radius:8px;overflow:hidden}
 .fr-l{overflow:auto;border-right:1px solid var(--ln);padding-bottom:8px}
 .fr-l h3{margin:0;padding:14px 14px 6px;font-size:13px;font-weight:600;color:var(--mut)}
 .fr-l ul{list-style:none;margin:0;padding:0}.fr-l .pp-f{width:42px;height:42px}
@@ -42,7 +42,7 @@ const css=`
 .fr-pill svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--am);stroke-width:1.8;stroke-linecap:round}
 @media(min-width:701px){.fr:not(.chat) [data-act=find]{display:none}}
 @media(max-width:820px){.fr-pill{top:calc(env(safe-area-inset-top,0px) + 78px)}}
-@media(max-width:700px){#frG{padding:10px}#frG .card{padding:20px 14px 14px}.fr{grid-template-columns:minmax(0,1fr);height:clamp(340px,calc(100dvh - 230px),640px)}.fr-l{border-right:0}.fr:not(.chat):not(.find) .fr-c,.fr.chat .fr-l,.fr.find .fr-l{display:none}.fr-back{display:block}}
+@media(max-width:700px){.fr{grid-template-columns:minmax(0,1fr);height:clamp(340px,calc(100dvh - 230px),640px)}.fr-l{border-right:0}.fr:not(.chat):not(.find) .fr-c,.fr.chat .fr-l,.fr.find .fr-l{display:none}.fr-back{display:block}}
 `;
 
 /* o = {store, box: the window's body, btn: the top bar button, title: the title screen, me: ()=>{uid, name}, learn(riders, true) and streak(uid) from streak.js, onTitle(), free(): nothing else is open,
@@ -140,7 +140,7 @@ function attach(o){
   const by=q=>o.box.querySelector(q);
   function note(t){by('.fr-s').textContent=t||''}
   /* the flame (login streak, streak.js) and the face are extras: if one fails, the list must still show */
-  const fl=id=>{try{return window.P12Login.flame(o.streak(id))}catch(e){return''}};
+  const fl=id=>{try{return(window.P12Creator?window.P12Creator.badge(id):'')+window.P12Login.flame(o.streak(id))}catch(e){return''}};/* and the Creator badge (creator.js) */
   const face=id=>{try{return window.P12People.face(id,(info.get(id)||{}).look)}catch(e){return''}};
   const here=id=>{const i=info.get(id);return!!(i&&i.name&&Math.abs(Date.now()-i.seen)<36e4)};
   const where=id=>{const i=info.get(id)||{};return here(id)?i.at==='study'?'On the study train now':i.at==='ride'?'On The Ride now':'Here now':'Not here right now'};

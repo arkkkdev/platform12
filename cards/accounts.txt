@@ -1,0 +1,44 @@
+# 0
+Without a partnership deed, what are the rules on profit, salary and loans? :: Profits are shared equally, no salary or interest on capital, and 6% interest a year on partners' loans.
+Fixed vs fluctuating capital method? :: Fixed: separate capital and current accounts. Fluctuating: everything goes through one capital account.
+Goodwill by the super profit method? :: Super profit × number of years' purchase. Super profit = average profit − normal profit.
+Sacrificing ratio and gaining ratio? :: Sacrificing = old share − new share. Gaining = new share − old share.
+Who gets the premium for goodwill a new partner brings? :: The sacrificing partners, in their sacrificing ratio.
+How is a gain or loss on revaluation shared? :: Among the old partners in the old ratio.
+Which account closes the books on dissolution? :: The Realisation Account.
+How is an increase in liabilities shown in the Revaluation Account? :: On the debit side, as a loss.
+# 1
+Highest discount and reissue rule for forfeited shares? :: The discount on reissue can't be more than the amount forfeited on those shares.
+Where does the gain on reissue of forfeited shares go? :: To Capital Reserve.
+Calls in arrears vs calls in advance? :: Arrears: called but not paid. Advance: paid before it is called.
+How is loss on issue of debentures made? :: From a discount on issue, a premium payable on redemption, or both.
+Where can Securities Premium be used? Name two uses. :: Issuing bonus shares and writing off preliminary expenses, share issue costs or discount on debentures.
+Which part of a balance sheet under Schedule III comes first? :: Equity and Liabilities, starting with Shareholders' Funds.
+# 2
+Comparative vs common size statements? :: Comparative: change over years, in amount and per cent. Common size: each item as a per cent of a base.
+Base for a common size P&L and balance sheet? :: Revenue from operations, and total assets (or total equity and liabilities).
+# 3
+Three kinds of activity in a cash flow statement? :: Operating, investing and financing.
+Why is depreciation added back in the indirect method? :: It reduced profit but no cash was paid.
+Is interest paid operating or financing, for a non-financial company? :: Financing.
+Where does the sale of machinery go? :: Investing, as an inflow.
+What counts as cash equivalents? :: Short-term, highly liquid investments, usually maturing within three months.
+How is an increase in trade receivables treated? :: Subtracted from operating profit.
+# 4
+Current ratio and quick ratio? :: Current assets/current liabilities (ideal 2 : 1), and quick assets/current liabilities (ideal 1 : 1).
+Debt to equity ratio? :: Long-term debt/shareholders' funds
+Inventory turnover ratio? :: Cost of revenue from operations/average inventory
+Gross profit ratio and operating ratio? :: Gross profit/revenue × 100, and (cost of revenue + operating expenses)/revenue × 100.
+Return on investment? :: Profit before interest and tax/capital employed × 100
+Interest coverage ratio? :: Profit before interest and tax/interest on long-term debt
+# 5
+Relative vs absolute cell reference? :: A1 changes when copied. $A$1 stays the same.
+What does =SUMIF(range, condition, sum range) do? :: It adds only the values whose matching cells meet the condition.
+What does VLOOKUP do? :: It looks for a value in the first column of a table and returns one from the same row.
+Which chart suits parts of a whole? :: A pie chart.
+Write a formula for 10% commission on sales in B2 when they are above 50,000. :: =IF(B2>50000, B2*10%, 0)
+# 6
+Primary key vs foreign key? :: Primary: identifies each record, no repeats or blanks. Foreign: points to a primary key in another table.
+What does SELECT Name FROM Staff WHERE Pay > 20000 do? :: It lists the names of staff whose pay is above 20,000.
+Name the five SQL aggregate functions. :: SUM, AVG, COUNT, MAX and MIN.
+Two advantages of a DBMS over files? :: Less repeated data, and better consistency, sharing and security.
