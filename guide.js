@@ -38,7 +38,7 @@ const STEPS=[
   ['Walk with [W] [A] [S] [D] and look around with the mouse. Press [E] by a seat to sit down.',[51,92.8,15,7],'Drag on the left side to walk and on the right side to look around. Press Sit by a seat to sit down.'],
   ['The name over a rider shows how long they have been studying.',[42.5,30.5,15,9]],
   ['Your own time is at the top left. It counts as study hours by itself, so there is nothing to type in.',[12.6,21.5,21.7,38.1]]],go:['Board the study train','study']},
- {id:'break',c:'study',u:[41],pic:'break',h:'Take a break',p:'Going to eat, or need to rest your eyes? Pause your timer on the study train and come back to it later.',do:[
+ {id:'break',c:'study',u:[42],pic:'break',h:'Take a break',p:'Going to eat, or need to rest your eyes? Pause your timer on the study train and come back to it later.',do:[
   ['Press Take a break under your timer, or the [B] key. The timer stops right away.',[12.6,19.9,19.3,6.8],'Press Take a break under your timer. The timer stops right away.'],
   ['Pick what the break is for, such as eating or stretching. Other riders see it above your head.',[41.3,31,11.4,8]],
   ['Press Back to studying and the timer goes on from where it stopped. Break time never counts as study time.',[12.6,19.9,19.3,6.8]]],go:['Board the study train','study']},
@@ -84,10 +84,11 @@ const STEPS=[
   ['Press [Q] and pick one. The camera swings round so you can watch yourself.',[50,45.5,44,78],'Press Emotes and pick one. The camera swings round so you can watch yourself.'],
   ['Do a high five next to somebody who does it too, and your hands meet.',[57.8,19.5,8,15]],
   ['Dancers share one beat and one disco ball. Emote sounds can be turned off here.',[46.6,94.4,15.4,6.8]]],go:['Board the study train','study']},
- {id:'riders',c:'people',u:[19],pic:'riders',h:'See who else is here',p:'Riders lists everyone who uses Platform 12 and what they are doing right now.',do:[
+ {id:'riders',c:'people',u:[19,41],pic:'riders',h:'See who else is here',p:'Riders lists everyone who uses Platform 12 and what they are doing right now.',do:[
   ['Pick what you are up to, and other riders will see it.',[53,48,60.9,6.2]],
   ['Say hi, send a friend request, or press Get on too to join somebody on their train.',[44.6,79,9,24]],
-  ['Others see your nickname and avatar, never your progress. Hide me is at the bottom of the page.',[50,30,69.6,14]]],go:['Open Riders','riders']},
+  ['Others see your nickname and avatar, never your progress. Hide me is at the bottom of the page.',[50,30,69.6,14]],
+  ['ark, who runs Platform 12, can also see your progress and the exact time you were last online.',null]],go:['Open Riders','riders']},
  {id:'friends',c:'people',u:[26,32],pic:'chat',h:'Add friends and chat in private',p:'Once somebody accepts, only the two of you can open that chat on the site.',do:[
   ['Accept or decline a request here. Press Add friends to send one.',[23.5,35.5,24,24]],
   ['Pick a friend and write. Their dot is green while they are here.',[60.6,78.2,41.8,6.8]],
