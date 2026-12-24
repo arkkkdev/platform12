@@ -4,7 +4,7 @@
       "$train": {
         ".read": "auth != null",
         "$uid": {
-          ".write": "auth != null && auth.uid === $uid && $train.matches(/^[0-9][0-9]?$/)",
+          ".write": "auth != null && auth.uid === $uid && $train.matches(/^([0-9][0-9]?|[SR][2-9A-HJ-NP-Z]{7})$/)",
           ".validate": "newData.hasChildren(['n', 't', 's', 'p'])",
           "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24" },
           "t": { ".validate": "newData.isNumber() && newData.val() <= now && newData.val() > now - 43200000" },
@@ -52,9 +52,9 @@
       }
     },
     "spawn": {
-      ".read": "auth != null",
       "$to": {
-        ".write": "auth != null && auth.uid === 'tA2kPkHfXKOJP5LxSiHXQP2pwkT2' && $to.matches(/^(city|5[1-9]|[6-8][0-9]|90)$/)",
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === 'tA2kPkHfXKOJP5LxSiHXQP2pwkT2' && $to.matches(/^(city|5[1-9]|[6-8][0-9]|90|R[2-9A-HJ-NP-Z]{7})$/)",
         ".validate": "newData.hasChildren(['k', 't', 'd'])",
         "k": { ".validate": "newData.isString() && newData.val().matches(/^[a-z-]{2,20}$/)" },
         "t": { ".validate": "newData.val() === now" },

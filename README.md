@@ -27,6 +27,13 @@ Time on board is the only source of study hours. `index.html` saves it during th
 
 A break (`restStart`, `restEnd` and `BREAKS` in train.js, `ridePause` in index.html) stops the timer: no study time is counted until the rider goes back to studying. What the break is for is a third decimal of x in the rider's position, 1 to 9, so it needs no database rule. Never change what a number means.
 
+## Private carriages
+`carriage.js` lets a rider take a train of their own, on both trains. A private carriage is an ordinary train whose name under `train/` is its invite code (`S` or `R` and 7 characters) instead of a number, so chat, voice, emotes and the rest work without knowing about it. The code is the only thing that keeps strangers out:
+- `database.rules.json` may never let anybody read the whole of `train`, `voice`, `signal`, `spawn` or anything else kept per train, only one train at a time. Listing the names would give away the codes.
+- Never put a code where other riders can read it. The Riders page shows somebody in a private carriage only as here.
+
+Each rider's own two codes are in their private `meta/carriage`. `?carriage=CODE` in the address opens the right train. A new add-on that keeps something per train should use `net.room` as it is, and accept text as well as numbers.
+
 `focus.js` is the focus timer everybody on the study train shares: 25 minutes, then a 5 minute break. The rounds come from the clock (`phase`), the same for every train, so nothing is sent and no database rule is involved. It never changes study hours; its Take the break button starts the rider's own break in train.js. Raise `focus.js?v=` in train.js when it changes.
 
 ## Flashcards
