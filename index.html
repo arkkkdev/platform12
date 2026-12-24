@@ -570,6 +570,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <button class="tb" data-open="hrsG"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Study hours</button>
   <button class="tb" data-open="stkG"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9C9 9 7 7.500 7 6s2-2.500 3-1.500S12 9 12 9s1-3.500 2-4.500S17 4.500 17 6s-2 3-5 3"/></svg>Rewards</button>
   <button class="tb" id="mBadge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.500 13.500 7 21l5-2.500L17 21l-1.500-7.500"/></svg>Badges</button>
+  <button class="tb" data-cards=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.500" width="13" height="13" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v10.500M6.500 12.500h6M6.500 16h4"/></svg>Flashcards</button>
   <button class="tb" data-open="msG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7"/></svg>Missions</button>
   <button class="tb" data-open="evG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.600 5.600l2.800 2.800M15.600 15.600l2.800 2.800M18.400 5.600l-2.800 2.800M8.400 15.600l-2.800 2.800"/></svg>City events</button>
   <button class="tb" id="mGuide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg>Guide</button>
@@ -755,10 +756,11 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="avatar.js?v=34"></script>
 <script src="streak.js?v=48"></script>
 <script src="creator.js?v=46"></script>
-<script src="people.js?v=48"></script>
-<script src="friends.js?v=48"></script>
-<script src="crews.js?v=48"></script>
-<script src="guide.js?v=51"></script>
+<script src="people.js?v=49"></script>
+<script src="friends.js?v=49"></script>
+<script src="cards.js?v=1"></script>
+<script src="crews.js?v=49"></script>
+<script src="guide.js?v=52"></script>
 <script src="missions.js?v=2"></script>
 <script>
 {
@@ -1096,9 +1098,10 @@ function nextStop(){let best=null;D.forEach(s=>s.ch.forEach((_,i)=>{const u=(st.
 /* one row of today. btn is ready-made HTML, the rest is escaped */
 const dayRow=(k,b,note,btn,small)=>`<div class="dy"><div><span class="k">${esc(k)}</span><b${small?' class="t"':''}>${esc(b)}</b><small>${esc(note)}</small></div>${btn}</div>`;
 /* the title screen has no other place for the syllabus, so it shows that until the missions have loaded */
-function dayRows(){const n=nextStop(),s=studyStreak(),q=n&&cp(n.s,n.i),m=Missions&&Missions.tally();
-  return dayRow('Studied today',hm(minsOn(today())),hm(weekMins())+' this week','<button class="tb" data-open="hrsG">This week</button>')
-    +dayRow('Study streak',days_(s.n),s.done?'Today counts ✓':hm(STREAK_MIN-minsOn(today()))+' to go today','<button class="tb" data-open="stkG">Rewards</button>')
+function dayRows(){const n=nextStop(),s=studyStreak(),q=n&&cp(n.s,n.i),m=Missions&&Missions.tally(),c=Cards&&Cards.sum;
+  const sk=s.done?`${s.n}-day streak, today counts ✓`:hm(STREAK_MIN-minsOn(today()))+(s.n?` more keeps your ${s.n}-day streak`:' more starts a streak');
+  return dayRow('Studied today',hm(minsOn(today())),sk,'<button class="tb" data-open="hrsG">This week</button>')
+    +dayRow('Flashcards',!c?'…':c.due?c.due+' to review':c.fresh?c.fresh+' new':'Done today',c&&c.n?'ready for you':'or study any chapter',`<button class="tb" data-cards="${c&&c.n?'today':''}">${c&&c.n?'Start':'Open'}</button>`)
     +(m?dayRow('Missions',`${m.d} of 3`,(m.d<3?'today':'Today is done ✓')+` · ${m.w} of 3 this week`,'<button class="tb" data-open="msG" aria-label="See missions">See all</button>'):'')
     +(n?dayRow('Carry on with',n.s.ch[n.i].n,`${n.s.name} · ${q.k} of ${q.n} topics`,`<a class="tb" data-next href="#${cid(n.s,n.i)}" aria-label="Open ${esc(n.s.ch[n.i].n)}">Open</a>`,true):'')}
 /* the rider's own login streak, next to their name; it opens the login streak window */
@@ -1155,7 +1158,7 @@ let shell=null;
 function stationView(s,i){const c=s.ch[i],x=chS(cid(s,i));
   $('drwIn').innerHTML=`<div class="lh" style="--c:${s.c}"><a class="crumb" href="#${s.id}">← ${esc(s.name)} Line</a>
    <div class="ttl"><span class="code">${code(s,i)}</span><div><span class="j">${JP[s.id]}線 · ${i+1}番目の駅</span><h1>${esc(c.n)}</h1></div></div>
-   <div class="meta" id="cm"></div><button class="cta" id="whole" data-whole="1" style="--c:${s.c}"></button></div>
+   <div class="meta" id="cm"></div><button class="cta" id="whole" data-whole="1" style="--c:${s.c}"></button><button class="tb" data-cards="${cid(s,i)}" style="width:100%;margin-top:8px;min-height:44px;font-size:14px;color:var(--ink)">Flashcards for this chapter</button></div>
   <ul class="gates" id="subs" style="--c:${s.c}"></ul>
   <div class="sec"><h3><span class="j">メモ</span>Notes</h3><textarea id="notes" maxlength="50000" placeholder="Shaky bits, questions left, page numbers…"></textarea><p class="note" id="ns" style="margin-top:6px"></p></div>
   <div class="nav2">${i>0?`<a href="#${cid(s,i-1)}">← ${code(s,i-1)} ${esc(s.ch[i-1].n)}</a>`:'<span></span>'}${i<s.ch.length-1?`<a href="#${cid(s,i+1)}">${code(s,i+1)} ${esc(s.ch[i+1].n)} →</a>`:''}</div>`;
@@ -1177,7 +1180,7 @@ function mapSVG(){const W=1290,x0=270,x1=1240,top=56,gap=92;
 
 let statTxt='Connecting…';let lastKey='__';
 function render(full){linesBar();const r=route(),q=$('q').value.trim();
-  const f=document.activeElement,fb=f&&f.closest('#hudT,#tDay'),fk=fb&&(f.dataset.open?`[data-open="${f.dataset.open}"]`:'[data-next]');
+  const f=document.activeElement,fb=f&&f.closest('#hudT,#tDay'),fk=fb&&(f.dataset.open?`[data-open="${f.dataset.open}"]`:f.dataset.cards!=null?'[data-cards]':'[data-next]');
   hud();led();titleUI();applyPerks();
   if(fk&&!f.isConnected){const b=fb.querySelector(fk);if(b)b.focus({preventScroll:true})}
   const key=r.title?'title':r.s?r.s.id:'all';
@@ -1327,7 +1330,8 @@ function egg(id){if(id==='cat'){meow();G.catBlink();eggFound('cat','にゃー. T
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kI=0,typed='';
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
 let Guide=null;/* the illustrated guide (guide.js) */
-const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['msG','authG','onbG','dashG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG','moveG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open);
+let Cards=null;/* flashcards (cards.js) */
+const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['msG','authG','onbG','dashG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG','moveG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open)||!!(Cards&&Cards.open_);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1339,6 +1343,7 @@ function togglePop(id){['pFind','pSet','pMore'].forEach(p=>{if(p!==id)$(p).hidde
 $('bFind').onclick=()=>togglePop('pFind');$('bSet').onclick=()=>{togglePop('pSet');segs()};$('bMore').onclick=()=>togglePop('pMore');
 /* whatever closes the panel, the button says so */
 new MutationObserver(()=>$('bMore').setAttribute('aria-expanded',!$('pMore').hidden)).observe($('pMore'),{attributes:true,attributeFilter:['hidden']});
+$('pMore').addEventListener('click',e=>{if(e.target.closest('[data-cards]')){$('pMore').hidden=true;$('bMore').focus({preventScroll:true})}});/* cards.js gives the focus back to what had it */
 $('mBadge').onclick=()=>badgeOpen(true,$('bMore'));$('mGuide').onclick=()=>{$('pMore').hidden=true;Guide.all()};
 $('bMap').onclick=()=>{$('mapov').hidden=false;$('mapw').innerHTML=mapSVG()};$('mapX').onclick=()=>$('mapov').hidden=true;
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('mapov').hidden=true;$('pFind').hidden=$('pSet').hidden=$('pMore').hidden=true}if(e.key==='Escape'&&$('dashG'))$('dashG').hidden=true;if((e.key==='m'||e.key==='M')&&!typing()&&!gated()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){$('mapov').hidden=!$('mapov').hidden;if(!$('mapov').hidden)$('mapw').innerHTML=mapSVG()}});
@@ -1589,6 +1594,8 @@ const Store=CLOUD?(()=>{const F=window.FB;
     /* cached: not yet confirmed by the database. A listener that began while the connection was down is told again once it is confirmed, even if nothing changed */
     watch(col,cb,err){let was;unsubs.push(F.onSnapshot(sub(col),{includeMetadataChanges:true},sn=>{const c=sn.metadata.fromCache;if(was!==undefined&&(c||!was)&&!sn.docChanges().length)return;was=c;const m={};sn.forEach(d=>m[d.id]=d.data());cb(m,c)},err))},
     set:(col,id,body)=>F.setDoc(F.doc(sub(col),id),body),
+    /* changes only the fields in body, also inside maps */
+    merge:(col,id,body)=>F.setDoc(F.doc(sub(col),id),body,{merge:true}),
     /* fresh: it came from the server, not from this browser's memory */
     async getMeta(id){const s=await F.getDoc(F.doc(sub('meta'),id));return{data:s.exists()?s.data():null,fresh:!s.metadata.fromCache}},
     async listUsers(){const sn=await F.getDocs(F.collection(fs,'users'));const out=[];sn.forEach(d=>out.push(Object.assign({uid:d.id},d.data())));return out},
@@ -1641,6 +1648,7 @@ const Store=CLOUD?(()=>{const F=window.FB;
     async getProfile(){return get('profile')},async saveProfile(p){put('profile',Object.assign(get('profile')||{},p))},
     watch(col,cb){subs[col]=cb;cb(get(col)||{},false)},
     async set(col,id,body){const m=get(col)||{};m[id]=body;put(col,m);subs[col]&&subs[col](m,false)},
+    merge(col,id,body){const mix=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?mix(o[k]&&typeof o[k]==='object'?o[k]:{},b[k]):b[k];return o};return this.set(col,id,mix((get(col)||{})[id]||{},body))},
     async getMeta(id){return{data:(get('meta')||{})[id]||null,fresh:true}},
     uid:()=>'local',watchBoard(wk,cb){const f=()=>{const b=get('board:'+wk);cb(b?[Object.assign({uid:'local'},b)]:[])};subs.board=f;f();return()=>{delete subs.board}},
     async setBoard(wk,b){put('board:'+wk,b);subs.board&&subs.board()},
@@ -1734,7 +1742,7 @@ function startRider(p,isNew){applyProfile(p);moveRider(p,isNew);$('authG').hidde
     Store.watch('chapters',m=>{st.ch=m;a=true;ready();render()},()=>setStat("Couldn't load progress"));
     Store.watch('slots',(m,cached)=>{st.slots=m;b=true;ready();render();if(!cached)daysLive=true;settle()},()=>{b=true;ready()});
     let tutAsked=false;
-    Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};AVATAR=P12Avatar.parse(m.avatar&&m.avatar.v)?m.avatar.v:'';avatarFace();EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();
+    Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};AVATAR=P12Avatar.parse(m.avatar&&m.avatar.v)?m.avatar.v:'';avatarFace();EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();if(Cards)Cards.meta(m);
       render();
       if(!cached){fbMeta(m);upMeta(m,isNew);Login.meta(m.login);People.meta(m.people);Missions.meta(m.missions);Friends.meta(m.friends);Crews.meta(m.crew)}
       if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},
@@ -1779,7 +1787,7 @@ document.addEventListener('submit',async e=>{if(!e.target||e.target.id!=='addCh'
   try{await Store.set('custom',sid,{chapters:list});toast('New station added to the line',false,'+')}catch(x){toast("Couldn't save the station")}});
 
 /* ---------- study hours + live leaderboard ----------
-   Minutes sit in the rider's own days/{date} document. Older days also hold `slots`, from the study slots that were removed in update 48: nothing reads them, and they are kept. Only the week's total is shared. */
+   Minutes sit in the rider's own days/{date} document. Older days also hold `slots`, from the study slots that were removed in update 49: nothing reads them, and they are kept. Only the week's total is shared. */
 var boardSent='',boardOff=null,boardRows=null,boardErr='',boardWk='',openFrom=null;
 function weekDays(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return[0,1,2,3,4,5,6].map(i=>{const x=new Date(d);x.setDate(d.getDate()+i);return ymd(x)})}
 function minsOn(day){const m=st.slots[day]&&st.slots[day].mins;return Number.isFinite(m)?Math.max(0,Math.min(1440,Math.round(m))):0}
@@ -1842,6 +1850,10 @@ const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends
   words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=43')).then(()=>window.P12Train.kit.words),
   mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
 
+/* ---------- flashcards (cards.js) ---------- */
+Cards=window.P12Cards.attach({store:Store,uid:()=>Store.uid(),lines:()=>D.map(s=>({id:s.id,name:s.name,b:LET[s.id],c:s.c,exam:s.exam,ch:s.ch})),day:()=>dayNum(today()),daysTo,ready:()=>st.ready,
+  ticked:id=>Object.keys(chS(id).subs||{}).length>0||!!chS(id).done,done:id=>!!chS(id).done,toast,sound:ok=>blip(ok),report:chatReport,behind:on=>tutBehind(on),
+  train:()=>!!(window.P12Train&&window.P12Train.running),changed(){if(!PROF||!st.ready)return;hud();titleUI()}});
 /* ---------- the creator's profile, badge and train pop-up (creator.js) ---------- */
 const Creator=window.P12Creator.attach({store:Store,box:$('mkB'),title:$('title').querySelector('.tl-logo>div'),menu:$('mkBtn'),people:People,
   me:()=>({uid:Store.uid()}),friend:{state:id=>Friends.state(id),add:(id,n)=>Friends.add(id,n),accept:id=>Friends.accept(id),open:id=>{frWith=id;openHours('frG')}},join:at=>{closeHours();(at==='study'?studyTrain:ride)()}});
@@ -1899,7 +1911,8 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
-  {n:48,at:'2026-12-24T16:54+05:30',h:'Cleaner menus everywhere',p:'Study slots are gone, because you can simply join the study train. In their place, Today shows how long you studied, your streak, your missions and the station to carry on with. The title screen, Settings, Riders, Badges, the leaderboard and every other window have a tidier look, on phones too. Avatar, study hours, missions, rewards, badges and city events are now together under More. Your progress, hours and streaks are all still there.'},
+  {n:49,at:'2026-12-24T16:56+05:30',h:'Cleaner menus everywhere',p:'Study slots are gone, because you can simply join the study train. In their place, Today shows how long you studied, your streak, flashcards, missions and the station to carry on with. The title screen, Settings, Riders, Badges, the leaderboard and every other window have a tidier look, on phones too. Avatar, study hours, flashcards, missions, rewards, badges and city events are now together under More. Your progress, hours and streaks are all still there.'},
+  {n:48,at:'2026-12-24T16:52+05:30',h:'Flashcards for your subjects',p:'Press Start beside Flashcards in your day panel, or F on the study train, for ready-made flashcards. There are more than 3,000, chapter by chapter, for 34 ISC subjects and the 25 CBSE subjects most students take. Say whether you knew each one: the ones you miss come back sooner, and the ones you know wait longer. Cards you keep getting wrong get their own pile. You can add your own cards to any chapter, and only you can see them.'},
   {n:47,at:'2026-12-24T16:37+05:30',h:'Daily and weekly missions',p:'You now get three missions every day and three every week, like studying for 45 minutes, ticking off topics or surviving a Ghost Hour. They count by themselves while you use Platform 12, and finishing them earns new badges. Press See missions at the top of your day panel in the city, or on the title screen.'},
   {at:'2026-12-24T16:30+05:30',h:'Safer, and ready for more riders',p:'The database now checks everything that is saved much more strictly: made-up study hours and streaks are refused, and nobody can fill it with rubbish. New accounts need a password of at least 8 characters. Lists such as Riders and the leaderboard load only what is needed, so the site keeps working when a lot of people are on it.'},
   {at:'2026-12-24T16:28+05:30',h:'Sorry about signing in again',p:'Riders from before the move to platform-12.github.io now get a short note that explains why they had to sign in once more. Nothing was lost: it is the same account, with the same email and password.'},
@@ -1975,7 +1988,7 @@ let gdSeen=0;const gdKey=()=>'guide:'+(Store.uid?Store.uid():'local');
 function gdSaw(){if(gdSeen>=UPN)return;gdSeen=UPN;setPref(gdKey(),UPN);Store.set('meta','guide',{n:UPN}).catch(()=>{})}
 Guide=window.P12Guide.attach({updates:UPDATES,reduce,log:()=>upSeen<UPN,behind:on=>tutBehind(on),tour:then=>{tutThen=then;tutStart()},act:{study:()=>studyTrain(),ride:()=>ride(),avatar:()=>avatarOpen(),badges:()=>badgeOpen(true),
   board:()=>openHours('lbG'),streak:()=>openHours('stkG'),login:()=>openHours('logG'),missions:()=>openHours('msG'),riders:()=>openHours('ppG'),friends:()=>openHours('frG'),creator:()=>openHours('mkG'),crews:()=>openHours('crG'),
-  events:()=>openHours('evG'),settings:()=>{if($('pSet').hidden)$('bSet').click()},map:()=>{if($('mapov').hidden)$('bMap').click()}}});
+  events:()=>openHours('evG'),settings:()=>{if($('pSet').hidden)$('bSet').click()},map:()=>{if($('mapov').hidden)$('bMap').click()},cards:()=>Cards.open('')}});
 const newTour={has:Guide.has,start:after=>Guide.start(after)};
 const gdDue=()=>gdSeen<UPN&&Guide.has(gdSeen);
 function upStart(){if(gdDue())Guide.start(gdSeen,()=>{gdSaw();if(upSeen<UPN)upOpen()});else upOpen()}

@@ -29,6 +29,11 @@ A break (`restStart`, `restEnd` and `BREAKS` in train.js, `ridePause` in index.h
 
 `focus.js` is the focus timer everybody on the study train shares: 25 minutes, then a 5 minute break. The rounds come from the clock (`phase`), the same for every train, so nothing is sent and no database rule is involved. It never changes study hours; its Take the break button starts the rider's own break in train.js. Raise `focus.js?v=` in train.js when it changes.
 
+## Flashcards
+`cards.js` is the flashcards window and its review schedule. Ready-made cards are in `cards/{subject}.txt`: `# n` starts chapter n (from 0, the order in syllabus.js), then `front :: back`, one card a line. `x^2`, `x^{ab}`, `x_1` and `x_{ab}` are drawn raised or lowered. A card is known by its chapter and front, so an answer can be corrected freely, but a changed question becomes a new card. Raise `VER` in cards.js when a card file changes, and its `?v=` in index.html when cards.js changes.
+
+Progress and a rider's own cards are in their private `meta/cards-{subject}`, saved with `Store.merge`, which sends only what changed. Any element with `data-cards` opens the window: empty, `today`, a subject (`physics`) or a chapter (`physics-3`). On the study train the button and the F key are added from cards.js, so train.js doesn't know about it.
+
 ## Voice chat
 `voice.js` is the proximity voice chat on both trains, `voice-gate.js` its noise gate. Voices go through a WebRTC relay (TURN). Its servers are kept in the Realtime Database at `relay/ice`, as the code snippet the relay's dashboard gives (or a JSON list), set by hand in the Firebase console. Delete that value to switch voice chat off for everybody.
 

@@ -1,0 +1,89 @@
+# 0
+Mutable vs immutable types in Python? :: Mutable: list, dictionary, set. Immutable: int, float, string, tuple.
+What do / , // and % give? :: Division (float), floor division, and the remainder. 7/2 = 3.5, 7//2 = 3, 7%2 = 1.
+What is "python"[1:4]? :: "yth". The end index is left out.
+append() vs extend()? :: append adds one item. extend adds each item of another sequence.
+What does d.get(k, 0) do? :: It returns the value for k, or 0 when k is missing. No error.
+Which comes first: not, and, or? :: not, then and, then or
+What is a tuple with one item written as? :: (5,) with a comma
+# 1
+Parameter vs argument? :: Parameter: in the function's definition. Argument: the value passed in the call.
+Rule for default parameters? :: They must come after all the parameters without defaults.
+What does a function without return give back? :: None
+What does the global keyword do? :: It lets a function change a variable that belongs to the whole program.
+Can a function return more than one value? :: Yes, as a tuple: return a, b
+Positional vs keyword arguments? :: Matched by order, and matched by name: f(3, 4) and f(b=4, a=3).
+import math vs from math import sqrt? :: The first needs math.sqrt(). The second needs only sqrt().
+random.randint(1, 6) vs random.randrange(1, 6)? :: randint includes 6. randrange stops at 5.
+# 2
+Syntax error vs exception? :: Syntax error: found before the program runs. Exception: happens while it runs.
+When does finally run? :: Always, whether there was an exception or not.
+When does else run in a try statement? :: When no exception happened in the try block.
+Which exceptions: 5/0, int("a"), a list index too large, an unknown name? :: ZeroDivisionError, ValueError, IndexError, NameError
+Which exceptions: a missing dictionary key, "2" + 2, a missing file? :: KeyError, TypeError, FileNotFoundError
+# 3
+What do modes "r", "w" and "a" do if the file doesn't exist? :: "r" gives an error. "w" and "a" create it.
+What does "w" do to an existing file? :: It wipes it first.
+read(), readline() and readlines()? :: The whole text as a string, one line as a string, and all lines as a list.
+Why use "with open(...) as f"? :: The file closes by itself, even after an error.
+seek(0) and tell()? :: seek(0) moves to the start. tell() gives the present position in bytes.
+write() vs writelines()? :: write takes one string. writelines takes a list of strings. Neither adds a new line.
+Absolute vs relative path? :: Absolute: from the root (C:\data\a.txt). Relative: from the present folder.
+# 4
+Text file vs binary file? :: Text: characters, with line endings. Binary: raw bytes, not readable as text.
+What do pickle.dump(obj, f) and pickle.load(f) do? :: dump writes an object to a binary file. load reads one back.
+Which error marks the end while loading in a loop? :: EOFError
+Which modes for reading, writing and appending a binary file? :: "rb", "wb" and "ab"
+How do you update one record in a binary file? :: Read all the records, change the one, and write them all back ("rb+" or a new file).
+# 5
+What does CSV stand for? :: Comma separated values
+writerow() vs writerows()? :: writerow writes one list. writerows writes a list of lists.
+Why open with newline=''? :: To stop blank lines between the rows on Windows.
+What does csv.reader give for each row? :: A list of strings
+How do you use a different separator? :: csv.writer(f, delimiter='\t'), and the same in csv.reader.
+# 6
+LIFO: what does it mean? :: Last in, first out. A stack works this way.
+Push, pop and peek with a list s? :: s.append(x), s.pop(), s[-1]
+What are overflow and underflow? :: Pushing to a full stack, and popping from an empty one.
+How do you check that a stack s is empty? :: if s == []: or if len(s) == 0: or if not s:
+Name two uses of a stack. :: Undo in an editor, and keeping track of function calls.
+# 7
+What was ARPANET? :: The network of 1969 from which the Internet grew.
+Circuit vs packet switching? :: Circuit: one fixed path for the whole call. Packet: data in small parts that may take different paths.
+Hub vs switch? :: A hub sends data to all. A switch sends it only to the right device.
+What do a router, gateway, repeater and modem do? :: Join networks, join networks with different protocols, strengthen a signal, and turn digital into analogue and back.
+Which guided medium is fastest? :: Optical fibre
+Name three unguided media. :: Radio waves, microwaves and infrared
+1 Gbps in Mbps? :: 1,000
+What is a MAC address? :: A fixed 48-bit number of a network card.
+# 8
+PAN, LAN, MAN and WAN in order of size? :: PAN (a person), LAN (a building), MAN (a city), WAN (countries)
+Star vs bus topology? :: Star: all joined to a central device, easy to find faults. Bus: one shared cable, cheap, and fails if it breaks.
+HTTP, FTP, SMTP, POP3 and VoIP? :: Web pages, file transfer, sending mail, receiving mail, and voice calls over the Internet
+HTML vs XML? :: HTML shows data with fixed tags. XML stores and carries data with your own tags.
+Domain name vs URL? :: example.com is a domain name. https://example.com/a.html is a URL.
+Where do you put the server in a case-based question? :: In the building with the most computers, so that most traffic stays inside.
+When do you need a repeater? :: When a cable between buildings is longer than about 70 to 100 m.
+# 9
+Degree and cardinality? :: Degree: number of columns. Cardinality: number of rows.
+Candidate, primary and alternate keys? :: All possible keys, the one chosen, and the ones left over.
+What is a foreign key? :: A column that points to the primary key of another table.
+Attribute, tuple and domain? :: A column, a row, and the set of allowed values for a column.
+# 10
+DDL vs DML commands? :: DDL: CREATE, ALTER, DROP. DML: INSERT, UPDATE, DELETE, SELECT.
+CHAR vs VARCHAR? :: CHAR: fixed length. VARCHAR: only as long as needed.
+WHERE vs HAVING? :: WHERE filters rows before grouping. HAVING filters groups.
+Patterns in LIKE: % and _? :: % is any number of characters. _ is exactly one.
+How do you find blank values? :: WHERE col IS NULL. "= NULL" does not work.
+COUNT(*) vs COUNT(col)? :: COUNT(*) counts all rows. COUNT(col) leaves out NULLs.
+DROP TABLE vs DELETE FROM? :: DROP removes the table itself. DELETE removes rows.
+Cartesian product of tables with 4 and 5 rows? :: 20 rows. The columns are added.
+Equi-join vs natural join? :: Equi-join shows the common column twice. Natural join shows it once.
+Add a column "age" to table s? :: ALTER TABLE s ADD age INT;
+Is BETWEEN 10 AND 20 inclusive? :: Yes, both ends count.
+# 11
+Steps to run a query from Python? :: Import mysql.connector, connect(), cursor(), execute(), fetch or commit(), close()
+When is commit() needed? :: After INSERT, UPDATE or DELETE, to save the change.
+fetchone() vs fetchall()? :: fetchone: the next row as a tuple, or None. fetchall: all the rows left, as a list of tuples.
+What does rowcount tell you? :: How many rows the last command returned or changed.
+Safe way to put values in a query? :: cur.execute("SELECT * FROM s WHERE id = %s", (x,))

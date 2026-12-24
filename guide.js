@@ -13,12 +13,12 @@
 (function(){
 const CH=[['day','Your day','Today, subjects and finding your way','day'],['study','Study','The study train, hours and streaks','study'],['ride','The Ride','The last train, Ghost Hour and Platform 0','ride'],['people','Together','Chat, voice, emotes and friends','emote'],['you','Make it yours','Avatar, sounds and settings','avatar']];
 const STEPS=[
- {id:'day',c:'day',u:[2,3,27,48],pic:'day',h:'See your day at a glance',p:'The panel on the left of the city has replaced the old study slots. To study with others, just join the study train.',do:[
-  ['Today shows how long you studied and your study streak. Press This week or Rewards for more.',[17.2,54.3,29,25.5]],
+ {id:'day',c:'day',u:[2,3,27,49],pic:'day',h:'See your day at a glance',p:'The panel on the left of the city has replaced the old study slots. To study with others, just join the study train.',do:[
+  ['Studied today shows your time and what your study streak still needs. Below it are your flashcards and missions.',[17.2,60.6,29,37.6]],
   ['Carry on with brings back the station you worked on last. Press Open to go straight to it.',[17.2,86.4,28.5,15]],
   ['Progress shows every subject against your target. Exams counts down the days to each paper.',[17.2,36.8,29.3,6.9]]]},
- {id:'more',c:'day',u:[48],pic:'more',h:'Find everything in the new menus',p:'Every window has a new look, and the buttons you use less often have moved into one place.',do:[
-  ['Press More for your avatar, study hours, missions, rewards, badges, city events, the guide and the update log.',[81.9,46,31.3,47.8]],
+ {id:'more',c:'day',u:[49],pic:'more',h:'Find everything in the new menus',p:'Every window has a new look, and the buttons you use less often have moved into one place.',do:[
+  ['Press More for your avatar, study hours, flashcards, missions, rewards, badges, city events, the guide and the update log.',[81.9,46,31.3,47.8]],
   ['Settings is sorted into groups now, with one switch for each thing you can turn on or off.',[94.7,6.6,5.3,7.9]],
   ['Leaderboard, Crews, Riders, Friends, Map and Find are where they were.',[73,6.6,37,7.9]]]},
  {id:'boards',c:'day',u:[45],pic:'boards',h:'ISC or CBSE, you choose',p:'Platform 12 runs for both boards, Class 12. Each has its own subjects, chapters and exam dates.',do:[
@@ -68,6 +68,12 @@ const STEPS=[
   ['Open your crew to see what everyone added and to copy its invite code. A crew holds up to 8 riders.',[80.3,35.6,8.1,7]],
   ['Every minute on the study train counts for your crew, from the moment you join. Yours is the highlighted row.',[50,71.6,71.6,11.7]],
   ['The hours start again every Monday, and the winner keeps this label for a week.',[38.7,58,8.6,3]]],go:['Open study crews','crews']},
+ {id:'cards',c:'study',u:[48],pic:'cards',h:'Learn with flashcards',p:'Ready-made cards for most ISC subjects and the main CBSE ones, chapter by chapter. The site remembers which ones you miss and brings them back.',do:[
+  ['Press Start for the cards that are due today. Look at the question, answer in your head, then show the answer.',[74,24.6,4.9,5.7]],
+  ['Say honestly if you knew it. Missed cards come back in the same round and again tomorrow. Known cards wait longer each time.',null],
+  ['Cards you miss again and again collect here until you know them well.',[50,35.7,55.7,9.2]],
+  ['Open a subject and a chapter to study just that, or to add your own cards. Only you see those.',[50,57.7,55.7,7.2]],
+  ['On the study train, press [F] to do your cards while your time counts.',null,'On the study train, press Flashcards to do your cards while your time counts.']],go:['Open flashcards','cards']},
  {id:'streak',c:'study',u:[7],pic:'streak',h:'Build a study streak',p:'Study 30 minutes or more on the study train in a day and that day counts.',do:[
   ['Keep going day after day and the number grows. Miss a day and it starts again.',[34,23.8,6,10]],
   ['Rewards unlock at 3, 7, 14, 21, 30 and 50 days: coloured trains, snow, cherry blossom and more.',[50,61,34.9,43]],
@@ -188,7 +194,7 @@ const css=`
  .gd-b{padding:0 max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}.gd-s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px}.gd-l{margin:0}.gd-l button{padding:6px 8px;font-size:14px}.gd-f{padding:6px 18px 8px}}
 @media(prefers-reduced-motion:reduce){.gd-v .pl,.gd-v .sp,.gd-f .pg u i{transition:none}}
 `;
-const VER=48;/* raise it when a picture in guide/ changes */
+const VER=49;/* raise it when a picture in guide/ changes */
 const src=n=>`guide/${n}.webp?v=${VER}`,$=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const keys=s=>esc(s).replace(/\[(\w+)\]/g,'<kbd>$1</kbd>');

@@ -1,0 +1,26 @@
+# 0
+What did Meselson and Stahl prove? :: DNA replication is semiconservative.
+Which way does DNA polymerase build a strand? :: 5' to 3'. So one strand is continuous and the other is made in Okazaki fragments.
+Jobs of mRNA, tRNA and rRNA? :: mRNA carries the message, tRNA brings amino acids, rRNA forms the ribosome.
+Why is the genetic code called degenerate? :: Most amino acids have more than one codon.
+lac operon vs trp operon? :: lac is inducible: lactose turns it on. trp is repressible: tryptophan turns it off.
+# 1
+What do restriction enzymes and ligase do? :: Restriction enzymes cut DNA at specific sites. Ligase joins pieces.
+Why does DNA move to the positive end in gel electrophoresis? :: Its phosphate groups are negative. Small pieces travel further.
+Southern, Northern and Western blotting detect? :: DNA, RNA and protein.
+Three steps of PCR? :: Denaturation, annealing, extension.
+Genomic library vs cDNA library? :: Genomic: all the DNA. cDNA: made from mRNA, so only expressed genes and no introns.
+What is special about Golden rice? :: It makes beta-carotene, a source of vitamin A.
+What does dideoxy (Sanger) sequencing use to stop chains? :: ddNTPs, which have no 3'-OH group.
+# 2
+How are heat-sensitive media sterilised? :: By filtration through a membrane, usually 0.22 μm.
+Usual autoclave setting? :: 121 °C at 15 psi for 15 to 20 minutes.
+Effect of the auxin to cytokinin ratio on callus? :: High auxin: roots. High cytokinin: shoots.
+What is somatic hybridisation? :: Fusing protoplasts of two plants and growing the hybrid cell into a plant.
+How does hybridoma technology work? :: An antibody-making B cell is fused with a myeloma cell to give endless monoclonal antibodies.
+# 3
+What is BLAST used for? :: Finding database sequences similar to yours.
+Name a nucleotide and a protein database. :: GenBank and Swiss-Prot (UniProt).
+What does a DNA microarray show? :: Which genes are active, for thousands of genes at once.
+What is proteomics? :: The study of all the proteins a cell or organism makes.
+About how many base pairs and protein-coding genes in the human genome? :: About 3 billion base pairs and 20,000 to 25,000 genes.
