@@ -26,7 +26,7 @@ function attach(live){if(live.spawn||!live.riders)return;
     return w}
 
   function take(v){if(!v||typeof v.k!=='string'||typeof v.t!=='number')return;
-    if(S.last&&S.last.k===v.k&&Math.abs(v.t-S.last.t)<2500)return;S.last=v;       /* the creator's own page sees an entry twice, first with a guessed time */
+    if(S.last&&(v.t<=S.last.t||S.last.k===v.k&&v.t-S.last.t<2500))return;S.last=v;       /* the creator's own page sees an entry twice, first with a guessed time */
     const age=(now()-v.t)/1000,d=+v.d||0;
     if(v.k==='hunt'||v.k==='zero'){S[v.k]={id:-1-Math.floor(v.t/1000)%1e6,at:v.t+d*1000};return}
     if(v.k==='end'){if(age<LATE&&window.P12Ghost){S.halt=null;S.halt=when('hunt',v.t,window.P12Ghost.when).id;S.note=3}return}

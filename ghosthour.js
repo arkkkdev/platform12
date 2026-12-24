@@ -69,7 +69,7 @@ function body(T,X,[buf,im,im2]){const hl=new DataView(buf).getUint32(0,true),h=J
 function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=true;
   const T=live.T,X=live.real,me=live.me,ride=live.ride,ctx=live.ctx,root=live.root,cam=live.camera,reduce=!!(o&&o.reduce),{F,CL,CW,CH}=live.size,END=F+CL/2-.3,E0=live.exposure,own=!!ctx.huntNow,touch=matchMedia('(pointer:coarse)').matches;
   if(!document.getElementById('ghCss')){const s=$('style');s.id='ghCss';s.textContent=css;document.head.appendChild(s)}
-  const S={st:'idle',t:0,id:-1,k:1,dead:false,over:-1,alive:true,mask:0,noise:0,loud:0,strike:-1,by:null,open:0,yaw:0,pitch:0,mode:WALK,z:0,x:0,face:0,u:0,mix:[1,0,0,0],vis:false,host:false,lost:0,away:0,G:null,near:1,ready:0,mans:0,shots:null,seen:new Set(),beat:0,hidden:false};
+  const S={st:'idle',t:0,id:-1,k:1,dead:false,over:-1,alive:true,mask:0,noise:0,loud:0,strike:-1,by:null,open:0,yaw:0,pitch:0,mode:WALK,z:0,x:0,face:0,u:0,mix:[1,0,0,0],vis:false,host:false,lost:0,away:0,G:null,near:1,ready:0,mans:0,shots:null,beat:0,hidden:false};
   const LZ=[-F-3.3,-F+3.3,-3.3,3.3,F-3.3,F+3.3],uHL=X.u.uHL.value,uH=X.u.uHunt,sweep0=X.u.uSweep.value;
 
   /* ---- things in the carriage: six lanterns, the one he carries, him ---- */
@@ -112,13 +112,21 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
   /* ---- between riders ---- */
   const others=()=>live.riders&&!own?live.riders.others:new Map();let myId='';/* ride-live.js may come later than this file */
   const read=G=>{if(!G)return null;const n=G-1,g=Math.floor(n/256);return{st:n%4,mask:(n>>2)%64,mode:g?(g-1)%4:0,z:g?((Math.floor((g-1)/4)%NZ)/(NZ-1)*2-1)*END:null}};
-  function code(){if(own||S.hidden||!/hunt|film|won/.test(S.st))return 0;if(S.st==='won')return 1+4*63;/* so the others hear of the last lantern */const st=!S.alive?2:S.strike>=0?1:S.loud>0?3:0;return 1+st+4*S.mask+256*(S.host?1+S.mode+4*Math.round((clamp(S.z,-END,END)/END+1)/2*(NZ-1))+4*NZ*(Math.floor(S.t)%2):0)}
+  function code(){if(own||S.hidden||!/hunt|film|won/.test(S.st))return 0;if(S.st==='won')return 1+4*63;/* so the others hear of the last lantern */const st=S.st==='film'||S.told?2:!S.alive?0:S.strike>=0?1:S.loud>0?3:0;/* not told before it hits: friends on a call would give it away */return 1+st+4*S.mask+256*(S.host?1+S.mode+4*Math.round((clamp(S.z,-END,END)/END+1)/2*(NZ-1))+4*NZ*(Math.floor(S.t)%2):0)}
+
+  /* the others on this train: is anybody being hunted, and has he taken somebody */
+  function crew(){let on=false,took=null;if(!own)others().forEach(r=>{const g=read(r.to&&r.to[4]);if(!g||performance.now()-(r.at||0)>20000)return;if(g.st===2)took=r;else if(g.mask!==63)on=true});return{on,took}}
+  const unsure=()=>!own&&!!live.riders&&(live.riders.state()==='wait'||live.riders.others.size>0);
 
   /* ---- beginning and end ---- */
   const shots=()=>{if(!S.shots)S.shots=Array.from({length:SHOTS},(_,i)=>get('k'+String(i).padStart(2,'0')+'.webp','blob').catch(()=>null))};
-  function warn(){S.st='warn';S.t=0;S.dip=0;S.rang=0;sounds();shots();root.classList.add('gh-w');say('The lamps are failing. This train will not be stopping. '+RULES,WARN+20,['Sit this one out',skip])}
-  function skip(){S.over=S.id;msg.textContent='';finish(1);root.focus({preventScroll:true})}
-  function begin(at){S.st='hunt';S.t=at;S.alive=true;S.mask=0;S.strike=-1;S.loud=S.noise=0;S.host=false;S.lost=0;S.near=1;S.seen.clear();S.G={mode:WALK,t:0,goal:0,q:0};S.z=(me.z>0?-1:1)*(END-.6);S.x=0;S.face=S.z>0?PI:0;S.mode=WALK;S.vis=true;S.hit=0;S.safe=at+SAFE;
+  function warn(){S.st='warn';S.t=0;S.dip=0;S.rang=0;sounds();shots();root.classList.add('gh-w');say('The lamps are failing. This train will not be stopping. '+RULES+(others().size?' If he takes one of you, it is over for everyone.':''),WARN+20,['Sit this one out',skip]);S.why=''}
+  function skip(){const id=S.id;finish(1);say('You are sitting this one out.',12,['Join after all',()=>{msg.textContent='';if(S.over===id)S.over=-1;root.focus({preventScroll:true})}]);root.focus({preventScroll:true})}
+  /* he took somebody else: it is over for everyone on board */
+  function lose(r){const z=r.z;finish(5);play('far',1,[0,1.5,z],{reach:16});say('He took '+r.name+'. Ghost Hour is over for everyone.',9)}
+  /* the warning is over but this rider can't start yet: say why */
+  function why(t){if(t===S.why)return;S.why=t;msg.textContent=t}
+  function begin(at){S.st='hunt';S.t=at;S.alive=true;S.mask=0;S.strike=-1;S.loud=S.noise=0;S.host=false;S.lost=0;S.near=1;S.told=0;S.had=false;S.G={mode:WALK,t:0,goal:0,q:0};S.z=(me.z>0?-1:1)*(END-.6);S.x=0;S.face=S.z>0?PI:0;S.mode=WALK;S.vis=true;S.hit=0;S.safe=at+SAFE;
     live.hunt={act,code,up,own};if(E&&E.stop)E.stop();live.alone(true);root.classList.remove('gh-w');root.classList.add('gh-on');bar.hidden=false;grp.visible=true;X.u.uSweep.value=0;live.light(0,0);play('dark',1,null,{raw:0});bed=play('bed',0,null,{loop:1});ten=play('tension',0,null,{loop:1});heart=play('heart',0,null,{loop:1});nodes.forEach(n=>n.hold=n===bed||n===ten||n===heart);
     say(touch?'Walk to a lantern and tap to light it. '+RULES:'Stand by a lantern and hold E to light it. '+RULES,9)}
   const E=live.emotes;
@@ -130,14 +138,14 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
 
   /* ---- caught. First nothing at all, for as long as it takes. Then this ---- */
   let film=null;
-  function caught(){if(!S.alive)return;S.alive=false;S.strike=-1;ring.hidden=true;S.vis=false;S.hit=Math.random()<.35?rnd(.1,.5):rnd(.9,6.5);S.t0=S.t;hush(.12);S.k=0;if(ctx.hush)ctx.hush(0);decodeShots()}
+  function caught(){if(!S.alive)return;S.alive=false;S.host=false;S.strike=-1;ring.hidden=true;S.vis=false;S.hit=Math.random()<.35?rnd(.1,.5):rnd(.9,6.5);S.t0=S.t;hush(.12);S.k=0;if(ctx.hush)ctx.hush(0);decodeShots()}
   function decodeShots(){if(film)return;shots();const f=film={im:[],i:-1,t:0,cv:null,snd:null};const n=reduce?[2,13,34]:[...Array(SHOTS).keys()];(async()=>{for(const i of n){if(film!==f)return;const b=await S.shots[i];if(b)try{f.im[i]=await createImageBitmap(b)}catch(e){}f.ok=(f.ok||0)+1}})()}
   function strike(){S.st='film';S.t=0;live.lock(true);if(E)E.block=true;msg.textContent='';bar.hidden=true;const c=film.cv=$('canvas','gh-f');c.width=Math.min(1600,innerWidth*Math.min(1.5,devicePixelRatio||1));c.height=c.width*innerHeight/innerWidth;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);root.appendChild(c);live.cover(true);root.querySelector('.mt-top').inert=true;film.lag=ac?clamp(ac.outputLatency||ac.baseLatency||0,0,.08):0;film.snd=play('attack',1,null,{raw:1});film.at=ac?ac.currentTime:0}
   function show(dt){const f=film,g=f.cv.getContext('2d'),W=f.cv.width,H=f.cv.height;if(!here()){if(f.snd){fadeOut(f.snd,.03);f.snd=null}if(S.t<FILM)f.redo=true;S.t=Math.max(S.t,FILM+.4);g.fillStyle='#000';g.fillRect(0,0,W,H);return}
     S.t+=dt;if(f.snd&&S.t<FILM&&ac.state==='running')S.t+=clamp(ac.currentTime-f.at-f.lag-S.t,-.2,.2)*.1;let i=0;while(i<SHOTS-1&&SHOT(i+1)<=S.t)i++;if(reduce)i=S.t<.4?2:S.t<1?13:34;else if(f.cv.width<f.cv.height*1.3)i=i<3?3:i>5&&i<12?8:i;
     if(S.t<FILM){while(i>0&&!f.im[i])i--;const m=f.im[i];if(m){/* no shaking here, and fewer poses on a narrow screen: measured with flash7.py, more would flash too often */const q=reduce?0:(smooth((S.t-.36)/.22)+smooth((S.t-.6)/.9))/2*(1-smooth((S.t-1.8)/.45)),z=1.06+.46*q,k=Math.max(W/m.width,H/m.height)*z,x=(W-m.width*k)/2,y=(H-m.height*k)/2-q*.07*z*H;g.drawImage(m,x,y,m.width*k,m.height*k)}}
     else if(!f.black){f.black=true;g.fillStyle='#000';g.fillRect(0,0,W,H);f.im.forEach(m=>m&&m.close());f.im=[]}
-    if(S.t>5.4){const c=f.cv;film=null;live.cover(false);root.querySelector('.mt-top').inert=false;finish(2.5);setTimeout(()=>c.remove(),60);if(live.card)live.card('<h2>He heard you</h2><p class="lead">The Conductor has your ticket now. You are out until the next Ghost Hour, but you can stay on the train.</p>',[['Back to the ride',live.resume,1]],live.resume)}}
+    if(S.t>5.4){const c=f.cv;film=null;live.cover(false);root.querySelector('.mt-top').inert=false;finish(2.5);setTimeout(()=>c.remove(),60);if(live.card)live.card('<h2>He heard you</h2><p class="lead">The Conductor has your ticket now. '+(others().size?'Ghost Hour is over for everyone on board, until the next one.':'This Ghost Hour is over, but you can stay on the train.')+'</p>',[['Back to the ride',live.resume,1]],live.resume)}}
 
   /* ---- lanterns ---- */
   const beside=()=>{let b=-1,bd=1.35;LZ.forEach((z,i)=>{if(S.mask>>i&1)return;const d=Math.hypot(me.x,me.z-z);if(d<bd){bd=d;b=i}});return b};
@@ -164,13 +172,13 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
   function hunt(dt,t){S.t+=dt;
     /* the clock is the same for everybody, however slow a computer is or how long this page was out of sight */
     if(!own){const c=clock();if(c.id!==S.id||c.t-S.t>25&&S.alive){S.over=S.id;finish(1);return say('Ghost Hour went on without you.',5)}if(c.t>S.t)S.t=c.t}
-    const on=here(),ot=others();myId=live.riders&&live.riders.uid||'';if(!on){S.away+=dt;S.hidden=true;S.k=0;if(out)out.gain.value=0;S.strike=-1;if(S.away>25){S.over=S.id;finish(1);say('Ghost Hour went on without you.',5)}return}if(S.hidden){S.hidden=false;if(out)out.gain.value=1}S.away=0;
-    if(!S.alive){/* silence. Nothing on the screen gives it away */lights(dt,t);S.k=0;if(S.t-S.t0>S.hit&&(film.ok||0)>=(reduce?3:9)||S.t-S.t0>12){if((film.ok||0)<3){film=null;finish(2)}else strike()}return}
+    const on=here(),ot=others(),cr=crew();if(cr.took&&S.alive&&LEN-S.t>4)return lose(cr.took);if(on&&!S.hidden)S.had=cr.on;myId=live.riders&&live.riders.uid||'';if(!on){S.away+=dt;S.hidden=true;S.k=0;if(out)out.gain.value=0;S.strike=-1;if(S.away>25){S.over=S.id;finish(1);say('Ghost Hour went on without you.',5)}return}if(S.hidden){S.hidden=false;if(out)out.gain.value=1;if(S.had&&!cr.on&&S.alive){finish(1);return say('Ghost Hour went on without you.',5)}}S.away=0;
+    if(!S.alive){/* silence. Nothing on the screen gives it away */lights(dt,t);S.k=0;if(S.t-S.t0>S.hit&&(film.ok||0)>=(reduce?3:9)||S.t-S.t0>12){if((film.ok||0)>=3)strike();else if(!S.told)S.told=S.t;/* no pictures to show: still let the others know */else if(S.t-S.told>3){film=null;finish(2)}}return}
     if(!ride.paused)listen(dt);else S.noise=S.loud=0;
     /* everybody still in: what they have lit, and what he can hear of them */
     const list=[{in:true,z:me.z,loud:S.loud>0,soft:S.noise>.35}];let boss=null,rank=0;
     ot.forEach((r,id)=>{const g=read(r.to&&r.to[4]);if(!g||performance.now()-(r.at||0)>20000&&!g.z)return;for(let i=0;i<6;i++)if((g.mask&~S.mask)>>i&1){S.mask|=1<<i;play('bell',.9,[lx(i),1.4,LZ[i]],{reach:12});noise(LZ[i],1)}
-      if(g.st===2){if(!S.seen.has(id)){S.seen.add(id);say(r.name+' was taken.',4);play('far',.8,[0,1.5,r.z],{reach:16})}}else{list.push({in:true,z:r.z,loud:g.st===3,soft:r.speed>.5||g.st===1});if(id<myId)rank++}
+      if(g.st!==2){list.push({in:true,z:r.z,loud:g.st===3,soft:r.speed>.5||g.st===1});if(id<myId)rank++}
       if(g.z!=null&&performance.now()-r.at<2600&&(!boss||id<boss.id))boss={id,g}});
     if(boss&&boss.id<myId||boss&&!S.host&&S.t<2){S.host=false;S.lost=0}else if(boss)S.host=true;else if((S.lost+=dt)>(S.t<3?.2+rank*2.6:1+rank*2.6))S.host=true;if(!ot.size)S.host=true;
     if(S.host)think(dt,list);else if(boss){const d=boss.g.z-S.z;S.mode=boss.g.mode;const v=S.mode===RUSH?5.4:Math.abs(d)>3?5:1.9;if(Math.abs(d)>.35||S.mode===LEAN||S.mode===LISTEN)S.z+=clamp(d,-v*dt,v*dt)}
@@ -225,14 +233,20 @@ function attach(live,o){if(live.ghost||!live.wait||!live.real)return;live.ghost=
     if(ride.ended)return;
     /* the clock. A preview has its own, which starts once the train is moving */
     const ms=now();let w;if(own){if(S.over===0)return;if(ride.phase==='cruise'&&!S.own0)S.own0=ms+16000;w={id:0,t:S.own0?(ms-S.own0)/1000:-999}}else w=clock();
-    if(w.id===S.over||live.away||live.busy)return;S.id=w.id;const busy=scare()||ride.seconds<8;
-    if(S.st==='idle'){if(w.t>=-WARN&&w.t<LEN*.55&&!busy&&!ride.paused){if(own&&w.t<-WARN)return;warn();S.rush=w.t>-6?6:0}else return}
-    if(S.st==='warn'){S.t+=dt;if(scare()){/* the other one was first: leave everything to it */S.st='idle';S.k=1;S.over=w.id;root.classList.remove('gh-w');msg.textContent='';hush(.4);return}if(w.t>LEN*.6){S.over=w.id;finish(1);msg.textContent='';return}
+    if(w.id===S.over||live.away||live.busy)return;S.id=w.id;const cr=crew(),late=w.t>30&&!cr.on&&unsure();/* joining late is for a rider whose friends are still in it */
+    /* the other scare doesn't start shortly before a hunt or while it can still be joined */
+    const ys=live.yoruState;if(ys&&ys.st==='idle'&&w.t>-WARN-30&&w.t<LEN*.8&&!late)ys.stare=0;
+    if(S.st==='idle'){if(w.t>=-WARN&&w.t<LEN*.8&&!scare()&&ride.seconds>=8&&!ride.paused&&!late&&!cr.took){warn();S.rush=w.t>-6?6:0}else return}
+    if(S.st==='warn'){S.t+=dt;
+      if(scare()){/* the other one was first. This hunt can still be joined after it */S.st='idle';S.k=1;root.classList.remove('gh-w');msg.textContent='';hush(.4);return}
+      if(cr.took)return lose(cr.took);
+      if(w.t<-WARN-5){/* the computer's own clock was wrong, and the right time has come in */finish(1);S.over=-1;msg.textContent='';return}
+      if(w.t>LEN*.85||late&&S.t>8){finish(1);msg.textContent='';return}
       const left=S.rush?S.rush-S.t:-w.t,u=clamp(1-left/WARN,0,1);
       /* each dip takes two seconds or more, so this never flashes */
       S.dip-=dt;if(S.dip<=0){S.dip=rnd(5.5,8)-3*u;S.d0=0;S.deep=.35+.5*u;play('lampdie'+Math.floor(Math.random()*2),.35+.4*u,null)}S.d0=(S.d0||0)+dt;const e=S.d0<1.1?smooth(S.d0/1.1):1-smooth((S.d0-1.1)/1.4),b=(1-.45*u)*(1-S.deep*clamp(e,0,1));live.light(b,b);S.k=1-.5*u;
       if(!S.rang&&S.t>1.2){S.rang=1;play('chime',.8,null)}if(S.rang===1&&S.t>4.2){S.rang=2;play('speaker',.85,null)}if(S.rang===2&&u>.62){S.rang=3;play('hum',.5,[0,1.5,me.z>0?-END:END],{reach:30});bed=play('bed',0,null,{loop:1});if(bed)bed.g.gain.setTargetAtTime(.4,ac.currentTime,3)}
-      if(left<=0){if(ride.phase==='cruise'&&!ride.talking&&!ride.paused&&here()){hush(.2);msg.textContent='';begin(own?0:Math.max(0,w.t))}}}}
+      if(left<=0){if(ride.phase==='cruise'&&!ride.talking&&!ride.paused&&here()){hush(.2);msg.textContent='';begin(own?0:Math.max(0,w.t))}else if(!document.hidden&&!document.hasFocus())why('Ghost Hour has started. Click the train to join.');else if(ride.talking)why('Ghost Hour has started. Finish talking to join.')}}}
   live.hooks.push(update);
   live.ends.push(()=>{S.dead=true;S.st='idle';live.hunt=null;hush(.2);uH.value=0;film&&film.im.forEach(m=>m&&m.close());film=null;if(ctx.hush)ctx.hush(1);if(man)man.free();[lampF,lampG,halo].forEach(e=>e.dispose());bin.forEach(e=>e.dispose())});
   live.ghostState=S}
