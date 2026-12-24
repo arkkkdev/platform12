@@ -286,7 +286,7 @@ ${cd?`<div class="qb-w"><button type="button" class="tb" data-a="cards">Revise $
   function fromFriend(id,nm,text,t){const m=ASK.exec(text);if(!m||Date.now()-t>5*6e4)return false;invite({id:m[3],name:nm,text:m[1]+', '+m[2]+' questions',until:t+5*6e4});return true}
 
   /* A train calls this once its live part is running. r = {net, bar: where the button goes, btn: its class, root, count(): other riders, ok(): the rider is free to play, alarm(): something is hunting them} */
-  function board(r){const n=r.net,b=$('button',r.btn,'Quiz battle'+(matchMedia('(pointer:coarse)').matches?'':' (K)'));b.type='button';b.onclick=()=>{if(r.ok())open()};ride=r;r.quiet=false;r.bar.appendChild(b);let off=null,room=0;
+  function board(r){const n=r.net,b=$('button',r.btn,'Quiz battle'+(r.btn!=='st-b'||matchMedia('(pointer:coarse)').matches?'':'<kbd style="margin-left:9px;padding:2px 7px;border-radius:5px;background:var(--am);color:#0b0d10;font:600 13px/1.3 var(--F)">K</kbd>'));b.type='button';b.onclick=()=>{if(r.ok())open()};ride=r;r.quiet=false;r.bar.appendChild(b);let off=null,room=0;
     const iv=setInterval(()=>{if(n.S.over||!r.root.isConnected){clearInterval(iv);if(off)off();b.remove();if(ride===r){ride=null;hide();if(isOpen)close()}return}
       if(inv&&!r.ok())card.hidden=true;else if(inv)card.hidden=false;
       if(n.S.live&&n.room!==room){if(off)off();room=n.room;off=window.FBRT.onValue(window.FBRT.ref(n.db,'battleat/'+room),s=>{const v=s.val();if(!v||v.by===me()||r.quiet||!CODE.test(v.id)||n.now()-v.t>FRESH||o.muted(v.by))return;
