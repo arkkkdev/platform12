@@ -17,6 +17,10 @@ const STEPS=[
   ['Press the coloured button on a slot to change it from To do to Done, Partly or Skipped.',[26,46.9,9,5.9]],
   ['Press the pencil to name a slot, such as "Chemistry revision". The name stays on that slot every day.',[19,46.9,3.5,6.2]],
   ['Progress shows how far you are against your target. Exams counts down the days to each paper.',[17.2,36.8,29.3,6.9]]]},
+ {id:'boards',c:'day',u:[45],pic:'boards',h:'ISC or CBSE, you choose',p:'Platform 12 runs for both boards, Class 12. Each has its own subjects, chapters and exam dates.',do:[
+  ['New riders press their board when they join, then pick their subjects.',[50,55.7,69.6,20.4]],
+  ['On the wrong board? Open Settings, press Edit board, subjects & slots, then Change board.',null],
+  ['Changing board deletes nothing. Your ticks for each board are kept, and XP counts the lines you ride now.',null]],go:['Open Settings','settings']},
  {id:'line',c:'day',u:[],pic:'line',h:'Ride a line',p:'Every subject is a metro line, and every chapter is a station on it.',do:[
   ['Press a subject at the top of the city to travel there.',[20.5,16.4,11.5,6.8]],
   ['Press a station to open its chapter. The little train marks the one you are on now.',[87.4,56,8,13]],
@@ -170,7 +174,7 @@ const css=`
  .gd-b{padding:0 max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}.gd-s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px}.gd-l{margin:0}.gd-l button{padding:6px 8px;font-size:14px}.gd-f{padding:6px 18px 8px}}
 @media(prefers-reduced-motion:reduce){.gd-v .pl,.gd-v .sp,.gd-f .pg u i{transition:none}}
 `;
-const VER=44;/* raise it when a picture in guide/ changes */
+const VER=45;/* raise it when a picture in guide/ changes */
 const src=n=>`guide/${n}.webp?v=${VER}`,$=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const keys=s=>esc(s).replace(/\[(\w+)\]/g,'<kbd>$1</kbd>');
