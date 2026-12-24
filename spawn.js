@@ -9,8 +9,8 @@
 const PRE={hunt:20,zero:26},LATE=20,TRY=60;                        /* seconds: the warning each gets, how old a scare may be when it arrives, how long a passenger waits for a free moment */
 const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const css=`.sp-n{margin:4px 0 0}.sp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:8px 0 4px}
-.sp-g button{min-height:46px;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.22);border-left:4px solid var(--c,#8b9098);background:rgba(255,255,255,.06);color:inherit;font:600 14px/1.25 var(--F);text-align:left;cursor:pointer}
-.sp-g button:hover:not(:disabled){background:rgba(255,255,255,.14)}.sp-g button:focus-visible{outline:3px solid #ffb627;outline-offset:2px}.sp-g button:disabled{opacity:.45;cursor:default}`;
+.sp-g button{min-height:46px;padding:8px 12px;border-radius:8px;border:1px solid rgba(20,22,26,.28);border-left:4px solid var(--c,#8b9098);background:rgba(255,255,255,.55);color:inherit;font:600 14px/1.25 var(--F);text-align:left;cursor:pointer}
+.sp-g button:hover:not(:disabled){background:#fff}.sp-g button:focus-visible{outline:3px solid #1f5fff;outline-offset:2px}.sp-g button:disabled{opacity:.45;cursor:default}`;
 function attach(live){if(live.spawn||!live.riders)return;
   const ctx=live.ctx,ride=live.ride,root=live.root,S={hunt:null,zero:null,halt:null,room:0,off:null,seen:null,last:null,pending:false,wait:null,note:0,dead:false};
   const net=()=>live.riders.net,now=()=>live.now?live.now():Date.now(),F=()=>window.FBRT;
