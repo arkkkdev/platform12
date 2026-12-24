@@ -489,7 +489,7 @@ function start(ctx){
     else{const end=last&&!node.next,b=$('button','nx mt-b'+(end?' go':''),end?'Goodbye':'Continue');b.onclick=advance;box.appendChild(b)}
     const b=box.querySelector('button');b&&b.focus({preventScroll:true})}
   function advance(){if(!talk)return;if(!waitC){lineDone();return}if(node.c&&lineI===node.t.length-1)return;if(lineI<node.t.length-1){lineI++;showLine();return}if(node.next){enter(val(node.next));return}endTalk()}
-  function endTalk(){const p=talk.p,c=p.c;if(node.keep!=null&&got[c.id]!==0){const k=val(node.keep),nw=got[c.id]==null;got[c.id]=k;const id=c.id+k;if(!c.secret&&!heard.has(id)){heard.add(id);fresh++;ctx.save([...heard])}
+  function endTalk(){const p=talk.p,c=p.c;if(node.keep!=null&&got[c.id]!==0){const k=val(node.keep),nw=got[c.id]==null;got[c.id]=k;if(nw&&!ctx.preview&&ctx.did)ctx.did('talk');const id=c.id+k;if(!c.secret&&!heard.has(id)){heard.add(id);fresh++;ctx.save([...heard])}
       if(c.secret){gift(c,nw);return}
       setHint(nw?c.name+"'s stamp is on your ticket.":c.name+' gave you a new line for your ticket.',4);[523,659,784].forEach((q,i)=>ctx.play(q,i*.09,.4,.045,'triangle'))}
     if(node.quest)quest=node.quest;leaveTalk(p)}
