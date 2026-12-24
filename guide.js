@@ -42,6 +42,10 @@ const STEPS=[
   ['Press Take a break under your timer, or the [B] key. The timer stops right away.',[12.6,19.9,19.3,6.8],'Press Take a break under your timer. The timer stops right away.'],
   ['Pick what the break is for, such as eating or stretching. Other riders see it above your head.',[41.3,31,11.4,8]],
   ['Press Back to studying and the timer goes on from where it stopped. Break time never counts as study time.',[12.6,19.9,19.3,6.8]]],go:['Board the study train','study']},
+ {id:'focus',c:'study',u:[43],pic:'focus',h:'Focus together',p:'Everyone on the study train shares one timer: 25 minutes of focus, then a 5 minute break. A round starts at every full and half hour, so you can join at any time.',do:[
+  ['The focus timer counts down to the next break. It is over the doors between the carriages too.',[12.6,30.5,19.3,10.6]],
+  ['When the break starts, the lights turn warm. Press Take the break to pause your study time, or keep studying.',[50,15.7,33,26.5]],
+  ['Rather study without it? Press Turn off. Only your own timer goes away.',[20.2,34.3,5.5,5.6]]],go:['Board the study train','study']},
  {id:'board',c:'study',u:[6,23],pic:'board',h:'Climb the leaderboard',p:'See who studied the most this week. It starts again every Monday.',do:[
   ['You are the highlighted row. Only time on the study train counts, so it stays fair.',[50,52.7,34.9,7.5]],
   ['Two riders with the same name? A small number after the name tells them apart.',[50,37.8,34.9,7.5]],
@@ -161,7 +165,7 @@ const css=`
  .gd-b{padding:0 max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}.gd-s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px}.gd-l{margin:0}.gd-l button{padding:6px 8px;font-size:14px}.gd-f{padding:6px 18px 8px}}
 @media(prefers-reduced-motion:reduce){.gd-v .pl,.gd-v .sp,.gd-f .pg u i{transition:none}}
 `;
-const VER=41;/* raise it when a picture in guide/ changes */
+const VER=43;/* raise it when a picture in guide/ changes */
 const src=n=>`guide/${n}.webp?v=${VER}`,$=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const keys=s=>esc(s).replace(/\[(\w+)\]/g,'<kbd>$1</kbd>');
