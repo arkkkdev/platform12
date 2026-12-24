@@ -1346,7 +1346,7 @@ function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
   rideLoad.then(go,()=>{rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")})}
 /* a reported chat message reaches the creator as feedback */
 const chatReport=text=>Store.sendFeedback('f'+Date.now(),{stars:0,text:text.slice(0,500),at:new Date().toISOString()});
-const ride=()=>openTrain('metro.js?v=38','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
+const ride=()=>openTrain('metro.js?v=39','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
   look:AVATAR,uid:Store.uid(),name:String(PROF.nickname||'').slice(0,24),flame:trainFlame,badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),scary,online:!!Store.app,report:chatReport,extra:rideExtra}));
 /* other riders, live: ride-live.js, which shares its connection code with the study train (train.js) */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
@@ -1705,6 +1705,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens before this list and shows riders how the new thing works. */
 const UPDATES=[
+  {at:'2026-12-24T12:15+05:30',h:'Platform 0 preview fix',p:'The button that stops The Ride at Platform 0 was missing the first time the train was opened. Only the creator has this button.'},
   {at:'2026-12-24T12:06+05:30',h:'Scary surprises fix',p:'The hidden scare could sometimes start and then never happen. Now, once it starts, there is no getting out of it. You can still turn it off with Scary surprises in Settings.'},
   {n:38,at:'2026-12-24T12:09+05:30',h:'The Abandoned Station',p:"About every 40 minutes, The Ride stops at a station that isn't on the map. You can stay on, or get off with your friends and explore it: start the machines, find the code, and get back to the train before it leaves. You won't be alone. She walks exactly where you walked and does exactly what you did, only later, so think about every step you take. Make it back for the Platform Zero badge and a new train style. It takes about five minutes, and Scary surprises in Settings (⚙) turns it off."},
   {n:37,at:'2026-12-24T11:17+05:30',h:'City events',p:'Something now happens in the city every half hour, and everyone sees it at the same moment. A snowstorm buries the street and you can throw snowballs. A lantern festival brings a dragon flying between the buildings. Fireworks light up the sky and you can launch your own. In a blackout the power fails block by block and the stars come out. Press Watch over the train buttons for the best view. You can turn events off in Settings (⚙).'},
