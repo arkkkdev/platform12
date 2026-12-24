@@ -11,7 +11,7 @@
    picture moves there when that line is active. [Q] in a text is drawn as a key. Actions are given by index.html.
    Never put a picture, place or hint of the hidden scares in here. Say only that they exist and how to turn them off. */
 (function(){
-const CH=[['day','Your day','Slots, subjects and finding your way','day'],['study','Study','The study train, hours and streaks','study'],['ride','The Ride','The last train and Ghost Hour','ride'],['people','Together','Chat, voice, emotes and friends','emote'],['you','Make it yours','Avatar, sounds and settings','avatar']];
+const CH=[['day','Your day','Slots, subjects and finding your way','day'],['study','Study','The study train, hours and streaks','study'],['ride','The Ride','The last train, Ghost Hour and Platform 0','ride'],['people','Together','Chat, voice, emotes and friends','emote'],['you','Make it yours','Avatar, sounds and settings','avatar']];
 const STEPS=[
  {id:'day',c:'day',u:[2,3,27],pic:'day',h:'Plan your day',p:"The panel on the left of the city holds today's study slots.",do:[
   ['Press the coloured button on a slot to change it from To do to Done, Partly or Skipped.',[26,46.9,9,5.9]],
@@ -62,6 +62,11 @@ const STEPS=[
  {id:'scary',c:'ride',u:[11,14,21,33],pic:'scary',h:'You choose how scary it gets',p:'Something frightening and loud is hidden in Platform 12. Nobody will tell you where or when.',do:[
   ['To never meet it, open Settings and set Scary surprises to Off.',[83.7,68.4,25.5,7]],
   ['That turns off Ghost Hour too. You can turn it on again whenever you like.',[92.6,68.4,7.3,5.9]]],go:['Open Settings','settings']},
+ {id:'zero',c:'ride',u:[38],pic:'zero',h:'Get off at Platform 0',p:"About every 40 minutes The Ride stops at a station that isn't on the map. Get off, start the station up again with your friends, and get back on the train alive.",do:[
+  ['When the train stops, choose Get off or Stay on the train. If you stay, the ride just goes on.',null],
+  ['Walk with [W] [A] [S] [D], hold [Shift] to run, and press or hold [E] to use things. The top of the screen says what to do next.',[13,7.8,23.5,11],'Drag on the left to walk, all the way to run. Drag on the right to look. The button uses things, and the top of the screen says what to do next.'],
+  ['Somebody gets off behind you. She walks exactly where you walked and does exactly what you did, a little later. Keep moving, and never turn back into her.',null],
+  ['Alone? Some jobs need two pairs of hands. She copies everything you do, so make her help.',null]],note:'It is dark and frightening, and it takes about five minutes. Turn Scary surprises off in Settings and the train never stops there.'},
  {id:'talk',c:'people',u:[15],pic:'talk',h:'Chat on both trains',p:'Talk to everyone in your train while you ride.',do:[
   ['Press [T], type a message and press Enter.',[12.5,75.6,19.5,6.8],'Press Chat, type a message and press Send.'],
   ['Press a name to mute or report that rider.',[4.3,59.7,5,9]],
@@ -95,7 +100,7 @@ const STEPS=[
   ['Open Settings and press Background sound.',[83.7,44.8,25.2,6.2]],
   ['Try them: lo-fi beats, soft piano, ocean waves, a fireplace and more.',[83.7,67.6,25.2,37.7]],
   ['Make it louder or quieter with the slider.',[83.7,90.7,25.2,5]]],go:['Open Settings','settings']},
- {id:'badges',c:'you',u:[],pic:'badges',h:'Hunt for badges and secrets',p:'Badges come from secret passengers, Ghost Hour and study streaks.',do:[
+ {id:'badges',c:'you',u:[],pic:'badges',h:'Hunt for badges and secrets',p:'Badges come from secret passengers, Ghost Hour, Platform 0 and study streaks.',do:[
   ['Open Settings and press Badges to see which ones you have.',[50,30,35,24]],
   ['Five secrets are hidden in the city as well. Explore, click things and type things.',null]],go:['See your badges','badges']},
  {id:'help',c:'you',u:[1,9,12,35,36],pic:'help',h:'Everything else is in Settings',p:'The city runs slowly on your computer? Set Graphics to Low at the top of Settings.',do:[

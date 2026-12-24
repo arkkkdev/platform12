@@ -267,7 +267,8 @@ const STYLES=[
 {id:'ghost',badge:'ride-ghost',name:'1987',seat:['#7a2331','#d9a35a'],wall:'#a9835a',light:[3.4,2.4,1.3],hemi:'#ffd59a',key:'#ffc98a',band:'#7a2331'},
 {id:'you',badge:'ride-you',name:'Golden hour',seat:['#a8662a','#ffe2a8'],wall:'#ead9bd',light:[2.6,2.2,1.7],hemi:'#ffd2a0',key:'#ffbf7a',band:'#a8662a',sky:['#5b4a7d','#f08a4b','#ffd08a']},
 {id:'higan',badge:'ride-yoru',name:'Higanbana',seat:['#74101c','#0d0507'],lily:1,wall:'#3a3034',light:[3.3,1.7,1.5],hemi:'#ffab9c',key:'#ff9c8a',band:'#74101c',sky:['#070104','#33060f','#8a1a1c'],moon:1},
-{id:'hunt',badge:'ride-hunt',name:'Last Lantern',seat:['#1b2030','#8f6a2c'],wall:'#6d6353',light:[3.4,2.1,.95],hemi:'#ffb870',key:'#ffb060',band:'#7a0f12',sky:['#030407','#0a0d14','#1c1a22']}
+{id:'hunt',badge:'ride-hunt',name:'Last Lantern',seat:['#1b2030','#8f6a2c'],wall:'#6d6353',light:[3.4,2.1,.95],hemi:'#ffb870',key:'#ffb060',band:'#7a0f12',sky:['#030407','#0a0d14','#1c1a22']},
+{id:'zero',badge:'ride-zero',name:'Platform Zero',seat:['#1d4639','#c9b78c'],wall:'#b9bba9',light:[2.7,3.2,3.0],hemi:'#cfe6dc',key:'#e6fff4',band:'#1d4639',sky:['#04080a','#0a171a','#1d3236']}
 ];
 
 /* ================= STYLES ================= */
@@ -527,7 +528,8 @@ function start(ctx){
     if(p==='brake'){d0=dist;ctx.play(784,0,.5,.05,'triangle');ctx.play(659,.25,.7,.05,'triangle');head('Arriving at',STOPS[stop+1])}
     if(p==='dwell'){stop++;head('Now at',STOPS[stop]);doorsTo=1;moved=false;[784,988,1175].forEach((q,i)=>ctx.play(q,i*.14,.4,.04,'triangle'));tick()}
     bNext.hidden=!/cruise|accel|near/.test(p);bNext.disabled=p!=='cruise'}
-  let doorsTo=0,moved=false,flick=0;
+  /* hold: an add-on stops the train between two stations (live.hold). kept: how long it had been cruising */
+  let hold=false,kept=0;let doorsTo=0,moved=false,flick=0;
   /* a secret passenger is simply there when the train pulls out. The lights flicker, and that is the only sign. */
   function appear(){const q=secret&&people[people.length-1];if(!q)return;if(q.state==='away'&&stop===secret.on){seatNow(q);flick=1.6;ctx.play(196,.2,1.6,.05,'sine');ctx.play(293,.5,1.6,.04,'sine');setHint('The lights flicker. Was that seat empty before?',5)}
     else if(q.state==='seat'&&stop>=secret.off&&!talk){q.state='gone';q.root.visible=false;flick=.8;ctx.play(233,.1,1.2,.04,'sine')}}
@@ -549,6 +551,10 @@ function start(ctx){
   const busy=()=>people.some(p=>p.state==='walk'&&!(p.leaving&&p.root.position.x>2.6));
   function train(dt){pt+=dt;const v0=v;
     if(phase==='intro'){if(pt>2.2)setPhase('accel')}
+    else if(phase==='hbrake'){const u=clamp(pt/6,0,1);v=V*(1-smooth(u));dist+=v*dt;if(u>=1){v=0;setPhase('held')}}
+    else if(phase==='held'){v=0;if(!hold)setPhase('pull')}
+    else if(phase==='pull'){v=V*smooth(pt/6);dist+=v*dt;if(pt>=6){setPhase('cruise');pt=kept}}
+    else if(phase==='cruise'&&hold){kept=pt;setPhase('hbrake')}
     else if(phase==='accel'){v=V*smooth(pt/6);dist+=v*dt;if(pt>=6)setPhase('cruise')}
     else if(phase==='cruise'){v=V;dist+=v*dt;if(!talk&&!solo&&pt>2.4&&(skip||pt>70))setPhase('near')}
     else if(phase==='near'){v=V;dist+=v*dt;if(pt>=3.6)setPhase('brake')}
@@ -559,7 +565,7 @@ function start(ctx){
     doors+=clamp(doorsTo-doors,-dt*.9,dt*.9);const e=smooth(doors);X.u.uDoor.value=e;
     const pz=dist-pDist;pf.position.z=pz;if(phase!=='near'&&phase!=='brake'&&phase!=='dwell'&&pz>72)pf.visible=false;X.u.uPf.value=pf.visible?pz:-999;
     people.forEach(p=>{if(p.leaving&&p.root.position.x>2.6&&phase==='accel')p.root.position.z+=v*dt;if(p.leaving&&p.root.position.z>50){p.root.visible=false;p.state='gone'}});
-    bar.style.width='calc('+((stop+(phase==='accel'?.1:phase==='cruise'?.12+.7*Math.min(1,pt/70):phase==='near'?.82:phase==='brake'?.85+.15*pt/6:0))/(STOPS.length-1)*100)+'% - 8px)';
+    if(!/hbrake|held|pull/.test(phase))bar.style.width='calc('+((stop+(phase==='accel'?.1:phase==='cruise'?.12+.7*Math.min(1,pt/70):phase==='near'?.82:phase==='brake'?.85+.15*pt/6:0))/(STOPS.length-1)*100)+'% - 8px)';
     ctx.rumble(v/V*.8)}
   /* rails: a soft double knock, faster with speed */
   let clack=0;function rails(dt){clack+=v*dt;if(clack>19){clack-=19;ctx.play(85,0,.09,.05,'sine');ctx.play(70,.13,.1,.04,'sine')}}
@@ -572,7 +578,9 @@ function start(ctx){
     me:()=>({x:me.sit?seatX(me.sit.s):me.x,z:me.z,y:me.y,yaw:lookQ.yaw,sit:!!me.sit,seat:me.sit&&me.sit.s*Math.PI/2,speed:me.speed}),stand,can:()=>!paused&&!talk&&!frozen&&(!solo||!!live.hunt)&&!ended&&!(live.chat&&live.chat.open),hunt:()=>!!live.hunt,crowd:()=>people.filter(p=>p.st&&p.root.visible&&/seat|stand/.test(p.state)),
     now:()=>live.now?live.now():Date.now(),audio:ctx.sfx,play:ctx.play,locked:()=>locked(),tell:setHint})}catch(e){console.warn('Platform 12: no emotes',e)}
   const hv=new T.Vector3();let bob=0,cy=-.32,cpit=-.08,target=null;
-  function walk(dt){let a=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),b=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),run=keys.ShiftLeft||keys.ShiftRight;if(stick){a=-stick.y;b=stick.x;run=Math.hypot(a,b)>.95}
+  /* which way the rider wants to go, from the keys or the stick. An add-on that takes them somewhere else reads it too */
+  function axes(){let a=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),b=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),run=keys.ShiftLeft||keys.ShiftRight;if(stick){a=-stick.y;b=stick.x;run=Math.hypot(a,b)>.95}return{a,b,run}}
+  function walk(dt){let {a,b,run}=axes();
     const l=Math.hypot(a,b);if(l>1){a/=l;b/=l}
     if(me.sit){if(l>.3&&!paused&&!frozen)stand();else{me.speed=0;return}}
     const w=paused||frozen?0:run?3.7:2.2,sn=Math.sin(lookQ.yaw),cs=Math.cos(lookQ.yaw),k=Math.min(1,dt*12);me.vx=lerp(me.vx,(-sn*a+cs*b)*w,k);me.vz=lerp(me.vz,(-cs*a-sn*b)*w,k);
@@ -580,11 +588,11 @@ function start(ctx){
     people.forEach(p=>{if(p.state!=='stand')return;const dx=me.x-p.root.position.x,dz=me.z-p.root.position.z,q=Math.hypot(dx,dz)||1;if(q<.45){me.x+=dx/q*(.45-q);me.z+=dz/q*(.45-q)}});
     me.speed=Math.hypot(me.x-ox,me.z-oz)/Math.max(dt,.001);bob+=dt*me.speed*3.4;
     if(me.y>0||me.vy>0){me.vy-=8*JH/JUMP/JUMP*dt;me.y+=me.vy*dt;if(me.y<=0)me.y=me.vy=0}}
-  const jump=()=>{if(!paused&&!frozen&&!talk&&!me.sit&&!me.y)me.vy=4*JH/JUMP};
+  const jump=()=>{if(live.away)return live.away.jump();if(!paused&&!frozen&&!talk&&!me.sit&&!me.y)me.vy=4*JH/JUMP};
   function sitAt(q){me.sit=q;me.x=q.s*(CW-.80);me.z=q.z;me.y=me.vy=0;lookQ.yaw=q.s*Math.PI/2;lookQ.pitch=-.05;ctx.play(170,0,.12,.05)}
   function stand(){me.x=me.sit.s*(CW-.82);me.z=me.sit.z;me.sit=null}
   /* what E would do right now: the person or thing you are facing, or else the nearest free seat */
-  function facing(){if(live.hunt&&!paused&&!frozen&&!ended)return live.hunt.act();if(talk||paused||ended||frozen||solo||(E&&E.busy))return null;const sn=-Math.sin(lookQ.yaw),cs=-Math.cos(lookQ.yaw);let b=null,bs=1e9;
+  function facing(){if(live.away)return paused||ended?null:live.away.act();if(live.hunt&&!paused&&!frozen&&!ended)return live.hunt.act();if(talk||paused||ended||frozen||solo||(E&&E.busy))return null;const sn=-Math.sin(lookQ.yaw),cs=-Math.cos(lookQ.yaw);let b=null,bs=1e9;
     const see=(x,z,max,min,o,bias)=>{const dx=x-cp.x,dz=z-cp.z,d=Math.hypot(dx,dz);if(d>max)return;const k=d<.35?1:(sn*dx+cs*dz)/d;if(k<min)return;const v=d-k*1.1+(bias||0);if(v<bs){bs=v;b=o}};
     people.forEach(p=>{if(p.state==='seat'||p.state==='stand')see(p.root.position.x,p.root.position.z,me.sit?2.6:2.3,me.sit?.8:.45,{t:'Talk to '+(f.met[p.c.id]?p.c.name:p.c.who.charAt(0).toLowerCase()+p.c.who.slice(1)),p,go:()=>goTalk(p)},got[p.c.id]!=null?.5:0)});
     if(toy.visible&&!f.toy&&by.tara.state==='seat')see(toy.position.x,toy.position.z,1.7,.4,{t:'Pick up the toy train',go:takeToy},-.6);
@@ -618,7 +626,7 @@ function start(ctx){
     lk=()=>{dot.hidden=!locked();skipM=2;if(!locked()&&!paused&&!talk&&!touch&&!(live.chat&&live.chat.open))setHint('Click the train to look around again.',5)};
   const L=[[window,'pointermove',mv],[window,'pointerup',up],[window,'pointercancel',up],[document,'pointerlockchange',lk]];L.forEach(([o,n,g])=>o.addEventListener(n,g));
   /* capture phase, so the site's own shortcuts stay quiet during a ride */
-  const kd=ev=>{if(live.chat&&live.chat.key(ev,!card&&!talk&&!frozen&&(!solo||!!live.hunt))){blur();return}if(!card&&!talk&&live.voice&&live.voice.key(ev,true)){ev.stopImmediatePropagation();return}if(!card&&!talk&&E&&E.key(ev,!frozen&&(!solo||!!live.hunt))){ev.stopImmediatePropagation();return}if(ev.ctrlKey||ev.metaKey||ev.altKey)return;ev.stopImmediatePropagation();const k=ev.key.toLowerCase();
+  const kd=ev=>{if(live.away&&!card&&!(live.chat&&live.chat.open)&&live.away.key(ev)){ev.preventDefault();ev.stopImmediatePropagation();return}if(live.chat&&live.chat.key(ev,!card&&!talk&&!frozen&&(!solo||!!live.hunt))){blur();return}if(!card&&!talk&&live.voice&&live.voice.key(ev,true)){ev.stopImmediatePropagation();return}if(!card&&!talk&&E&&E.key(ev,!frozen&&(!solo||!!live.hunt))){ev.stopImmediatePropagation();return}if(ev.ctrlKey||ev.metaKey||ev.altKey)return;ev.stopImmediatePropagation();const k=ev.key.toLowerCase();
     if(k==='tab'){const b=[...(card||root).querySelectorAll('button')].filter(x=>!x.disabled&&!x.closest('[hidden]')&&!x.closest('[inert]'));if(b.length){ev.preventDefault();const i=b.indexOf(document.activeElement);b[(i+(ev.shiftKey?-1:1)+b.length)%b.length].focus()}return}
     if(k==='escape'){if(card){card.close&&card.close()}else if(talk){advance()}else bQuit.click();return}
     if(card)return;
@@ -634,6 +642,8 @@ function start(ctx){
   let alive=true,last=0,T0=0,said=0;
   function loop(now){if(!alive)return;requestAnimationFrame(loop);const raw=last?(now-last)/1000:.016;last=now;const dt=clamp(raw,0,.05),t=now/1000;
     if(!R){ctx.rumble(0);pace.rest();for(const h of live.hooks)h(dt,t);return}
+    /* a rider who got off somewhere (station.js) walks, sees and is drawn there. The train waits */
+    if(live.away){ctx.rumble(0);prompt();for(const h of live.hooks)h(dt,t);if(!document.hidden&&live.away&&t>easy)pace.frame(raw*1000);else pace.rest();return}
     if(!paused){train(dt);rails(dt);walkers(dt);
       if(talk&&!waitC){typed+=dt*46;const n=Math.floor(typed);if(n>=full.length)lineDone();else{say.querySelector('p').textContent=full.slice(0,n);if(n-said>4||n<said){said=n;if(/\w/.test(full[n]||''))ctx.play(talk.p.c.voice*(.94+Math.random()*.14),0,.05,.018,'triangle')}}}
       if(hintT>0){hintT-=dt;if(hintT<=0)setHint(quest)}
@@ -660,10 +670,11 @@ function start(ctx){
       <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd><dt>Button</dt><dd>Talk, pick up, or sit down</dd>':`<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Press Esc to get your mouse back</dd><dt>E</dt><dd>Talk, pick up, or sit down</dd><dt>Space</dt><dd>Jump</dd><dt>Q</dt><dd>Emotes: wave, dance, high five and more</dd>${ctx.online?'<dt>T</dt><dd>Chat with other riders</dd>':''}`}</dl>
       ${owned.length>1?`<h3>Train style</h3><div class="mt-sty">${owned.map(q=>`<button data-sty="${q.id}" aria-pressed="${q===ST}" style="--c:${q.seat[0]}"><i></i>${q.name}</button>`).join('')}</div><p class="sm">${rest?rest+' more to find.':'You have them all.'}</p>`:''}
       ${ctx.creator&&ctx.scary&&!ctx.preview?`<h3>Creator only: Ghost Hour</h3><div class="mt-sty"><button data-gh aria-pressed="${!!ctx.huntNow}" style="--c:#7a0f12"><i></i>Start a hunt on this ride</button></div><p class="sm">The lamps start failing soon after you board. It is only for you, and previews don't give the badge.</p>`:''}
+      ${ctx.creator&&ctx.scary&&!ctx.preview&&window.P12Station?`<h3>Creator only: The Abandoned Station</h3><div class="mt-sty"><button data-zs aria-pressed="${!!ctx.stationNow}" style="--c:#1c4035"><i></i>Stop at Platform 0 on this ride</button></div><p class="sm">The train makes an extra stop about half a minute after it leaves. It is only for you, and previews don't give the badge.</p>`:''}
       ${ctx.creator?`<h3>Creator only: preview a secret passenger</h3><div class="mt-sty">${SECRET.map(q=>`<button data-pre="${q.id}" aria-pressed="${ctx.preview===q.id}" style="--c:${q.col}"><i></i>${typeof q.name==='string'?q.name:'Older you'}</button>`).join('')}</div><p class="sm">They get on within the first three stops. Previews don't give the badge.</p>`:''}`,[['Start the ride',go,1],['Not now',()=>close()]],()=>close());
     const again=o=>{const c2=Object.assign({},ctx,o,{heard:[...heard]}),oc=ctx.onClose;ctx.onClose=()=>{};close(true);ctx.onClose=oc;start(c2)};
     card.querySelectorAll('[data-sty]').forEach(b=>b.onclick=()=>{if(b.dataset.sty===ST.id)return;ctx.setStyle(b.dataset.sty);again({style:b.dataset.sty})});
-    const gh=card.querySelector('[data-gh]');if(gh)gh.onclick=()=>again({huntNow:!ctx.huntNow});
+    const gh=card.querySelector('[data-gh]');if(gh)gh.onclick=()=>again({huntNow:!ctx.huntNow,stationNow:false});const zs=card.querySelector('[data-zs]');if(zs)zs.onclick=()=>again({stationNow:!ctx.stationNow,huntNow:false});
     card.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>again({preview:ctx.preview===b.dataset.pre?null:b.dataset.pre}))}
   intro();card.querySelector('.mt-b.go').dataset.go='';load();
   /* for add-ons in their own files: the scene, what the ride is doing, and hooks called with (dt, t) before each frame is drawn */
@@ -671,11 +682,11 @@ function start(ctx){
     /* exposure: how bright the picture is. cover(true): something else fills the screen, so the train is not drawn */
     get exposure(){return exposure},set exposure(v){exposure=v;if(R)R.toneMappingExposure=v},cover(on){covered=!!on},hooks:[],/* ends: called once when the ride closes */ends:[],
     /* taken(side, z), set by an add-on: somebody it added sits there. used(side, z): a passenger or your bag is there. tell: the line of text at the bottom */
-    taken:null,/* chat: the riders' chat, set by ride-live.js. frozen: lock(true) is on */chat:null,/* emotes: emotes.js, or null */emotes:E,/* voice: their voice chat (voice.js), too */voice:null,get frozen(){return frozen},used:(s,z)=>(f.bag&&s<0&&Math.abs(z-1.3)<.3)||people.some(p=>p.c.side===s&&Math.abs(p.c.z-z)<.3&&/seat|walk/.test(p.state)&&!p.leaving&&p.root.visible),tell(t,s){if(!talk&&!paused&&!solo)setHint(t,s)},lock(on){frozen=!!on;prompt()},
+    taken:null,/* chat: the riders' chat, set by ride-live.js. frozen: lock(true) is on */chat:null,/* emotes: emotes.js, or null */emotes:E,/* voice: their voice chat (voice.js), too */voice:null,get frozen(){return frozen},used:(s,z)=>(f.bag&&s<0&&Math.abs(z-1.3)<.3)||people.some(p=>p.c.side===s&&Math.abs(p.c.z-z)<.3&&/seat|walk/.test(p.state)&&!p.leaving&&p.root.visible),tell(t,s){if(!talk&&!paused&&!solo&&!live.away)setHint(t,s)},lock(on){frozen=!!on;prompt()},
     /* alone(true): nobody on board to see or talk to, and no stop comes up. light(strips, fill): 1 is normal, 0 is off. card and resume: the ride's own pop-up */
     get solo(){return solo},alone(on){solo=!!on;people.forEach(p=>{if(!p.st)return;if(solo){if(p.root.visible){p.hid=true;p.root.visible=false}}else if(p.hid){p.hid=false;p.root.visible=true}});prompt()},
     /* hunt: Ghost Hour is on (ghosthour.js): {act, code}. wait: promises the ride waits for, six seconds at most, before the graphics are prepared: what an add-on wants to draw has to be in the scene by then. real: real.js, for its light */
-    hunt:null,wait:[],real:X,people:PPL,size:{F,CL,CW,CH},light:flash,/* how much of the city outside is seen, 0 to 1 */city(k){city.seen=k},card:showCard,resume,
+    hunt:null,/* away: the rider is somewhere else, see station.js: {act, up, key, jump, code, rider, me}. hold(true) stops the train as soon as it cruises, hold(false) lets it go on. holding: it stands. busy: an add-on is about to begin, others wait */away:null,busy:false,hold(on){hold=!!on},get holding(){return phase==='held'},axes,grab(){relock=true;grab()},wait:[],real:X,people:PPL,size:{F,CL,CW,CH},light:flash,/* how much of the city outside is seen, 0 to 1 */city(k){city.seen=k},card:showCard,resume,
     me:{get x(){return me.x},set x(v){me.x=v},get y(){return me.y},get z(){return me.z},set z(v){me.z=v},get sitting(){return!!me.sit},get yaw(){return lookQ.yaw},set yaw(v){lookQ.yaw=v},get pitch(){return lookQ.pitch},set pitch(v){lookQ.pitch=v}},
     ride:{get stop(){return stop},get phase(){return phase},get moving(){return v>.05},get carriage(){return me.z<-F/2?0:me.z>F/2?2:1},get talking(){return!!talk},get paused(){return paused},get ended(){return ended},get seconds(){return Math.max(0,last/1000-T0)}}};
   api.live=live;if(ctx.extra)ctx.extra(live);
@@ -683,7 +694,7 @@ function start(ctx){
 /* A page left open during an update holds older files than the ones it fetches next. They need not fit together, so the numbers are
    compared, and the right files fetched, before the ride opens. Raise BUILD here, in train.js, real.js and passengers.js, and after ?v= in
    index.html, all together. */
-const BUILD=37;
+const BUILD=38;
 function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js'],['P12Emotes','emotes.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
   Promise.all(old.map(([,f])=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+BUILD;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))).catch(()=>{}).then(()=>{let ok=false;try{ok=start(ctx)}catch(e){console.error(e)}if(!ok)ctx.onClose()});return true}
 const api=window.P12Metro={open:boarded,live:null,get running(){return !!open}};

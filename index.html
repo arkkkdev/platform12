@@ -656,7 +656,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="streak.js?v=34"></script>
 <script src="people.js?v=34"></script>
 <script src="friends.js?v=37"></script>
-<script src="guide.js?v=38"></script>
+<script src="guide.js?v=39"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -1315,7 +1315,8 @@ const BADGES=[
   {id:'ride-ghost',group:'ride',name:'Ticket from 1987',how:'Met the conductor of a train that no longer runs',icon:'🎫',color:'#a9f0dc',hidden:true},
   {id:'ride-you',group:'ride',name:'See You Later',how:'Met somebody very familiar',icon:'🪞',color:'#ffd98a',hidden:true},
   {id:'ride-yoru',group:'ride',name:'Still Breathing',how:'Met her, and stayed on the train',icon:'👁',color:'#d1263a',hidden:true},
-  {id:'ride-hunt',group:'ride',name:'Lamplighter',how:'Survived a Ghost Hour on The Ride',icon:'🏮',color:'#ff9a3c'}];
+  {id:'ride-hunt',group:'ride',name:'Lamplighter',how:'Survived a Ghost Hour on The Ride',icon:'🏮',color:'#ff9a3c'},
+  {id:'ride-zero',group:'ride',name:'Platform Zero',how:'Got back on the train at a station that is not on the map',icon:'🚉',color:'#7fd8c4'}];
 PERKS.forEach(p=>BADGES.push({id:'streak-'+p.id,group:'streak',name:p.n,how:p.d+'-day study streak',icon:String(p.d),color:'#ffb627',has:()=>st.ready&&studyStreak().best>=p.d}));
 let GOT={};
 const hasBadge=id=>{const b=BADGES.find(x=>x.id===id);return!!(b&&(b.has?b.has():GOT[id]))};
@@ -1332,7 +1333,7 @@ $('badgeS').onclick=()=>{$('badgeG').hidden=true};/* the click then opens the st
 let METRO=[],rideLoad=null;
 function rideExam(){const s=D.filter(x=>x.exam&&daysTo(x.exam)>0).sort((a,b)=>daysTo(a.exam)-daysTo(b.exam))[0],c=s&&s.ch.find((_,i)=>!cp(s,i).done),n=s&&daysTo(s.exam);
   return{text:c?`The ${s.name} board is in ${n} day${n===1?'':'s'} and I've read this page six times. I'm on ${c.n}.`:"The boards are coming and I've read this page six times. It's all just shapes now."}}
-const people3D=()=>[window.P12Passengers||addScript('passengers.js?v=37'),window.P12Real||addScript('real.js?v=37'),window.P12Wardrobe||addScript('wardrobe.js?v=34')];
+const people3D=()=>[window.P12Passengers||addScript('passengers.js?v=38'),window.P12Real||addScript('real.js?v=38'),window.P12Wardrobe||addScript('wardrobe.js?v=34')];
 /* opens a full-screen train (metro.js or train.js), fetching its file the first time, and stops the city while it is on screen */
 function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
   const go=()=>{rideLoad=null;if(gated())return;if(edit)endEdit(true);flushNotes();['pSet','pFind','mapov'].forEach(x=>$(x).hidden=true);ac();rumbleStart();
@@ -1341,25 +1342,27 @@ function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
     if(ok){if(G)G.hold(true)}else{done();toast('The train needs 3D graphics, and your browser has them off right now. Try again in two minutes.')}};
   if(window[name])return go();if(rideLoad)return;toast('The train is coming…');
   /* real.js and passengers.js are what both trains are drawn with */
-  rideLoad=Promise.all([...people3D(),addScript(src),window.P12Emotes||addScript('emotes.js?v=37').catch(()=>{})]);
+  rideLoad=Promise.all([...people3D(),addScript(src),window.P12Emotes||addScript('emotes.js?v=38').catch(()=>{})]);
   rideLoad.then(go,()=>{rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")})}
 /* a reported chat message reaches the creator as feedback */
 const chatReport=text=>Store.sendFeedback('f'+Date.now(),{stars:0,text:text.slice(0,500),at:new Date().toISOString()});
-const ride=()=>openTrain('metro.js?v=37','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
+const ride=()=>openTrain('metro.js?v=38','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
   look:AVATAR,uid:Store.uid(),name:String(PROF.nickname||'').slice(0,24),flame:trainFlame,badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),scary,online:!!Store.app,report:chatReport,extra:rideExtra}));
 /* other riders, live: ride-live.js, which shares its connection code with the study train (train.js) */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 function rideRiders(live){if(!Store.app)return;
-  Promise.all([window.P12Train||addScript('train.js?v=37'),window.P12Riders||addScript('ride-live.js?v=37')]).then(()=>{if(window.P12Metro.live===live)P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL})}).catch(()=>{})}
+  Promise.all([window.P12Train||addScript('train.js?v=38'),window.P12Riders||addScript('ride-live.js?v=38')]).then(()=>{if(window.P12Metro.live===live)P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL})}).catch(()=>{})}
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
-let yoruLoad=null;
+let yoruLoad=null,stLoad=null;
 function rideExtra(live){rideRiders(live);if(!scary)return;
   if(live.wait)live.wait.push(ghostLoad().then(()=>{if(P12Metro.live!==live)return;const n=live.wait.length;P12Ghost.attach(live,{audio:()=>sound?ac():null,reduce});return Promise.all(live.wait.slice(n))}).catch(()=>{}));
+  /* station.js: The Abandoned Station. Never on the city's sign: it is not on any map */
+  if(live.wait)live.wait.push((window.P12Station?Promise.resolve():stLoad||(stLoad=addScript('station.js?v=38').catch(e=>{stLoad=null;throw e}))).then(()=>{if(P12Metro.live===live)P12Station.attach(live,{audio:()=>sound?ac():null,reduce})}).catch(()=>{}));
   const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{audio:()=>sound?ac():null,reduce})};
-  if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=37';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
+  if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=38';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
   yoruLoad.then(go,()=>{})}
 /* Ghost Hour (ghosthour.js). Its times come from the clock alone, so the city can say when one is on without asking anybody. All of it is off with Scary surprises */
-let ghLoad=null;const ghostLoad=()=>window.P12Ghost?Promise.resolve():ghLoad||(ghLoad=addScript('ghosthour.js?v=37').catch(e=>{ghLoad=null;throw e}));
+let ghLoad=null;const ghostLoad=()=>window.P12Ghost?Promise.resolve():ghLoad||(ghLoad=addScript('ghosthour.js?v=38').catch(e=>{ghLoad=null;throw e}));
 function ghostSign(){const w=scary&&window.P12Ghost&&P12Ghost.when(Date.now()),on=!!(w&&(w.on||w.warn));['rideBtn','bRide'].forEach(i=>{const b=$(i),d=b.querySelector('.d');if(b.classList.contains('hunt')===on)return;b.classList.toggle('hunt',on);if(on){b.dataset.d=d.textContent;d.textContent='Ghost Hour is on. Everyone on board is being hunted.'}else d.textContent=b.dataset.d});
   if(w&&w.on&&sound&&AC&&!gated()&&!(window.P12Metro&&P12Metro.running)&&!(window.P12Train&&P12Train.running))P12Ghost.city(()=>sound?ac():null)}
 setTimeout(()=>{if(scary)ghostLoad().then(ghostSign,()=>{});setInterval(()=>{if(document.hidden)return;if(scary&&!window.P12Ghost)ghostLoad().catch(()=>{});ghostSign()},5000)},6000);
@@ -1409,7 +1412,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)rideFlush()
 function rideSettle(){if(rideOn)return;rideSegs=rideLeft();const m=rideCredit();if(m)toast('Your last ride was added to your study hours',false,hm(m))}
 /* another rider's login streak, for their name tag on both trains */
 const trainFlame=id=>Login.of(id).then(window.P12Login.flame);
-const studyTrain=()=>openTrain('train.js?v=37','P12Train',()=>({audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,off:rideOff}));
+const studyTrain=()=>openTrain('train.js?v=38','P12Train',()=>({audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,off:rideOff}));
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')){closeHours();studyTrain()}});
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
 /* ---------------- tutorial ----------------
@@ -1660,7 +1663,7 @@ const People=window.P12People.attach({store:Store,box:$('ppB'),btn:$('bPpl'),tit
 let frWith=null;/* the friend whose chat opens with the window */
 const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends'),title:$('title'),
   me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),
-  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=37')).then(()=>window.P12Train.kit.words),
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=38')).then(()=>window.P12Train.kit.words),
   mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
 
 /* ---------- study streak + rewards ----------
@@ -1702,6 +1705,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens before this list and shows riders how the new thing works. */
 const UPDATES=[
+  {n:38,at:'2026-12-24T12:09+05:30',h:'The Abandoned Station',p:"About every 40 minutes, The Ride stops at a station that isn't on the map. You can stay on, or get off with your friends and explore it: start the machines, find the code, and get back to the train before it leaves. You won't be alone. She walks exactly where you walked and does exactly what you did, only later, so think about every step you take. Make it back for the Platform Zero badge and a new train style. It takes about five minutes, and Scary surprises in Settings (⚙) turns it off."},
   {n:37,at:'2026-12-24T11:17+05:30',h:'City events',p:'Something now happens in the city every half hour, and everyone sees it at the same moment. A snowstorm buries the street and you can throw snowballs. A lantern festival brings a dragon flying between the buildings. Fireworks light up the sky and you can launch your own. In a blackout the power fails block by block and the stars come out. Press Watch over the train buttons for the best view. You can turn events off in Settings (⚙).'},
   {n:36,at:'2026-12-24T00:21+05:30',h:'A guide that keeps you up to date',p:'Platform 12 now has a guide with pictures of everything you can do here. It opens by itself after each update and shows you only what is new, before this list. Open the guide any time from Settings (⚙).'},
   {n:35,at:'2026-12-24T00:01+05:30',h:'Every update, with dates',p:'This list now goes all the way back to the day Platform 12 opened. The newest update is at the top, with a New tag on everything you have not seen yet. Scroll down to catch up on older ones. You can open it any time with Update log in Settings (⚙).'},
