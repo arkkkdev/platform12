@@ -11,14 +11,14 @@
    picture moves there when that line is active. [Q] in a text is drawn as a key. Actions are given by index.html.
    Never put a picture, place or hint of the hidden scares in here. Say only that they exist and how to turn them off. */
 (function(){
-const CH=[['day','Your day','Today, subjects and finding your way','day'],['study','Study','The study train, hours and streaks','study'],['ride','The Ride','The last train, Ghost Hour and Platform 0','ride'],['people','Together','Chat, voice, emotes and friends','emote'],['you','Make it yours','Avatar, sounds and settings','avatar']];
+const CH=[['day','Your day','Today, subjects and finding your way','day'],['study','Study','The study train, hours and streaks','study'],['ride','The Ride','The last train, Ghost Hour and Platform 0','ride'],['people','Together','Chat, voice, emotes and friends','emote'],['you','Make it yours','Avatar, shop, sounds and settings','avatar']];
 const STEPS=[
  {id:'day',c:'day',u:[2,3,27,49],pic:'day',h:'See your day at a glance',p:'The panel on the left of the city has replaced the old study slots. To study with others, just join the study train.',do:[
   ['Studied today shows your time and what your study streak still needs. Below it are your flashcards and missions.',[17.2,60.6,29,37.6]],
   ['Carry on with brings back the station you worked on last. Press Open to go straight to it.',[17.2,86.4,28.5,15]],
   ['Progress shows every subject against your target. Exams counts down the days to each paper.',[17.2,36.8,29.3,6.9]]]},
  {id:'more',c:'day',u:[49],pic:'more',h:'Find everything in the new menus',p:'Every window has a new look, and the buttons you use less often have moved into one place.',do:[
-  ['Press More for your avatar, study hours, flashcards, missions, rewards, badges, city events, the guide and the update log.',[81.9,46,31.3,47.8]],
+  ['Press More for your avatar, the shop, study hours, flashcards, missions, rewards, badges, city events, the guide and the update log.',[81.9,53.4,31.3,62.7]],
   ['Settings is sorted into groups now, with one switch for each thing you can turn on or off.',[94.7,6.6,5.3,7.9]],
   ['Leaderboard, Crews, Riders, Friends, Map and Find are where they were.',[73,6.6,37,7.9]]]},
  {id:'boards',c:'day',u:[45],pic:'boards',h:'ISC or CBSE, you choose',p:'Platform 12 runs for both boards, Class 12. Each has its own subjects, chapters and exam dates.',do:[
@@ -27,9 +27,10 @@ const STEPS=[
   ['Changing board deletes nothing. Your ticks for each board are kept, and XP counts the lines you ride now.',null]],go:['Open Settings','settings']},
  {id:'missions',c:'day',u:[47],pic:'missions',h:'Finish your missions',p:'Three missions for today and three for the week, the same for every rider.',do:[
   ['Missions is in your day panel and on the title screen. Press See all to open it.',null],
-  ['Each mission shows how far you are. It counts by itself, so there is nothing to press when you finish.',[50,48.1,34.9,34.2]],
-  ['The button beside a mission takes you to the right place.',[64.3,58.2,6.3,6.8]],
-  ['Daily missions change at midnight and weekly ones on Monday. Finishing them earns badges.',[50,75,34.9,3.7]]],go:['See your missions','missions']},
+  ['Each mission shows how far you are. It counts by itself, so there is nothing to press when you finish.',[50,48.8,34.9,35.7]],
+  ['The button beside a mission takes you to the right place.',[64.3,61.5,6.3,6.8]],
+  ['Every mission pays tickets for the shop, with 20 more for finishing all three of a day.',[64.5,34.5,6.5,4]],
+  ['Daily missions change at midnight and weekly ones on Monday. Finishing them earns badges too.',[50,69.3,34.9,4]]],go:['See your missions','missions']},
  {id:'line',c:'day',u:[],pic:'line',h:'Ride a line',p:'Every subject is a metro line, and every chapter is a station on it.',do:[
   ['Press a subject at the top of the city to travel there.',[20.5,16.4,11.5,6.8]],
   ['Press a station to open its chapter. The little train marks the one you are on now.',[87.4,56,8,13]],
@@ -108,7 +109,7 @@ const STEPS=[
   ['Press [V] or the Voice chat button. Your microphone stays off until you say yes.',[8.7,92.9,14,6.8],'Press the Voice chat button. Your microphone stays off until you say yes.'],
   ['Turn it on, then press [V] again whenever you want to mute yourself.',[8.6,81.6,10.1,6.2],'Turn it on, then tap the microphone whenever you want to mute yourself.'],
   ['The gear beside the button has the volume and Hold to talk.',[8.7,92.9,14,6.8]]],go:['Board the study train','study']},
- {id:'wheel',c:'people',u:[31],pic:'wheel',h:'Dance, wave and high five',p:'Twelve emotes, live for everyone on board. They work on both trains.',do:[
+ {id:'wheel',c:'people',u:[31],pic:'wheel',h:'Dance, wave and high five',p:'Twelve free emotes, live for everyone on board, and four more in the shop. They work on both trains.',do:[
   ['Press [Q] and pick one. The camera swings round so you can watch yourself.',[50,45.5,44,78],'Press Emotes and pick one. The camera swings round so you can watch yourself.'],
   ['Do a high five next to somebody who does it too, and your hands meet.',[57.8,19.5,8,15]],
   ['Dancers share one beat and one disco ball. Emote sounds can be turned off here.',[46.6,94.4,15.4,6.8]]],go:['Board the study train','study']},
@@ -135,6 +136,12 @@ const STEPS=[
   ['Pick any colours you like for each part.',[76.6,54.2,43,27.5]],
   ['Not sure? Surprise me makes a random one. Drag your avatar to turn it round.',[18,93.2,11,6.8]],
   ['Press Save avatar when you are happy with it.',[80.4,94.1,35.1,6.8]]],go:['Change your avatar','avatar']},
+ {id:'shop',c:'you',u:[50],pic:'shop',h:'Earn tickets, spend them in the shop',p:'Every minute on the study train is a ticket. The hours you already rode there count too.',do:[
+  ['In the city, press More and then Shop. It is on the title screen too. Your tickets are counted at the top of the window.',null],
+  ['Choose between outfits, emotes, looks for The Ride and colours for the city trains.',[31.8,20.8,33.2,6.8]],
+  ['Not sure about an outfit? Try it on first. Trying costs nothing.',[44.8,84.7,9.7,6.8]],
+  ['Press the price, then press again to buy. It stays yours for good.',[55.2,84.7,9.7,6.8]],
+  ['Everything you had before is still free. Only the new things in the shop cost tickets.',null]],go:['Open the shop','shop']},
  {id:'sound',c:'you',u:[4,18],pic:'sound',h:'Choose your background sound',p:'Tired of the rain? There are nine sounds to study to, or none at all.',do:[
   ['Open Settings and press Background sound.',[80.6,41,30.7,7.4]],
   ['Try them: lo-fi beats, soft piano, ocean waves, a fireplace and more.',[80.6,64.8,30.7,38.9]],
@@ -194,7 +201,7 @@ const css=`
  .gd-b{padding:0 max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}.gd-s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px}.gd-l{margin:0}.gd-l button{padding:6px 8px;font-size:14px}.gd-f{padding:6px 18px 8px}}
 @media(prefers-reduced-motion:reduce){.gd-v .pl,.gd-v .sp,.gd-f .pg u i{transition:none}}
 `;
-const VER=49;/* raise it when a picture in guide/ changes */
+const VER=50;/* raise it when a picture in guide/ changes */
 const src=n=>`guide/${n}.webp?v=${VER}`,$=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const keys=s=>esc(s).replace(/\[(\w+)\]/g,'<kbd>$1</kbd>');

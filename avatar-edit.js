@@ -1,5 +1,6 @@
 /* Platform 12: the avatar editor. index.html loads it, with passengers.js, real.js and wardrobe.js, the first time somebody opens it.
-   P12AvatarEdit.open({uid, code: the saved avatar or '', name, reduce, high, save(code) -> promise, onClose(), toast(text)}).
+   P12AvatarEdit.open({uid, code: the saved avatar or '', name, reduce, high, save(code) -> promise, onClose(), toast(text), on: things to try on, as {field: number}}).
+   Things from the shop (shop.js) can be tried on by everyone. Saving a look with some that aren't owned yet buys them first.
    The big figure and every little picture are the real thing: the same person() the trains use, drawn by one renderer. The pictures are
    made one per frame, so opening a page with thirty hats never makes the figure stutter. */
 (function(){
@@ -32,6 +33,7 @@ const css=`
 .av-m{margin:0;padding:12px 24px 0;font-size:14px;line-height:1.4;color:#ffb3a8}.av-m:empty{display:none}
 .av-f{display:flex;gap:10px;padding:14px 24px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.1)}.av-f .go{flex:1}
 .av-q{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:20px;background:rgba(5,7,10,.65)}.av-q>div{width:min(400px,100%);box-sizing:border-box;padding:24px;border-radius:12px;background:#1a1e25;border:1px solid rgba(255,255,255,.14)}.av-q h2{margin:0 0 16px;font-size:20px;font-weight:600}.av-q p{display:flex;gap:10px;flex-wrap:wrap;margin:0}
+.av-g button{position:relative}.av-g em{position:absolute;left:6px;top:6px;display:flex;align-items:center;gap:5px;padding:4px 7px;border-radius:7px;background:rgba(10,12,16,.86);font:600 13px/1 var(--F)}.av-f .go .tk{margin-right:7px}.av-f .go .tk path:first-child{fill:#0b0d10}.av-f .go .tk path+path{stroke:#ffb627}.av-m.ok{color:#d5d7da}
 .av :focus-visible{outline:2px solid #8fd3ff;outline-offset:2px}
 @media(max-width:900px),(max-aspect-ratio:1/1){.av{grid-template-columns:minmax(0,1fr);grid-template-rows:42% minmax(0,1fr)}.av-p{border-left:0;border-top:1px solid rgba(255,255,255,.1)}.av-h{padding:12px 16px 0}.av-h h2{display:none}.av-c{flex-wrap:nowrap;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}.av-c button{flex:none;min-height:44px}.av-l{padding:14px 16px}.av-f{padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}.av-t{bottom:12px}.av-n{top:calc(10px + env(safe-area-inset-top,0px))}.av-g{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}}
 @media(max-height:480px) and (min-aspect-ratio:1/1){.av{grid-template-columns:minmax(0,1fr) 54vw;grid-template-rows:none}.av-c{flex-wrap:nowrap;overflow-x:auto}.av-h h2{display:none}}
@@ -45,6 +47,8 @@ const wheel=f=>{const l=A.pal(f).map((c,i)=>{const r=[1,3,5].map(k=>parseInt(c[1
   return f==='skin'||f==='hairC'||f==='eyeC'?l:l.sort((a,b)=>b.g-a.g||(a.g?b.l-a.l:Math.round(a.h*2)-Math.round(b.h*2)||b.l-a.l))};
 const api=window.P12AvatarEdit={running:false,open};
 
+/* what of this look the rider doesn't own yet, and what it costs */
+const SH=()=>window.P12Shop,wants=v=>SH()?SH().inLook(v).filter(i=>!SH().has(i.id)):[],cost=v=>wants(v).reduce((a,i)=>a+i.p,0);
 function open(o){if(api.running)return;api.running=true;
   if(!document.getElementById('avCss')){const s=$('style');s.id='avCss';s.textContent=css;document.head.appendChild(s)}
   const T=window.THREE,reduce=o.reduce,back=document.activeElement,first=A.code(A.values(o.uid,o.code));let v=A.values(o.uid,o.code),past=[],page=0,busy=false,over=false,sit=false,saved=!!o.code;
@@ -96,7 +100,7 @@ function open(o){if(api.running)return;api.running=true;
   const group=(title,f)=>{const h=$('h3','',title+'<span></span>'),id='av-'+f;h.id=id;return h};
   function draw(){const p=A.PAGES[page];list.textContent='';[...tabs.children].forEach((b,i)=>{b.setAttribute('aria-selected',i===page);b.tabIndex=i===page?0:-1});
     p.f.forEach(f=>{const g=$('div','av-g');g.setAttribute('role','radiogroup');g.dataset.f=f;const t={height:'Height',build:'Build',brows:'Eyebrows'}[f]||p.n;if(p.f.length>1)list.appendChild(group(t,f));g.setAttribute('aria-label',t);
-      A.LIST[f].forEach((n,i)=>{const b=$('button','',PPL?'<canvas width="'+SZ+'" height="'+SZ+'"></canvas><span></span>':'<span></span>');b.type='button';b.setAttribute('role','radio');b.lastChild.textContent=n;b.dataset.i=i;if(PPL)b.firstChild.dataset.view=p.view;g.appendChild(b)});list.appendChild(g)});
+      A.LIST[f].forEach((n,i)=>{const it=A.paid(f,i)&&SH()&&SH().item(f,i);if(A.paid(f,i)&&!it)return;const b=$('button','',PPL?'<canvas width="'+SZ+'" height="'+SZ+'"></canvas><span></span>':'<span></span>');b.type='button';b.setAttribute('role','radio');b.lastChild.textContent=n;b.dataset.i=i;if(PPL)b.firstChild.dataset.view=p.view;if(it&&!SH().has(it.id)){b.appendChild($('em','',SH().TICKET+it.p));b.setAttribute('aria-label',n+', '+SH().many(it.p)+' in the shop')}g.appendChild(b)});list.appendChild(g)});
     p.c.forEach(([f,t])=>{const h=group(t,f),w=$('div','av-w');h.dataset.c=f;w.dataset.f=f;w.dataset.c=f;w.setAttribute('role','radiogroup');w.setAttribute('aria-label',t);wheel(f).forEach(({i,c})=>{const b=$('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-label',c[0]);b.title=c[0];b.style.background=c[1];b.dataset.i=i;w.appendChild(b)});
       /* hands the colours to the top of the page when there is a long list below them */
       if(p.f.length===1&&A.LIST[p.f[0]].length>8||page===0)list.insertBefore(w,list.querySelector('.av-g,h3:not([data-c])'));else list.appendChild(w);list.insertBefore(h,w)});
@@ -104,7 +108,10 @@ function open(o){if(api.running)return;api.running=true;
   function marks(){list.querySelectorAll('[role=radiogroup]').forEach(g=>{const f=g.dataset.f;let any=null;[...g.children].forEach(b=>{const on=+b.dataset.i===v[f];b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;if(on)any=b;const c=PPL&&b.firstChild;if(c&&c.dataset&&c.dataset.view)c.dataset.want=A.code({...v,[f]:+b.dataset.i,...(f==='hat'||c.dataset.view==='hat'?{}:/^(face|head)$/.test(c.dataset.view)&&f!=='specs'?{hat:0,specs:0}:{}),...(f==='back'?{}:{back:0})})});if(!any)g.firstChild.tabIndex=0;
       const h=g.previousElementSibling;if(h&&h.tagName==='H3'&&g.dataset.c)h.lastChild.textContent=A.pal(f)[v[f]][0]});
     list.querySelectorAll('[data-c]').forEach(e=>{const f=e.dataset.c;e.hidden=HIDE[f]?!v[HIDE[f]]:f==='topC2'?!window.P12Wardrobe.two.includes(A.LIST.top[v.top]):false;e.style.display=e.hidden?'none':''});
-    bUndo.disabled=!past.length;bSave.disabled=busy||(saved&&A.code(v)===(o.code||first));fill()}
+    bUndo.disabled=!past.length;pay();fill()}
+  /* the button that saves also buys */
+  function pay(){const n=cost(v),b=n?SH().balance():0,short=n-b;bSave.disabled=busy||(saved&&A.code(v)===(o.code||first))||(n>0&&(!SH().ready||short>0));if(busy)return;bSave.innerHTML=n?SH().TICKET+'<span></span>':'<span></span>';bSave.lastChild.textContent=n?'Buy for '+n+' and save':'Save avatar';
+    msg.classList.toggle('ok',n>0);if(n)msg.textContent=(l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0])(wants(v).map(i=>i.v))+(wants(v).length>1?' are':' is')+' from the shop. '+(!SH().ready?'Still counting your tickets.':short>0?'You have '+SH().many(b)+', so study '+short+' more minute'+(short===1?'':'s')+' on the study train to get '+(wants(v).length>1?'them.':'it.'):'You have '+SH().many(b)+'.');else if(msg.dataset.n)msg.textContent='';msg.dataset.n=n||''}
   list.addEventListener('click',e=>{const b=e.target.closest('button'),g=b&&b.parentElement;if(!g||!g.dataset.f)return;set({...v,[g.dataset.f]:+b.dataset.i})});
   list.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key],b=e.target.closest('[role=radio]');if(!d||!b)return;e.preventDefault();const l=[...b.parentElement.children],n=l[(l.indexOf(b)+d+l.length)%l.length];n.click();n.focus()});
   function set(n){const was=A.code(v),now=A.code(n);if(was===now)return;past.push(was);if(past.length>60)past.shift();v=A.parse(now);changed()}
@@ -121,15 +128,15 @@ function open(o){if(api.running)return;api.running=true;
   raf=requestAnimationFrame(loop);
 
   /* ---- saving and leaving ---- */
-  function save(){if(busy)return;busy=true;msg.textContent='';bSave.textContent='Saving…';marks();const c=A.code(v);o.save(c).then(()=>{busy=false;if(over)return;o.toast('Your avatar is saved. Other riders will see it on the trains.');end()},()=>{busy=false;if(over)return;bSave.textContent='Save avatar';marks();msg.textContent="Couldn't save that. Check your internet and try again."})}
+  function save(){if(busy)return;const l=wants(v),n=cost(v);if(n&&n>SH().balance())return;busy=true;msg.textContent='';bSave.textContent='Saving…';marks();const c=A.code(v);(l.length?SH().buy(l.map(i=>i.id)).then(ok=>{if(!ok)throw 0}):Promise.resolve()).then(()=>o.save(c)).then(()=>{busy=false;if(over)return;o.toast('Your avatar is saved. Other riders will see it on the trains.');end()},()=>{busy=false;if(over)return;draw();msg.textContent="Couldn't save that. Check your internet and try again."})}
   let ask=null;
   function leave(){if(ask){ask.remove();ask=null;root.focus();return}if(!past.length||A.code(v)===first){end();return}
-    ask=$('div','av-q','<div role="alertdialog" aria-label="Save your new look?"><h2>Save your new look?</h2><p></p></div>');const p=ask.querySelector('p');btn(p,'Save avatar',()=>{ask.remove();ask=null;save()},'go');btn(p,"Don't save",()=>end());btn(p,'Keep editing',()=>leave());root.appendChild(ask);p.firstChild.focus()}
+    ask=$('div','av-q','<div role="alertdialog" aria-label="Save your new look?"><h2>Save your new look?</h2><p></p></div>');const p=ask.querySelector('p');const n=cost(v);if(!n||(SH().ready&&n<=SH().balance()))btn(p,n?'Buy for '+n+' tickets and save':'Save avatar',()=>{ask.remove();ask=null;save()},'go');btn(p,"Don't save",()=>end());btn(p,'Keep editing',()=>leave());root.appendChild(ask);p.firstChild.focus()}
   const kd=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();leave();return}if(e.key!=='Tab')return;const f=[...(ask||root).querySelectorAll('button')].filter(b=>!b.disabled&&b.tabIndex>=0&&b.offsetParent),i=f.indexOf(document.activeElement);if(f.length&&(i<0||(e.shiftKey?i===0:i===f.length-1))){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}};
   root.addEventListener('keydown',kd);const ro=new ResizeObserver(size);ro.observe(stage);
   function end(){if(over)return;over=true;api.running=false;cancelAnimationFrame(raf);ro.disconnect();root.classList.remove('in');o.onClose();if(back&&back.isConnected&&back.focus)back.focus({preventScroll:true});
     setTimeout(()=>{root.remove();if(me)gone(me);own.forEach(e=>{e.geometry.dispose();e.material.dispose()});if(env)env.dispose();if(X)X.dispose();if(gfx)gfx.stop()},reduce?0:300)}
-  if(!gfx)build();go(0);root.focus({preventScroll:true});requestAnimationFrame(()=>root.classList.add('in'));
+  if(!gfx)build();const on=o.on&&Object.keys(o.on),pg=on&&A.PAGES.findIndex(p=>p.f.some(f=>f===on[on.length-1]));go(pg>0?pg:0);if(on){set({...v,...o.on});const b=list.querySelector('.av-g [aria-checked=true]');if(b)b.scrollIntoView({block:'center'})}root.focus({preventScroll:true});requestAnimationFrame(()=>root.classList.add('in'));
   /* for tests */
   api.test={go,set,get v(){return v},get left(){return todo.length},get ready(){return !!me},end}}
 })();
