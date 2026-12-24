@@ -35,5 +35,14 @@ Riders keep the page open while a new version goes live, so old and new files me
 ## Avatars
 A rider's avatar is a short code made from the lists in avatar.js. Only add to the end of those lists: reordering or removing an entry changes avatars people have saved. wardrobe.js builds the 3D parts and must use the materials passengers.js already has, so no train needs a new shader. When avatar.js or wardrobe.js changes, also raise their `?v=` in train.js.
 
+## City events
+`events.js` (shared code) and the `EV` uniforms in `city.js` run four events in the street: snow, a lantern festival, fireworks and a blackout. There is no server: `P12Events.slot()` works out the event from the clock, so everyone sees the same one at the same time. One starts every half hour and lasts 8 minutes. Each kind comes once in every 2 hours and never twice in a row. Midnight at New Year (India time) is always 15 minutes of fireworks. Changing the schedule changes it for everyone, so do it between events.
+
+- The light, snow and power cut are drawn by the street's own shaders (`EV`), not by extra lights or full-screen effects. Keep it that way: riders have slow graphics chips. `warm()` builds an event's shaders in the 50 seconds before it starts, and `less()` cuts detail when frames get slow.
+- Nothing may flash more than 3 times a second over a large part of the screen.
+- `events/dragon.bin` is the dragon's head, made ahead of time from `P12Events.head()`. If you change `head()`, make the file again.
+- Raise `?v=` in `index.html` and `VER` in `events.js` together when `events.js`, `city.js` or the dragon file changes.
+- The creator account has preview buttons in the city events list. Settings has an On/Off switch for everyone.
+
 ## Update log
 Every change riders would notice gets an entry at the top of `UPDATES` in index.html, in the same commit, with the next `n` and `at` (the time it goes live, with its time zone). A new `n` opens the log for everybody the next time they enter the city. Leave `n` out for a small fix that should be listed without a pop-up.
