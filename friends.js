@@ -42,7 +42,8 @@ const css=`
 .fr-pill svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--am);stroke-width:1.8;stroke-linecap:round}
 @media(min-width:701px){.fr:not(.chat) [data-act=find]{display:none}}
 @media(max-width:820px){.fr-pill{top:calc(env(safe-area-inset-top,0px) + 78px)}}
-@media(max-width:700px){.fr{grid-template-columns:minmax(0,1fr);height:clamp(340px,calc(100dvh - 230px),640px)}.fr-l{border-right:0}.fr:not(.chat):not(.find) .fr-c,.fr.chat .fr-l,.fr.find .fr-l{display:none}.fr-back{display:block}}
+@media(max-width:700px){.fr{grid-template-columns:minmax(0,1fr);height:clamp(340px,calc(100dvh - 230px),640px)}.fr-l{border-right:0}.fr:not(.chat):not(.find) .fr-c,.fr.chat .fr-l,.fr.find .fr-l{display:none}.fr-back{display:block}
+ .fr-h{flex-wrap:wrap;gap:8px}.fr-h .fr-n{flex:1 1 calc(100% - 240px)}.fr-h [data-act=battle],.fr-h [data-act=visit],.fr-h [data-act=join]{order:1;flex:1 1 auto;padding:0 8px;white-space:nowrap}}
 `;
 
 /* o = {store, box: the window's body, btn: the top bar button, title: the title screen, me: ()=>{uid, name}, learn(riders, true) and streak(uid) from streak.js, onTitle(), free(): nothing else is open,

@@ -147,6 +147,13 @@ const STEPS=[
   ['Pick any colours you like for each part.',[76.6,54.2,43,27.5]],
   ['Not sure? Surprise me makes a random one. Drag your avatar to turn it round.',[18,93.2,11,6.8]],
   ['Press Save avatar when you are happy with it.',[80.4,94.1,35.1,6.8]]],go:['Change your avatar','avatar']},
+ {id:'home',c:'you',u:[54],pic:'home',h:'Decorate your own apartment',p:'Everyone has an apartment in the city now. Some furniture is free to start with.',do:[
+  ['In the city, press More and then Home. Click the floor to walk, or a chair to sit down.',null,'In the city, tap More and then Home. Tap the floor to walk, or a chair to sit down.'],
+  ['Press Decorate and choose a kind of furniture. Room has wallpapers, floors and lights.',[82.7,19.6,34.6,21.8]],
+  ['Try anything in your room first. You only pay when you press Buy, and it stays yours for good.',[32.6,92.1,54.4,10.2]],
+  ['Drag things to move them, and drag the empty floor to look around.',[32.6,50,60,60]],
+  ['Under Earned are things tickets can\'t buy, for study hours, streaks and badges.',[92,18.4,6.4,6]],
+  ['Visit friends takes you to their place. Only your friends can come to yours, and you can close your door there.',null]],go:['Go to your apartment','home']},
  {id:'shop',c:'you',u:[50],pic:'shop',h:'Earn tickets, spend them in the shop',p:'Every minute on the study train is a ticket. The hours you already rode there count too.',do:[
   ['In the city, press More and then Shop. It is on the title screen too. Your tickets are counted at the top of the window.',null],
   ['Choose between outfits, emotes, looks for The Ride and colours for the city trains.',[31.8,20.8,33.2,6.8]],

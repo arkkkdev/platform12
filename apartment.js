@@ -352,7 +352,8 @@ vec2 gx=dFdx(vU),gy=dFdy(vU);float ld=log2(max(mix(length(gx),length(gy),.5),1e-
   const std=(h,r,m,x)=>{const e=new T.MeshStandardMaterial({color:C(h),roughness:r==null?.7:r,metalness:m||0,envMapIntensity:.6,...x});e.onBeforeCompile=s=>{s.uniforms.uTiles=X.u.uTiles;s.uniforms.uTile=X.u.uTile};e.customProgramCacheKey=()=>'p12av';return e},none=()=>new T.Object3D();PPL=window.P12Passengers(T,{std,shade:none});
   const tiles=X.tiles().catch(()=>{}).then(()=>{uTiles.value=X.u.uTiles.value});
   function begin(){tiles.then(()=>{if(over)return;build();sync();const p=person(o.uid,o.name,o.look);greeted=false;if(reduce){p.x=-2.8;p.yaw=.8}else{p.x=-3.6;p.path=way(p.x,p.z,-1,1.6).path}
-      size();if(R){R.compile(sc,cam);cam.position.set(6,6,8);cam.lookAt(0,1,0);frame(0,0)}ready=true;last=performance.now();crowd(hereDocs);say(true);wait.classList.add('off');setTimeout(()=>{if(!over)wait.hidden=true},reduce?0:450);if(o.decorate&&mine)decorate(true);else root.focus({preventScroll:true})})}
+      /* glass is drawn once now, so that the first aquarium doesn't stop the picture while its shader is made */
+      const w=new T.Mesh(new T.PlaneGeometry(.01,.01),glass);w.position.set(0,.9,0);sc.add(w);size();if(R){R.compile(sc,cam);cam.position.set(6,6,8);cam.lookAt(0,1,0);frame(0,0)}sc.remove(w);w.geometry.dispose();ready=true;last=performance.now();crowd(hereDocs);say(true);wait.classList.add('off');setTimeout(()=>{if(!over)wait.hidden=true},reduce?0:450);if(o.decorate&&mine)decorate(true);else root.focus({preventScroll:true})})}
   raf=requestAnimationFrame(n=>{last=n;loop(n)});
 
   /* ---- keys and leaving ---- */
