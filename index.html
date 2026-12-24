@@ -1727,7 +1727,7 @@ let frWith=null;/* the friend whose chat opens with the window */
 const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends'),title:$('title'),
   me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),
   words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=41')).then(()=>window.P12Train.kit.words),
-  mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
+  mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),carriage:carriageOn,report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
 
 /* ---------- study streak + rewards ----------
    Nothing about the streak itself is stored: it is worked out from the minutes in days/{date}, so it can't drift from the

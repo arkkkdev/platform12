@@ -35,7 +35,7 @@ function attach(live,o){
 
   /* a private carriage (carriage.js): the invite code, and friends to send it to */
   const priv=()=>!!(ctx.carriage&&ctx.carriage.room()),bInv=$('button','mt-b','Invite');bInv.type='button';bInv.hidden=true;root.querySelector('.mt-btns').prepend(bInv);
-  bInv.onclick=()=>{if(live.away||live.hunt||live.frozen||ride.paused||ride.talking||ride.ended)return;live.card('<h2>Invite to your carriage</h2><div class="rl-pc" style="margin-top:14px"></div>',[['Back to the ride',live.resume,1]],live.resume);ctx.carriage.panel(root.querySelector('.rl-pc'))};
+  bInv.onclick=()=>{if(live.away||live.hunt||live.frozen||ride.paused||ride.talking||ride.ended)return;live.card('<h2>Invite to this carriage</h2><div class="rl-pc" style="margin-top:14px"></div>',[['Back to the ride',live.resume,1]],live.resume);ctx.carriage.panel(root.querySelector('.rl-pc'))};
 
   /* ---- what comes in ---- */
   const parse=s=>{const a=String(s).split(',').map(Number);return a.length===4&&a.every(Number.isFinite)?[clamp(a[0],-CW,CW),clamp(a[1],-END,END),a[2],a[3]%1000,Math.floor(a[3]/1000)]:null};

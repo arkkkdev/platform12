@@ -53,13 +53,13 @@ function attach(o){
     function draw(focus){const c=now[kind],me=c&&c===mine[kind];el.className='pc';
       el.innerHTML=`<h3>Who do you want to ride with?</h3><div class="pc-s" role="group" aria-label="Who do you want to ride with?"><button type="button" data-k="all" aria-pressed="${!c}">Everyone</button><button type="button" data-k="own" aria-pressed="${!!c}">Private carriage</button></div>`+
         (c?`<p>${me?'This carriage is yours. Only people with this code can get on.':"You are getting on a friend's carriage."}</p>${codeRow(c)}<p role="status" class="pc-n">Checking who is on board…</p>
-        <form><label for="pcIn">Got a code from a friend? Enter it here.</label><input id="pcIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="200" placeholder="${KIND[kind][0]}7KM-PQ4X"><button>Use code</button></form><p role="alert" class="pc-e"${err?'':' hidden'}>${esc(err)}</p>
+        <form><label for="pcIn">Got a code from a friend? Enter it here.</label><input id="pcIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="200" placeholder="${KIND[kind][0]}000-0000"><button>Use code</button></form><p role="alert" class="pc-e"${err?'':' hidden'}>${esc(err)}</p>
         <div class="pc-c"><button type="button" data-k="${me?'new':'mine'}">${me?'Make a new code':'Use my own carriage'}</button></div>${me?"<p>Make a new code if somebody has it who shouldn't, then send the new one to your friends.</p>":''}`:'');
       const q=s=>el.querySelector(s);q('[data-k=all]').onclick=()=>set('','all');q('[data-k=own]').onclick=()=>{if(!now[kind])set(own(kind),'own')};
       if(!c)return done(focus);wire(el,c);
       const n=q('[data-k=new]'),m=q('[data-k=mine]');if(n)n.onclick=()=>{fresh(kind);set(mine[kind],'new')};if(m)m.onclick=()=>set(own(kind),'own');
       const i=q('input');i.value=typed;q('form').onsubmit=e=>{e.preventDefault();const x=parse(i.value);
-        if(!x||kindOf(x)!==kind){typed=i.value;err=!x?'That is not a code. A code looks like '+KIND[kind][0]+'7KM-PQ4X.':`That code is for ${KIND[kindOf(x)][1]}. Get on there and enter it.`;draw('in');return}set(x,'own')};
+        if(!x||kindOf(x)!==kind){typed=i.value;err=!x?'That is not a code. A code looks like '+KIND[kind][0]+'000-0000.':`That code is for ${KIND[kindOf(x)][1]}. Get on there and enter it.`;draw('in');return}set(x,'own')};
       const k=++ask;o.count(c).then(n=>{if(k!==ask||!el.isConnected)return;const s=q('.pc-n');s.textContent=n>=full?`It is full: ${n} riders are on board. Wait for somebody to get off, or use another carriage.`:n?`${n===1?'1 rider is':n+' riders are'} on board now.`:me?`Nobody is on board yet. There is room for ${full}.`:'Nobody is on board right now. Check the code, or get on and wait for your friend.'},
         ()=>{if(k===ask&&el.isConnected)q('.pc-n').textContent="Couldn't check who is on board. You can still get on."});done(focus)}
     function done(f){const b=f==='in'?el.querySelector('input'):f&&(el.querySelector(`[data-k=${f}]`)||el.querySelector('[data-k=own]'));if(b)b.focus({preventScroll:true})}
@@ -68,7 +68,7 @@ function attach(o){
 
   /* during the ride: bring somebody on board */
   function panel(kind,el){style();const c=now[kind],l=o.friends();el.className='pc';
-    el.innerHTML=`<h3>Your invite code</h3>${codeRow(c)}<p>Anyone with this code can get on, so only give it to people you know. They press ${kind==='ride'?'The Ride':'Study train'}, then Private carriage, and enter it. The link brings them straight here.</p>
+    el.innerHTML=`<h3>Invite code</h3>${codeRow(c)}<p>Anyone with this code can get on, so only give it to people you know. They press ${kind==='ride'?'The Ride':'Study train'}, then Private carriage, and enter it. The link brings them straight here.</p>
       <h3 style="margin:18px 0 0">Friends</h3>${l.length?`<ul class="pc-l">${l.map((f,i)=>`<li><b>${esc(f.name)}</b><button type="button" data-f="${i}" aria-label="Invite ${esc(f.name)}">Invite</button></li>`).join('')}</ul>`:'<p>Friends you add on Platform 12 show up here, and you can invite them with one press.</p>'}`;
     wire(el,c);let last=Promise.resolve();
     /* one after the other, and never faster than the chat allows */

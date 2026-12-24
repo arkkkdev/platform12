@@ -392,9 +392,9 @@ function start(ctx){
   function intro(){
     show(`<h2>Study train</h2><p>A shared train for studying. Walk around, pick a seat, and stay as long as you like. Other riders are here live.</p>
       <p>Your time on board goes into your study hours by itself, even if you close the page.</p>
+      <div id="stPc"></div>
       <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd>':'<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Click the train first, press Esc to get your mouse back</dd><dt>E</dt><dd>Sit down or stand up</dd><dt>Space</dt><dd>Jump</dd><dt>Q</dt><dd>Emotes: wave, dance, high five and more</dd><dt>T</dt><dd>Chat</dd>'+(ctx.rest?'<dt>B</dt><dd>Take a break, or go back to studying</dd>':'')}</dl>
       <p>${ctx.app?'Riders on this train see your name <b class="nm"></b>, your login streak, where you are, how long you have studied, and what your break is for. You can chat with them. Messages are not saved.':''}</p>
-      <div id="stPc"></div>
       <div class="st-row"><button class="st-b go" id="stGo"></button><button class="st-b" id="stNo">Not now</button></div>`,d=>{
       const nm=d.querySelector('.nm');if(nm)nm.textContent=ctx.name;if(ctx.carriage)ctx.carriage.pick(d.querySelector('#stPc'));goText();d.querySelector('#stGo').onclick=()=>{if(failed)load();else if(loaded)board()};d.querySelector('#stNo').onclick=()=>end()})}
   /* the carriages come from files. Boarding opens when they are here. */
@@ -420,7 +420,7 @@ function start(ctx){
   function askLeave(){if(!going){end();return}if(card)return;const m=mins(0,since());if(m<1){end();return}
     show(`<h2>You studied for ${ctx.hm(m)}</h2><p>This time goes into your study hours by itself. It also counts towards your streak and the leaderboard.</p><div class="st-row"><button class="st-b go" id="stOut">Leave the train</button><button class="st-b" id="stStay">Stay on board</button></div>`,d=>{
       d.querySelector('#stOut').onclick=()=>end();d.querySelector('#stStay').onclick=resume})}
-  bInv.onclick=()=>{if(card||!going)return;show('<h2>Invite to your carriage</h2><div></div><div class="st-row"><button class="st-b go">Back to the train</button></div>',d=>{ctx.carriage.panel(d.children[1]);d.querySelector('.go').onclick=resume})};
+  bInv.onclick=()=>{if(card||!going)return;show('<h2>Invite to this carriage</h2><div></div><div class="st-row"><button class="st-b go">Back to the train</button></div>',d=>{ctx.carriage.panel(d.children[1]);d.querySelector('.go').onclick=resume})};
   bLeave.onclick=askLeave;bSit.onclick=sit;
 
   /* ---- controls ---- */
