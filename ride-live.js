@@ -65,7 +65,11 @@ function attach(live,o){
   const line=()=>live.away?live.away.code():[(me.sitting?Math.sign(me.x)*SEAT:me.x).toFixed(2),me.z.toFixed(2),(Math.round(turn0(me.yaw)*12)/12).toFixed(2)+(E?E.code:''),(me.sitting?1:me.y>0?2:ride.talking?3:0)+1000*(live.hunt?live.hunt.code():0)].join(',');
   /* riders appear to each other once they press Start, not while they read the first card */
   function begin(){begun=true;bInv.hidden=!priv();slow=setTimeout(()=>{if(state==='wait')onState('lost')},9000);
-    K.loadLive().then(()=>{if(over)return;net=K.live({uid:o.uid,app:o.app,url:o.url,name:ctx.name||'Rider',look:ctx.look,room:priv()?ctx.carriage.room():''},{state:onState,rider:onRider,gone:onGone,moved:()=>{if(voice){voice.stop();voice=null;live.voice=null}onState('moved')}},TRAINS);net.first(line());addVoice()}).catch(()=>onState('lost'))}
+    K.loadLive().then(()=>{if(over)return;net=K.live({uid:o.uid,app:o.app,url:o.url,name:ctx.name||'Rider',look:ctx.look,room:priv()?ctx.carriage.room():''},{state:onState,rider:onRider,gone:onGone,moved:()=>{if(voice){voice.stop();voice=null;live.voice=null}onState('moved')}},TRAINS);net.first(line());addVoice();
+    if(ctx.battle)ctx.battle({net,root,bar:root.querySelector('.mt-btns'),btn:'mt-b',count:()=>others.size,alarm:hunted,ok:()=>state!=='moved'&&!ride.paused&&!ride.talking&&!talk.open&&!live.frozen&&!live.away&&!live.scare&&!hunted()})}).catch(()=>onState('lost'))}
+
+  /* a quiz battle (battle.js) must not cover the train while something is hunting the rider, or start then */
+  const hunted=()=>!!live.hunt||!!(live.ghostState&&live.ghostState.st&&live.ghostState.st!=='idle')||!!(live.stationState&&live.stationState.st==='ask');
 
   /* voice chat (voice.js). It stays out of the way if it can't load. */
   function addVoice(){K.loadVoice().then(()=>{if(over||voice||state==='moved')return;live.voice=voice=window.P12Voice.attach({F:window.FBRT,net,root,uid:o.uid,me:()=>live.away?live.away.me:me,others,car:z=>live.away?0:z<-F/2?0:z>F/2?2:1,alone:away,
