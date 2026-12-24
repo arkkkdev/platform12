@@ -29,6 +29,11 @@ const STEPS=[
   ['Press Map at the top right, or the [M] key.',null,'Press Map at the top right.'],
   ['Press any station to go straight to it.',[27,32.5,22,10]],
   ['Looking for one topic? Press Find and type a word from it.',null]],go:['Open the map','map']},
+ {id:'events',c:'day',u:[37],pic:'events',h:'Watch the city events',p:'Every half hour something happens in the street, and everyone sees it at the same moment: a snowstorm, a lantern festival, fireworks or a blackout.',do:[
+  ['The bar over the trains shows what is on now, or what comes next and when. Press it for the full list.',[58.5,60.2,63.5,6.9]],
+  ['Press Watch to clear the screen and move to the best view. Press Back to the city to return.',[94.1,60.2,7.8,6.9]],
+  ['Click in the street to join in: throw snowballs, let a lantern go or launch your own fireworks. In a blackout your mouse is a torch.',null,'Tap in the street to join in: throw snowballs, let a lantern go or launch your own fireworks. In a blackout, drag to move your torch.'],
+  ['Want a quiet city? Set City events to Off in Settings.',null]],go:['See what is coming up','events']},
  {id:'study',c:'study',u:[8,17,20,24,28],pic:'study',h:'Study on the study train',p:'A live train where everyone is studying at the same time as you. Take a seat, put your books out and start.',do:[
   ['Walk with [W] [A] [S] [D] and look around with the mouse. Press [E] by a seat to sit down.',[51,92.8,15,7],'Drag on the left side to walk and on the right side to look around. Press Sit by a seat to sit down.'],
   ['The name over a rider shows how long they have been studying.',[42.5,30.5,15,9]],
