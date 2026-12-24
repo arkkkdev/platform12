@@ -62,7 +62,7 @@ const css=`
 .fc-row{display:flex;align-items:center;gap:10px}
 @media(max-width:640px){.fc{padding:0;place-items:stretch}.fc-c{width:100%;height:100vh;height:100dvh;border:0;border-radius:0}
  .fc-h{padding:calc(16px + env(safe-area-inset-top,0px)) 60px 12px 18px}.fc-h h2{font-size:22px}.fc-x{top:calc(8px + env(safe-area-inset-top,0px));right:8px}.fc-b{padding:0 18px calc(18px + env(safe-area-inset-bottom,0px))}
- .fc-t{flex-wrap:wrap;padding:16px}.fc-t>.btn{width:100%}.fc-l .r{grid-template-columns:34px minmax(0,1fr) auto;gap:4px 12px;padding:10px 0}.fc-l .r>i{grid-row:span 2}.fc-p{grid-column:2/4}
+ .fc-t{flex-wrap:wrap;padding:16px}.fc-t>.btn{width:100%}.fc-l .r{grid-template-columns:34px minmax(0,1fr) auto;gap:4px 12px;padding:10px 0}.fc-l .r>i{grid-row:1/3}.fc-l .r>.fc-d{grid-area:1/3}.fc-l .r>.fc-p{grid-area:2/2/3/4}
  .fc-card{padding:14px 18px 18px}.fc-card .q{font-size:22px}.fc-card .a{font-size:19px}.fc-card.long .q{font-size:19px}.fc-card.long .a{font-size:17px}}
 @media(max-height:520px) and (min-width:561px){.fc{padding:0;place-items:stretch}.fc-c{width:100%;height:100vh;height:100dvh;border:0;border-radius:0}.fc-h{padding:8px 64px 6px 20px}.fc-h .kick{display:none}.fc-h h2{font-size:18px;margin:0}.fc-x{top:2px}.fc-b{padding:0 20px 10px}.fc-s{min-height:0}.fc-card{min-height:110px;margin:8px 0;padding:10px 18px}.fc-card .q,.fc-card .a{font-size:19px;padding:6px 0}.fc-a button{min-height:46px}.fc-a small,.fc-u{display:none}}
 @media(pointer:coarse){.fc kbd,.fcT kbd{display:none}}
