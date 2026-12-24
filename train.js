@@ -234,7 +234,7 @@ function chat(root,o){
   draw();
   return{get open(){return isOpen},close,
     /* every change to a rider comes through here, so the same message can arrive many times */
-    got(id,name,c){if(!c||typeof c.m!=='string'||typeof c.t!=='number'||seen.get(id)>=c.t)return;seen.set(id,c.t);if(off||mutes.has(id)||o.now()-c.t>10000)return;
+    got(id,name,c){if(!c||typeof c.m!=='string'||typeof c.t!=='number'||c.t-(seen.get(id)||0)<900)return;/* sooner than the rules allow: a page that was tampered with */seen.set(id,c.t);if(off||mutes.has(id)||o.now()-c.t>10000)return;
       const t=tidy(c.m);if(!t||CONTACT.test(t))return;const s=soften(t);add(id,name,s);bubble(id,s);if(o.sound)o.sound()},
     ready(on){if(ready===on)return;ready=on;if(!on)close(false);draw()},show(on){if(show===on)return;if(!on)close(false);show=on;draw()},
     key(e,free){if(isOpen&&box.contains(e.target)){if(e.key==='Tab')return false;e.stopImmediatePropagation();if(e.key==='Escape'&&!e.isComposing){e.preventDefault();close(true)}return true}
