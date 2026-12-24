@@ -484,6 +484,8 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 .upl em{display:inline-block;margin-left:6px;padding:0 7px;border-radius:4px;background:var(--am);color:#0b0d10;font-style:normal;font-size:12px;font-weight:700;line-height:18px;vertical-align:1px}
 @media(max-width:520px){.upl li{grid-template-columns:minmax(0,1fr)}.upl time{line-height:18px}}
 .gate2{overflow:auto;align-items:start}.gate2>.card{margin:auto 0}.gate2>.card:not(.hcard){max-height:none}
+/* a phone on its side: too low for parts that stay put, so the whole window scrolls */
+@media(max-height:480px){.gate2>.hcard{display:block;overflow:auto;max-height:calc(100dvh - 16px)}.gate2{padding:8px}.hb{overflow:visible}}
 /* on a phone a window comes up from the bottom edge and uses the whole width */
 @media(max-width:560px){.gate2:not(#authG){padding:0}.gate2>.hcard{width:100%;margin:auto 0 0;max-height:calc(100dvh - 28px);border-width:1px 0 0;border-radius:16px 16px 0 0}
  .hh{padding:20px 64px 12px 18px}.card .hh h2{font-size:23px}.hb{padding:4px 18px 16px}.hf{padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px))}.steps{padding:20px 18px 0}}
@@ -707,10 +709,10 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="rain.js?v=18"></script>
 <script src="sounds.js?v=18"></script>
 <script src="avatar.js?v=34"></script>
-<script src="streak.js?v=34"></script>
-<script src="people.js?v=41"></script>
-<script src="friends.js?v=37"></script>
-<script src="guide.js?v=44"></script>
+<script src="streak.js?v=43"></script>
+<script src="people.js?v=43"></script>
+<script src="friends.js?v=43"></script>
+<script src="guide.js?v=45"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -1284,7 +1286,7 @@ addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.alt
 
 /* ---------------- controls ---------------- */
 function togglePop(id){['pFind','pSet','pMore'].forEach(p=>{if(p!==id)$(p).hidden=true});$(id).hidden=!$(id).hidden;if(id==='pFind'&&!$(id).hidden)$('q').focus()}
-$('bFind').onclick=()=>togglePop('pFind');$('bSet').onclick=()=>togglePop('pSet');$('bMore').onclick=()=>togglePop('pMore');
+$('bFind').onclick=()=>togglePop('pFind');$('bSet').onclick=()=>{togglePop('pSet');segs()};$('bMore').onclick=()=>togglePop('pMore');
 /* whatever closes the panel, the button says so */
 new MutationObserver(()=>$('bMore').setAttribute('aria-expanded',!$('pMore').hidden)).observe($('pMore'),{attributes:true,attributeFilter:['hidden']});
 $('mBadge').onclick=()=>badgeOpen(true,$('bMore'));$('mGuide').onclick=()=>{$('pMore').hidden=true;Guide.all()};
@@ -1296,10 +1298,12 @@ $('sndBtn').onclick=()=>{const l=$('sndL');l.hidden=!l.hidden;$('sndBtn').setAtt
 /* picking a sound is asking to hear it, so it also turns Sound on, and the volume up from nothing */
 $('sndL').onclick=e=>{const b=e.target.closest('button');if(!b)return;sndPick=b.dataset.snd;setPref('amb',sndPick);if(sndPick!=='none'){if(!sound){sound=true;setPref('snd','on')}if(!sndVol){sndVol=50;setPref('ambvol',50)}}ac();ambStart();ambSet();segs()};
 $('sndV').oninput=e=>{sndVol=+e.target.value;setPref('ambvol',sndVol);ambSet()};
-function segs(){sndUI();document.querySelectorAll('#segQ button').forEach(b=>b.classList.toggle('on',G&&b.dataset.q===G.quality));[['segS',sound],['segR',G&&G.rain],['segH',scary],['segE',G&&G.events.on]].forEach(([i,on])=>$(i).setAttribute('aria-checked',!!on))}
+/* what the rider chose, not G.rain: that is also off while a city event is on */
+const rainSet=()=>pref('rain','on')==='on'&&!EQUIP.weather;
+function segs(){sndUI();document.querySelectorAll('#segQ button').forEach(b=>b.classList.toggle('on',G&&b.dataset.q===G.quality));[['segS',sound],['segR',rainSet()],['segH',scary],['segE',G&&G.events.on]].forEach(([i,on])=>$(i).setAttribute('aria-checked',!!on))}
 $('segQ').onclick=e=>{const b=e.target.closest('button');if(b&&G){G.setQuality(b.dataset.q);segs()}};
 $('segS').onclick=()=>{sound=!sound;setPref('snd',sound?'on':'off');if(!sound)rumbleSet(0);ambSet();segs()};
-$('segR').onclick=()=>{if(!G)return;const on=!G.rain;if(EQUIP.weather)usePerk('weather',null);G.setRain(on);ambSet();segs()};
+$('segR').onclick=()=>{if(!G)return;const on=!rainSet();if(EQUIP.weather)usePerk('weather',null);G.setRain(on);ambSet();segs()};
 $('segE').onclick=()=>{if(G){G.setEvents(!G.events.on);evDraw();segs()}};
 $('segH').onclick=()=>{scary=!scary;setPref('scare',scary?'on':'off');segs()};
 $('setX').onclick=()=>{$('pSet').hidden=true;$('bSet').focus({preventScroll:true})};
@@ -1663,7 +1667,7 @@ document.addEventListener('submit',async e=>{if(!e.target||e.target.id!=='addCh'
   try{await Store.set('custom',sid,{chapters:list});toast('New station added to the line',false,'+')}catch(x){toast("Couldn't save the station")}});
 
 /* ---------- study hours + live leaderboard ----------
-   Minutes sit in the rider's own days/{date} document. Older days also hold `slots`, from the study slots that were removed in update 42: nothing reads them, and they are kept. Only the week's total is shared. */
+   Minutes sit in the rider's own days/{date} document. Older days also hold `slots`, from the study slots that were removed in update 43: nothing reads them, and they are kept. Only the week's total is shared. */
 var boardSent='',boardOff=null,boardRows=null,boardErr='',boardWk='',openFrom=null;
 function weekDays(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return[0,1,2,3,4,5,6].map(i=>{const x=new Date(d);x.setDate(d.getDate()+i);return ymd(x)})}
 function minsOn(day){const m=st.slots[day]&&st.slots[day].mins;return Number.isFinite(m)?Math.max(0,Math.min(1440,Math.round(m))):0}
@@ -1762,6 +1766,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
+  {n:43,at:'@@',h:'Cleaner menus everywhere',p:'Study slots are gone, because you can simply join the study train. In their place, Today shows how long you studied, your streak and the station to carry on with. The title screen, Settings, Riders, Badges, the leaderboard and every other window have a tidier look, on phones too. Avatar, study hours, rewards, badges and city events are now together under More. Your progress, hours and streaks are all still there.'},
   {n:42,at:'2026-12-24T14:33+05:30',h:'Take a break on the study train',p:'There is now a Take a break button under your timer on the study train. Press it, or the B key, and your timer stops until you come back. Pick what the break is for, such as eating, stretching or a power nap, and the other riders see it above your head. Break time does not count as study time, and what you have studied so far stays safe.'},
   {n:41,at:'2026-12-24T14:31+05:30',h:'When you were last online',p:'ark can now see the exact time each rider was last online, to the minute, on the creator dashboard. This includes riders who hide from the Riders page. Other riders still only see roughly when you were here, and you can still hide that from them.'},
   {n:40,at:'2026-12-24T12:27+05:30',h:'Anything can start at any moment',p:'Ghost Hour, the stop at Platform 0 and the city events still come at their usual times. From now on, ark can also start one whenever they like, for everyone at once. So keep an ear out on The Ride, even when the next one seems far away. Scary surprises in Settings (⚙) still turns off everything scary for you.'},
