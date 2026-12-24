@@ -32,6 +32,13 @@ Riders keep the page open while a new version goes live, so old and new files me
 
 `ghosthour/` holds him (`man.bin`, `skin*.webp`), the pictures of the attack (`k*.webp`) and the sound (`s.mp3`, `x.mp3`, `c.mp3`). When one of those changes, raise `VER` in ghosthour.js. When ghosthour.js changes, raise its `?v=` in index.html. Limits that stay: nothing may flash more than three times a second, it stops while the page is out of sight or focus, it follows the Sound setting, and Scary surprises turns all of it off.
 
+## The Abandoned Station
+`station.js` is an add-on for The Ride, loaded only while Scary surprises is on. `when(ms)` works out every stop from the clock (one in each 40 minutes, kept clear of Ghost Hour), so everyone on board is asked at the same moment. Inside the station `live.away` is set: the ride stops drawing itself and hands over keys, the picture and other riders. Riders share where they are in the position text that starts with `~` (`pack` and `unpack`, at most 32 characters, no database rule needed).
+
+She (the Echo) has no path-finding. She replays the trail of one rider, `GAP` seconds late, including what they held, and changes to a fresher trail where two cross. The first rider by id keeps her clock for everyone. `GAP`, `LIMIT` and `SLOT` at the top of the file set how hard, how long and how often. The creator can stop there on any ride from The Ride's first card.
+
+`station/` holds the place (`station.bin`, baked light in `lm_*.webp`, `tiles.webp`), her (`echo.bin`, `skin*.webp`), the attack (`k*.webp`), the sound (`s.mp3`, `x.mp3`) and cannon-es (MIT) for the things you can kick. When one of those changes, raise `VER` in station.js, and raise its `?v=` in index.html when station.js changes. The same limits as Ghost Hour apply: nothing flashes, nobody is caught while the page is out of sight, and Scary surprises turns all of it off.
+
 ## Avatars
 A rider's avatar is a short code made from the lists in avatar.js. Only add to the end of those lists: reordering or removing an entry changes avatars people have saved. wardrobe.js builds the 3D parts and must use the materials passengers.js already has, so no train needs a new shader. When avatar.js or wardrobe.js changes, also raise their `?v=` in train.js.
 

@@ -41,7 +41,7 @@ const css=`
 .zs-k.no li{color:#ff6a55}
 .zs-n{width:min(400px,calc(100vw - 40px));padding:26px 26px 20px;background:#d8ceb2;color:#2b2519;font:500 18px/1.55 Georgia,"Times New Roman",serif}.zs-n p{margin:0 0 16px;white-space:pre-line}.zs-n button{padding:0 18px;font-size:15px;background:#5a4f38}
 .zs-f{position:absolute;inset:0;width:100%;height:100%;background:#000}
-.mt.zs-on .mt-line,.mt.zs-on .mt-hint,.mt.zs-on .mt-b.zs-x,.mt.zs-on .rl-s,.mt.zs-on .rl-l{display:none}
+.mt.zs-on .mt-top{justify-content:flex-end}.mt.zs-on .mt-line,.mt.zs-on .mt-tag,.mt.zs-on .mt-hint,.mt.zs-on .mt-b.zs-x,.mt.zs-on .rl-s,.mt.zs-on .rl-l{display:none}
 @media(max-width:640px){.zs-o{top:calc(env(safe-area-inset-top,0px) + 76px);padding:8px 12px}.zs-m{bottom:calc(150px + env(safe-area-inset-bottom,0px));font-size:15px}}
 @media(max-height:480px){.zs-k{transform:translate(-50%,-50%) scale(.8)}}`;
 
@@ -54,7 +54,7 @@ const vec3 CA=vec3(.80,.95,1.),CB=vec3(1.,.90,.70),CC=vec3(1.,.66,.33),CR=vec3(1
 float gloom(vec3 P){vec3 d=P-uE.xyz;d.y*=.6;float k=mix(1.,.06+.94*smoothstep(1.2,8.5,length(d)),uE.w);return k*mix(1.,.03+.97*smoothstep(uDk.x-5.,uDk.x+1.,P.z*uDk.y),uDk.w);}
 vec3 base(vec4 l,vec3 P){l*=l;return (CA*(l.r*uA.x)+CB*(l.g*uA.y)+CR*(l.a*uA.w))*gloom(P)+CC*(l.b*uA.z);}
 void torch(vec3 P,vec3 N,vec3 V,float ro,out vec3 di,out vec3 sp){di=vec3(0.);sp=vec3(0.);float a=ro*ro,a2=a*a;
-  for(int i=0;i<3;i++){vec4 p=uT[i*2],q=uT[i*2+1];if(p.w<.01)continue;vec3 L=p.xyz-P;float r2=dot(L,L),r=sqrt(r2);L/=r;float c=-dot(L,q.xyz),co=smoothstep(.80,.93,c)*.30+smoothstep(.90,.985,c)*.85+smoothstep(.45,.9,c)*.035;
+  for(int i=0;i<3;i++){vec4 p=uT[i*2],q=uT[i*2+1];if(p.w<.01)continue;vec3 L=p.xyz-P;float r2=dot(L,L),r=sqrt(r2);L/=r;float c=-dot(L,q.xyz),co=smoothstep(.80,.93,c)*.30+smoothstep(.90,.985,c)*.85+smoothstep(.30,.88,c)*.10+.012;
     vec3 e=CF*(p.w*co/(r2*.10+.55));float nl=max(dot(N,L),0.);di+=e*nl;vec3 H=normalize(L+V);float nh=max(dot(N,H),0.),d=nh*nh*(a2-1.)+1.;sp+=e*nl*min(a2/(d*d*(a+.35))*.09,9.);}}
 vec3 fog(vec3 c,vec3 P){float d=distance(P,cameraPosition);return mix(vec3(.0035,.0045,.0048)*(uA.x+uA.y),c,exp(-d*uFog));}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}`;
@@ -166,13 +166,18 @@ void main(){vU=uv;vC=aC;vQ=position;
 vec4 w=bindMatrix*vec4(position,1.);w=boneMatX*w*skinWeight.x+boneMatY*w*skinWeight.y+boneMatZ*w*skinWeight.z+boneMatW*w*skinWeight.w;
 mat4 sk=boneMatX*skinWeight.x+boneMatY*skinWeight.y+boneMatZ*skinWeight.z+boneMatW*skinWeight.w;vN=normalize(mat3(modelMatrix)*(mat3(sk)*normal));w=modelMatrix*vec4(w.xyz,1.);vP=w.xyz;vL=texture2D(uGrid,(w.xz-uG.xy)/uG.zw);gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader:`varying vec3 vP,vN,vQ;varying vec4 vC,vL;varying vec2 vU;uniform sampler2D uMap,uNor;uniform float uFade,uClip;${LIT}
+float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
+float fb(vec2 p){return vn(p)*.55+vn(p*2.1+3.7)*.29+vn(p*4.3+9.1)*.16;}
 void main(){if(uClip>.5&&vP.y<-.015)discard;if(uFade<.99&&ign(gl_FragCoord.xy)>uFade)discard;
 vec3 N=normalize(vN),V=normalize(cameraPosition-vP);if(!gl_FrontFacing)N=-N;float k=vC.a*4.25;vec3 c=vC.rgb*vC.rgb;float ro=.3,sk=1.;
-if(k<.5){c=texture2D(uMap,vU).rgb;c*=c;c*=vec3(.52,.60,.61);vec3 x=dFdx(vP),y=dFdy(vP);vec2 a=dFdx(vU),b=dFdy(vU);vec3 Tn=x*b.y-y*a.y,Bn=y*a.x-x*b.x;float m=inversesqrt(max(max(dot(Tn,Tn),dot(Bn,Bn)),1e-20));vec3 t=texture2D(uNor,vU).xyz*2.-1.;N=normalize(N*t.z+(Tn*t.x+Bn*t.y)*m*1.2);ro=.36;}
+if(k<.5){c=texture2D(uMap,vU).rgb;c*=c;c*=vec3(.74,.84,.85);vec3 x=dFdx(vP),y=dFdy(vP);vec2 a=dFdx(vU),b=dFdy(vU);vec3 Tn=x*b.y-y*a.y,Bn=y*a.x-x*b.x;float m=inversesqrt(max(max(dot(Tn,Tn),dot(Bn,Bn)),1e-20));vec3 t=texture2D(uNor,vU).xyz*2.-1.;N=normalize(N*t.z+(Tn*t.x+Bn*t.y)*m*1.2);ro=.46;sk=.6;}
 else if(k<1.5){ro=.13;}
 else if(k<2.5){/* the dress: grey cotton, black with water from the hem up */
-  float f=sin(vQ.x*23.+sin(vQ.y*3.1)*2.)*sin(vQ.y*7.3+vQ.x*4.)*.5+.5,h=smoothstep(-7.5,2.5,vQ.y+f*1.4);float w=.5+.5*sin(vQ.x*310.)*sin(vQ.y*290.);c=mix(vec3(.010,.012,.012),vec3(.060,.066,.064),h);c*=(.62+.55*f)*(.88+.12*w);ro=mix(.34,.75,h);sk=mix(.8,.12,h);if(vQ.y<-6.6+f*1.1&&f>.62)discard;}
-else{ro=.22;sk=.6;}
+  float f=sin(vQ.x*2.6+sin(vQ.y*1.3+vQ.z)*2.)*sin(vQ.y*1.9+vQ.x*1.4+sin(vQ.x*5.)*.6)*.5+.5,h=smoothstep(-7.5,2.5,vQ.y+f*1.4);float w=.5+.5*sin(vQ.x*310.)*sin(vQ.y*290.)*(1.-smoothstep(.3,1.2,(fwidth(vQ.x)+fwidth(vQ.y))*300.));c=mix(vec3(.010,.012,.012),vec3(.060,.066,.064),h);c*=(.62+.55*f)*(.88+.12*w);ro=mix(.34,.75,h);sk=mix(.8,.12,h);if(vQ.y<-6.6+f*1.1&&f>.62)discard;
+  /* folds, and the grain of wet cloth */
+  float z0=step(0.,vN.z)*7.,n1=fb(vec2(vQ.x*1.1+z0,vQ.y*.55)),n2=fb(vQ.xy*vec2(5.,3.)+z0),nx=fb(vec2(vQ.x*1.1+z0+.12,vQ.y*.55)),ny=fb(vec2(vQ.x*1.1+z0,vQ.y*.55+.12));vec3 g1=vec3((n1-nx)*7.,(n1-ny)*5.,0.),g2=vec3(n2-.5,n2-.5,0.);float fd=smoothstep(4.5,-5.,vQ.y);N=normalize(N+vec3(cos(vQ.x*5.2+sin(vQ.y*.55+vQ.z)*1.7)*(.10+.42*fd)+g1.x*.45+g2.x*.3,g1.y*.35+g2.y*.3,0.));c*=.45+1.0*n1*(.6+.8*n2)+.25*sin(vQ.x*5.2+sin(vQ.y*.55+vQ.z)*1.7)*fd;c=mix(c,c*vec3(.55,.36,.26),smoothstep(.45,.7,n1*.6+n2*.4)*.8);}
+else{ro=.34;sk=.34;}
 vec3 di,sp;torch(vP,N,V,ro,di,sp);vec3 e=base(vL,vP+(cameraPosition-vP)*.35)*(.55+.45*N.y)*.9;float r=pow(1.-max(dot(N,V),0.),3.);
 vec3 o=c*(e+di)+sp*.34*sk+e*r*.35;
 gl_FragColor=vec4(fog(o,vP),1.);
@@ -396,7 +401,7 @@ ${END}}`}));
     if(n>=2&&was<2){play('mains',1,null);say('The lamps are coming back on.',4);later(2.2,()=>play('hum',.4,null))}
     if(n===3&&was<3){play('unlock',.9,[18.4,1.1,-3.5],{reach:7});later(.5,()=>play('door',.8,[17.9,1.2,-3.5],{reach:7}))}
     if(n===4&&was<4){play('key',.8,[20.2,1.5,0],{reach:5});fix.key.visible=false}
-    if(n===5){play('signal',1,null);S.dark=S.T;S.leave=S.T+48;E.hide=1.7;E.vis=0;shut();hush(.25);later(.15,()=>play('dead',1,null));later(1.7,()=>{E.gap=GAP[5];E.p=S.T-E.gap;E.want=GAP[5];play('scream0',.9,'her',{reach:14});say('She stopped copying the past. RUN.',4)})}
+    if(n===5){play('signal',1,null);S.dark=S.T;S.leave=S.T+48;E.hide=1.7;E.vis=0;shut();hush(.25);later(.15,()=>play('dead',1,null));later(1.7,()=>{/* she starts from the wheel, never from the way out */E.p=Math.max(S.T-GAP[5],P.x<9&&P.z<-60&&S.turnAt||0);E.gap=S.T-E.p;E.want=GAP[5];play('scream0',.9,'her',{reach:14});say('She stopped copying the past. RUN.',4)})}
     else if(was<5)play('stage',.5,null)}
   let todo=[];const later=(s,f)=>todo.push([S.T+s,f]);
   const face=(x,y,z,max,min)=>{const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);if(d>max||Math.abs(y-P.y-1.2)>1.6)return 0;const k=d<.4?1:(-Math.sin(P.yaw)*dx-Math.cos(P.yaw)*dz)/d;return k>(min||.6)?2+k-d*.3:0};
@@ -405,7 +410,7 @@ ${END}}`}));
   function act(){if(S.st!=='in'||!S.alive||panel||ride.paused)return null;if(P.hold)return A_LET;let b=null,bs=0;const c=(k,a)=>{if(k>bs){bs=k;b=a}};
     if(S.stage===1)LV.forEach(([x,z],i)=>c(face(x,1.3,z,1.5,.45),A_LEV[i]));if(S.stage===2){c(face(18.62,1.35,-3.62,1.5,.4)*(P.z<-3.5?1:0),A_PAD);c(face(18.62,1.35,3.62,1.5,.4)*(P.z>3.5?1:0),A_PAD)}if(S.stage===3)c(face(20.2,1.5,0,1.7,.4),A_KEY);
     if(S.stage<5&&P.y<-2)c(face(5.5,-1.15,-66.4,1.7,.4),S.stage===4?A_WHEEL:A_WAIT);fix.PAPER.forEach(([x,y,z],i)=>c(face(x,y,z,1.5,.7)*.8,A_NOTE[i]));if(P.x<1.2&&Math.abs(P.z)<1.1&&(S.stage>=5||S.T>3))c(face(-.2,1.2,0,1.6,.55),S.stage>=5?A_BOARD:A_BACK);return b}
-  function grab_(h){P.hold=h;P.vx=P.vz=0;turnT=0;play(h<3?'lever':'wheel',.7,null)}
+  function grab_(h){P.hold=h;P.vx=P.vz=0;turnT=0;if(h===3)S.turnAt=S.T;play(h<3?'lever':'wheel',.7,null)}
   function up(k){if(k==='KeyE'&&P.hold&&!touch)P.hold=0}
   function note(i){play('paper',.5,null);const e=$('div','zs-n','<p></p><button type="button">Put it down</button>');e.firstChild.textContent=NOTES[i];e.lastChild.onclick=shut;open(e)}
   function keypad(){const L=luck(S.id),e=$('div','zs-k','<ol>'+L.order.map(i=>`<li><i>${SYM[i]}</i><b>–</b></li>`).join('')+'</ol><div>'+[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button">${n}</button>`).join('')+'<button type="button" class="w">Step away</button></div>');e.setAttribute('role','group');e.setAttribute('aria-label','Door lock. Four signs: '+L.order.map(i=>['triangle','circle','square','cross'][i]).join(', '));let t='';const li=[...e.querySelectorAll('li b')];
@@ -440,7 +445,7 @@ ${END}}`}));
     /* her feet obey you. Her head doesn't: it is always turned to you, even when that is behind her */
     const ax=P.x-E.x,az=P.z-E.z;let a=turn0(Math.atan2(ax,az)-E.yaw);if(Math.abs(a)>2.75)a=2.75*Math.sign(E.look||a);if(Math.abs(a)>2.2&&E.look*a<0)a=2.75*Math.sign(E.look);const k=smooth((26-d)/8);E.look+=(a*k-E.look)*Math.min(1,dt*(d<6?3.4:1.8));E.pit+=(clamp((P.y+P.eye-E.y-1.72)/Math.max(d,.8),-.5,.5)*-k+.10*smooth((3-d)/2)-E.pit)*Math.min(1,dt*2.5);
     const sw=S.stage===5?.52:.44;E.split+=(smooth((13-d)/9)*sw*(.86+.14*Math.sin(t*1.7))-E.split)*Math.min(1,dt*1.8);E.open+=((S.stage===5?.85:.12+.55*smooth((4.5-d)/3.4))-E.open)*Math.min(1,dt*1.6);B.mouths(clamp(E.open+.10*Math.sin(t*2.3),0,1),clamp(E.open*.55+.16*Math.sin(t*6.1)*smooth((8-d)/4),0,1));
-    const smear=reduce?0:clamp((E.sp-.3)/1.6,0,1);L.forEach((l,i)=>{const m=l.mesh,back=i*(S.stage===5?.13:.2);m.visible=see&&(i===0||smear>.05);if(!m.visible)return;let x=E.x,y=E.y,z=E.z;if(i){const tr=trailOf(E.who),o=tr&&tr.at(E.p-back,s2);if(o){x=o.x+E.ox;y=o.y;z=o.z+E.oz}}m.position.set(x,y,z);m.rotation.y=E.yaw;m.updateMatrixWorld();l.m.uniforms.uFade.value=i===0?(E.vis>.97?1:E.vis):smear*(i===1?.42:.20)*E.vis;B.pose(i,mix(E.u-back*E.sp/(E.sp>3.3?3.0:1.95),E.lu-back*.1),E.look*(1-i*.18),E.pit,E.split*(1+i*.35),.10*Math.sin(t*.9)-.12*i)});
+    const smear=reduce?0:clamp((E.sp-.3)/1.6,0,1)*smooth((d-1.6)/2.4);L.forEach((l,i)=>{const m=l.mesh,back=i*(S.stage===5?.13:.2);m.visible=see&&(i===0||smear>.05);if(!m.visible)return;let x=E.x,y=E.y,z=E.z;if(i){const tr=trailOf(E.who),o=tr&&tr.at(E.p-back,s2);if(o){x=o.x+E.ox;y=o.y;z=o.z+E.oz}}m.position.set(x,y,z);m.rotation.y=E.yaw;m.updateMatrixWorld();l.m.uniforms.uFade.value=i===0?(E.vis>.97?1:E.vis):smear*(i===1?.42:.20)*E.vis;B.pose(i,mix(E.u-back*E.sp/(E.sp>3.3?3.0:1.95),E.lu-back*.1),E.look*(1-i*.18),E.pit,E.split*(1+i*.35),.10*Math.sin(t*.9)-.12*i)});
     W.u.uE.value.set(E.x,E.y+1.4,E.z,E.vis*(S.stage===5?.97:.9))}
 
   /* ================= CAUGHT. First nothing at all, for as long as it takes. Then this ================= */
@@ -460,7 +465,7 @@ ${END}}`}));
   function ask(){S.st='ask';S.t=0;say('',1);play('doors',.8,null);live.card('<h2>Platform 0</h2><p class="lead">This station isn\'t on the map, and it has been shut for a very long time. The doors are open. Nobody else on the train looks up.</p><p class="sm">You get off, find out how to get the train moving again, and get back alive. It is dark and frightening, and it takes about five minutes. Stay on, and the ride simply goes on.</p>',[['Get off',()=>{S.go=true;live.resume();enter()},1],['Stay on the train',()=>{live.resume();S.over=S.id;back(2)}]],()=>{live.resume();S.over=S.id;back(2)})}
   /* the picture goes black, and the station is put on the graphics card behind it */
   function enter(){S.st='down';S.t=0;shots();const R=live.renderer;prep().then(()=>new Promise(f=>setTimeout(f,Math.max(0,750-S.t*1000)))).then(async()=>{if(S.dead||S.st!=='down'||live.renderer!==R||!W)throw new Error('gone');await W.light();const l=luck(S.id);fix.clocks(l.hours);
-      S.T=0;S.stage=1;S.stageT=0;S.alive=true;S.met=0;S.away=0;S.mine=false;S.leave=0;S.dark=0;S.gone=0;hints={};todo=[];both=0;down[0]=down[1]=held[0]=held[1]=0;trails.clear();far.clear();Object.assign(P,{x:.62,z:0,y:0,vx:0,vz:0,vy:0,up:0,hold:0,sp:0,mode:0});Object.assign(E,{on:false,who:0,p:own?-26:-30,gap:26,vis:0,hide:0,hold:0,em:0,wave:0,skip:0,cool:0,ox:0,oz:0,x:0,z:0,steps:0});live.me.yaw=-PI/2;live.me.pitch=0;
+      S.T=0;S.stage=1;S.stageT=0;S.alive=true;S.met=0;S.moved=0;S.away=0;S.mine=false;S.leave=0;S.dark=0;S.gone=0;hints={};todo=[];both=0;down[0]=down[1]=held[0]=held[1]=0;trails.clear();far.clear();Object.assign(P,{x:.62,z:0,y:0,vx:0,vz:0,vy:0,up:0,hold:0,sp:0,mode:0});Object.assign(E,{on:false,who:0,p:own?-26:-30,gap:26,vis:0,hide:0,hold:0,em:0,wave:0,skip:0,cool:0,ox:0,oz:0,x:0,z:0,steps:0});live.me.yaw=-PI/2;live.me.pitch=0;
       const u=W.u;u.uA.value.set(0,0,0,0);u.uDk.value.set(0,1,0,0);sweep0=X.u.uSweep.value;live.away=away;live.hunt={act,code:()=>0,up,own,away:true};if(live.emotes&&live.emotes.stop)live.emotes.stop();live.cover(true);root.classList.add('zs-on');obj.hidden=false;dotE.hidden=touch;scene.environment=live.scene.environment;
       /* two frames nobody sees, so the first one they do see is ready */
       light(1,0);u.uA.value.set(.1,.1,.1,.1);B.L.forEach(m=>m.mesh.visible=true);scene.traverse(e=>{e.fc=e.frustumCulled;e.frustumCulled=false});draw(.016,0);scene.traverse(e=>{e.frustumCulled=e.fc});B.L.forEach(m=>m.mesh.visible=false);const g=R.getContext();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));await pause(60);u.uA.value.set(0,0,0,0);
@@ -476,7 +481,7 @@ ${END}}`}));
     live.card(`<div class="mt-gift"><span style="--c:${b.color}">${b.icon}</span><div><h2>${own?'You made it out':b.name}</h2><p class="lead" style="margin:4px 0 0">You got off at a station that isn't there, and you got back on.</p></div></div><p class="lead">${own?'This was a preview. Make it out on a real ride to keep the badge and its train style.':had?'You have been there before. It remembers you.':'You unlocked the <b>Platform Zero</b> train style. Pick it when you start a ride.'}</p>`,[['Back to the ride',live.resume,1]],live.resume)}
 
   /* ================= LIGHT AND PICTURE ================= */
-  const vc=new T.PerspectiveCamera();vc.rotation.order='YXZ';const K=[2.6,2.3,1.5,2.4],aim=[0,0,0,0],lag={y:0,p:0},sz=new T.Vector2(),ty={v:0};
+  const vc=new T.PerspectiveCamera();vc.rotation.order='YXZ';const K=[2.6,1.4,1.5,2.4],aim=[0,0,0,0],lag={y:0,p:0},sz=new T.Vector2(),ty={v:0};
   function light(dt,t){const u=W.u,A=u.uA.value,s=S.stage,run=s===5,sc=W.h.lm,on=S.st==='won'?1-smooth((S.t-2.6)/1.2):S.T<.1?0:1;aim[0]=run?.05:1;aim[1]=s>=2&&!run?1:0;aim[2]=run?1.1:.9;aim[3]=run?1.25:.75;
     /* nothing here may flash: lamps come up over seconds. They go out once */
     ['a','b','c','r'].forEach((k,i)=>{const w=aim[i]*on*K[i]*sc[k],c=A.getComponent(i),up=i===1?.55:1.1;A.setComponent(i,c+(w-c)*Math.min(1,dt*(w<c?(run||S.st==='won'?7:2):up)))});u.uDk.value.w+=((run&&E.on?1:0)-u.uDk.value.w)*Math.min(1,dt*1.5);u.uDk.value.x+=((E.z+1.5)-u.uDk.value.x)*Math.min(1,dt*3);
@@ -490,7 +495,7 @@ ${END}}`}));
     for(let j=0;j<7;j++)uHL[j].set(0,-50,0,0);uHL[0].set(w3.x,w3.y+.2,w3.z,.8);if(l.length){W.lum(l[0].x,l[0].z,lum);const A=u.uA.value;uHL[1].set(l[0].x+.6,l[0].y+2.6,l[0].z+.4,.25+(lum.x*A.x+lum.y*A.y+lum.z*A.z)*1.2)}
     /* the wet floor: the room once more, upside down and small */
     const at=window.P12Pace?window.P12Pace():2,mir=P.y>-1&&at<5&&!low;u.uRk.value=0;if(mir){R.getDrawingBufferSize(sz);const q_=at<2?2:at<4?2.6:3.4,w=Math.max(64,Math.round(sz.x/q_)),h=Math.max(64,Math.round(sz.y/q_));if(rt.width!==w||rt.height!==h)rt.setSize(w,h);vc.position.set(cam.position.x,-cam.position.y,cam.position.z);vc.rotation.set(-cam.rotation.x,cam.rotation.y,-cam.rotation.z);vc.projectionMatrix.copy(cam.projectionMatrix);vc.projectionMatrixInverse.copy(cam.projectionMatrixInverse);vc.updateMatrixWorld();vc.matrixWorldInverse.copy(vc.matrixWorld).invert();u.uRM.value.multiplyMatrices(vc.projectionMatrix,vc.matrixWorldInverse);
-      u.uRf.value=null;u.uClip.value=1;fix.print.mesh.visible=false;R.setRenderTarget(rt);R.render(scene,vc);R.setRenderTarget(null);fix.print.mesh.visible=true;u.uClip.value=0;u.uRf.value=rt.texture;u.uRk.value=1}
+      u.uRf.value=null;u.uClip.value=1;fix.print.mesh.visible=false;const g1=B.L[1].mesh,g2=B.L[2].mesh,v1=g1.visible,v2=g2.visible;g1.visible=g2.visible=false;R.setRenderTarget(rt);R.render(scene,vc);R.setRenderTarget(null);g1.visible=v1;g2.visible=v2;fix.print.mesh.visible=true;u.uClip.value=0;u.uRf.value=rt.texture;u.uRk.value=1}
     fix.dust.visible=!reduce&&at<6;R.render(scene,cam)}
 
   /* ================= FRIENDS ================= */
@@ -527,7 +532,7 @@ ${END}}`}));
     if(!live.renderer||live.renderer!==W.R){home('left');return}
     if(!S.alive){light(dt,t);draw(dt,t);if(S.T-S.t0>S.hit&&film.ok>=(reduce?3:9)||S.T-S.t0>12){if(film.ok<3){film=null;home('caught')}else strike()}return}
     const em=live.emotes&&live.emotes.current;if(em&&!S.emo)P.em=(P.em+1)%36;S.emo=!!em;
-    walk(dt);if((recT-=dt)<=0){recT=.05;mine().push(S.T,P.x,P.y+P.up,P.z,P.yaw,P.mode,P.hold,P.em)}
+    walk(dt);/* she can't follow somebody who hasn't gone anywhere yet */if(!S.moved&&(Math.hypot(P.x-.62,P.z)>1.3||S.T>75))S.moved=1;if(!S.moved&&S.T>22&&!hints.go){hints.go=1;say('Go. Something is moving inside the train behind you.',6)}if(S.moved&&(recT-=dt)<=0){recT=.05;mine().push(S.T,P.x,P.y+P.up,P.z,P.yaw,P.mode,P.hold,P.em)}
     mind(dt);jobs(dt);if(S.st!=='in'||!S.alive)return draw(dt,t);dress(dt,t);phys.walker(0,P.x,P.y,P.z,P.vx,P.vz);const ex=E.on?E.x:0;phys.walker(1,ex,E.on?E.y:-20,E.z,E.on?Math.sin(E.yaw)*E.sp:0,E.on?Math.cos(E.yaw)*E.sp:0);phys.step(dt);light(dt,t);sound(dt);
     if(S.stage>=5&&P.x<-.28&&Math.abs(P.z)<.8)return win();
     if(E.on&&S.T>8&&S.T>(S.grace||0)&&!ride.paused&&Math.abs(E.y-P.y)<1.2&&Math.hypot(E.x-P.x,E.z-P.z)<REACH){caught();return}
@@ -551,7 +556,7 @@ ${END}}`}));
       if(S.held&&live.holding&&S.ready&&!ride.paused&&!ride.talking&&here())return ask();if(S.t>WARN+30){S.over=w.id;back(2)}}}
   live.hooks.push(update);
   live.ends.push(()=>{S.dead=true;S.st='idle';live.away=null;live.hunt=null;hush(.2);uH.value=0;film&&film.im.forEach(m=>m&&m.close());film=null;if(ctx.hush)ctx.hush(1);try{drop()}catch(e){}});
-  live.stationState=S;S.P=P;S.E=E;S.far=far;S.luck=luck;S.dbg={stage,caught,win,get W(){return W},get fix(){return fix},scene,cam,draw,light,prep,K}}
+  live.stationState=S;S.P=P;S.E=E;S.far=far;S.luck=luck;S.dbg={stage,caught,win,get W(){return W},get fix(){return fix},scene,cam,draw,light,prep,K,push,ground}}
 
 /* where each sound is: [file, start, length]. Written by sound.py */
 const MARKS={step0:['s',0.2,1.32],step1:['s',1.72,1.32],step2:['s',3.24,1.32],step3:['s',4.76,1.32],bare0:['s',6.28,1.9],bare1:['s',8.38,1.9],bare2:['s',10.48,1.9],bare3:['s',12.58,1.9],splash0:['s',14.68,2.4],splash1:['s',17.28,2.4],splash2:['s',19.88,2.4],lever:['s',22.48,2.7],beep:['s',25.38,0.12],buzz:['s',25.7,0.6],unlock:['s',26.5,1.6],door:['s',28.3,3.9],key:['s',32.4,1.4],wheel:['s',34.0,4.9],paper:['s',39.1,0.5],can0:['s',39.8,2.5],can1:['s',42.5,2.5],can2:['s',45.2,2.5],glass:['s',47.9,2.7],thump:['s',50.8,1.5],ball:['s',52.5,1.6],thud:['s',54.3,1.5],drip0:['s',56.0,2.8],drip1:['s',59.0,2.8],drip2:['s',62.0,2.8],far0:['s',65.0,4.6],far1:['s',69.8,5.6],far2:['s',75.6,5.9],far:['s',81.7,3.5],breath0:['s',85.4,3.0991],breath1:['s',88.6991,3.4173],breath2:['s',92.3163,3.55],whisper0:['s',96.0663,3.5663],whisper1:['s',99.8326,3.3411],scream0:['s',103.3737,3.5],attack:['x',0.2,5.4],speaker:['x',5.8,6.8064],brake:['x',12.8064,8.0],doors:['x',21.0064,3.5],mains:['x',24.7064,6.2],hum:['x',31.1064,3.0],signal:['x',34.3064,3.6],dead:['x',38.1064,4.2],stage:['x',42.5064,5.4],arrive:['x',48.1064,7.4],horn:['x',55.7064,6.0],bed:['x',62.0064,11.0],tension:['x',73.4064,7.0],chase:['x',80.8064,6.4],water:['x',87.6064,5.0],heart:['x',93.0064,1.0]};
