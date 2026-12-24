@@ -1,6 +1,11 @@
 # platform12
 Platform 12: ISC and CBSE Class 12 board prep as a late-night metro
 
+## Where the site lives
+Riders use https://platform-12.github.io. It is a copy of `main` here: a workflow in platform-12/platform-12.github.io looks for a new commit every 5 minutes (GitHub is often slower) and publishes it. To publish at once, press Run workflow under Actions there. `https://platform-12.github.io/version.txt` holds the commit that is live. So keep merging to `main` in this repository, and never put site files in the other one.
+
+The old address, https://arkkkdev.github.io/platform12/, is published from the folder `docs`, which only sends people to the new one. Do not put anything else in that folder, and do not delete it.
+
 ## Boards and syllabus
 `syllabus.js` holds the ISC subjects and `syllabus-cbse.js` the CBSE ones (2026-27 syllabus, 2027 date sheet of 6 November 2026). A subject's id says which board it belongs to: every CBSE id starts with `cb`, and no ISC id may. A rider's board is read from their first subject (`boardOf` in index.html), so it is not saved separately and needs no database rule. `BOARDS` in index.html holds what each board allows: the compulsory choices, how many subjects, and which ones can't be taken together.
 
@@ -21,6 +26,9 @@ A break (`restStart`, `restEnd` and `BREAKS` in train.js, `ridePause` in index.h
 
 ## Login streaks
 `streak.js` counts the days in a row a rider opens the site (private `meta/login`) and draws the flame next to names. Others see it through the optional `days` field of `riders/{uid}`. It is separate from the study streak in `index.html`.
+
+## The creator
+`creator.js` holds the Creator badge, the creator's profile window and the pop-up riders see when the creator gets on their train. All of it goes by `creatorUid` in `config.js`, never by a nickname, and the database rules let an account write only its own entries, so nobody else can get the badge. It adds no stored data: the profile shows the creator's `riders/{uid}` record. Everywhere else the badge is added with `P12Creator.badge(uid)`. Leave it out of places where a name can be written by another rider.
 
 ## Friends and private chat
 `friends.js` is the Friends window: requests, private chats, blocking and reporting. The access rules are in `firestore.friends.rules`; paste them in the Firebase console under Firestore Database > Rules, together with `firestore.riders.rules`, which they use.

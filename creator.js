@@ -13,8 +13,8 @@ const chip='display:inline-block;flex:none;width:fit-content;padding:3px 7px;bor
 const css=`
 p12-cr{${chip};margin-left:7px;vertical-align:.1em}
 .st-tag p12-cr,.rl-tag p12-cr{display:block;margin:3px 0 4px}
-.st-me li.mk::before,.rl-l li.mk::before{content:"Creator";${chip};order:1;margin-right:auto}.st-me li.mk span,.rl-l li.mk span{order:2}
-.ch li.mk>button::after{content:"Creator";${chip};margin-left:6px}
+.st-me li.mkr::before,.rl-l li.mkr::before{content:"Creator";${chip};order:1;margin-right:auto}.st-me li.mkr span,.rl-l li.mkr span{order:2}
+.ch li.mkr>button::after{content:"Creator";${chip};margin-left:6px}
 .mk-pop{position:absolute;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:3;width:max-content;max-width:min(400px,calc(100vw - 32px));box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:12px 20px 12px 12px;border-radius:12px;background:rgba(10,12,16,.95);border:1px solid #ffb627;color:#f1f0ec;pointer-events:none;opacity:0;transform:translate(-50%,16px);transition:opacity .35s,transform .35s}
 .mk-pop.on{opacity:1;transform:translate(-50%,0)}
 .mk-pop svg{flex:none;display:block;width:52px;height:52px;border-radius:50%}

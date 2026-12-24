@@ -54,7 +54,7 @@ function attach(live,o){
   function ticks(){const n=now();others.forEach(r=>set(r.tm,r.far?'Off the train':r.to[3]===3?'Talking to a passenger':K.clock(r.t?n-r.t:0)+' on board'));
     stat.classList.toggle('on',state==='live');set(stat,state==='live'?(others.size?`Live. ${others.size+1} riders on board`:"Live. You're the only rider right now"):TXT[state]);
     const rows=[...others.values()].sort((a,b)=>(a.t||0)-(b.t||0));list.hidden=!rows.length;while(list.children.length>rows.length)list.lastChild.remove();while(list.children.length<rows.length)list.appendChild($('li','','<b></b><span></span>'));
-    rows.forEach((r,i)=>{const z=r.to[1];list.children[i].classList.toggle('mk',!!window.P12Creator&&window.P12Creator.is(r.id));set(list.children[i].firstChild,r.name);set(list.children[i].lastChild,r.far?'Platform 0':z<-F/2?'Front carriage':z>F/2?'Rear carriage':'Middle carriage')})}
+    rows.forEach((r,i)=>{const z=r.to[1];list.children[i].classList.toggle('mkr',!!window.P12Creator&&window.P12Creator.is(r.id));set(list.children[i].firstChild,r.name);set(list.children[i].lastChild,r.far?'Platform 0':z<-F/2?'Front carriage':z>F/2?'Rear carriage':'Middle carriage')})}
 
   /* ---- what goes out ---- */
   const turn0=a=>Math.atan2(Math.sin(a),Math.cos(a));
