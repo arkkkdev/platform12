@@ -319,7 +319,8 @@ body.titlemode .top,body.titlemode .hud,body.titlemode .dock,body.titlemode .drw
 .fact .x{position:absolute;right:6px;top:6px;border:0;background:none;color:var(--dim);cursor:pointer;width:32px;height:32px;font-size:16px}
 body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
 .eggs{font-family:var(--N);font-size:12px;color:var(--mut)}
-@media(max-width:820px){.split,.tl-foot,.tday{grid-template-columns:minmax(0,1fr)}.duo{gap:10px}.duo .tr{min-height:216px;padding:14px}.duo .tr b{font-size:21px}.duo .tr b .j{display:none}.duo .tr .d{font-size:13px}
+@media(max-width:1300px){.tl-foot{grid-template-columns:repeat(2,minmax(0,1fr))}.tl-foot .tfact{grid-column:1/-1}}
+@media(max-width:820px){.split,.tl-foot,.tday{grid-template-columns:minmax(0,1fr)}.tl-foot .tfact{grid-column:auto}.duo{gap:10px}.duo .tr{min-height:216px;padding:14px}.duo .tr b{font-size:21px}.duo .tr b .j{display:none}.duo .tr .d{font-size:13px}
  .tday{padding:16px}.tday .dy{margin:0;padding:12px 0;border:0;border-top:1px solid var(--ln)}.tday .dy:first-child{border:0;margin:0;padding:0 0 12px}.tday .dy:last-child{border:0;border-top:1px solid var(--ln);margin:0;padding:12px 0 0}
  .title{padding-left:16px;padding-right:16px;overflow:auto;justify-content:flex-start}.tl-logo{margin-top:30vh;margin-bottom:10px}.tfact{grid-template-columns:minmax(0,1fr)}.fact{top:auto;bottom:16px;right:16px}}
 /* an open subject covers the right side: the trains move beside it, or make way when there is no room */
