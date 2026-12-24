@@ -210,7 +210,7 @@ function chat(root,o){
   function draw(){box.hidden=!ready||!show;btn.hidden=!ready||!show||isOpen;box.classList.toggle('open',isOpen);note.hidden=form.hidden=foot.hidden=!isOpen;log.hidden=off;btn.innerHTML=(off?'Turn chat on':'Chat')+(o.touch?'':'<kbd>T</kbd>');bUn.hidden=!mutes.list().length}
   function tell(t){clearTimeout(noteT);note.textContent=t||TIP;if(t)noteT=setTimeout(()=>tell(''),6000)}
   function bubble(id,t){clearTimeout(timers.get(id));timers.delete(id);o.bubble(id,t);if(t)timers.set(id,setTimeout(()=>{timers.delete(id);o.bubble(id,null)},5000+t.length*60))}
-  function add(id,name,text){const li=$('li',id?'':'me'),n=$(id?'button':'b');n.textContent=name;if(id){n.type='button';n.title='Mute or report';li.dataset.id=id;n.onclick=()=>acts(li,id,name,text)}li.append(n,document.createTextNode(text));
+  function add(id,name,text){const li=$('li',!id?'me':window.P12Creator&&window.P12Creator.is(id)?'mk':''),n=$(id?'button':'b');n.textContent=name;if(id){n.type='button';n.title='Mute or report';li.dataset.id=id;n.onclick=()=>acts(li,id,name,text)}li.append(n,document.createTextNode(text));
     const low=log.scrollHeight-log.scrollTop-log.clientHeight<40;log.appendChild(li);while(log.children.length>60)log.firstChild.remove();if(low||!id)log.scrollTop=1e6;setTimeout(()=>li.classList.add('old'),14000);return li}
   function acts(li,id,name,text){const was=li.querySelector('.ch-x');log.querySelectorAll('.ch-x').forEach(e=>e.remove());if(was)return;
     const x=$('div','ch-x','<button class="ch-b sm" type="button">Mute</button><button class="ch-b sm" type="button">Report</button>'),[m,r]=x.children;li.appendChild(x);x.scrollIntoView({block:'nearest'});
@@ -336,9 +336,9 @@ function start(ctx){
   const others=new Map(),V=new T.Vector3();let net=null,state='wait',t0=0;
   const parse=s=>{const a=String(s).split(',').map(Number);return a.length===4&&a.every(Number.isFinite)?[clamp(a[0],-HW,HW),clamp(a[1],-END,END),a[2],a[3]]:null};
   function onRider(id,v){const q=parse(v.p);if(!q)return;let o=others.get(id),turned=false;
-    if(!o){const b=rider(id,PPL,true,v.a),tag=$('div','st-tag','<b></b><span></span><i class="st-m"><u></u></i>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.012;b.root.add(blob);sc.add(b.root);tags.appendChild(tag);if(ctx.flame)ctx.flame(id).then(h=>tag.insertAdjacentHTML('beforeend',h));
+    if(!o){const b=rider(id,PPL,true,v.a),tag=$('div','st-tag','<b></b><span></span><i class="st-m"><u></u></i>'),blob=new T.Mesh(blobG,blobM);blob.rotation.x=-PI/2;blob.position.y=.012;b.root.add(blob);sc.add(b.root);tags.appendChild(tag);const mk=window.P12Creator&&window.P12Creator.badge(id);if(mk)tag.firstChild.insertAdjacentHTML('afterend',mk);if(ctx.flame)ctx.flame(id).then(h=>tag.insertAdjacentHTML('beforeend',h));
       o={id,b,tag,blob,nm:tag.querySelector('b'),tm:tag.querySelector('span'),bar:tag.querySelector('u'),x:q[0],z:q[1],yaw:q[2],from:[q[0],q[1]],to:q,k:1,speed:0,sit:q[3]===1};b.st.yaw=q[2];b.st.sit=o.sit?1:0;others.set(id,o);
-      if(state==='live'&&performance.now()-liveAt>1500){setHint(String(v.n)+' boarded the train.',4);ctx.play(784,0,.18,.03,'triangle');ctx.play(988,.12,.25,.03,'triangle')}crowd()}
+      if(state==='live'&&performance.now()-liveAt>1500){/* the creator gets a pop-up of their own (creator.js) */if(!(mk&&window.P12Creator.arrived(root,v,()=>paused,()=>others.has(id))))setHint(String(v.n)+' boarded the train.',4);ctx.play(784,0,.18,.03,'triangle');ctx.play(988,.12,.25,.03,'triangle')}crowd()}
     else{const d=Math.hypot(q[0]-o.x,q[1]-o.z);o.from=[o.x,o.z];o.k=0;if(d>3.5){o.x=q[0];o.z=q[1];o.k=1}if(q[3]===2&&o.to[3]!==2)o.b.st.jump=0;o.to=q;o.sit=q[3]===1}
     const b=restOf(v.p);if(b!==(o.rest||0)){o.rest=b;turned=true}
     if(E){if(!o.em)o.em=E.rider(o.b,id);o.em.set(v.p)}
@@ -358,7 +358,7 @@ function start(ctx){
   function ticks(){if(!t0||!going)return;const z=rest?0:ctx.note(now());if(z){t0=Math.min(now(),t0+z);if(net)net.skip(z)}meter(since(),myT,myBar,'');const n=now();others.forEach(o=>{o.tm.classList.toggle('rest',!!o.rest);o.bar.parentNode.hidden=!!o.rest;if(o.rest){const t=o.rest>1?'Break: '+BREAKS[o.rest-1]:'On a break';if(o.tm.textContent!==t)o.tm.textContent=t}else meter(o.t?n-o.t:0,o.tm,o.bar,' studying')});restDraw();
     stat.classList.toggle('on',state==='live');const s=rest?restText(rest):state==='live'?(others.size?`Live. ${others.size+1} riders on board`:"Live. You're the first on board"):TXT[state];if(stat.textContent!==s)stat.textContent=s;
     const rows=[...others.values()].sort((a,b)=>(a.t||0)-(b.t||0));list.hidden=!rows.length;while(list.children.length>rows.length)list.lastChild.remove();while(list.children.length<rows.length)list.appendChild($('li','','<b></b><span></span>'));
-    rows.forEach((o,i)=>{const li=list.children[i],c=o.rest?BREAKS[o.rest-1]:'Carriage '+carOf(o.to[1]);if(li.firstChild.textContent!==o.name)li.firstChild.textContent=o.name;if(li.lastChild.textContent!==c)li.lastChild.textContent=c});
+    rows.forEach((o,i)=>{const li=list.children[i];li.classList.toggle('mk',!!window.P12Creator&&window.P12Creator.is(o.id));const c=o.rest?BREAKS[o.rest-1]:'Carriage '+carOf(o.to[1]);if(li.firstChild.textContent!==o.name)li.firstChild.textContent=o.name;if(li.lastChild.textContent!==c)li.lastChild.textContent=c});
     const m=new Date().toTimeString().slice(0,5);if(m!==minute){minute=m;screen()}if(focus)focus.tick();remind()}
   let tk=0,snd=0;
   /* ---- breaks ---- the timer stands still from the moment the button is pressed. What the break is for can be picked or changed at any time. */

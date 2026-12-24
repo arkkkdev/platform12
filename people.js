@@ -19,6 +19,7 @@ function twins(l){const by=new Map(),out=new Map();
   l.forEach(r=>{const k=String(r.name).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();if(!by.has(k))by.set(k,new Set());by.get(k).add(r.uid)});
   by.forEach(ids=>{if(ids.size>1)ids.forEach(id=>out.set(id,'#'+(100+hash(id)%900)))});return out}
 const face=(id,look)=>window.P12Avatar.face(id,look);
+const made=id=>window.P12Creator?window.P12Creator.badge(id):'';/* the Creator badge (creator.js), empty for everybody else */
 
 const css=`
 .pp-f{position:relative;flex:none;width:52px;height:52px}.pp-f svg{display:block;width:100%;height:100%;border-radius:50%}
@@ -109,12 +110,12 @@ function attach(o){
 <label class="lbhide"><input type="checkbox" id="ppH">Hide me from this page</label>`;
   const by=id=>o.box.querySelector('#'+id);
   function draw(){if(!isOpen||!S)return;fresh=Date.now();const m=o.me();
-    const mk=m.uid+m.look;if(by('ppMe').dataset.id!==mk){by('ppMe').dataset.id=mk;by('ppMe').innerHTML=face(m.uid,m.look)}by('ppMe').classList.toggle('on',!S.hide);by('ppMn').innerHTML=esc(m.name)+' (you)'+window.P12Login.flame(m.days);
+    const mk=m.uid+m.look;if(by('ppMe').dataset.id!==mk){by('ppMe').dataset.id=mk;by('ppMe').innerHTML=face(m.uid,m.look)}by('ppMe').classList.toggle('on',!S.hide);by('ppMn').innerHTML=esc(m.name)+' (you)'+made(m.uid)+window.P12Login.flame(m.days);
     by('ppMs').textContent=S.hide?'You are hidden. Nobody sees you here, and nobody can greet you.':'Pick what you are up to, and other riders will see it.';
     o.box.querySelectorAll('[data-mood]').forEach(b=>{b.setAttribute('aria-pressed',S.mood===b.dataset.mood);b.disabled=S.hide});by('ppH').checked=S.hide;
     o.box.querySelectorAll('[data-only]').forEach(b=>{b.classList.toggle('on',!!b.dataset.only===only);b.setAttribute('aria-pressed',!!b.dataset.only===only)});
     const ws=S.hide?[]:mine().filter(w=>names.get(w.uid)).slice(0,5),wk=ws.map(w=>w.uid+w.t+cool(w.uid)).join();by('ppW').hidden=!ws.length;
-    if(by('ppW').dataset.k!==wk){by('ppW').dataset.k=wk;by('ppW').querySelector('ul').innerHTML=ws.map(w=>`<li><div class="pp-f">${face(w.uid,looks.get(w.uid))}</div><span>${HI[w.k][0]} <b>${esc(names.get(w.uid))}</b> ${HI[w.k][2]}<small>${ago(w.t)}</small></span><button type="button" class="tb" data-back="${esc(w.uid)}"${cool(w.uid)?' disabled':''}>${cool(w.uid)?'Sent':'Wave back'}</button><button type="button" class="tb" data-mute="${esc(w.uid)}" aria-label="Mute ${esc(names.get(w.uid))}">Mute</button></li>`).join('')}
+    if(by('ppW').dataset.k!==wk){by('ppW').dataset.k=wk;by('ppW').querySelector('ul').innerHTML=ws.map(w=>`<li><div class="pp-f">${face(w.uid,looks.get(w.uid))}</div><span>${HI[w.k][0]} <b>${esc(names.get(w.uid))}</b>${made(w.uid)} ${HI[w.k][2]}<small>${ago(w.t)}</small></span><button type="button" class="tb" data-back="${esc(w.uid)}"${cool(w.uid)?' disabled':''}>${cool(w.uid)?'Sent':'Wave back'}</button><button type="button" class="tb" data-mute="${esc(w.uid)}" aria-label="Mute ${esc(names.get(w.uid))}">Mute</button></li>`).join('')}
     list()}
   const ago=t=>{const m=Math.floor((now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+'h ago':Math.floor(m/1440)+'d ago'},cool=id=>Date.now()-(greeted.get(id)||0)<COOL;
   function list(){const L=by('ppL');
@@ -126,7 +127,7 @@ function attach(o){
     const had=document.activeElement;show.forEach((r,i)=>{let c=cards.get(r.uid);if(!c){const li=$('li','',`<div class="pp-f"></div><div class="pp-t"></div><div class="pp-b"></div>`);c={li,k:''};cards.set(r.uid,c)}
       const on=here(r),mu=mutes.has(r.uid),cl=cool(r.uid),fr=o.friend?o.friend.state(r.uid):'',mo=menu===r.uid&&!mu&&!cl&&!S.hide,nm=esc(r.name.slice(0,24)+(tw.has(r.uid)?' '+tw.get(r.uid):'')),fl=window.P12Login.flame(o.streak(r.uid)),k=[nm,fl,r.look,when(r),r.mood,r.since,mu,cl,mo,S.hide,fr].join('|');
       if(c.k!==k){c.k=k;const f=c.li.contains(document.activeElement)&&document.activeElement.dataset.act,id=esc(r.uid);c.li.className=on?'on':'';c.li.firstChild.className='pp-f'+(on?' on':'');if(c.f!==(r.look||'-')){c.f=r.look||'-';c.li.firstChild.innerHTML=face(r.uid,r.look)}
-        c.li.children[1].innerHTML=`<b>${nm}${fl}</b><span class="s">${when(r)}</span>${on&&MOODS[r.mood]?`<span class="m">${MOODS[r.mood]}</span>`:since(r.since)?`<span>${since(r.since)}</span>`:''}`;
+        c.li.children[1].innerHTML=`<b>${nm}${made(r.uid)?`<button type="button" class="mk-n" data-open="mkG" aria-label="Creator of Platform 12. See profile">${made(r.uid)}</button>`:''}${fl}</b><span class="s">${when(r)}</span>${on&&MOODS[r.mood]?`<span class="m">${MOODS[r.mood]}</span>`:since(r.since)?`<span>${since(r.since)}</span>`:''}`;
         c.li.children[2].innerHTML=(on&&(r.at==='study'||r.at==='ride')?`<button type="button" class="tb" data-act="join" data-at="${r.at}" aria-label="Get on the ${r.at==='study'?'study train':'Ride'}">Get on too</button>`:'')+(FR[fr]?`<button type="button" class="tb" data-act="friend" data-id="${id}" aria-label="${FR[fr]}: ${nm}"${fr==='sent'?' disabled':''}>${FR[fr]}</button>`:'')+(fr==='blocked'?'':mu?`<button type="button" class="tb" data-act="unmute" data-id="${id}">Unmute</button>`:S.hide?'':`<button type="button" class="tb" data-act="hi" data-id="${id}" aria-expanded="${mo}" aria-label="${cl?'You greeted':'Say hi to'} ${nm}"${cl?' disabled':''}>${cl?'Sent':'Say hi'}</button>`);
         const old=c.li.querySelector('.pp-hi');if(old)old.remove();if(mo)c.li.appendChild($('div','pp-hi',Object.entries(HI).map(([k,v])=>`<button type="button" class="tb" data-act="send" data-id="${id}" data-k="${k}"><span aria-hidden="true">${v[0]}</span> ${v[1]}</button>`).join('')));
         if(f){const x=c.li.querySelector(`[data-act="${f}"]`);if(x)x.focus({preventScroll:true})}}
@@ -159,6 +160,8 @@ function attach(o){
   const pl=$('button','pn pp-pill','<span class="pp-fs"></span><span><b></b><span></span></span>');pl.type='button';pl.hidden=true;pl.dataset.open='ppG';o.title.appendChild(pl);
   function chip(l){const x=withMe(l).sort((a,b)=>b.seen-a.seen),[a,b]=count(x);pl.hidden=!x.length;pl.querySelector('.pp-fs').innerHTML=x.slice(0,4).map(r=>`<span class="pp-f">${face(r.uid,r.look)}</span>`).join('');pl.querySelector('b').textContent=a;pl.lastChild.lastChild.textContent=b+'. See who'}
   function pill(){if(document.hidden||!o.onTitle())return;pillAt=Date.now();o.store.listRiders().then(l=>chip(clean(l))).catch(()=>{pl.hidden=true})}
-  return{meta,open,close,looked,now,at:o.at,mute:(id,v)=>{mutes.set(id,v);if(S)notice()},refresh(){if(isOpen&&S)draw()}}}
+  return{meta,open,close,looked,now,at:o.at,
+    /* for the creator's profile (creator.js) */here,when,cool,moods:MOODS,hi:HI,canGreet:()=>!!S&&!S.hide,greet(id,k,n){names.set(id,n);return greet(id,k)},top:e=>o.box.insertBefore(e,o.box.querySelector('.pp-bar')),
+    mute:(id,v)=>{mutes.set(id,v);if(S)notice()},refresh(){if(isOpen&&S)draw()}}}
 window.P12People={attach,face,twins};
 })();
