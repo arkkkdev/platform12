@@ -20,6 +20,9 @@ A break (`restStart`, `restEnd` and `BREAKS` in train.js, `ridePause` in index.h
 
 `lib/firebase/fb.js` is Firebase 10.12.5 (app, auth, firestore) bundled with esbuild into `window.FB`. To use another Firestore function, bundle it again with that function added to the list.
 
+## Study crews
+`crews.js` is the Crews window: teams of up to 8 with a name, a logo and an invite code, ranked by weekly study hours. A crew's hours are never stored. They are added up from `leaderboard/{Monday}/riders`, minus what a member had already studied in the week they joined. The access rules are in `firestore.crews.rules`; publish them together with `firestore.friends.rules`, which they use. A logo is four characters, one for each list in crews.js: only add to the end of those lists.
+
 ## The guide
 `guide.js` is the illustrated guide. After each update it opens by itself in the city with only what the rider hasn't been shown, then leads into the update log. The last update it covered is kept in the rider's own `meta/guide`. Every new line in `UPDATES` (index.html) needs a step in `STEPS` (guide.js) in the same commit: a new one, or its number added to the step it changes. Raise `?v=` of guide.js in index.html each time, and `VER` in guide.js when a picture in `guide/` changes. Pictures are 1440 x 810 with made-up riders, and never show or hint at the hidden scares.
 
