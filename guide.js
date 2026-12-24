@@ -14,22 +14,22 @@
 const CH=[['day','Your day','Today, subjects and finding your way','day'],['study','Study','The study train, hours and streaks','study'],['ride','The Ride','The last train, Ghost Hour and Platform 0','ride'],['people','Together','Chat, voice, emotes and friends','emote'],['you','Make it yours','Avatar, sounds and settings','avatar']];
 const STEPS=[
  {id:'day',c:'day',u:[2,3,27,48],pic:'day',h:'See your day at a glance',p:'The panel on the left of the city has replaced the old study slots. To study with others, just join the study train.',do:[
-  ['Today shows how long you studied and your study streak. Press This week or Rewards for more.',[17.2,66.1,29,25]],
-  ['Carry on with brings back the station you worked on last. Press Open to go straight to it.',[17.2,86.3,28.5,15]],
-  ['Progress shows every subject against your target. Exams counts down the days to each paper.',[17.2,48.4,29.3,6.9]]]},
+  ['Today shows how long you studied and your study streak. Press This week or Rewards for more.',[17.2,54.3,29,25.5]],
+  ['Carry on with brings back the station you worked on last. Press Open to go straight to it.',[17.2,86.4,28.5,15]],
+  ['Progress shows every subject against your target. Exams counts down the days to each paper.',[17.2,36.8,29.3,6.9]]]},
  {id:'more',c:'day',u:[48],pic:'more',h:'Find everything in the new menus',p:'Every window has a new look, and the buttons you use less often have moved into one place.',do:[
   ['Press More for your avatar, study hours, missions, rewards, badges, city events, the guide and the update log.',[81.9,46,31.3,47.8]],
   ['Settings is sorted into groups now, with one switch for each thing you can turn on or off.',[94.7,6.6,5.3,7.9]],
   ['Leaderboard, Crews, Riders, Friends, Map and Find are where they were.',[73,6.6,37,7.9]]]},
  {id:'boards',c:'day',u:[45],pic:'boards',h:'ISC or CBSE, you choose',p:'Platform 12 runs for both boards, Class 12. Each has its own subjects, chapters and exam dates.',do:[
-  ['New riders press their board when they join, then pick their subjects.',[50,53,69.6,20.4]],
+  ['New riders press their board when they join, then pick their subjects.',[50,52.2,69.6,20.4]],
   ['On the wrong board? Open Settings, press Board and subjects, then Change board.',null],
   ['Changing board deletes nothing. Your ticks for each board are kept, and XP counts the lines you ride now.',null]],go:['Open Settings','settings']},
  {id:'missions',c:'day',u:[47],pic:'missions',h:'Finish your missions',p:'Three missions for today and three for the week, the same for every rider.',do:[
-  ['Missions is in your day panel and on the title screen. Press See all to open it.',[25.5,47,8.5,6.2]],
-  ['Each mission shows how far you are. It counts by itself, so there is nothing to press when you finish.',[50,50.6,34.9,34.2]],
-  ['The button beside a mission takes you to the right place.',[64.3,60.7,6.3,6.8]],
-  ['Daily missions change at midnight and weekly ones on Monday. Finishing them earns badges.',[50,77.5,34.9,3.7]]],go:['See your missions','missions']},
+  ['Missions is in your day panel and on the title screen. Press See all to open it.',null],
+  ['Each mission shows how far you are. It counts by itself, so there is nothing to press when you finish.',[50,48.1,34.9,34.2]],
+  ['The button beside a mission takes you to the right place.',[64.3,58.2,6.3,6.8]],
+  ['Daily missions change at midnight and weekly ones on Monday. Finishing them earns badges.',[50,75,34.9,3.7]]],go:['See your missions','missions']},
  {id:'line',c:'day',u:[],pic:'line',h:'Ride a line',p:'Every subject is a metro line, and every chapter is a station on it.',do:[
   ['Press a subject at the top of the city to travel there.',[20.5,16.4,11.5,6.8]],
   ['Press a station to open its chapter. The little train marks the one you are on now.',[87.4,56,8,13]],

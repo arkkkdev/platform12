@@ -1197,7 +1197,7 @@ function render(full){linesBar();const r=route(),q=$('q').value.trim();
 function titleUI(){const a=all();
   document.querySelectorAll('#boardBtn .stripes i').forEach((el,k)=>{if(D.length)el.style.setProperty('--c',D[k%D.length].c)});
   $('tDay').innerHTML=dayRows()+(Missions&&Missions.tally()?'':dayRow('Syllabus cleared',pct(a.p),`${a.k} of ${a.n} topics`,'<button class="tb" data-open="lbG">Leaderboard</button>'));
-  const nx=D.filter(s=>s.exam&&daysTo(s.exam)>=0)[0];$('boardSub').textContent=(a.k?pct(a.p)+' cleared · ':'')+(nx?daysTo(nx.exam)+' days to '+(nx.id==='english'?'English P1':nx.name):touch?'':'Press Enter')}
+  const nx=D.filter(s=>s.exam&&daysTo(s.exam)>=0)[0];$('boardSub').textContent=(nx?daysTo(nx.exam)+' days to '+(nx.id==='english'?'English P1':nx.name):touch?'':'Press Enter')}
 if(G){G.onSettle=()=>render(false);G.onEgg=id=>egg(id)}
 
 /* ---------------- fun facts ----------------
