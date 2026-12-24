@@ -1,0 +1,12 @@
+# 0
+Name the four voices from top to bottom. :: Soprano, alto, tenor and bass.
+Which intervals must not move in parallel? :: Perfect fifths and octaves.
+Figures for root position, first and second inversion? :: 5/3, 6/3 (written 6) and 6/4.
+Notes of the dominant seventh in C major, and how does it resolve? :: G B D F. B rises to C and F falls to E.
+Perfect, plagal, imperfect and interrupted cadences? :: V–I, IV–I, ending on V, and V–vi.
+What is a pivot chord? :: A chord shared by two keys, used to modulate smoothly.
+Which note is usually doubled in a root position chord? :: The root. Avoid doubling the leading note.
+# 1
+Beethoven's Symphony No. 2: key and number of movements? :: D major, four movements.
+What replaces the minuet in Beethoven's Second Symphony? :: A scherzo.
+What are the three main parts of sonata form? :: Exposition, development and recapitulation.

@@ -1,0 +1,25 @@
+# 0
+What are degrees of freedom? :: The number of independent ways a robot can move.
+What is an end effector? :: The tool at the end of a robot arm, such as a gripper or welding torch.
+Accuracy vs repeatability? :: Accuracy: how near it gets to the target. Repeatability: how closely it returns to the same point.
+What are ROS and Gazebo? :: ROS is a set of software tools for building robots. Gazebo simulates robots in 3D.
+Asimov's first law? :: A robot may not injure a human or, through inaction, let a human come to harm.
+# 1
+How does the da Vinci system work? :: A surgeon sits at a console and controls small instruments. It does not operate by itself.
+Two benefits of robotic surgery? :: Smaller cuts with faster recovery, and steadier, more precise movement.
+What is an exoskeleton? :: A robot frame worn on the body that supports or strengthens movement.
+What do rehabilitation robots do? :: They guide repeated exercises, for example after a stroke.
+# 2
+How do spraying robots save chemicals? :: They find weeds or pests with cameras and spray only there.
+What do monitoring robots and drones check? :: Crop health, soil moisture and pests.
+One barrier to farm robots in India? :: High cost for small, uneven farms.
+# 3
+Industry 4.0 vs 5.0? :: 4.0: smart, connected, automated factories. 5.0: people and robots working together, with sustainability.
+What is a cobot? :: A collaborative robot made to work safely next to people.
+What does AGV stand for? :: Automated guided vehicle. It moves goods along a set path.
+Why use robots for welding? :: Steady quality, speed, and people are kept away from heat and fumes.
+# 4
+Name two NASA Mars rovers that landed in 2012 and 2021. :: Curiosity and Perseverance.
+Name Chandrayaan-2's orbiter companions. :: The Vikram lander and Pragyan rover. The lander crashed in September 2019.
+What is Vyommitra? :: A humanoid robot built by ISRO to fly in uncrewed Gaganyaan tests.
+Why must planetary rovers be partly autonomous? :: Radio signals take minutes to arrive, so they can't be steered live.

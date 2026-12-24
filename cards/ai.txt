@@ -1,0 +1,29 @@
+# 0
+What does named entity recognition do? :: It finds and labels names of people, places, organisations, dates and so on in text.
+Extractive vs abstractive summarisation? :: Extractive picks sentences from the text. Abstractive writes new ones.
+What is a null hypothesis? :: The claim of no effect or no difference, which a test tries to reject.
+What does a p-value below 0.05 usually mean? :: The result is unlikely under the null hypothesis, so it is rejected at the 5% level.
+What does a correlation of −0.9 mean? :: A strong link in opposite directions. It does not prove cause.
+Equation of simple linear regression? :: y = mx + c, fitted by least squares.
+# 1
+What does an activation function do? :: It adds non-linearity, so the network can learn complex patterns. Example: ReLU.
+Forward vs backward propagation? :: Forward: input passes through to give an output. Backward: the error passes back to update weights.
+What does the learning rate control? :: The size of each weight update.
+Three layers found in a CNN? :: Convolution, pooling and fully connected.
+What is a decision tree split based on? :: The feature that separates classes best, by information gain or Gini index.
+# 2
+Why split data into training, validation and test sets? :: To fit the model, to tune it, and to judge it on data it has never seen.
+What is overfitting, and one cure? :: The model learns the training data too closely and does badly on new data. Cure: dropout, more data or early stopping.
+Precision and recall? :: Precision = TP/(TP + FP). Recall = TP/(TP + FN).
+What is an epoch? :: One full pass through the training data.
+Give three hyperparameters. :: Learning rate, batch size and number of layers.
+# 3
+What is predictive maintenance? :: Using sensor data to tell when a machine will fail, so it is fixed in time.
+Why is accuracy misleading in fraud detection? :: Fraud is rare, so a model that never flags fraud still looks accurate.
+Which error matters most in medical screening, and why? :: False negatives, because a sick person is missed. So recall matters.
+# 4
+How does OpenCV order colour channels? :: BGR, not RGB.
+Image classification vs object detection? :: Classification names what is in the image. Detection also says where, with boxes.
+What do Haar cascades do? :: They detect objects such as faces, quickly, using simple light and dark features.
+What does IoU measure? :: How much a predicted box overlaps the true box: overlap area divided by joint area.
+Tracking vs detection? :: Tracking follows the same object from frame to frame.

@@ -1,0 +1,106 @@
+# 0
+What makes a relation an equivalence relation? :: It is reflexive, symmetric and transitive.
+When is a function one-one (injective)? :: When f(x_1) = f(x_2) forces x_1 = x_2.
+When is a function onto (surjective)? :: When its range equals its codomain.
+How many relations are there on a set with n elements? :: 2^{n²}
+How many equivalence relations contain (1, 2) and (2, 1) on {1, 2, 3}? :: Two: {(1,1), (2,2), (3,3), (1,2), (2,1)} and the universal relation.
+Is f(x) = x^2 one-one and onto from R to R? :: Neither. f(1) = f(−1), and no negative number is reached.
+# 1
+Principal range of sin^{-1}x and cos^{-1}x? :: sin^{-1}x: [−π/2, π/2]. cos^{-1}x: [0, π].
+Principal range of tan^{-1}x? :: (−π/2, π/2)
+sin^{-1}x + cos^{-1}x equals? :: π/2, for −1 ≤ x ≤ 1
+cos^{-1}(−x) equals? :: π − cos^{-1}x
+sin^{-1}(sin 2π/3) equals? :: π/3, because the answer must lie in [−π/2, π/2].
+Domain of sin^{-1}x and cos^{-1}x? :: [−1, 1]
+Range of sec^{-1}x? :: [0, π], leaving out π/2
+# 2
+When can matrices A and B be multiplied as AB? :: When the columns of A equal the rows of B. (m × n)(n × p) gives m × p.
+(AB)^T equals? :: B^TA^T
+When is a matrix symmetric, and when skew-symmetric? :: Symmetric: A^T = A. Skew-symmetric: A^T = −A, with zeros on the diagonal.
+Write any square matrix as symmetric plus skew-symmetric. :: A = ½(A + A^T) + ½(A − A^T)
+Is AB = BA for matrices? :: Not in general.
+Can the product of two non-zero matrices be zero? :: Yes. AB = O does not mean that A = O or B = O.
+If AB = BA = I, what is B? :: The inverse of A. It is unique.
+# 3
+det(kA) for an n × n matrix? :: k^n det A
+A^{-1} in terms of the adjoint? :: A^{-1} = adj A/|A|, when |A| ≠ 0
+|adj A| for an n × n matrix? :: |A|^{n−1}
+A(adj A) equals? :: |A| I
+Area of a triangle using a determinant? :: ½ |x_1(y_2 − y_3) + x_2(y_3 − y_1) + x_3(y_1 − y_2)|. Zero means the points are collinear.
+What happens to a determinant when two rows are swapped? :: Its sign changes.
+System AX = B with |A| = 0: what next? :: Find (adj A)B. Not zero: no solution. Zero: infinitely many solutions or none.
+# 4
+When is f continuous at x = a? :: When the left limit, the right limit and f(a) all exist and are equal.
+Does continuous mean differentiable? :: No. |x| is continuous but not differentiable at 0. Differentiable does mean continuous.
+Derivative of sin^{-1}x and tan^{-1}x? :: 1/√(1 − x^2) and 1/(1 + x^2)
+Derivative of a^x? :: a^x ln a
+Derivative of x^x? :: x^x(1 + ln x). Take logs first.
+dy/dx when x = f(t), y = g(t)? :: g'(t)/f'(t), when f'(t) ≠ 0
+Derivative of sec x and cosec x? :: sec x tan x and −cosec x cot x
+Derivative of e^x and of log x? :: e^x and 1/x
+Second derivative when x = f(t), y = g(t)? :: d/dt (dy/dx) ÷ dx/dt
+# 5
+When is f increasing on an interval? :: When f'(x) > 0 there (f'(x) ≥ 0 for non-strict).
+Second derivative test? :: At f'(c) = 0: f''(c) < 0 means a maximum, f''(c) > 0 a minimum, and f''(c) = 0 means the test fails.
+What is a critical point? :: A point in the domain where f'(x) = 0 or f' does not exist.
+How do you find the absolute maximum on [a, b]? :: Compare f at the critical points and at both ends. The largest value wins.
+Rate of change of a circle's area with radius? :: dA/dr = 2πr
+First derivative test for a maximum? :: f'(x) changes from positive to negative as x passes through c.
+# 6
+∫ 1/x dx? :: ln|x| + C
+∫ tan x dx and ∫ sec x dx? :: ln|sec x| + C and ln|sec x + tan x| + C
+∫ dx/(x^2 + a^2)? :: (1/a) tan^{-1}(x/a) + C
+∫ dx/√(a^2 − x^2)? :: sin^{-1}(x/a) + C
+∫ dx/(x^2 − a^2)? :: (1/2a) ln|(x − a)/(x + a)| + C
+Integration by parts? :: ∫u v dx = u∫v dx − ∫(u' ∫v dx) dx. Choose u by ILATE.
+∫ e^x(f(x) + f'(x)) dx? :: e^xf(x) + C
+∫ √(a^2 − x^2) dx? :: (x/2)√(a^2 − x^2) + (a^2/2) sin^{-1}(x/a) + C
+∫ log x dx? :: x log x − x + C
+∫ dx/√(x^2 + a^2)? :: ln|x + √(x^2 + a^2)| + C
+Property: ∫_0^a f(x) dx equals? :: ∫_0^a f(a − x) dx
+∫ from −a to a of f(x) dx for even and odd f? :: Even: 2∫_0^a f(x) dx. Odd: 0.
+State the second fundamental theorem of calculus. :: ∫_a^b f(x) dx = F(b) − F(a), where F' = f
+∫_0^{π/2} sin x/(sin x + cos x) dx? :: π/4
+# 7
+Area under y = f(x) from a to b? :: ∫_a^b |f(x)| dx
+Area of the ellipse x^2/a^2 + y^2/b^2 = 1? :: πab
+Area of the circle x^2 + y^2 = a^2 by integration? :: 4 ∫_0^a √(a^2 − x^2) dx = πa^2
+Area under a curve that lies below the x-axis? :: The integral is negative, so take its absolute value.
+# 8
+Order and degree of a differential equation? :: Order: the highest derivative. Degree: its power, once the equation is a polynomial in derivatives.
+Integrating factor of dy/dx + Py = Q? :: e^{∫P dx}
+Solution of dy/dx + Py = Q? :: y × IF = ∫(Q × IF) dx + C
+How do you solve a homogeneous differential equation? :: Put y = vx, so dy/dx = v + x dv/dx, then separate the variables.
+Arbitrary constants in the general solution of an order n equation? :: n
+General solution of dy/dx = ky? :: y = Ce^{kx}
+# 9
+a · b in terms of the angle? :: |a||b| cos θ. Zero means perpendicular (for non-zero vectors).
+|a × b| in terms of the angle, and what it measures? :: |a||b| sin θ: the area of the parallelogram on a and b.
+Area of a triangle with sides a and b (vectors)? :: ½|a × b|
+Projection of a on b? :: (a · b)/|b|
+Section formula for internal division m : n? :: r = (mb + na)/(m + n)
+Unit vector along a? :: a/|a|
+|a + b|^2 equals? :: |a|^2 + 2a · b + |b|^2
+When are two vectors collinear? :: When a = λb, so their components are in proportion. Then a × b = 0.
+Direction cosines of a vector xi + yj + zk? :: x/r, y/r, z/r with r = √(x^2 + y^2 + z^2)
+# 10
+Relation between direction cosines l, m, n? :: l^2 + m^2 + n^2 = 1
+Vector and Cartesian equation of a line? :: r = a + λb, and (x − x_1)/a = (y − y_1)/b = (z − z_1)/c
+Shortest distance between two skew lines? :: |(b_1 × b_2) · (a_2 − a_1)| / |b_1 × b_2|
+What are skew lines? :: Lines in space that are neither parallel nor intersecting.
+Angle between two lines with directions b_1 and b_2? :: cos θ = |b_1 · b_2|/(|b_1||b_2|)
+Shortest distance between parallel lines r = a_1 + λb and r = a_2 + μb? :: |b × (a_2 − a_1)|/|b|
+Direction ratios of the line through two points? :: x_2 − x_1, y_2 − y_1, z_2 − z_1
+# 11
+What is the feasible region? :: The set of points that satisfy every constraint, including x ≥ 0 and y ≥ 0.
+Where does the optimum of a linear programming problem occur? :: At a corner point of the feasible region, if an optimum exists.
+Two corner points give the same maximum. What does that mean? :: Every point on the segment joining them is also a maximum.
+The feasible region is unbounded. How do you check a maximum M? :: Draw ax + by > M. If it shares points with the region, there is no maximum.
+# 12
+P(A|B) equals? :: P(A ∩ B)/P(B), when P(B) ≠ 0
+When are A and B independent? :: When P(A ∩ B) = P(A) P(B)
+State Bayes' theorem. :: P(E_i|A) = P(E_i)P(A|E_i) / Σ P(E_j)P(A|E_j)
+State the theorem of total probability. :: P(A) = Σ P(E_i)P(A|E_i), where the E_i split up the sample space.
+State the multiplication theorem of probability. :: P(A ∩ B) = P(A) P(B|A)
+Are mutually exclusive events independent? :: No, not when both have non-zero probability. If one happens the other can't.
+If A and B are independent, what about A' and B'? :: They are independent too.
