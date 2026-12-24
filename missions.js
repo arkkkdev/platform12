@@ -26,8 +26,8 @@ const GO={study:['study','Board'],days:['study','Board'],topics:['map','Map'],ta
 const ICO={study:'<path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>',topics:'<path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7"/>',days:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
   talk:'<path d="M4 5h16v11H11l-4 4v-4H4z"/>',hunt:'<path d="M9 4h6M12 4v2M7 9h10M7 19h10M8 9c-2 3-2 7 0 10M16 9c2 3 2 7 0 10M9 6h6l1 3H8z"/><circle cx="12" cy="14" r="1.500"/>',event:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.600 5.600l3.500 3.500M14.900 14.900l3.500 3.500M18.400 5.600l-3.500 3.500M9.100 14.900l-3.500 3.500"/>',zero:'<path d="M5 21V6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v15M3 21h18M12 3v18"/>'};
 const css=`
-#msG .card{background:#101317}#hudT .hrow:first-child{border-top:0;padding-bottom:10px}#hudT .hrow:first-child+.slots{border-top:1px solid var(--ln)}
-.ms{margin-top:18px}.ms h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 6px;font-size:16px;font-weight:600}.ms h3 small{font-size:13px;font-weight:400;color:var(--mut)}
+
+.ms{margin-top:18px}.ms:first-child{margin-top:4px}.ms h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 6px;font-size:16px;font-weight:600}.ms h3 small{font-size:13px;font-weight:400;color:var(--mut)}
 .ms ul{list-style:none;margin:0;padding:0}
 .ms li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--ln)}
 .ms .i{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:rgba(255,255,255,.07);color:var(--mut)}.ms .i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -100,11 +100,11 @@ function attach(o){
   function left(t){const n=new Date(),e=new Date(n.getFullYear(),n.getMonth(),n.getDate()+(t==='d'?1:o.dayNum(monday())+7-o.dayNum(o.today()))),m=Math.max(1,Math.ceil((e-n)/6e4));return m>1440?s_(Math.ceil(m/1440),'day'):m>60?s_(Math.ceil(m/60),'hour'):s_(m,'minute')}
   function sect(t){const p=span(t,0),l=list(p),T=o.tickets();
     return `<section class="ms"><h3>${t==='d'?'Today':'This week'}<small>New ones in ${left(t)}</small></h3><ul>${l.map(m=>{const g=GO[m.kind];return `<li class="${m.on?'on':''}"><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true">${m.on?'<path d="M5 12.500l4.500 4.500L19 7.500"/>':ICO[m.kind]}</svg></span><div><b>${m.text}</b>${m.on?'':`<div class="p"><i><u style="width:${m.v/m.n*100}%"></u></i><span>${show(m.kind,m.v)} of ${show(m.kind,m.n)}</span></div>`}</div><div class="e">${T?`<em>+${m.pay} tickets</em>`:''}${m.on?'<span>Done</span>':g?`<button class="tb" data-ms="${g[0]}" aria-label="${g[1]}: ${m.text}">${g[1]}</button>`:''}</div></li>`}).join('')}</ul>${t==='d'?`<p class="bn">${l.every(m=>m.on)?'All three done. Come back tomorrow for new ones.':T?`Finish all three for ${BONUS} tickets more.`:'Finish all three in one day for the Full Service badge.'}</p>`:''}</section>`}
-  function draw(){const r=line();if(r!==row){row=r;o.moved()}if(!box||!box.offsetParent)return;const h=sect('d')+sect('w');if(h===html&&box.firstChild)return;html=h;
+  function draw(){const r=JSON.stringify(tally());if(r!==row){row=r;o.moved()}if(!box||!box.offsetParent)return;const h=sect('d')+sect('w');if(h===html&&box.firstChild)return;html=h;
     const had=box.contains(document.activeElement)&&document.activeElement.getAttribute('aria-label');box.innerHTML=h;if(had){const b=[...box.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')===had)||box.closest('[role=dialog]').querySelector('[data-shut]');b.focus({preventScroll:true})}}
   function open(b){box=b;html='';draw()}
-  /* for the day panel: today's missions in a few words */
-  function line(){if(!ready)return'';const l=list(span('d',0)),n=l.filter(m=>m.on).length,x=n<3;return `<div class="hrow skrow">Missions<b>${n} of 3 today${x?'':' ✓'}</b><span class="kp"></span><button class="tb" data-open="msG">See missions</button></div>`}
-  return{meta,did,line,open,count,full,week,today:()=>list(span('d',0)),thisWeek:()=>list(span('w',0))}}
+  /* for the day panel: how many of the three are finished, today and this week */
+  function tally(){return ready?{d:list(span('d',0)).filter(m=>m.on).length,w:list(span('w',0)).filter(m=>m.on).length}:null}
+  return{meta,did,tally,open,count,full,week,today:()=>list(span('d',0)),thisWeek:()=>list(span('w',0))}}
 window.P12Missions={attach};
 })();
