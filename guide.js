@@ -80,10 +80,11 @@ const STEPS=[
   ['Press [Q] and pick one. The camera swings round so you can watch yourself.',[50,45.5,44,78],'Press Emotes and pick one. The camera swings round so you can watch yourself.'],
   ['Do a high five next to somebody who does it too, and your hands meet.',[57.8,19.5,8,15]],
   ['Dancers share one beat and one disco ball. Emote sounds can be turned off here.',[46.6,94.4,15.4,6.8]]],go:['Board the study train','study']},
- {id:'riders',c:'people',u:[19],pic:'riders',h:'See who else is here',p:'Riders lists everyone who uses Platform 12 and what they are doing right now.',do:[
+ {id:'riders',c:'people',u:[19,41],pic:'riders',h:'See who else is here',p:'Riders lists everyone who uses Platform 12 and what they are doing right now.',do:[
   ['Pick what you are up to, and other riders will see it.',[53,48,60.9,6.2]],
   ['Say hi, send a friend request, or press Get on too to join somebody on their train.',[44.6,79,9,24]],
-  ['Others see your nickname and avatar, never your progress. Hide me is at the bottom of the page.',[50,30,69.6,14]]],go:['Open Riders','riders']},
+  ['Others see your nickname and avatar, never your progress. Hide me is at the bottom of the page.',[50,30,69.6,14]],
+  ['ark, who runs Platform 12, can also see your progress and the exact time you were last online.',null]],go:['Open Riders','riders']},
  {id:'friends',c:'people',u:[26,32],pic:'chat',h:'Add friends and chat in private',p:'Once somebody accepts, only the two of you can open that chat on the site.',do:[
   ['Accept or decline a request here. Press Add friends to send one.',[23.5,35.5,24,24]],
   ['Pick a friend and write. Their dot is green while they are here.',[60.6,78.2,41.8,6.8]],
