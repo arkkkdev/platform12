@@ -1,6 +1,6 @@
 /* Platform 12: daily and weekly missions. An add-on for index.html: P12Missions.attach({...}) (see below).
    Three missions a day and three a week, the same for every rider: study, syllabus and fun. Which ones is worked out from the date.
-   A rider who can't do one (Scary surprises off, no study slots, syllabus finished) gets the next in its list that they can do.
+   A rider who can't do one (Scary surprises off, syllabus finished) gets the next in its list that they can do.
 
    Study and syllabus missions are worked out from what the site already saves (days/{date} and chapters), so they can't drift from it.
    Only the fun ones are counted, through did(). The rider's own meta/missions document holds:
@@ -10,22 +10,21 @@
 (function(){
 /* [kind, how many, tickets]. Changing a list changes everybody's missions at once, so do it only for good reasons. */
 const DAY=[[['study',30,15],['study',45,20],['study',30,15],['study',60,30],['study',45,20]],
-  [['topics',3,15],['slots',2,15],['topics',5,25],['slots',3,20]],
+  [['topics',3,15],['topics',5,25],['topics',2,15],['topics',4,20]],
   [['talk',3,15],['hunt',1,30],['event',1,15],['talk',5,25]]];
 const WEEK=[[['study',240,100],['study',300,120],['study',360,150]],
-  [['topics',15,100],['days',4,120],['slots',10,100],['topics',20,130],['days',5,150]],
+  [['topics',15,100],['days',4,120],['topics',20,130],['days',5,150]],
   [['hunt',2,130],['talk',12,100],['zero',1,130],['event',4,100]]];
 const ELSE={d:['study',75,35],w:['study',420,150]},BONUS=20,ALL="All of today's missions";
 /* kinds worked out from saved data. They also finish late, when a ride is saved after midnight */
-const SAVED=['study','topics','slots','days'];
+const SAVED=['study','topics','days'];
 const s_=(n,w)=>n+' '+w+(n===1?'':'s');
 const hrs=m=>m%60?m+' minutes':s_(m/60,'hour');
-const SAY={study:n=>`Study for ${hrs(n)} on the study train`,topics:n=>`Tick off ${s_(n,'topic')}`,slots:n=>`Mark ${s_(n,'study slot')} as Done`,days:n=>`Study 30 minutes on ${n} different days`,
+const SAY={study:n=>`Study for ${hrs(n)} on the study train`,topics:n=>`Tick off ${s_(n,'topic')}`,days:n=>`Study 30 minutes on ${n} different days`,
   talk:n=>`Finish talking to ${s_(n,'passenger')} on The Ride`,hunt:n=>n===1?'Survive a Ghost Hour on The Ride':`Survive ${n} Ghost Hours on The Ride`,event:n=>n===1?'Watch a city event':`Watch ${n} different city events`,zero:()=>'Make it back from the Abandoned Station'};
 const GO={study:['study','Board'],days:['study','Board'],topics:['map','Map'],talk:['ride','Ride'],hunt:['ride','Ride'],zero:['ride','Ride'],event:['events','Events']};
-const ICO={study:'<path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>',topics:'<path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7"/>',slots:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
+const ICO={study:'<path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>',topics:'<path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7"/>',days:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
   talk:'<path d="M4 5h16v11H11l-4 4v-4H4z"/>',hunt:'<path d="M9 4h6M12 4v2M7 9h10M7 19h10M8 9c-2 3-2 7 0 10M16 9c2 3 2 7 0 10M9 6h6l1 3H8z"/><circle cx="12" cy="14" r="1.500"/>',event:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.600 5.600l3.500 3.500M14.900 14.900l3.500 3.500M18.400 5.600l-3.500 3.500M9.100 14.900l-3.500 3.500"/>',zero:'<path d="M5 21V6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v15M3 21h18M12 3v18"/>'};
-ICO.days=ICO.slots;
 const css=`
 #msG .card{background:#101317}#hudT .hrow:first-child{border-top:0;padding-bottom:10px}#hudT .hrow:first-child+.slots{border-top:1px solid var(--ln)}
 .ms{margin-top:18px}.ms h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 6px;font-size:16px;font-weight:600}.ms h3 small{font-size:13px;font-weight:400;color:var(--mut)}
@@ -43,7 +42,7 @@ const css=`
 const isDay=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
 const mod=(a,n)=>((a%n)+n)%n;
 
-/* o = {store, today(), dayNum(day), week(offset): the seven days of a week, mins(day), topics(day): ticked off that day, slots(day): [marked Done, all], left(): topics not ticked off yet,
+/* o = {store, today(), dayNum(day), week(offset): the seven days of a week, mins(day), topics(day): ticked off that day, left(): topics not ticked off yet,
    scary(), events(): city events can be watched, streakMin, uid(), free(): nothing covers the page, moved(): something to redraw,
    tickets(): earnTickets, or null while there are no tickets, done(text): celebrate one, hm(minutes)} */
 function attach(o){
@@ -69,9 +68,9 @@ function attach(o){
   const span=(t,off)=>{if(t==='w'){const l=o.week(off);return{t,k:l[0],l,n:Math.floor((o.dayNum(l[0])+3)/7),now:!off}}
     const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+off);const k=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');return{t,k,l:[k],n:o.dayNum(k),now:!off}};
   const sum=(l,f)=>l.reduce((a,d)=>a+f(d),0);
-  function value(p,kind){switch(kind){case'study':return sum(p.l,o.mins);case'topics':return sum(p.l,o.topics);case'slots':return sum(p.l,d=>o.slots(d)[0]);case'days':return p.l.filter(d=>o.mins(d)>=o.streakMin).length}
+  function value(p,kind){switch(kind){case'study':return sum(p.l,o.mins);case'topics':return sum(p.l,o.topics);case'days':return p.l.filter(d=>o.mins(d)>=o.streakMin).length}
     const c=S[p.t];return p.now&&c.k===p.k?c.c[kind]||0:0}
-  function can(p,[kind,n]){switch(kind){case'topics':return o.left()+value(p,'topics')>=n;case'slots':return o.slots(p.l[0])[1]*(p.t==='w'?5:1)>=n||value(p,'slots')>=n;case'hunt':case'zero':return o.scary();case'event':return o.events()}return true}
+  function can(p,[kind,n]){switch(kind){case'topics':return o.left()+value(p,'topics')>=n;case'hunt':case'zero':return o.scary();case'event':return o.events()}return true}
   function list(p){return(p.t==='w'?WEEK:DAY).map((pool,i)=>{let m=null;for(let j=0;j<pool.length&&!m;j++){const x=pool[mod(p.n+j,pool.length)];if(can(p,x))m=x}
       const[kind,n,pay]=m||ELSE[p.t],id=p.t+':'+p.k+':'+i,on=!!S.got[id],v=on?n:Math.min(n,value(p,kind));return{id,kind,n,pay,v,on,text:SAY[kind](n)}})}
 

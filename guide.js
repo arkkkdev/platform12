@@ -18,10 +18,10 @@ const STEPS=[
   ['Press the pencil to name a slot, such as "Chemistry revision". The name stays on that slot every day.',[19,46.9,3.5,6.2]],
   ['Progress shows how far you are against your target. Exams counts down the days to each paper.',[17.2,36.8,29.3,6.9]]]},
  {id:'missions',c:'day',u:[43],pic:'missions',h:'Finish your missions',p:'Three missions for today and three for the week, the same for every rider.',do:[
-  ['Press See missions at the top of your day panel, or on the title screen.',[25.8,47,9,6.2]],
-  ['Each mission shows how far you are. It counts by itself, so there is nothing to press when you finish.',[50,51,34.9,35.1]],
-  ['The button beside a mission takes you to the right place.',[64.3,61.6,6.3,6.8]],
-  ['Daily missions change at midnight and weekly ones on Monday. Finishing them earns badges.',[50,78.4,34.9,3.7]]],go:['See your missions','missions']},
+  ['Press See missions at the top of your day panel, or on the title screen.',[25.5,47,8.5,6.2]],
+  ['Each mission shows how far you are. It counts by itself, so there is nothing to press when you finish.',[50,50.6,34.9,34.2]],
+  ['The button beside a mission takes you to the right place.',[64.3,60.7,6.3,6.8]],
+  ['Daily missions change at midnight and weekly ones on Monday. Finishing them earns badges.',[50,77.5,34.9,3.7]]],go:['See your missions','missions']},
  {id:'line',c:'day',u:[],pic:'line',h:'Ride a line',p:'Every subject is a metro line, and every chapter is a station on it.',do:[
   ['Press a subject at the top of the city to travel there.',[20.5,16.4,11.5,6.8]],
   ['Press a station to open its chapter. The little train marks the one you are on now.',[87.4,56,8,13]],
