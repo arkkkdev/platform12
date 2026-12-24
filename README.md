@@ -32,6 +32,12 @@ A break (`restStart`, `restEnd` and `BREAKS` in train.js, `ridePause` in index.h
 ## Voice chat
 `voice.js` is the proximity voice chat on both trains, `voice-gate.js` its noise gate. Voices go through a WebRTC relay (TURN). Its servers are kept in the Realtime Database at `relay/ice`, as the code snippet the relay's dashboard gives (or a JSON list), set by hand in the Firebase console. Delete that value to switch voice chat off for everybody.
 
+## Tickets and the shop
+`shop.js` holds the shop's list (`ITEMS`), its window and the ticket balance. One minute on the study train is one ticket. Those minutes are worked out from the days that have `upto`, never saved. The rider's own `meta/tickets` holds `{got: {key: tickets}, own: {item: price paid}}` and is only added to, so two devices can't undo each other. Balance = minutes + got - own.
+- To pay tickets: `earnTickets(amount, reason, key)` in index.html. A key pays once, ever. To sell something from another file: `P12Shop.spend(id, price, name)`, `P12Shop.has(id)`, `P12Shop.balance()`.
+- To add an outfit: put it at the END of its list in avatar.js, draw it in wardrobe.js, add it to `ITEMS` with its picture in `shop/`. `FREE` in avatar.js says where the paid ones start in each list, so nothing free can be added after it without changing `paid`. Never rename an item's id: riders own it by that name.
+- The balance lives in the rider's own account, so somebody who edits their own data can give themselves tickets. They only buy looks, so nothing else may depend on them.
+
 ## Missions
 `missions.js` gives every rider three missions a day and three a week, picked by the date from the lists `DAY` and `WEEK`. Study and topic missions are worked out from data the site already saves. The fun ones are counted with `Missions.did(kind)`, called where the thing happens (metro.js, ghosthour.js, station.js and Watch in index.html). Progress is in the rider's own `meta/missions`. A finished mission pays through `earnTickets(amount, reason, key)` when that function exists, and stays owed until it does. A mission may never hint at the hidden scares. Raise its `?v=` in index.html when it changes.
 

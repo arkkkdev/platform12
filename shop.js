@@ -75,6 +75,7 @@ const css=`
 .sh-g .wh{margin-top:auto;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--am);font-weight:600}
 .sh-m{margin:0 0 12px;font-size:14px;color:#ffb3a8}.sh-m:empty{display:none}
 .shN{position:absolute;top:1px;left:calc(50% + 7px);padding:1px 5px;border-radius:8px;background:var(--am);color:#0b0d10;font:700 11px/1.3 var(--F);font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tools .shN{display:none}}
 @media(max-width:560px){.sh-g{grid-template-columns:1fr 1fr;gap:10px}.sh-g.big{grid-template-columns:1fr}.sh-g .go{flex-direction:column}.sh-g .go button{flex:none}.sh-g .in{padding:10px}.sh-t{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sh-t button{flex:none}}
 `;
 const st=document.createElement('style');st.id='shCss';st.textContent=css;document.head.appendChild(st);
