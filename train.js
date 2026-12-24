@@ -56,8 +56,8 @@ const css=`
 .st-tip{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(380px,calc(100vw - 32px));box-sizing:border-box;display:flex;gap:14px;align-items:center;padding:14px 14px 14px 18px;border-radius:10px;background:rgba(10,12,16,.94);border:1px solid rgba(255,207,110,.5);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
 .st-tip.on{opacity:1;visibility:visible}
 .st-tip div{flex:1;min-width:0}.st-tip b{display:block;font:600 16px/1.3 var(--F);color:#ffcf6e}.st-tip p{margin:4px 0 0;font-size:14px;line-height:1.45;color:#e4e6e8}
-@media(max-width:900px){.st-tip{top:calc(306px + env(safe-area-inset-top,0px))}}
-@media(max-width:900px) and (max-height:480px){.st-tip{top:58%;transform:translate(-50%,-50%)}}
+@media(max-width:900px){.st-tip{top:auto;bottom:calc(152px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:900px) and (max-height:480px){.st-tip{top:58%;bottom:auto;transform:translate(-50%,-50%)}}
 .st-dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.75);pointer-events:none}
 .st-card{position:absolute;inset:0;overflow:auto;display:grid;padding:20px 16px;background:rgba(5,7,10,.6);cursor:default}
 .st-card>div{margin:auto;width:min(500px,100%);background:#14171c;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:26px 28px}
@@ -359,7 +359,7 @@ function start(ctx){
     stat.classList.toggle('on',state==='live');const s=rest?restText(rest):state==='live'?(others.size?`Live. ${others.size+1} riders on board`:"Live. You're the first on board"):TXT[state];if(stat.textContent!==s)stat.textContent=s;
     const rows=[...others.values()].sort((a,b)=>(a.t||0)-(b.t||0));list.hidden=!rows.length;while(list.children.length>rows.length)list.lastChild.remove();while(list.children.length<rows.length)list.appendChild($('li','','<b></b><span></span>'));
     rows.forEach((o,i)=>{const li=list.children[i],c=o.rest?BREAKS[o.rest-1]:'Carriage '+carOf(o.to[1]);if(li.firstChild.textContent!==o.name)li.firstChild.textContent=o.name;if(li.lastChild.textContent!==c)li.lastChild.textContent=c});
-    const m=new Date().toTimeString().slice(0,5);if(m!==minute){minute=m;screen()}remind()}
+    const m=new Date().toTimeString().slice(0,5);if(m!==minute){minute=m;screen()}if(focus)focus.tick();remind()}
   let tk=0,snd=0;
   /* ---- breaks ---- the timer stands still from the moment the button is pressed. What the break is for can be picked or changed at any time. */
   function restDraw(){const c=card&&card.querySelector('.st-bt span');if(c)c.textContent=clock(Date.now()-restAt);if(bRest.dataset.rest===String(!!rest))return;bRest.dataset.rest=!!rest;me.classList.toggle('rest',!!rest);word.textContent=rest?'paused':'studied';
@@ -378,16 +378,23 @@ function start(ctx){
   /* the honesty reminder. If it is due while the page is hidden, a card is up or the chat is open, it waits until the rider can see it. */
   let tipAt=0,tipN=Math.floor(Math.random()*TIPS.length),tipT=0;
   function tipOff(){clearTimeout(tipT);if(tip.contains(document.activeElement))root.focus({preventScroll:true});tip.classList.remove('on')}
-  function remind(){if(performance.now()<tipAt||document.hidden||paused||rest||talk.open)return;tipAt=performance.now()+TIPEVERY;const[h,t]=TIPS[tipN++%TIPS.length];tip.firstChild.innerHTML='<b>'+h+'</b><p>'+t+'</p>';tip.classList.add('on');clearTimeout(tipT);tipT=setTimeout(tipOff,TIPSTAY)}
+  function remind(){if(performance.now()<tipAt||document.hidden||paused||rest||talk.open||(focus&&focus.quiet()))return;tipAt=performance.now()+TIPEVERY;const[h,t]=TIPS[tipN++%TIPS.length];tip.firstChild.innerHTML='<b>'+h+'</b><p>'+t+'</p>';tip.classList.add('on');clearTimeout(tipT);tipT=setTimeout(tipOff,TIPSTAY)}
   tip.lastChild.onclick=tipOff;
 
+  /* ---- the focus timer everybody shares (focus.js) ---- the train works the same without it */
+  let focus=null;
+  function addFocus(){(window.P12Focus?Promise.resolve():script('focus.js?v=1')).then(()=>{if(!open||focus||!going)return;
+    focus=window.P12Focus.attach({T,X,scene:sc,root,panel:me,signs:CARS.flatMap(c=>[-1,1].map(e=>[c+e*(HL-.10),e])),now:()=>now(),t0:()=>t0,others,play:ctx.play,touch,
+      busy:()=>!!(card&&!card.querySelector('.st-bt'))||talk.open||tip.classList.contains('on'),pause:()=>card&&card.querySelector('.st-bt')&&card.firstChild,rest:ctx.rest&&(()=>restStart()),unrest:()=>restEnd(),resting:()=>!!rest})}).catch(e=>console.warn('Platform 12: no focus timer',e))}
+
   /* ---- cards ---- */
-  function show(html,after){hideCard();tipOff();if(E){E.stop();E.show(false)}talk.show(false);if(voice)voice.show(false);if(document.pointerLockElement)document.exitPointerLock();paused=true;for(const k in keys)keys[k]=false;stick=null;stickE.hidden=true;setHint('');card=$('div','st-card');const d=$('div');d.innerHTML=html;card.appendChild(d);root.appendChild(card);after(d);const b=d.querySelector('.go')||d.querySelector('button');b&&b.focus({preventScroll:true})}
+  function show(html,after){hideCard();tipOff();if(focus)focus.hush();if(E){E.stop();E.show(false)}talk.show(false);if(voice)voice.show(false);if(document.pointerLockElement)document.exitPointerLock();paused=true;for(const k in keys)keys[k]=false;stick=null;stickE.hidden=true;setHint('');card=$('div','st-card');const d=$('div');d.innerHTML=html;card.appendChild(d);root.appendChild(card);after(d);const b=d.querySelector('.go')||d.querySelector('button');b&&b.focus({preventScroll:true})}
   function hideCard(){if(card){card.remove();card=null}}
   function resume(){hideCard();if(E)E.show(true);talk.show(true);if(voice)voice.show(true);paused=false;root.focus({preventScroll:true});clk=performance.now()}
   function intro(){
     show(`<h2>Study train</h2><p>A shared train for studying. Walk around, pick a seat, and stay as long as you like. Other riders are here live.</p>
       <p>Your time on board goes into your study hours by itself, even if you close the page.</p>
+      <p>Everyone on board shares one focus timer: 25 minutes of focus, then a 5 minute break.</p>
       <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd>':'<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Click the train first, press Esc to get your mouse back</dd><dt>E</dt><dd>Sit down or stand up</dd><dt>Space</dt><dd>Jump</dd><dt>Q</dt><dd>Emotes: wave, dance, high five and more</dd><dt>T</dt><dd>Chat</dd>'+(ctx.rest?'<dt>B</dt><dd>Take a break, or go back to studying</dd>':'')}</dl>
       <p>${ctx.app?'Riders on this train see your name <b class="nm"></b>, your login streak, where you are, how long you have studied, and what your break is for. You can chat with them. Messages are not saved.':''}</p>
       <div class="st-row"><button class="st-b go" id="stGo"></button><button class="st-b" id="stNo">Not now</button></div>`,d=>{
@@ -401,7 +408,7 @@ function start(ctx){
   let going=false;
   function board(){if(going)return;going=true;t0=Date.now();tipAt=performance.now()+TIPEVERY;resume();ctx.play(988,0,.35,.05,'triangle');ctx.play(784,.3,.6,.05,'triangle');ctx.rumble(.22);
     if(!touch){lock();setHint('Move the mouse to look around. W A S D to walk, E to sit.',8)}else setHint('Drag on the left to walk, on the right to look around.',7);
-    tk=setInterval(ticks,1000);
+    tk=setInterval(ticks,1000);addFocus();
     if(!ctx.app){onState('solo');return}
     onState('wait');loadLive().then(()=>{if(!open)return;net=live(ctx,{state:onState,rider:onRider,gone:onGone,moved});net.first(line());addVoice();snd=setInterval(()=>net.send(line(),others.size),50);ticks()}).catch(()=>onState('lost'));
     slow=setTimeout(()=>{if(state==='wait')onState('lost')},9000)}
@@ -410,7 +417,7 @@ function start(ctx){
   function addVoice(){const n=net;loadVoice().then(()=>{if(!open||net!==n||voice||!going)return;voice=window.P12Voice.attach({F:window.FBRT,net,root,uid:ctx.uid,me:()=>p,others,car:carOf,audio:ctx.audio,mutes,bar:right,touch,report:ctx.report,play:ctx.play,tell:setHint});if(card)voice.show(false);if(state==='live')voice.up()}).catch(()=>{})}
   const line=()=>[p.x.toFixed(2)+(rest||''),p.z.toFixed(2),(Math.round(turn(0,p.yaw)*12)/12).toFixed(2)+(E?E.code:''),p.seat?1:p.y>0?2:0].join(',');
   /* the same account boarded in another window: that one carries on, this one stops */
-  function moved(){ctx.off();rest=0;talk.ready(false);if(voice){voice.stop();voice=null}clearInterval(tk);clearInterval(snd);going=false;[...others.keys()].forEach(onGone);
+  function moved(){ctx.off();if(focus){focus.stop();focus=null}rest=0;talk.ready(false);if(voice){voice.stop();voice=null}clearInterval(tk);clearInterval(snd);going=false;[...others.keys()].forEach(onGone);
     show('<h2>You boarded in another window</h2><p>Your ride carries on there, so this one has stopped.</p><div class="st-row"><button class="st-b go">Close</button></div>',d=>{d.querySelector('button').onclick=()=>end()})}
   function askLeave(){if(!going){end();return}if(card)return;const m=mins(0,since());if(m<1){end();return}
     show(`<h2>You studied for ${ctx.hm(m)}</h2><p>This time goes into your study hours by itself. It also counts towards your streak and the leaderboard.</p><div class="st-row"><button class="st-b go" id="stOut">Leave the train</button><button class="st-b" id="stStay">Stay on board</button></div>`,d=>{
@@ -453,7 +460,7 @@ function start(ctx){
   function draw(dt,t){frames++;step(dt);
     const eye=p.seat?1.36:1.55;p.eye+=(eye-p.eye)*Math.min(1,dt*9);p.bob+=dt*p.speed*3.4;
     const sway=reduce?0:1;cam.position.set(p.x+Math.sin(t*1.1)*.006*sway,p.eye+p.y+(reduce?0:Math.abs(Math.sin(p.bob))*.028*Math.min(1,p.speed/2))+Math.sin(t*7.3)*.0014*sway,p.z);cam.rotation.set(p.pitch,p.yaw,Math.sin(t*.8)*.0022*sway);
-    if(E)E.view(dt);dist+=dt*(reduce?6:15);city.move(dist,dt,t,1);
+    if(E)E.view(dt);if(focus)focus.frame(dt);dist+=dt*(reduce?6:15);city.move(dist,dt,t,1);
     others.forEach(o=>{if(o.k<1){const a=Math.min(1,o.k+dt/.24),nx=lerp(o.from[0],o.to[0],a),nz=lerp(o.from[1],o.to[1],a);o.k=a;o.x=nx;o.z=nz}
       const ts=o.k<1?Math.hypot(o.to[0]-o.from[0],o.to[1]-o.from[1])/.24:0;o.speed+=(ts-o.speed)*Math.min(1,dt*8);
       o.b.root.position.set(o.x,0,o.z);o.b.pose(dt,t,{sit:o.sit,speed:o.sit?0:o.speed,bodyYaw:o.seat?o.seat.yaw:o.to[2],headYaw:o.to[2]});if(o.em)o.em.place(o.x,o.z,o.sit);o.blob.visible=!o.sit;o.b.detail(Math.hypot(o.x-cam.position.x,o.z-cam.position.z)<4.5)});
@@ -465,18 +472,18 @@ function start(ctx){
   function hints(){if(hintT>0){hintT-=.5;if(hintT<=0)setHint('')}else if(!hint.textContent||hint.dataset.s){const s=!paused&&!p.seat&&!(E&&E.busy)&&p.speed<.3&&nearSeat();if(s&&!touch){hint.textContent='Press E to sit here';hint.dataset.s=1;hint.style.opacity=1}else if(hint.dataset.s){delete hint.dataset.s;setHint('')}}}
   const hk=setInterval(hints,500);
 
-  function end(why){if(!open)return;if(going){if(!rest)ctx.note(now());ctx.off();going=false}open=null;api.running=false;clearInterval(tk);clearInterval(snd);clearInterval(hk);clearTimeout(slow);clearTimeout(tipT);cancelAnimationFrame(raf);if(voice)voice.stop();if(net)net.stop();talk.stop();if(E)E.end();
+  function end(why){if(!open)return;if(going){if(!rest)ctx.note(now());ctx.off();going=false}open=null;api.running=false;clearInterval(tk);clearInterval(snd);clearInterval(hk);clearTimeout(slow);clearTimeout(tipT);cancelAnimationFrame(raf);if(voice)voice.stop();if(focus)focus.stop();if(net)net.stop();talk.stop();if(E)E.end();
     L.forEach(([o,n,f])=>o.removeEventListener(n,f));removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);if(locked())document.exitPointerLock();
     ctx.rumble(0);root.classList.remove('in');setTimeout(()=>{root.remove();sc.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m){if(m.map)m.map.dispose();[].concat(m).forEach(q=>q.dispose())}});X.dispose();city.dispose();if(drops)drops();gfx.stop()},reduce?0:500);
     ctx.onClose(why);if(back&&back.isConnected&&back.focus)back.focus({preventScroll:true})}
   open={end};api.running=true;ready=true;rs();screen();onState('wait');stat.textContent='';draw(.016,0);intro();load();requestAnimationFrame(()=>root.classList.add('in'));raf=requestAnimationFrame(loop);
   /* for tests */
-  api.test={p,line,since,rest:()=>rest,talk,E,sc,cam,get R(){return R},voice:()=>voice,others,draw,free,seats:SEATS,sit,info:()=>R&&R.info.render,loaded:()=>loaded,rider:onRider,screen,state:()=>state,stop:()=>cancelAnimationFrame(raf),get frames(){return frames},t0:()=>t0,tipDue(){tipAt=0},tipIn:()=>tipAt-performance.now(),back(ms){t0-=ms;if(net)net.S.joined-=ms}};
+  api.test={focus:()=>focus,p,line,since,rest:()=>rest,talk,E,sc,cam,get R(){return R},voice:()=>voice,others,draw,free,seats:SEATS,sit,info:()=>R&&R.info.render,loaded:()=>loaded,rider:onRider,screen,state:()=>state,stop:()=>cancelAnimationFrame(raf),get frames(){return frames},t0:()=>t0,tipDue(){tipAt=0},tipIn:()=>tipAt-performance.now(),back(ms){t0-=ms;if(net)net.S.joined-=ms}};
   return true}
 /* A page left open during an update holds older files than the ones it fetches next. They need not fit together, so the numbers are
    compared, and the right files fetched, before the ride opens. Raise BUILD here, in metro.js, real.js and passengers.js, and after ?v= in
    index.html, all together. */
-const BUILD=42;
+const BUILD=43;
 function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js'],['P12Emotes','emotes.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
   Promise.all(old.map(([,f])=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+BUILD;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))).catch(()=>{}).then(()=>{let ok=false;try{ok=start(ctx)}catch(e){console.error(e)}if(!ok)ctx.onClose()});return true}
 const api=window.P12Train={open:boarded,running:false,kit:{live,loadLive,loadVoice,rider,clock,chat,speech,mutes,words:{tidy,soften,contact:s=>CONTACT.test(s)},css:style}};
