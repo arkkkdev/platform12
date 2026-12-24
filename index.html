@@ -324,6 +324,7 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
  .ui{display:flex;flex-direction:column}.dock{order:-1}.drw.open{order:-2}
  body.drwopen .fact,.fact{right:16px;left:16px;width:auto}
 }
+@media(max-width:440px){.tools{flex-wrap:wrap}.tools .tb{flex:1 0 19%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* ===== accounts, onboarding, creator dashboard ===== */
 .gate2{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:24px;background:radial-gradient(80% 70% at 50% 40%,rgba(4,6,9,.5),rgba(4,6,9,.88));overflow:auto}
@@ -1911,7 +1912,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
-  {n:49,at:'2026-12-24T16:53+05:30',h:'Tickets and a shop',p:'Every minute on the study train now earns you a ticket, and the hours you already rode there count too. Missions pay tickets as well. Spend them in the new Shop on 16 outfit pieces, from pixel shades to phoenix wings, 4 emotes, 5 looks for The Ride and 3 colours for the city trains. You can try outfits on before you buy. Everything you had before stays free.'},
+  {n:49,at:'2026-12-24T16:58+05:30',h:'Tickets and a shop',p:'Every minute on the study train now earns you a ticket, and the hours you already rode there count too. Missions pay tickets as well. Spend them in the new Shop on 16 outfit pieces, from pixel shades to phoenix wings, 4 emotes, 5 looks for The Ride and 3 colours for the city trains. You can try outfits on before you buy. Everything you had before stays free.'},
   {n:48,at:'2026-12-24T16:52+05:30',h:'Flashcards for your subjects',p:'Press Cards in the city, or F on the study train, for ready-made flashcards. There are more than 3,000, chapter by chapter, for 34 ISC subjects and the 25 CBSE subjects most students take. Say whether you knew each one: the ones you miss come back sooner, and the ones you know wait longer. Cards you keep getting wrong get their own pile. You can add your own cards to any chapter, and only you can see them.'},
   {n:47,at:'2026-12-24T16:37+05:30',h:'Daily and weekly missions',p:'You now get three missions every day and three every week, like studying for 45 minutes, ticking off topics or surviving a Ghost Hour. They count by themselves while you use Platform 12, and finishing them earns new badges. Press See missions at the top of your day panel in the city, or on the title screen.'},
   {at:'2026-12-24T16:30+05:30',h:'Safer, and ready for more riders',p:'The database now checks everything that is saved much more strictly: made-up study hours and streaks are refused, and nobody can fill it with rubbish. New accounts need a password of at least 8 characters. Lists such as Riders and the leaderboard load only what is needed, so the site keeps working when a lot of people are on it.'},
