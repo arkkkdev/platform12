@@ -442,7 +442,7 @@ function start(ctx){
 /* A page left open during an update holds older files than the ones it fetches next. They need not fit together, so the numbers are
    compared, and the right files fetched, before the ride opens. Raise BUILD here, in metro.js, real.js and passengers.js, and after ?v= in
    index.html, all together. */
-const BUILD=40;
+const BUILD=41;
 function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js'],['P12Emotes','emotes.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
   Promise.all(old.map(([,f])=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+BUILD;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))).catch(()=>{}).then(()=>{let ok=false;try{ok=start(ctx)}catch(e){console.error(e)}if(!ok)ctx.onClose()});return true}
 const api=window.P12Train={open:boarded,running:false,kit:{live,loadLive,loadVoice,rider,clock,chat,speech,mutes,words:{tidy,soften,contact:s=>CONTACT.test(s)},css:style}};

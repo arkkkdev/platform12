@@ -17,6 +17,11 @@ const STEPS=[
   ['Press the coloured button on a slot to change it from To do to Done, Partly or Skipped.',[26,46.9,9,5.9]],
   ['Press the pencil to name a slot, such as "Chemistry revision". The name stays on that slot every day.',[19,46.9,3.5,6.2]],
   ['Progress shows how far you are against your target. Exams counts down the days to each paper.',[17.2,36.8,29.3,6.9]]]},
+ {id:'missions',c:'day',u:[42],pic:'missions',h:'Finish your missions',p:'Three missions for today and three for the week, the same for every rider.',do:[
+  ['Press See missions at the top of your day panel, or on the title screen.',[25.8,47,9,6.2]],
+  ['Each mission shows how far you are. It counts by itself, so there is nothing to press when you finish.',[50,51,34.9,35.1]],
+  ['The button beside a mission takes you to the right place.',[64.3,61.6,6.3,6.8]],
+  ['Daily missions change at midnight and weekly ones on Monday. Finishing them earns badges.',[50,78.4,34.9,3.7]]],go:['See your missions','missions']},
  {id:'line',c:'day',u:[],pic:'line',h:'Ride a line',p:'Every subject is a metro line, and every chapter is a station on it.',do:[
   ['Press a subject at the top of the city to travel there.',[20.5,16.4,11.5,6.8]],
   ['Press a station to open its chapter. The little train marks the one you are on now.',[87.4,56,8,13]],
@@ -80,10 +85,11 @@ const STEPS=[
   ['Press [Q] and pick one. The camera swings round so you can watch yourself.',[50,45.5,44,78],'Press Emotes and pick one. The camera swings round so you can watch yourself.'],
   ['Do a high five next to somebody who does it too, and your hands meet.',[57.8,19.5,8,15]],
   ['Dancers share one beat and one disco ball. Emote sounds can be turned off here.',[46.6,94.4,15.4,6.8]]],go:['Board the study train','study']},
- {id:'riders',c:'people',u:[19],pic:'riders',h:'See who else is here',p:'Riders lists everyone who uses Platform 12 and what they are doing right now.',do:[
+ {id:'riders',c:'people',u:[19,41],pic:'riders',h:'See who else is here',p:'Riders lists everyone who uses Platform 12 and what they are doing right now.',do:[
   ['Pick what you are up to, and other riders will see it.',[53,48,60.9,6.2]],
   ['Say hi, send a friend request, or press Get on too to join somebody on their train.',[44.6,79,9,24]],
-  ['Others see your nickname and avatar, never your progress. Hide me is at the bottom of the page.',[50,30,69.6,14]]],go:['Open Riders','riders']},
+  ['Others see your nickname and avatar, never your progress. Hide me is at the bottom of the page.',[50,30,69.6,14]],
+  ['ark, who runs Platform 12, can also see your progress and the exact time you were last online.',null]],go:['Open Riders','riders']},
  {id:'friends',c:'people',u:[26,32],pic:'chat',h:'Add friends and chat in private',p:'Once somebody accepts, only the two of you can open that chat on the site.',do:[
   ['Accept or decline a request here. Press Add friends to send one.',[23.5,35.5,24,24]],
   ['Pick a friend and write. Their dot is green while they are here.',[60.6,78.2,41.8,6.8]],
@@ -101,7 +107,7 @@ const STEPS=[
   ['Open Settings and press Background sound.',[83.7,44.8,25.2,6.2]],
   ['Try them: lo-fi beats, soft piano, ocean waves, a fireplace and more.',[83.7,67.6,25.2,37.7]],
   ['Make it louder or quieter with the slider.',[83.7,90.7,25.2,5]]],go:['Open Settings','settings']},
- {id:'badges',c:'you',u:[],pic:'badges',h:'Hunt for badges and secrets',p:'Badges come from secret passengers, Ghost Hour, Platform 0 and study streaks.',do:[
+ {id:'badges',c:'you',u:[],pic:'badges',h:'Hunt for badges and secrets',p:'Badges come from secret passengers, Ghost Hour, Platform 0, missions and study streaks.',do:[
   ['Open Settings and press Badges to see which ones you have.',[50,30,35,24]],
   ['Five secrets are hidden in the city as well. Explore, click things and type things.',null]],go:['See your badges','badges']},
  {id:'help',c:'you',u:[1,9,12,35,36],pic:'help',h:'Everything else is in Settings',p:'The city runs slowly on your computer? Set Graphics to Low at the top of Settings.',do:[
