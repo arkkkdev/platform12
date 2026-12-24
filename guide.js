@@ -75,6 +75,12 @@ const STEPS=[
   ['Cards you miss again and again collect here until you know them well.',[50,35.7,55.7,9.2]],
   ['Open a subject and a chapter to study just that, or to add your own cards. Only you see those.',[50,57.7,55.7,7.2]],
   ['On the study train, press [F] to do your cards while your time counts.',null,'On the study train, press Flashcards to do your cards while your time counts.']],go:['Open flashcards','cards']},
+ {id:'battle',c:'study',u:[53],pic:'battle',h:'Win a quiz battle',p:'A live quiz against a friend, your whole train, or anyone you give the code to.',do:[
+  ['In the city, press More, then Quiz battle. Pick a subject and challenge a friend, or open a battle and share its code.',null],
+  ['On either train, press [K] and challenge everyone on board.',null,'On either train, press Quiz battle and challenge everyone on board.'],
+  ['Everyone gets the same question. Press an answer, or [1] to [4]. Faster right answers score more.',[50,53.9,71,23],'Everyone gets the same question. Faster right answers score more.'],
+  ['A tick shows who has answered. After the last question you can ask for a rematch.',[50,77.2,71,9]],
+  ['Is an answer wrong? Open See the answers at the end and report it.',null]],go:['Open Quiz battle','battle']},
  {id:'streak',c:'study',u:[7],pic:'streak',h:'Build a study streak',p:'Study 30 minutes or more on the study train in a day and that day counts.',do:[
   ['Keep going day after day and the number grows. Miss a day and it starts again.',[34,23.8,6,10]],
   ['Rewards unlock at 3, 7, 14, 21, 30 and 50 days: coloured trains, snow, cherry blossom and more.',[50,61,34.9,43]],
@@ -206,7 +212,7 @@ const css=`
  .gd-b{padding:0 max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}.gd-s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px}.gd-l{margin:0}.gd-l button{padding:6px 8px;font-size:14px}.gd-f{padding:6px 18px 8px}}
 @media(prefers-reduced-motion:reduce){.gd-v .pl,.gd-v .sp,.gd-f .pg u i{transition:none}}
 `;
-const VER=52;/* raise it when a picture in guide/ changes */
+const VER=53;/* raise it when a picture in guide/ changes */
 const src=n=>`guide/${n}.webp?v=${VER}`,$=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const keys=s=>esc(s).replace(/\[(\w+)\]/g,'<kbd>$1</kbd>');
