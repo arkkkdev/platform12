@@ -68,7 +68,7 @@ button{font:inherit;color:inherit}
 .pane{overflow:auto}
 /* today: the same rows in the city's side panel (one under another) and on the title screen (.tday, side by side) */
 .dy{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;padding:12px 0;border-top:1px solid var(--ln)}
-.dy:first-child{border-top:0;padding-top:0}.dy:last-child{padding-bottom:0}
+#hudT .dy{padding:9px 0}.dy:first-child,#hudT .dy:first-child{border-top:0;padding-top:0}.dy:last-child{padding-bottom:0}
 .dy .k,.dy small{display:block;font-size:13px;line-height:1.35;color:var(--mut)}
 .dy b{display:block;margin:1px 0;font-size:20px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.dy b.t{font-size:16px}
 .dy .tb{min-height:44px;min-width:84px;justify-content:center;color:var(--ink)}
@@ -570,6 +570,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <button class="tb" data-open="hrsG"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Study hours</button>
   <button class="tb" data-open="stkG"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9C9 9 7 7.500 7 6s2-2.500 3-1.500S12 9 12 9s1-3.500 2-4.500S17 4.500 17 6s-2 3-5 3"/></svg>Rewards</button>
   <button class="tb" id="mBadge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.500 13.500 7 21l5-2.500L17 21l-1.500-7.500"/></svg>Badges</button>
+  <button class="tb" data-open="msG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7"/></svg>Missions</button>
   <button class="tb" data-open="evG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.600 5.600l2.800 2.800M15.600 15.600l2.800 2.800M18.400 5.600l-2.800 2.800M8.400 15.600l-2.800 2.800"/></svg>City events</button>
   <button class="tb" id="mGuide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg>Guide</button>
   <button class="tb" data-log data-open="newG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h9l4 4V20.500H6zM14.500 3.500V8H19M9 12h7M9 16h7"/></svg>Update log</button>
@@ -679,6 +680,9 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <div class="hh"><div class="kick">毎日 · LOGIN STREAK</div><h2 id="logT">Your login streak</h2></div><div class="hb"><div id="logB"></div>
   <p class="priv">It grows by one each day you open Platform 12, and starts again if you miss a day. Other riders see this number next to your name, unless you hide yourself on the Riders page. Your study streak is separate: that one needs 30 minutes on the study train.</p></div>
   <div class="hf"><button class="btn" data-shut>Got it</button><button class="btn ghost" data-open="stkG">Study streak</button></div></div></div>
+<div class="gate2" id="msG" role="dialog" aria-modal="true" aria-labelledby="msT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
+  <div class="hh"><div class="kick">任務 · MISSIONS</div><h2 id="msT">Missions</h2><p class="sub">Three for today and three for the week. They count by themselves.</p></div><div class="hb"><div id="msB"></div>
+  <p class="priv">Weekly missions start again on Monday. Study time counts from the study train only. Only you see your missions.</p></div></div></div>
 <div class="gate2" id="evG" role="dialog" aria-modal="true" aria-labelledby="evT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="hh"><div class="kick">街の行事 · CITY EVENTS</div><h2 id="evT">City events</h2>
   <p class="sub">Something happens in the street every half hour, for about 8 minutes. Everyone in the city sees it at the same moment.</p></div><div class="hb">
@@ -754,7 +758,8 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="people.js?v=48"></script>
 <script src="friends.js?v=48"></script>
 <script src="crews.js?v=48"></script>
-<script src="guide.js?v=50"></script>
+<script src="guide.js?v=51"></script>
+<script src="missions.js?v=2"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -1082,16 +1087,19 @@ const PERKS=[
   {d:50,k:'ticket',id:'ticket',n:'Golden ticket',t:'A golden ticket by your name on the title screen'}];
 var EQUIP={train:null,weather:null},stkNew=[];
 const days_=n=>n+' day'+(n===1?'':'s');
-const HWIN=['evG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG'];
+const HWIN=['msG','evG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG'];
 var Login=null;/* login streaks (streak.js), set further down */
+var Missions=null;/* daily and weekly missions (missions.js), set further down */
 /* where to go on: the unfinished station the rider worked on last, or the first one left on the line with the nearest exam */
 function nextStop(){let best=null;D.forEach(s=>s.ch.forEach((_,i)=>{const u=(st.ch[cid(s,i)]||{}).updated;if(u&&!cp(s,i).done&&(!best||u>best.u))best={s,i,u}}));if(best)return best;
   const l=D.filter(s=>s.ch.some((_,i)=>!cp(s,i).done)).sort((a,b)=>(daysTo(a.exam)??999)-(daysTo(b.exam)??999)),s=l.find(s=>!(daysTo(s.exam)<0))||l[0];return s?{s,i:s.ch.findIndex((_,i)=>!cp(s,i).done)}:null}
 /* one row of today. btn is ready-made HTML, the rest is escaped */
 const dayRow=(k,b,note,btn,small)=>`<div class="dy"><div><span class="k">${esc(k)}</span><b${small?' class="t"':''}>${esc(b)}</b><small>${esc(note)}</small></div>${btn}</div>`;
-function dayRows(){const n=nextStop(),s=studyStreak(),q=n&&cp(n.s,n.i);
+/* the title screen has no other place for the syllabus, so it shows that until the missions have loaded */
+function dayRows(){const n=nextStop(),s=studyStreak(),q=n&&cp(n.s,n.i),m=Missions&&Missions.tally();
   return dayRow('Studied today',hm(minsOn(today())),hm(weekMins())+' this week','<button class="tb" data-open="hrsG">This week</button>')
     +dayRow('Study streak',days_(s.n),s.done?'Today counts ✓':hm(STREAK_MIN-minsOn(today()))+' to go today','<button class="tb" data-open="stkG">Rewards</button>')
+    +(m?dayRow('Missions',`${m.d} of 3`,(m.d<3?'today':'Today is done ✓')+` · ${m.w} of 3 this week`,'<button class="tb" data-open="msG" aria-label="See missions">See all</button>'):'')
     +(n?dayRow('Carry on with',n.s.ch[n.i].n,`${n.s.name} · ${q.k} of ${q.n} topics`,`<a class="tb" data-next href="#${cid(n.s,n.i)}" aria-label="Open ${esc(n.s.ch[n.i].n)}">Open</a>`,true):'')}
 /* the rider's own login streak, next to their name; it opens the login streak window */
 function flameBtn(){const n=Login?Login.mine():0;return n?`<button class="flb" data-open="logG" aria-label="${n}-day login streak. See more">${window.P12Login.flame(n)}</button>`:''}
@@ -1188,8 +1196,8 @@ function render(full){linesBar();const r=route(),q=$('q').value.trim();
   if(G)G.updateSigns();tutPlace()}
 function titleUI(){const a=all();
   document.querySelectorAll('#boardBtn .stripes i').forEach((el,k)=>{if(D.length)el.style.setProperty('--c',D[k%D.length].c)});
-  $('tDay').innerHTML=dayRows()+dayRow('Syllabus cleared',pct(a.p),`${a.k} of ${a.n} topics`,'<button class="tb" data-open="lbG">Leaderboard</button>');
-  const nx=D.filter(s=>s.exam&&daysTo(s.exam)>=0)[0];$('boardSub').textContent=(nx?daysTo(nx.exam)+' days to '+(nx.id==='english'?'English P1':nx.name):touch?'':'Press Enter')}
+  $('tDay').innerHTML=dayRows()+(Missions&&Missions.tally()?'':dayRow('Syllabus cleared',pct(a.p),`${a.k} of ${a.n} topics`,'<button class="tb" data-open="lbG">Leaderboard</button>'));
+  const nx=D.filter(s=>s.exam&&daysTo(s.exam)>=0)[0];$('boardSub').textContent=(a.k?pct(a.p)+' cleared · ':'')+(nx?daysTo(nx.exam)+' days to '+(nx.id==='english'?'English P1':nx.name):touch?'':'Press Enter')}
 if(G){G.onSettle=()=>render(false);G.onEgg=id=>egg(id)}
 
 /* ---------------- fun facts ----------------
@@ -1319,7 +1327,7 @@ function egg(id){if(id==='cat'){meow();G.catBlink();eggFound('cat','にゃー. T
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kI=0,typed='';
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
 let Guide=null;/* the illustrated guide (guide.js) */
-const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG','moveG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open);
+const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['msG','authG','onbG','dashG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG','moveG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1379,7 +1387,7 @@ $('evPb').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if($('evAll').checked&&Store.app){const id=b.dataset.ev;evCity({k:id||'stop',d:id?45:0}).then(()=>{closeHours();toast(id?b.textContent+' begins in 45 seconds, for everybody in the city':'Stopped for everybody',true)},()=>toast("That didn't go through. Try again."));return}
   G.tryEvent(b.dataset.ev);if(b.dataset.ev){closeHours();setTimeout(()=>evWatch(true),150)}else evDraw()};
 function evWatch(on){on=!!(on&&G&&G.events.now&&G.events.now.on&&!onTitle());if(!G||on===document.body.classList.contains('watching'))return;document.body.classList.toggle('watching',on);$('evO').hidden=!on;$('gl').style.touchAction=on?'none':'';G.watch(on);
-  if(on){$('pSet').hidden=$('pFind').hidden=$('pMore').hidden=true;ac();evDraw();$('evoX').focus({preventScroll:true})}else if(!onTitle())$('evW').focus({preventScroll:true})}
+  if(on){if(!G.events.test)Missions.did('event',G.events.now.at);$('pSet').hidden=$('pFind').hidden=$('pMore').hidden=true;ac();evDraw();$('evoX').focus({preventScroll:true})}else if(!onTitle())$('evW').focus({preventScroll:true})}
 $('evW').onclick=()=>{if(G.events.now&&G.events.now.on)evWatch(true);else openHours('evG')};$('evoX').onclick=()=>evWatch(false);$('evGo').onclick=()=>{closeHours();evWatch(true)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('watching'))evWatch(false)});
 addEventListener('hashchange',()=>evWatch(false));
@@ -1418,11 +1426,13 @@ const BADGES=[
   {id:'ride-yoru',group:'ride',name:'Still Breathing',how:'Met her, and stayed on the train',icon:'👁',color:'#d1263a',hidden:true},
   {id:'ride-hunt',group:'ride',name:'Lamplighter',how:'Survived a Ghost Hour on The Ride',icon:'🏮',color:'#ff9a3c'},
   {id:'ride-zero',group:'ride',name:'Platform Zero',how:'Got back on the train at a station that is not on the map',icon:'🚉',color:'#7fd8c4'}];
+[['ms-day','Full Service','Finished all three missions of one day','📋','#8fd3ff',()=>Missions.full()],['ms-week','Express Week','Finished all three missions of one week','🚄','#b79bff',()=>Missions.week()],
+  ['ms-10','Regular','Finished 10 missions','🎟','#7fd8a4',()=>Missions.count()>=10],['ms-50','Season Pass','Finished 50 missions','🏅','#ffb627',()=>Missions.count()>=50]].forEach(([id,name,how,icon,color,f])=>BADGES.push({id,group:'mission',name,how,icon,color,has:()=>!!Missions&&f()}));
 PERKS.forEach(p=>BADGES.push({id:'streak-'+p.id,group:'streak',name:p.n,how:p.d+'-day study streak',icon:String(p.d),color:'#ffb627',has:()=>st.ready&&studyStreak().best>=p.d}));
 let GOT={};
 const hasBadge=id=>{const b=BADGES.find(x=>x.id===id);return!!(b&&(b.has?b.has():GOT[id]))};
 function awardBadge(id){if(GOT[id])return;GOT={...GOT,[id]:today()};write('meta','badges',{got:GOT});badgeUI()}
-const GROUPN={ride:['Secret passengers','Somebody rare is sometimes on the last train. Each one gives a badge and a train style.'],streak:['Study streaks','']};
+const GROUPN={ride:['Secret passengers','Somebody rare is sometimes on the last train. Each one gives a badge and a train style.'],mission:['Missions','Every day has three missions, and so does every week.'],streak:['Study streaks','']};
 function badgeUI(){$('bBadgeN').textContent=BADGES.filter(b=>hasBadge(b.id)).length+' / '+BADGES.length;if($('badgeG').hidden)return;
   $('badgeC').textContent=`You have ${BADGES.filter(b=>hasBadge(b.id)).length} of ${BADGES.length}.`;
   $('badgeL').innerHTML=[...new Set(BADGES.map(b=>b.group))].map(g=>{const[t,p]=GROUPN[g]||[g,''];return `<section><h3>${esc(t)}</h3>${p?`<p class="note">${esc(p)}</p>`:''}<ul>${BADGES.filter(b=>b.group===g).map(b=>{const on=hasBadge(b.id),q=!on&&b.hidden;return `<li class="${on?'on':''}" style="--c:${b.color}"><span aria-hidden="true">${q?'?':esc(b.icon)}</span><div><b>${q?'Not found yet':esc(b.name)}</b><small>${q?'Very rare':esc(b.how)}${on&&GOT[b.id]?' · '+esc(fmt(GOT[b.id])):''}</small></div></li>`}).join('')}</ul></section>`}).join('')}
@@ -1436,7 +1446,7 @@ $('badgeS').onclick=()=>{$('badgeG').hidden=true};/* the click then opens the st
 let METRO=[],rideLoad=null;
 function rideExam(){const s=D.filter(x=>x.exam&&daysTo(x.exam)>0).sort((a,b)=>daysTo(a.exam)-daysTo(b.exam))[0],c=s&&s.ch.find((_,i)=>!cp(s,i).done),n=s&&daysTo(s.exam);
   return{text:c?`The ${s.name} board is in ${n} day${n===1?'':'s'} and I've read this page six times. I'm on ${c.n}.`:"The boards are coming and I've read this page six times. It's all just shapes now."}}
-const people3D=()=>[window.P12Passengers||addScript('passengers.js?v=42'),window.P12Real||addScript('real.js?v=42'),window.P12Wardrobe||addScript('wardrobe.js?v=34')];
+const people3D=()=>[window.P12Passengers||addScript('passengers.js?v=43'),window.P12Real||addScript('real.js?v=43'),window.P12Wardrobe||addScript('wardrobe.js?v=34')];
 /* opens a full-screen train (metro.js or train.js), fetching its file the first time, and stops the city while it is on screen */
 function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
   const go=()=>{rideLoad=null;if(gated())return;flushNotes();['pSet','pFind','pMore','mapov'].forEach(x=>$(x).hidden=true);ac();rumbleStart();
@@ -1445,16 +1455,16 @@ function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
     if(ok){if(G)G.hold(true)}else{done();toast('The train needs 3D graphics, and your browser has them off right now. Try again in two minutes.')}};
   if(window[name])return go();if(rideLoad)return;toast('The train is coming…');
   /* real.js and passengers.js are what both trains are drawn with */
-  rideLoad=Promise.all([...people3D(),addScript(src),window.P12Emotes||addScript('emotes.js?v=42').catch(()=>{})]);
+  rideLoad=Promise.all([...people3D(),addScript(src),window.P12Emotes||addScript('emotes.js?v=43').catch(()=>{})]);
   rideLoad.then(go,()=>{rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")})}
 /* a reported chat message reaches the creator as feedback */
 const chatReport=text=>Store.sendFeedback('f'+Date.now(),{stars:0,text:text.slice(0,500),at:new Date().toISOString()});
-const ride=()=>openTrain('metro.js?v=42','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
-  look:AVATAR,uid:Store.uid(),name:String(PROF.nickname||'').slice(0,24),flame:trainFlame,badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),scary,online:!!Store.app,report:chatReport,extra:rideExtra}));
+const ride=()=>openTrain('metro.js?v=43','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
+  look:AVATAR,uid:Store.uid(),name:String(PROF.nickname||'').slice(0,24),flame:trainFlame,badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,did:k=>Missions.did(k),badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),scary,online:!!Store.app,report:chatReport,extra:rideExtra}));
 /* other riders, live: ride-live.js, which shares its connection code with the study train (train.js) */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 function rideRiders(live){if(!Store.app)return;
-  Promise.all([window.P12Train||addScript('train.js?v=47'),window.P12Riders||addScript('ride-live.js?v=46'),window.P12Spawn||addScript('spawn.js?v=40').catch(()=>{})]).then(()=>{if(window.P12Metro.live!==live)return;P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL});if(window.P12Spawn)P12Spawn.attach(live)}).catch(()=>{})}
+  Promise.all([window.P12Train||addScript('train.js?v=43'),window.P12Riders||addScript('ride-live.js?v=43'),window.P12Spawn||addScript('spawn.js?v=43').catch(()=>{})]).then(()=>{if(window.P12Metro.live!==live)return;P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL});if(window.P12Spawn)P12Spawn.attach(live)}).catch(()=>{})}
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null,stLoad=null;
 function rideExtra(live){rideRiders(live);
@@ -1465,12 +1475,12 @@ function rideExtra(live){rideRiders(live);
   const again=n=>setTimeout(()=>{if(P12Metro.live===live&&!live.ghost)hunt().catch(()=>{if(!live.ghost&&n<8)again(n+1)})},4000+4000*n);
   if(live.wait)live.wait.push(hunt().catch(e=>{console.warn('Platform 12: no Ghost Hour yet',e);if(!live.ghost)again(0)}));
   /* station.js: The Abandoned Station. Never on the city's sign: it is not on any map */
-  if(live.wait)live.wait.push((window.P12Station?Promise.resolve():stLoad||(stLoad=addScript('station.js?v=38').catch(e=>{stLoad=null;throw e}))).then(()=>{if(P12Metro.live===live)P12Station.attach(live,{when:ms=>live.spawn?live.spawn.when('zero',ms,P12Station.when):P12Station.when(ms),audio:()=>sound?ac():null,reduce})}).catch(()=>{}));
+  if(live.wait)live.wait.push((window.P12Station?Promise.resolve():stLoad||(stLoad=addScript('station.js?v=43').catch(e=>{stLoad=null;throw e}))).then(()=>{if(P12Metro.live===live)P12Station.attach(live,{when:ms=>live.spawn?live.spawn.when('zero',ms,P12Station.when):P12Station.when(ms),audio:()=>sound?ac():null,reduce})}).catch(()=>{}));
   const go=()=>{if(window.P12Yoru&&window.P12Metro&&P12Metro.live===live)P12Yoru.attach(live,{audio:()=>sound?ac():null,reduce})};
   if(window.P12Yoru)return go();if(!yoruLoad)yoruLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='yoru.js?v=40';s.onload=ok;s.onerror=()=>{s.remove();yoruLoad=null;no()};document.head.appendChild(s)});
   yoruLoad.then(go,()=>{})}
 /* Ghost Hour (ghosthour.js). Its times come from the clock alone, so the city can say when one is on without asking anybody. All of it is off with Scary surprises */
-let ghLoad=null;const ghostLoad=()=>window.P12Ghost?Promise.resolve():ghLoad||(ghLoad=addScript('ghosthour.js?v=39').catch(e=>{ghLoad=null;throw e}));
+let ghLoad=null;const ghostLoad=()=>window.P12Ghost?Promise.resolve():ghLoad||(ghLoad=addScript('ghosthour.js?v=43').catch(e=>{ghLoad=null;throw e}));
 function ghostSign(){const w=scary&&window.P12Ghost&&P12Ghost.when(Date.now()),on=!!(w&&(w.on||w.warn));['rideBtn','bRide'].forEach(i=>{const b=$(i),d=b.querySelector('.d');if(b.classList.contains('hunt')===on)return;b.classList.toggle('hunt',on);if(on){b.dataset.d=d.textContent;d.textContent='Ghost Hour is on. Everyone on board is being hunted.'}else d.textContent=b.dataset.d});
   if(w&&w.on&&sound&&AC&&!gated()&&!(window.P12Metro&&P12Metro.running)&&!(window.P12Train&&P12Train.running))P12Ghost.city(()=>sound?ac():null)}
 setTimeout(()=>{if(scary)ghostLoad().then(ghostSign,()=>{});setInterval(()=>{if(document.hidden)return;if(scary&&!window.P12Ghost)ghostLoad().catch(()=>{});ghostSign()},5000)},6000);
@@ -1523,7 +1533,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)rideFlush()
 function rideSettle(){if(rideOn)return;rideSegs=rideLeft();const m=rideCredit();if(m)toast('Your last ride was added to your study hours',false,hm(m))}
 /* another rider's login streak, for their name tag on both trains */
 const trainFlame=id=>Login.of(id).then(window.P12Login.flame);
-const studyTrain=()=>openTrain('train.js?v=47','P12Train',()=>({audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,rest:ridePause,off:rideOff}));
+const studyTrain=()=>openTrain('train.js?v=43','P12Train',()=>({audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,rest:ridePause,off:rideOff}));
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')){closeHours();studyTrain()}});
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
 /* ---------------- tutorial ----------------
@@ -1726,7 +1736,7 @@ function startRider(p,isNew){applyProfile(p);moveRider(p,isNew);$('authG').hidde
     let tutAsked=false;
     Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};AVATAR=P12Avatar.parse(m.avatar&&m.avatar.v)?m.avatar.v:'';avatarFace();EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();
       render();
-      if(!cached){fbMeta(m);upMeta(m,isNew);Login.meta(m.login);People.meta(m.people);Friends.meta(m.friends);Crews.meta(m.crew)}
+      if(!cached){fbMeta(m);upMeta(m,isNew);Login.meta(m.login);People.meta(m.people);Missions.meta(m.missions);Friends.meta(m.friends);Crews.meta(m.crew)}
       if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},
       /* the account's copy can't be read: fall back to what this browser remembers, so nobody misses the tutorial */
       ()=>{fbMeta({});upMeta({},isNew);if(!tutAsked){tutAsked=true;tutMaybe(pref(tutKey(),'')==='1')}})}
@@ -1769,7 +1779,7 @@ document.addEventListener('submit',async e=>{if(!e.target||e.target.id!=='addCh'
   try{await Store.set('custom',sid,{chapters:list});toast('New station added to the line',false,'+')}catch(x){toast("Couldn't save the station")}});
 
 /* ---------- study hours + live leaderboard ----------
-   Minutes sit in the rider's own days/{date} document. Older days also hold `slots`, from the study slots that were removed in update 47: nothing reads them, and they are kept. Only the week's total is shared. */
+   Minutes sit in the rider's own days/{date} document. Older days also hold `slots`, from the study slots that were removed in update 48: nothing reads them, and they are kept. Only the week's total is shared. */
 var boardSent='',boardOff=null,boardRows=null,boardErr='',boardWk='',openFrom=null;
 function weekDays(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return[0,1,2,3,4,5,6].map(i=>{const x=new Date(d);x.setDate(d.getDate()+i);return ymd(x)})}
 function minsOn(day){const m=st.slots[day]&&st.slots[day].mins;return Number.isFinite(m)?Math.max(0,Math.min(1440,Math.round(m))):0}
@@ -1797,10 +1807,10 @@ function boardStart(){boardStop();boardRows=null;boardErr='';boardWk=weekDays()[
   boardOff=Store.watchBoard(boardWk,l=>{boardRows=l;boardErr='';drawBoard()},e=>{boardOff=null;boardErr=e&&e.code==='permission-denied'?"The leaderboard isn't switched on yet. Your own hours are still saved.":"Couldn't load the leaderboard. Check your internet and open it again.";drawBoard()},100);drawBoard()}
 function shutHours(){const was=HWIN.some(x=>!$(x).hidden);HWIN.forEach(x=>$(x).hidden=true);boardStop();People.close();Creator.close();Friends.close();Crews.close();return was}
 function openHours(id){if(!guard())return;shutHours();['pSet','pFind','pMore'].forEach(x=>$(x).hidden=true);$(id).hidden=false;
-  if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else if(id==='ppG'){People.open();$('ppG').querySelector('[data-shut]').focus()}else if(id==='mkG'){Creator.open();$('mkG').querySelector('[data-shut]').focus()}else if(id==='frG'){Friends.open(frWith);frWith=null;if(!$('frG').contains(document.activeElement))$('frG').querySelector('[data-shut]').focus()}else if(id==='crG'){Crews.open();$('crG').querySelector('[data-shut]').focus()}else if(id==='logG'){Login.draw($('logB'));$('logG').querySelector('[data-shut]').focus()}else if(id==='stkG'){drawStreak();$('stkG').querySelector('[data-shut]').focus()}else if(id==='awayG'){$('awGo').focus()}else if(id==='newG'){$('newL').focus();$('newL').scrollTop=0}else{drawWeek();$('hrsG').querySelector('[data-board]').focus()}}
+  if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else if(id==='ppG'){People.open();$('ppG').querySelector('[data-shut]').focus()}else if(id==='mkG'){Creator.open();$('mkG').querySelector('[data-shut]').focus()}else if(id==='frG'){Friends.open(frWith);frWith=null;if(!$('frG').contains(document.activeElement))$('frG').querySelector('[data-shut]').focus()}else if(id==='crG'){Crews.open();$('crG').querySelector('[data-shut]').focus()}else if(id==='logG'){Login.draw($('logB'));$('logG').querySelector('[data-shut]').focus()}else if(id==='stkG'){drawStreak();$('stkG').querySelector('[data-shut]').focus()}else if(id==='msG'){Missions.open($('msB'));$('msG').querySelector('[data-shut]').focus()}else if(id==='awayG'){$('awGo').focus()}else if(id==='newG'){$('newL').focus();$('newL').scrollTop=0}else{drawWeek();$('hrsG').querySelector('[data-board]').focus()}}
 function closeHours(){if(!$('newG').hidden)upSaw();stkNew=[];if(!shutHours())return;const f=openFrom;openFrom=null;if(!f)return;const b=f.box?$(f.box).querySelector(`[data-open="${f.id}"]`):f.el;if(b)(b.closest('#pMore')?$('bMore'):b).focus({preventScroll:true})}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');
-  if(o){if(o.id==='newBtn'||o.dataset.log!=null)upDraw(upSeen||0);if(!o.closest('#hrsG,#lbG,#stkG,#logG,#awayG,#ppG,#mkG,#frG,#crG')){const bx=o.closest('#hudT,#tDay');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}stkNew=[];openHours(o.dataset.open);return}
+  if(o){if(o.id==='newBtn'||o.dataset.log!=null)upDraw(upSeen||0);if(!o.closest('#hrsG,#msG,#lbG,#stkG,#logG,#awayG,#ppG,#mkG,#frG,#crG')){const bx=o.closest('#hudT,#tDay');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}stkNew=[];openHours(o.dataset.open);return}
   if(e.target.closest('[data-shut]')||(HWIN.includes(e.target.id)&&!['newG','awayG'].includes(e.target.id)))closeHours()});
 /* capture phase: Escape closes only this window, Tab stays inside it */
 addEventListener('keydown',e=>{const g=HWIN.map($).find(x=>!x.hidden);if(!g)return;
@@ -1829,7 +1839,7 @@ const People=window.P12People.attach({store:Store,box:$('ppB'),btn:$('bPpl'),tit
 let frWith=null;/* the friend whose chat opens with the window */
 const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends'),title:$('title'),
   me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),
-  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=47')).then(()=>window.P12Train.kit.words),
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=43')).then(()=>window.P12Train.kit.words),
   mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
 
 /* ---------- the creator's profile, badge and train pop-up (creator.js) ---------- */
@@ -1839,7 +1849,17 @@ const Creator=window.P12Creator.attach({store:Store,box:$('mkB'),title:$('title'
 /* ---------- study crews (crews.js) ---------- */
 const Crews=window.P12Crews.attach({store:Store,box:$('crB'),btn:$('bCrew'),me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24),hide:!!(PROF&&PROF.boardHide)}),free:()=>booted&&!gated(),
   week:n=>{const d=new Date(weekDays()[0]+'T12:00');d.setDate(d.getDate()+7*(n||0));return ymd(d)},mins:weekMins,sync:quietSync,hm,blocked:id=>Friends.state(id)==='blocked',
-  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=47')).then(()=>window.P12Train.kit.words),creator:()=>Store.isCreator(),report:chatReport,toast,sound:()=>blip(true)});
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=43')).then(()=>window.P12Train.kit.words),creator:()=>Store.isCreator(),report:chatReport,toast,sound:()=>blip(true)});
+
+/* ---------- missions (missions.js) ----------
+   To count a new kind of thing, call Missions.did(kind) where it happens, and add the kind to the lists in missions.js. */
+Missions=window.P12Missions.attach({store:Store,today,dayNum,hm,mins:minsOn,streakMin:STREAK_MIN,free:()=>booted&&!gated(),
+  week:off=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+off*7);return[0,1,2,3,4,5,6].map(i=>{const x=new Date(d);x.setDate(d.getDate()+i);return ymd(x)})},
+  topics:day=>Object.values(st.ch).reduce((a,c)=>a+Object.values(c.subs||{}).filter(x=>x===day).length,0),left:()=>{const a=all();return a.n-a.k},
+  scary:()=>scary&&!!G,events:()=>!!(G&&G.events.on),moved:()=>{if(PROF&&st.ready)render()},
+  tickets:()=>typeof earnTickets==='function'?earnTickets:null,done(t){toast(t,true,'Mission done');blip(true)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(!b)return;const k=b.dataset.ms;
+  if(k==='events'){openHours('evG');return}closeHours();if(k==='study')studyTrain();else if(k==='ride')ride();else if(k==='map'){if(onTitle())enterCity();if($('mapov').hidden)$('bMap').click()}});
 
 /* ---------- study streak + rewards ----------
    Nothing about the streak itself is stored: it is worked out from the minutes in days/{date}, so it can't drift from the
@@ -1879,7 +1899,8 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
-  {n:47,at:'2026-12-24T16:54+05:30',h:'Cleaner menus everywhere',p:'Study slots are gone, because you can simply join the study train. In their place, Today shows how long you studied, your streak and the station to carry on with. The title screen, Settings, Riders, Badges, the leaderboard and every other window have a tidier look, on phones too. Avatar, study hours, rewards, badges and city events are now together under More. Your progress, hours and streaks are all still there.'},
+  {n:48,at:'2026-12-24T16:54+05:30',h:'Cleaner menus everywhere',p:'Study slots are gone, because you can simply join the study train. In their place, Today shows how long you studied, your streak, your missions and the station to carry on with. The title screen, Settings, Riders, Badges, the leaderboard and every other window have a tidier look, on phones too. Avatar, study hours, missions, rewards, badges and city events are now together under More. Your progress, hours and streaks are all still there.'},
+  {n:47,at:'2026-12-24T16:37+05:30',h:'Daily and weekly missions',p:'You now get three missions every day and three every week, like studying for 45 minutes, ticking off topics or surviving a Ghost Hour. They count by themselves while you use Platform 12, and finishing them earns new badges. Press See missions at the top of your day panel in the city, or on the title screen.'},
   {at:'2026-12-24T16:30+05:30',h:'Safer, and ready for more riders',p:'The database now checks everything that is saved much more strictly: made-up study hours and streaks are refused, and nobody can fill it with rubbish. New accounts need a password of at least 8 characters. Lists such as Riders and the leaderboard load only what is needed, so the site keeps working when a lot of people are on it.'},
   {at:'2026-12-24T16:28+05:30',h:'Sorry about signing in again',p:'Riders from before the move to platform-12.github.io now get a short note that explains why they had to sign in once more. Nothing was lost: it is the same account, with the same email and password.'},
   {n:46,at:'2026-12-24T16:24+05:30',h:'Meet the creator',p:'You can now see who made Platform 12. Their name has a yellow Creator badge on the Riders page, the leaderboard, in Friends and on both trains. Press the button under the logo on the title screen, or the one at the top of Riders, to open their profile, say hi or send a friend request. When the creator gets on your train, a small pop-up tells you. Only the real creator can have the badge.'},
@@ -1953,7 +1974,7 @@ function upSaw(){const n=UPN;if(upSeen>=n)return;upSeen=n;setPref(upKey(),n);Sto
 let gdSeen=0;const gdKey=()=>'guide:'+(Store.uid?Store.uid():'local');
 function gdSaw(){if(gdSeen>=UPN)return;gdSeen=UPN;setPref(gdKey(),UPN);Store.set('meta','guide',{n:UPN}).catch(()=>{})}
 Guide=window.P12Guide.attach({updates:UPDATES,reduce,log:()=>upSeen<UPN,behind:on=>tutBehind(on),tour:then=>{tutThen=then;tutStart()},act:{study:()=>studyTrain(),ride:()=>ride(),avatar:()=>avatarOpen(),badges:()=>badgeOpen(true),
-  board:()=>openHours('lbG'),streak:()=>openHours('stkG'),login:()=>openHours('logG'),riders:()=>openHours('ppG'),friends:()=>openHours('frG'),creator:()=>openHours('mkG'),crews:()=>openHours('crG'),
+  board:()=>openHours('lbG'),streak:()=>openHours('stkG'),login:()=>openHours('logG'),missions:()=>openHours('msG'),riders:()=>openHours('ppG'),friends:()=>openHours('frG'),creator:()=>openHours('mkG'),crews:()=>openHours('crG'),
   events:()=>openHours('evG'),settings:()=>{if($('pSet').hidden)$('bSet').click()},map:()=>{if($('mapov').hidden)$('bMap').click()}}});
 const newTour={has:Guide.has,start:after=>Guide.start(after)};
 const gdDue=()=>gdSeen<UPN&&Guide.has(gdSeen);
