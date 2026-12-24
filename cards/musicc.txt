@@ -1,0 +1,29 @@
+# 0
+How many melakarta ragas are there? :: 72, in 12 chakras of 6 ragas each.
+Which raga is melakarta 29, and which is 15? :: Dheerashankarabharanam and Mayamalavagowla.
+What is the Katapayadi rule used for? :: Finding a melakarta's number from the first two syllables of its name, read in reverse.
+Janaka vs janya raga? :: Parent raga with all seven notes, and one derived from it.
+Which note divides the melakartas into two halves? :: Ma: suddha madhyama for 1 to 36, prati madhyama for 37 to 72.
+# 1
+What is raga alapana? :: Free exploration of a raga without words or tala.
+What are kalpana swaras? :: Solfa passages made up on the spot, joining back to a line of the song.
+What are the dasavida gamakas? :: Ten kinds of ornament of a note.
+# 2
+How do 7 talas become 35? :: Each has 5 jatis of laghu: tisra 3, chatusra 4, khanda 5, misra 7, sankeerna 9.
+Name the seven suladi talas. :: Dhruva, Matya, Rupaka, Jhampa, Triputa, Ata and Eka.
+Beats in Adi tala and Misra Chapu? :: 8 and 7
+Name the shadanga. :: Anudrutam, drutam, laghu, guru, plutam and kakapadam.
+# 3
+Three parts of a kriti? :: Pallavi, anupallavi and charanam.
+Tana varnam vs pada varnam? :: Tana varnam: for singing practice and concerts. Pada varnam: for dance.
+What is a ragamalika? :: A song set in several ragas, one after another.
+Padam vs javali? :: Padam: slow, serious love song. Javali: light and quick.
+# 4
+Name the Carnatic Trinity. :: Tyagaraja, Muthuswami Dikshitar and Syama Sastri.
+Who is called the Father of Carnatic Music? :: Purandara Dasa.
+Who set out the 72 melakarta scheme? :: Venkatamakhin, in Chaturdandi Prakasika.
+How many frets does the Saraswati veena have? :: 24
+# 5
+What decides pitch, loudness and timbre? :: Frequency, amplitude and the mix of overtones.
+What is resonance? :: A body vibrates strongly when driven at its own natural frequency.
+What is grahabhedam? :: Taking another note of a raga as Sa, which gives a new raga.

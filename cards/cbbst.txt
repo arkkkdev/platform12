@@ -1,0 +1,103 @@
+# 0
+Effectiveness vs efficiency? :: Effectiveness: finishing the right task. Efficiency: doing it with the least cost and waste.
+Five functions of management? :: Planning, organising, staffing, directing and controlling
+Why is coordination called the essence of management? :: It joins every function, at every level, into one effort.
+What does top management do, and what does operational management do? :: Top: sets goals and strategy. Operational: oversees workers' daily work.
+Is management a full profession? :: Not fully. Entry is not restricted and no single code of ethics binds all managers.
+Three groups of management objectives? :: Organisational (survival, profit, growth), social and personal
+Why is management an inexact science? :: Its principles deal with people, so results can't be tested as exactly as in physics.
+# 1
+How many principles did Fayol give? :: 14
+Unity of command vs unity of direction? :: Command: one boss for each employee. Direction: one head and one plan for activities with the same aim.
+What is a gang plank? :: A shortcut that lets two people on the same level talk directly in an emergency, outside the scalar chain.
+What is esprit de corps? :: Team spirit. Say "we", not "I".
+Scalar chain? :: The line of authority from the top to the lowest rank.
+Taylor's functional foremanship: how many foremen? :: 8: four for planning and four for production
+Time study, motion study, fatigue study? :: Standard time for a job, removing needless movements, and finding when to rest.
+What is differential piece wage? :: A higher rate per piece for workers who reach the standard, and a lower rate for the rest.
+What is a mental revolution? :: Workers and managers change from fighting over the surplus to working together to make it bigger.
+Fayol vs Taylor? :: Fayol: top management, general principles. Taylor: shop floor, production.
+# 2
+Five dimensions of the business environment? :: Economic, social, technological, political and legal
+Specific vs general forces? :: Specific: affect one firm directly (customers, suppliers). General: affect all firms.
+Why study the business environment? Give two reasons. :: To spot opportunities early (first mover advantage) and to see threats in time.
+Which dimension: a fall in interest rates? A ban on tobacco advertising? :: Economic, and legal.
+Demonetisation: name two features. :: It worked like a tax on black money, and it pushed savings into banks and digital payment.
+# 3
+What is planning? :: Deciding in advance what to do, how, when and by whom.
+Steps in planning? :: Set objectives, develop premises, find alternatives, weigh them, choose one, implement, follow up.
+Single-use vs standing plans? :: Single-use: for one event (budget, programme). Standing: used again and again (policy, procedure, rule).
+Policy vs rule? :: A policy guides thinking and leaves some choice. A rule must be followed exactly.
+Procedure vs method? :: Procedure: the steps in order. Method: the best way to do one step.
+Three limits of planning? :: Rigidity, cost, and time. It also can't guarantee success.
+What is a budget? :: A plan in numbers, which also works as a standard for control.
+# 4
+Steps in organising? :: Divide the work, group it into departments, assign duties, and set reporting relationships.
+Functional vs divisional structure? :: Functional: by jobs (finance, sales), good for one product. Divisional: by product, good for many.
+Formal vs informal organisation? :: Formal: set up by management. Informal: grows out of friendships at work.
+Three elements of delegation? :: Authority, responsibility and accountability
+Which element of delegation can't be passed on? :: Accountability
+Delegation vs decentralisation? :: Delegation: from one manager to one subordinate, always needed. Decentralisation: across the whole organisation, a choice.
+What is span of management? :: The number of subordinates one manager can handle well.
+# 5
+Steps in staffing? :: Estimating need, recruitment, selection, placement and orientation, training, appraisal, promotion, pay.
+Internal vs external recruitment? :: Internal: transfers and promotions, cheap and motivating. External: new ideas and wider choice, but slower.
+Recruitment vs selection? :: Recruitment draws applicants in (positive). Selection rejects the unsuitable (negative).
+Steps in selection? :: Screening, tests, interview, reference checks, decision, medical, job offer, contract.
+On-the-job vs off-the-job training? :: On: learning while working (apprenticeship, internship, job rotation). Off: away from work (vestibule training).
+What is vestibule training? :: Practice on real equipment away from the shop floor.
+Training vs development? :: Training: skills for the present job. Development: growth for future roles.
+# 6
+Four elements of directing? :: Supervision, motivation, leadership and communication
+Maslow's needs from the bottom up? :: Physiological, safety, belonging, esteem, self-actualisation
+Name three financial incentives. :: Bonus, profit sharing, and stock options (co-partnership).
+Name three non-financial incentives. :: Status, career opportunity, and recognition.
+Autocratic, democratic and free-rein leaders? :: Decide alone, ask the group, and leave the group to decide.
+What is a grapevine? :: Informal communication. It is fast, and may carry rumours.
+Four types of barrier to communication? :: Semantic, psychological, organisational and personal
+Name four networks of formal communication. :: Chain, wheel, circular, free flow (also inverted V)
+# 7
+Steps in controlling? :: Set standards, measure performance, compare, analyse deviations, take corrective action
+Critical point control? :: Watching only the key result areas, not everything.
+Management by exception? :: Only deviations beyond an acceptable limit go to the manager. "Trying to control everything controls nothing."
+How are planning and controlling linked? :: Planning gives the standards. Controlling checks them and leads to better plans.
+Is controlling backward or forward looking? :: Both: it judges past work and improves future work.
+# 8
+Main objective of financial management? :: Maximising shareholders' wealth
+Three financial decisions? :: Investment, financing and dividend
+What is capital budgeting? :: Long-term investment decisions, such as buying a new plant.
+What is trading on equity? :: Using debt with a fixed cost to raise earnings per share. It works when ROI is higher than the interest rate.
+What is capital structure? :: The mix of owners' funds and borrowed funds.
+Fixed vs working capital? :: Fixed: in long-term assets. Working: for day-to-day needs, current assets − current liabilities.
+Financial risk? :: The chance that a firm can't meet its fixed payments, such as interest.
+Name three factors that affect dividends. :: Earnings, stability of earnings, and growth opportunities.
+Two aims of financial planning? :: Funds ready when they are needed, and no more than are needed.
+# 9
+Money market vs capital market? :: Money market: up to one year. Capital market: long-term funds.
+Name four money market instruments. :: Treasury bill, commercial paper, call money and certificate of deposit
+Primary vs secondary market? :: Primary: new securities, money goes to the company. Secondary: existing ones traded between investors.
+Ways of issuing shares in the primary market? :: Prospectus, offer for sale, private placement, rights issue and e-IPO
+What is a demat account? :: An account that holds shares in electronic form.
+Name India's two depositories. :: NSDL and CDSL
+Settlement cycle for shares in India now? :: T+1: one working day after the trade. (Older books say T+2.)
+SEBI: when was it set up, and what are its three functions? :: 1988, with legal powers from 1992. Protective, developmental and regulatory.
+What is a zero coupon bond? :: One sold below face value and repaid at face value, with no interest. A Treasury bill is one.
+# 10
+The four Ps? :: Product, price, place and promotion
+Production, product, selling, marketing and societal concepts? :: Make plenty cheaply, make it better, push sales, meet needs, and meet needs while caring for society.
+Marketing vs selling? :: Marketing starts with the customer's needs. Selling starts with the product already made.
+Three levels of packaging? :: Primary, secondary and transportation
+Brand name vs trade mark? :: Brand name: the part you can say. Trade mark: a brand with legal protection.
+Zero, one and two level channels? :: Direct to the customer, through a retailer, through a wholesaler and a retailer.
+Four elements of the promotion mix? :: Advertising, personal selling, sales promotion and public relations
+Advertising vs personal selling? :: Advertising: one message to many, impersonal. Personal selling: face to face and flexible.
+Factors in fixing a price? :: Cost, demand, competition, government rules, objectives and marketing methods
+# 11
+Six rights of a consumer? :: Safety, information, choice, being heard, redressal and consumer education
+Who counts as a consumer under the Act? :: Anyone who buys goods or services for payment, not for resale or commercial use. Online buying counts.
+Three levels of consumer commissions? :: District, State and National
+What limit on the price paid decides the commission (2021 rules)? :: District: up to ₹50 lakh. State: above that to ₹2 crore. National: above ₹2 crore.
+Name three responsibilities of a consumer. :: Ask for a bill, look for standard marks, and read labels carefully.
+Name three reliefs a consumer can get. :: Repair, replacement or refund. Also compensation.
+What do ISI, FSSAI, Hallmark and Agmark show? :: Quality of industrial goods, food safety, purity of gold, and quality of farm products.
+What is the CCPA? :: The Central Consumer Protection Authority. It acts against unfair trade practices and false advertisements.

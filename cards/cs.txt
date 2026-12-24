@@ -1,0 +1,76 @@
+# 0
+State De Morgan's laws. :: (A + B)' = A'·B' and (A·B)' = A' + B'
+Absorption law? :: A + AB = A and A(A + B) = A
+A + A'B equals? :: A + B
+Minterm vs maxterm? :: Minterm: a product with every variable once, used in SOP. Maxterm: a sum with every variable once, used in POS.
+What group sizes are allowed in a K-map? :: Powers of two: 1, 2, 4, 8, 16. Take the largest groups you can. Edges wrap round.
+Contrapositive of p → q? :: ~q → ~p. It is equivalent to p → q.
+Tautology, contradiction, contingency? :: Always true, always false, sometimes true and sometimes false.
+# 1
+Sum and carry of a half adder? :: Sum = A ⊕ B, Carry = A·B
+Sum and carry of a full adder? :: Sum = A ⊕ B ⊕ C, Carry = AB + BC + CA
+Why are NAND and NOR called universal gates? :: Any other gate can be made using only one of them.
+Encoder vs decoder? :: Encoder: 2^n inputs to n outputs. Decoder: n inputs to 2^n outputs.
+What does a multiplexer do? :: It sends one of many inputs to a single output, chosen by the select lines. 2^n inputs need n select lines.
+# 2
+What must every algorithm have? :: Clear steps, defined input and output, and an end after finitely many steps.
+Syntax, runtime and logical errors? :: Syntax: breaks the language rules. Runtime: fails while running. Logical: runs but gives a wrong answer.
+What is a dry run? :: Working through the code by hand with a table of variable values.
+# 3
+Class vs object? :: A class is the blueprint. An object is an instance of it with its own data.
+How does a constructor differ from a method? :: It has the class name and no return type, and runs when the object is made.
+What is constructor overloading? :: Several constructors in one class with different parameter lists.
+Scanner: next() vs nextLine()? :: next() reads one word. nextLine() reads the rest of the line.
+Two main methods of StringTokenizer? :: hasMoreTokens() and nextToken(). countTokens() gives how many are left.
+# 4
+Sizes in bits of byte, short, int, long, char? :: 8, 16, 32, 64, 16
+What is autoboxing? :: Automatic change of a primitive to its wrapper object, such as int to Integer.
+Implicit vs explicit casting? :: Implicit: smaller to larger, automatic. Explicit: larger to smaller, written as (int)x, may lose data.
+What does (int)7.9 give? :: 7. Casting cuts off the decimal part.
+# 5
+How do you make a named constant in Java? :: With final: final double PI = 3.14159;
+What does 7/2 give, and 7/2.0? :: 3 and 3.5
+x++ vs ++x in an expression? :: x++ uses the old value and then adds one. ++x adds one first.
+What is short-circuit evaluation? :: && stops at the first false and || stops at the first true.
+# 6
+break vs continue? :: break leaves the loop. continue skips to the next round.
+while vs do-while? :: do-while runs at least once, because it checks the condition at the end.
+What happens without break in a switch case? :: Fall through: the next cases run too.
+Rewrite with the ternary operator: if (a > b) m = a; else m = b; :: m = (a > b) ? a : b;
+What is the scope of a variable? :: The block it is declared in, from that line to the closing brace.
+# 7
+Formal vs actual parameters? :: Formal: in the method definition. Actual: the values passed in the call.
+What happens when a primitive and an object are passed to a method? :: The primitive's value is copied. For an object the reference is copied, so its data can be changed.
+What is a static member? :: One that belongs to the class, shared by all objects.
+What does this refer to? :: The current object. this.x tells the field from a parameter named x.
+# 8
+Address of A[i][j], row major? :: B + W × [(i − L_r) × N + (j − L_c)], N = number of columns.
+Address of A[i][j], column major? :: B + W × [(i − L_r) + (j − L_c) × M], M = number of rows.
+Bubble sort vs selection sort? :: Bubble: swaps neighbours that are out of order. Selection: finds the smallest left and puts it in place.
+String vs StringBuffer? :: A String can't be changed. A StringBuffer can, with append(), insert() and reverse().
+Why use equals() and not == for Strings? :: == compares references. equals() compares the characters.
+What does "PLATFORM".substring(1, 4) give? :: "LAT", from index 1 up to but not including 4.
+# 9
+Two things every recursive method needs? :: A base case that stops it, and a call that moves towards it.
+Recursive GCD of a and b? :: gcd(a, b) = a if b == 0, otherwise gcd(b, a % b)
+What must be true before a binary search? :: The array must be sorted.
+Moves needed for the Tower of Hanoi with n discs? :: 2^n − 1
+# 10
+Overloading vs overriding? :: Overloading: same name, different parameters, same class. Overriding: same signature in a subclass.
+What does super() do? :: It calls the superclass constructor, and must be the first line.
+Abstract class vs interface? :: A class can extend only one abstract class but implement many interfaces. An abstract class can have fields and constructors.
+What is dynamic binding? :: The overridden method to run is chosen at run time from the actual object.
+Who can use a protected member? :: Its own package, and subclasses in other packages.
+# 11
+Order of a stack and of a queue? :: Stack: LIFO, last in first out. Queue: FIFO, first in first out.
+Why use a circular queue? :: It reuses the spaces freed at the front of the array.
+Infix (A + B) * C in prefix and postfix? :: Prefix: * + A B C. Postfix: A B + C *.
+What is a dequeue? :: A double-ended queue: insert and delete at both ends.
+Preorder, inorder and postorder? :: Root-Left-Right, Left-Root-Right, Left-Right-Root.
+What are overflow and underflow? :: Overflow: adding to a full structure. Underflow: removing from an empty one.
+How do you insert a node at the start of a linked list? :: Set the new node's link to the first node, then make the new node the start.
+# 12
+Big O of linear and binary search (worst case)? :: O(n) and O(log n)
+Big O of bubble, selection and insertion sort (worst case)? :: O(n^2) for all three.
+Best case of insertion sort? :: O(n), when the array is already sorted.
+Simplify O(3n^2 + 5n + 2). :: O(n^2). Keep the fastest-growing term and drop constants.

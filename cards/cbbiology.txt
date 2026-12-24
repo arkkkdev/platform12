@@ -1,0 +1,142 @@
+# 0
+What is double fertilisation? :: One male gamete fuses with the egg (zygote), the other with the two polar nuclei (primary endosperm nucleus).
+Ploidy of the endosperm in most flowering plants? :: Triploid (3n)
+Autogamy, geitonogamy and xenogamy? :: Pollination within one flower, between flowers of the same plant, and between different plants.
+What is a typical mature embryo sac like? :: 7 cells and 8 nuclei: egg apparatus (egg and 2 synergids), 3 antipodals and a central cell with 2 polar nuclei.
+Which layer of the anther feeds the pollen? :: The tapetum.
+What makes the outer wall (exine) of pollen so tough? :: Sporopollenin. It is absent at the germ pores.
+Three outbreeding devices? :: Pollen and stigma ready at different times, anther and stigma at different heights, and self-incompatibility.
+What is apomixis? :: Seed formation without fertilisation, as in some grasses.
+Parthenocarpy vs polyembryony? :: Parthenocarpy: fruit without fertilisation (banana). Polyembryony: more than one embryo in a seed (citrus).
+What are cleistogamous flowers? :: Flowers that never open, so they always self-pollinate. Example: some flowers of Viola.
+# 1
+Where is sperm made, and where does it mature? :: Made in the seminiferous tubules. Matures in the epididymis.
+What do Leydig cells and Sertoli cells do? :: Leydig cells make testosterone. Sertoli cells nourish the developing sperm.
+Which hormone surge triggers ovulation, and about when? :: LH, around day 14 of a 28-day cycle.
+What does the corpus luteum secrete? :: Mainly progesterone, which maintains the endometrium.
+Where does fertilisation normally happen in humans? :: In the ampulla of the fallopian tube (ampullary-isthmic junction in some books).
+At what stage does the embryo implant? :: As a blastocyst, in the endometrium.
+What is colostrum? :: The first milk after birth, rich in antibodies, mainly IgA.
+How many sperms and eggs come from one primary cell? :: One primary spermatocyte gives 4 sperms. One primary oocyte gives 1 ovum and polar bodies.
+Which hormone does a pregnancy test look for, and what makes it? :: hCG, made by the placenta.
+What starts the contractions of childbirth? :: The foetal ejection reflex, which releases oxytocin from the mother's pituitary.
+What stops more than one sperm entering the egg? :: Sperm contact changes the zona pellucida so that no other sperm can get in.
+# 2
+What do IVF, ZIFT and GIFT stand for? :: In vitro fertilisation, zygote intrafallopian transfer, gamete intrafallopian transfer.
+What is amniocentesis for, and how is it misused? :: Finding genetic disorders from the amniotic fluid. Misused to find the sex of the foetus, which is banned in India.
+How do copper-releasing IUDs work? :: Copper ions lower the movement and fertilising ability of sperms.
+What do vasectomy and tubectomy block? :: Vasectomy: the vas deferens. Tubectomy: the fallopian tubes.
+Name three STIs that can be cured, and two that can't. :: Curable if treated early: gonorrhoea, syphilis, chlamydiasis. Not fully curable: HIV and genital herpes.
+Up to when is MTP considered comparatively safe? :: The first trimester, up to 12 weeks.
+What is ICSI? :: Intracytoplasmic sperm injection: a sperm is injected straight into the egg in the laboratory.
+# 3
+Phenotypic ratios of monohybrid and dihybrid F_2? :: 3 : 1 and 9 : 3 : 3 : 1
+Incomplete dominance vs codominance? :: Incomplete: the heterozygote is in between (pink Antirrhinum). Codominance: both show (AB blood group).
+What is a test cross? :: Crossing an individual that shows the dominant trait with a homozygous recessive, to find its genotype.
+Why are X-linked recessive disorders commoner in men? :: Men have one X, so a single recessive allele shows. Example: haemophilia.
+Karyotypes of Down, Turner and Klinefelter syndromes? :: Down: trisomy 21. Turner: 45, X. Klinefelter: 47, XXY.
+ABO blood group: how many alleles and genotypes? :: 3 alleles (I^A, I^B, i), 6 genotypes and 4 blood groups.
+What is pleiotropy? :: One gene affecting several traits, as in phenylketonuria.
+What is polygenic inheritance? :: Many genes add up to control one trait, such as human skin colour.
+Whose gametes decide the sex of a child in humans, and in birds? :: Humans: the father's (XY). Birds: the mother's (ZW).
+How is sex decided in honey bees? :: Fertilised eggs (32 chromosomes) become females. Unfertilised eggs (16) become male drones.
+What did Morgan learn from linkage in Drosophila? :: Genes close together on a chromosome are usually inherited together, and recombine less often.
+What is thalassaemia, and how does it differ from sickle-cell anaemia? :: Too little of a globin chain is made. In sickle-cell anaemia the globin made is faulty.
+# 4
+What did Meselson and Stahl prove? :: DNA replication is semiconservative. They used ^{15}N in E. coli.
+What does a tRNA do? :: It reads a codon with its anticodon and brings the matching amino acid to the ribosome.
+Start codon and stop codons? :: Start: AUG. Stop: UAA, UAG, UGA.
+What switches the lac operon on? :: Lactose (as allolactose) binds the repressor, so it leaves the operator and transcription starts.
+What are VNTRs used for? :: DNA fingerprinting. Their number varies from person to person.
+What did Hershey and Chase prove, and how? :: DNA is the genetic material. Phages labelled with ^{32}P passed it into bacteria, and ^{35}S protein stayed out.
+What is a nucleosome? :: DNA wrapped round an octamer of histone proteins.
+Leading vs lagging strand? :: Leading: copied without a break. Lagging: copied in Okazaki fragments, joined by DNA ligase.
+What happens to hnRNA before it leaves the nucleus? :: Splicing (introns removed), capping at the 5' end and tailing at the 3' end.
+What does it mean that the genetic code is degenerate? :: Most amino acids have more than one codon.
+State the central dogma. :: DNA → RNA → protein
+Roughly how many base pairs are in the human genome? :: About 3 × 10^9 (3164.7 million in NCERT)
+Chargaff's rule? :: In double-stranded DNA, A = T and G = C in amount.
+# 5
+State the Hardy-Weinberg principle. :: Allele frequencies stay constant from generation to generation without outside influences: p^2 + 2pq + q^2 = 1.
+What did Miller's experiment show? :: Amino acids can form from methane, ammonia, hydrogen and water vapour with electric sparks.
+Homologous vs analogous organs? :: Homologous: same origin, different function (divergent). Analogous: different origin, same function (convergent).
+What is adaptive radiation? Give an example. :: Different species evolving from one ancestor in an area. Darwin's finches, or Australian marsupials.
+Founder effect? :: A small group starts a new population, and its allele frequencies differ from the original.
+Stabilising, directional and disruptive selection? :: Favours the average, favours one extreme, and favours both extremes.
+What does industrial melanism show? :: Natural selection. Dark moths became common in England when soot darkened the trees.
+Five things that upset Hardy-Weinberg equilibrium? :: Gene flow, genetic drift, mutation, recombination and natural selection.
+Order these: Homo erectus, Homo habilis, Australopithecus, Homo sapiens. :: Australopithecus, Homo habilis, Homo erectus, Homo sapiens
+# 6
+Active vs passive immunity? :: Active: the body makes its own antibodies, slow but lasting. Passive: ready-made antibodies, fast but short.
+What do B cells and T cells do? :: B cells: antibodies (humoral immunity). T cells: cell-mediated immunity.
+Which cells does HIV attack? :: Helper T cells (CD4). It is a retrovirus.
+Cause and carrier of malaria? :: Plasmodium, carried by the female Anopheles mosquito.
+Benign vs malignant tumour? :: Benign stays in place. Malignant invades and spreads to other parts (metastasis).
+What causes typhoid, and which test confirms it? :: Salmonella typhi. The Widal test.
+Name the cause: pneumonia, common cold, ringworm, amoebiasis. :: Streptococcus pneumoniae, rhinoviruses, fungi such as Trichophyton, and Entamoeba histolytica.
+What causes filariasis (elephantiasis)? :: Wuchereria worms, spread by female mosquitoes. They block the lymph vessels.
+Which cells and antibody are behind allergies? :: Mast cells, releasing histamine and serotonin, and IgE antibodies.
+Which test is widely used to detect HIV? :: ELISA
+Where do opioids, cannabinoids and cocaine come from? :: Papaver somniferum, Cannabis sativa and Erythroxylum coca.
+# 7
+What is BOD? :: Biochemical oxygen demand: oxygen used by microbes to break down organic matter in water. Higher means more polluted.
+Which microbe is used for biogas, and which for bread? :: Biogas: methanogens such as Methanobacterium. Bread: Saccharomyces cerevisiae.
+Which microbe makes citric acid, and which makes cyclosporin A? :: Aspergillus niger, and Trichoderma polysporum.
+What are statins, and which yeast makes them? :: Medicines that lower cholesterol. Monascus purpureus.
+What are flocs? :: Masses of bacteria held by fungal threads in sewage treatment. They lower the BOD.
+Name three biofertilisers. :: Rhizobium, Azotobacter (or Azospirillum), and cyanobacteria such as Anabaena.
+What are baculoviruses used for? :: Killing insect pests without harming other animals. Most used are in the genus Nucleopolyhedrovirus.
+What do LAB do to milk? :: Turn it into curd and raise its vitamin B_{12}.
+# 8
+What do restriction enzymes do? :: They cut DNA at specific palindromic sequences, often leaving sticky ends.
+What does DNA ligase do? :: It joins DNA fragments together.
+Three features of a good cloning vector? :: Origin of replication, a selectable marker and unique restriction sites.
+Three steps of PCR? :: Denaturation, annealing of primers and extension by Taq polymerase.
+Why is Taq polymerase used in PCR? :: It comes from Thermus aquaticus and survives the high temperatures.
+Which way does DNA move in gel electrophoresis, and what is it stained with? :: Towards the positive electrode, smaller pieces further. Stained with ethidium bromide and seen under UV.
+What does EcoRI's name mean? :: E: Escherichia, co: coli, R: strain RY13, I: the first enzyme found in it.
+What is insertional inactivation? :: Foreign DNA put inside a marker gene stops it working, so recombinants can be told apart.
+Name three ways to put DNA into a host cell. :: Heat shock, micro-injection and gene gun (biolistics).
+What is a bioreactor? :: A large vessel that keeps the best conditions for cells to make a product.
+# 9
+How does Bt cotton kill bollworms? :: The cry protein becomes active in the alkaline gut and makes pores in its lining.
+What is RNA interference used for in tobacco? :: Double-stranded RNA silences a gene of the nematode Meloidogyne incognita.
+Which disease was treated by the first gene therapy (1990)? :: ADA deficiency (adenosine deaminase).
+What is biopiracy? :: Using a country's biological resources or traditional knowledge without permission or fair payment.
+How did Eli Lilly make human insulin in 1983? :: Chains A and B were made separately in E. coli, then joined by disulphide bonds.
+What is GEAC? :: The Genetic Engineering Approval (now Appraisal) Committee, which decides on the safety of GM research and products in India.
+Name two uses of transgenic animals. :: Studying diseases and gene regulation, and making useful proteins such as human alpha-1-antitrypsin.
+Why is Bt toxin harmless inside the bacterium? :: It is an inactive protoxin. The alkaline gut of the insect turns it on.
+# 10
+Exponential and logistic growth equations? :: dN/dt = rN, and dN/dt = rN(K − N)/K
+Name the interaction: +/+, +/−, +/0, −/0. :: Mutualism, predation or parasitism, commensalism, amensalism.
+What does N_{t+1} = N_t + [(B + I) − (D + E)] say? :: Population grows by births and immigration, and shrinks by deaths and emigration.
+Three shapes of age pyramid? :: Expanding (triangle), stable (bell) and declining (urn).
+State Gause's competitive exclusion principle. :: Two species that need the same limited resources can't live together for ever. One is removed.
+What is resource partitioning? :: Competing species share by feeding at different times or places, like MacArthur's five warblers.
+Name two ways prey defend themselves. :: Camouflage, and poisons, as in the monarch butterfly.
+What is brood parasitism? :: A bird such as the koel lays its eggs in the nest of a crow, which raises them.
+# 11
+State the 10% law. :: Only about 10% of the energy at one trophic level passes to the next.
+Why is the pyramid of energy always upright? :: Energy is lost as heat at every trophic level.
+GPP and NPP? :: GPP: all organic matter made by photosynthesis. NPP = GPP − respiration.
+Steps of decomposition? :: Fragmentation, leaching, catabolism, humification and mineralisation.
+Grazing vs detritus food chain? :: Grazing starts with green plants. Detritus starts with dead matter.
+When is a pyramid of biomass upside down? :: In the sea: the biomass of fish is much more than that of phytoplankton.
+What speeds up decomposition? :: Warm, moist conditions with oxygen, and matter rich in nitrogen and sugars.
+Share of photosynthetically active radiation that plants capture? :: 2 to 10%
+# 12
+In situ vs ex situ conservation? :: In situ: in the natural habitat (national parks). Ex situ: outside it (zoos, seed banks).
+What makes a biodiversity hotspot? :: Very many endemic species and heavy habitat loss.
+The "evil quartet" of biodiversity loss? :: Habitat loss and fragmentation, over-exploitation, alien species invasions and co-extinctions.
+Species-area relationship? :: log S = log C + Z log A. S is species richness and A is area.
+How does species diversity change with latitude? :: It falls from the equator to the poles.
+Who used the "rivet popper" idea, and what does it say? :: Paul Ehrlich. Losing species is like taking rivets from a plane: a few may not matter, then it fails.
+Name an alien species that did damage in India. :: Water hyacinth, Parthenium or Lantana. African catfish also threatens native catfish.
+What are Ramsar sites? :: Wetlands of international importance, listed under the Ramsar Convention of 1971.
+Three levels of biodiversity? :: Genetic, species and ecological.
+# 13
+Order of the stages of mitosis? :: Prophase, metaphase, anaphase, telophase
+How is DNA made visible when it is isolated from plant material? :: Chilled ethanol is added, and the DNA separates as fine threads.
+How do you work out population density with quadrats? :: Total number of individuals ÷ number of quadrats studied.
+Which stain shows chromosomes in an onion root tip? :: Acetocarmine (or acetoorcein).

@@ -1,0 +1,38 @@
+# 0
+What makes a relation an equivalence relation? :: It is reflexive, symmetric and transitive.
+One-one and onto: what does each mean? :: One-one: different inputs give different outputs. Onto: every element of the codomain is reached.
+Principal range of sin^{-1}x, cos^{-1}x and tan^{-1}x? :: [−π/2, π/2], [0, π] and (−π/2, π/2)
+# 1
+When can AB be worked out? :: When the columns of A equal the rows of B.
+A^{-1} in terms of the adjoint? :: adj A/|A|, when |A| ≠ 0
+Cramer's rule for x? :: x = D_1/D, where D_1 is D with the x column replaced by the constants, and D ≠ 0.
+What does D = 0 with D_1 ≠ 0 mean? :: The equations have no solution.
+# 2
+Marginal cost and marginal revenue? :: MC = dC/dx and MR = dR/dx
+Condition for maximum profit? :: MR = MC, and the second derivative of profit is negative.
+Break-even point? :: Where total revenue equals total cost.
+How do you get total cost from marginal cost? :: C = ∫MC dx + k, where k is the fixed cost.
+Second derivative test? :: f'(c) = 0 with f''(c) < 0 is a maximum, with f''(c) > 0 a minimum.
+Integrating factor of dy/dx + Py = Q? :: e^{∫P dx}
+# 3
+State Bayes' theorem. :: P(E_i|A) = P(E_i)P(A|E_i) / Σ P(E_j)P(A|E_j)
+Binomial distribution: P(X = r), mean, variance? :: ^{n}C_rp^rq^{n−r}, np, npq
+Poisson distribution: P(X = r), mean, variance? :: e^{−λ}λ^r/r!. Mean and variance are both λ.
+Standard score of a normal variable? :: Z = (X − μ)/σ
+Share of a normal distribution within 1, 2 and 3 standard deviations? :: About 68%, 95% and 99.7%.
+# 4
+What is the objective function? :: The linear expression to be made largest or smallest, such as Z = ax + by.
+Where does the optimum occur? :: At a corner point of the feasible region, if an optimum exists.
+What are the non-negativity constraints? :: x ≥ 0 and y ≥ 0
+# 5
+Present value of a perpetuity paying R each period? :: P = R/i, first payment at the end of the period.
+What is a sinking fund? :: A fund built from regular equal deposits to repay a debt or replace an asset.
+EMI by the reducing balance method? :: E = P·i(1 + i)^n/((1 + i)^n − 1), i = monthly rate, n = months.
+CAGR? :: (final value/initial value)^{1/n} − 1
+Yearly depreciation by the straight line method? :: (cost − scrap value)/useful life
+# 6
+Laspeyres and Paasche price index: which weights? :: Laspeyres: base year quantities. Paasche: current year quantities.
+Fisher's ideal index? :: The geometric mean of Laspeyres and Paasche: √(L × P).
+Simple aggregative price index? :: (Σp_1/Σp_0) × 100
+Why use a moving average? :: It smooths short-term ups and downs so the trend shows.
+With a 4-yearly moving average, what extra step is needed? :: Centring, because the averages fall between two years.
