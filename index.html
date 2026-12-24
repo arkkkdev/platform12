@@ -572,6 +572,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <div class="pop pn" id="pMore" role="region" aria-label="More" hidden><div class="mg">
   <button class="tb mw" id="bShop" data-open="shopG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500 5.500 4h13L20 9.500M4 9.500a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0 2.700 2.700 0 0 0 5.300 0M5.500 12.500V20h13v-7.500M10 20v-4.500h4V20"/></svg><span>Shop<small class="shL hot">Spend the tickets you earn by studying</small></span></button>
   <button class="tb" id="bAvatar" data-avatar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5 3 6.5 5 11l2-.8v10.3h10V10.2l2 .8 2-4.5-5.5-3a3.5 3.5 0 0 1-7 0z"/></svg><span>Avatar<small data-m="av"></small></span></button>
+  <button class="tb" id="bHome" data-home><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500 12 4l8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg><span>Home<small data-m="hm"></small></span></button>
   <button class="tb" data-open="hrsG"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span>Study hours<small data-m="hrs"></small></span></button>
   <button class="tb" data-open="stkG"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9C9 9 7 7.500 7 6s2-2.500 3-1.500S12 9 12 9s1-3.500 2-4.500S17 4.500 17 6s-2 3-5 3"/></svg><span>Rewards<small data-m="skr"></small></span></button>
   <button class="tb" id="mBadge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.500 13.500 7 21l5-2.500L17 21l-1.500-7.500"/></svg><span>Badges<small data-m="bdg"></small></span></button>
@@ -763,11 +764,11 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="rain.js?v=18"></script>
 <script src="sounds.js?v=18"></script>
 <script src="avatar.js?v=50"></script>
-<script src="shop.js?v=50"></script>
-<script src="streak.js?v=48"></script>
+<script src="shop.js?v=54"></script>
+<script src="streak.js?v=54"></script>
 <script src="creator.js?v=46"></script>
 <script src="people.js?v=49"></script>
-<script src="friends.js?v=53"></script>
+<script src="friends.js?v=54"></script>
 <script src="battle.js?v=53"></script>
 <script src="carriage.js?v=1"></script>
 <script src="cards.js?v=1"></script>
@@ -1344,7 +1345,7 @@ const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELE
 let Guide=null;/* the illustrated guide (guide.js) */
 let Cards=null;/* flashcards (cards.js) */
 var Battle=null;/* quiz battles (battle.js), set further down */
-const gated=()=>!!(Battle&&Battle.open)||!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['msG','authG','onbG','dashG','shopG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG','moveG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open)||!!(Cards&&Cards.open_);
+const gated=()=>!!(window.P12Home&&window.P12Home.running)||!!(Battle&&Battle.open)||!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['msG','authG','onbG','dashG','shopG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG','moveG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open)||!!(Cards&&Cards.open_);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1362,7 +1363,7 @@ $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){const a=$('q').value.tr
 $('bFind').onclick=()=>togglePop('pFind');$('bSet').onclick=()=>{togglePop('pSet');segs()};$('bMore').onclick=()=>{moreUI();togglePop('pMore')};
 /* the line under each tile in More. hot = something is waiting there */
 function moreUI(){const k=studyStreak(),m=Missions&&Missions.tally(),c=Cards&&Cards.sum,w=G&&G.events.now,on=!!(w&&w.on),l=UPDATES.reduce((a,u)=>u.at>a?u.at:a,''),d=dayNum(today())-dayNum(ymd(new Date(l)));
-  const T={av:['Your look'],hrs:[hm(weekMins())+' so far'],skr:[k.n+'-day streak'],bdg:[BADGES.filter(b=>hasBadge(b.id)).length+' of '+BADGES.length],crd:!c?['Every chapter']:c.due?[c.due+' to review',1]:c.fresh?[c.fresh+' new',1]:['Done today'],
+  const T={av:['Your look'],hm:['Your apartment'],hrs:[hm(weekMins())+' so far'],skr:[k.n+'-day streak'],bdg:[BADGES.filter(b=>hasBadge(b.id)).length+' of '+BADGES.length],crd:!c?['Every chapter']:c.due?[c.due+' to review',1]:c.fresh?[c.fresh+' new',1]:['Done today'],
     mis:m?[m.d<3?m.d+' of 3 today':'Done today ✓',m.d<3]:['Three a day'],evt:on?['On now',1]:[w?evT_(w.at):'Every half hour'],gd:['How it all works'],qz:['Challenge a friend'],log:[d<=0?'New today':d===1?'New yesterday':'Latest '+fmt(ymd(new Date(l)))]};
   document.querySelectorAll('#pMore [data-m]').forEach(e=>{const[t,h]=T[e.dataset.m];e.textContent=t;e.classList.toggle('hot',!!h)})}
 
@@ -1533,6 +1534,19 @@ function avatarOpen(on,then){if(!guard()||(G&&G.busy))return;closeHours();if(gat
   if(window.P12AvatarEdit&&window.P12Wardrobe)return go();if(avLoad)return;toast('Opening the wardrobe…');
   avLoad=Promise.all([...people3D(),window.P12AvatarEdit||addScript('avatar-edit.js?v=50')]);avLoad.then(go,()=>{avLoad=null;toast("Couldn't open that. Check your internet and try again.")})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-avatar]'))avatarOpen()});
+/* ---------------- the apartment (apartment.js, furniture.js) ----------------
+   Loaded the first time somebody opens it. host: the friend being visited, or nothing for the rider's own. decorate: straight to the furniture.
+   What it needs to know about earned things is worked out here, never saved. meta/home only holds how far the rider has read their guestbook. */
+let homeLoad=null,HOMESEEN=0;
+const earnedOf=(k,n)=>k==='mins'?[Object.keys(st.slots).reduce((a,d)=>a+minsOn(d),0),n]:k==='streak'?[studyStreak().best,n]:k==='login'?[Login?Login.best():0,n]:[hasBadge(n)?1:0,1];
+function homeOpen(host,decorate){if(!guard()||(G&&G.busy))return;closeHours();if(gated())return;
+  const key='home:'+Store.uid(),go=()=>{homeLoad=null;if(gated())return;flushNotes();['pSet','pFind','pMore','mapov'].forEach(x=>$(x).hidden=true);tutBehind(true);if(G)G.hold(true);const done=()=>{tutBehind(false);if(G)G.hold(false);ambSet()};
+    const ok=P12Home.open({uid:Store.uid(),name:String(PROF.nickname||'').slice(0,24),look:AVATAR,host:host||null,decorate,reduce,high:!G||G.quality==='high',store:Store,shop:P12Shop,earned:earnedOf,toast,blip,audio:()=>sound?ac():null,
+      friends:()=>Friends.list(),hidden:id=>Friends.state(id)==='blocked',face:id=>Friends.face(id),code:pref(key,''),keep:c=>setPref(key,c),seen:HOMESEEN,sawNotes:t=>{HOMESEEN=t;Store.set('meta','home',{seen:t}).catch(()=>{})},onClose:done,visit:h=>homeOpen(h)});
+    if(!ok){done();toast('Your apartment needs 3D graphics, and your browser has them off right now. Try again in two minutes.')}};
+  if(window.P12Home&&window.P12Wardrobe)return go();if(homeLoad)return;toast('Finding your keys…');
+  homeLoad=Promise.all([...people3D(),window.P12Furniture||addScript('furniture.js?v=1'),window.P12Home||addScript('apartment.js?v=1')]);homeLoad.then(go,()=>{homeLoad=null;toast("Couldn't open that. Check your internet and try again.")})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-home]');if(b)homeOpen(null,b.dataset.home==='decorate')});
 /* ---------------- tickets and the shop (shop.js) ----------------
    Tickets from studying are worked out from the days, never saved. Only minutes from the study train count: a day has upto once a train has added to it. */
 const ticketMins=()=>Object.values(st.slots).reduce((a,d)=>a+(d&&d.upto?Math.min(1440,Math.max(0,+d.mins||0)):0),0);
@@ -1695,6 +1709,11 @@ const Store=CLOUD?(()=>{const F=window.FB;
         setCrew:(id,b)=>F.updateDoc(crew(id),b),dropCrew:id=>F.deleteDoc(crew(id)),dropCrewOf:()=>F.deleteDoc(F.doc(fs,'crewOf',uid)),
         newCode(id,old,k){const b=F.writeBatch(fs);if(old)b.delete(F.doc(fs,'crewCodes',old));b.set(F.doc(fs,'crewCodes',k),{c:id});b.set(crew(id,'secret','code'),{k});return b.commit()},
         askCrew:(id,n)=>F.setDoc(crew(id,'asks',uid),{n,t:T()}),okAsk:(id,who)=>F.updateDoc(crew(id,'asks',who),{ok:true}),dropAsk:(id,who)=>F.deleteDoc(crew(id,'asks',who||uid))}})(),
+    /* homes/{uid} is an apartment, here/{who} who is inside, notes/{who} its guestbook (apartment.js) */
+    ...(()=>{const at=(...a)=>F.doc(fs,'homes',...a),many=(ref,cb,err)=>F.onSnapshot(ref,sn=>{const l=[];sn.forEach(d=>l.push({...d.data({serverTimestamps:'estimate'}),uid:d.id}));cb(l)},err);
+      return{watchHome:(id,cb,err)=>F.onSnapshot(at(id),{includeMetadataChanges:true},sn=>{if(sn.metadata.hasPendingWrites||(!sn.exists()&&sn.metadata.fromCache))return;cb(sn.exists()?sn.data():null)},err),
+        setHome:b=>F.setDoc(at(uid),{...b,t:F.serverTimestamp()}),watchHere:(id,cb,err)=>many(F.collection(fs,'homes',id,'here'),cb,err),homeHere:(id,b)=>F.setDoc(at(id,'here',uid),{...b,t:F.serverTimestamp()}),homeLeft:id=>F.deleteDoc(at(id,'here',uid)),
+        watchNotes:(id,cb,err)=>many(F.query(F.collection(fs,'homes',id,'notes'),F.orderBy('t','desc'),F.limit(50)),cb,err),addNote:(id,b)=>F.setDoc(at(id,'notes',uid),{...b,t:F.serverTimestamp()}),dropNote:(id,who)=>F.deleteDoc(at(id,'notes',who))}})(),
     watchUsers(cb,err){unsubs.push(F.onSnapshot(F.collection(fs,'users'),sn=>{const out=[];sn.forEach(d=>out.push(Object.assign({uid:d.id},d.data())));cb(out)},err))},
     sendFeedback:(id,body)=>F.setDoc(uref(),{feedback:{[id]:body}},{merge:true}),
     uid:()=>uid,token:()=>auth.currentUser?auth.currentUser.getIdToken():Promise.reject(new Error('signed out')),
@@ -1710,6 +1729,7 @@ const Store=CLOUD?(()=>{const F=window.FB;
     async setBoard(wk,b){put('board:'+wk,b);subs.board&&subs.board()},
     async setRider(b){put('rider',b);subs.riders&&subs.riders()},async getRider(){return get('rider')},async listRiders(){const b=get('rider');return b?[{...b,uid:'local'}]:[]},
     watchRiders(cb){const f=()=>this.listRiders().then(cb);subs.riders=f;f();return()=>{delete subs.riders}},async sendWave(){},watchWaves(cb){cb([]);return()=>{}},
+    watchHome(id,cb){setTimeout(()=>cb(id==='local'?get('home'):null),0);return()=>{}},async setHome(b){put('home',b)},watchHere(id,cb){cb([]);return()=>{}},async homeHere(){},async homeLeft(){},watchNotes(id,cb){cb([]);return()=>{}},async addNote(){},async dropNote(){},
     now:()=>0,watchFriends(cb){cb([]);return()=>{}},async listBlocks(){return[]},async setBlock(){},
     watchCrewOf(cb){cb(null);return()=>{}},watchCrews(cb){cb([]);return()=>{}},async getBoard(){return[]},
     async listUsers(){const p=get('profile');return p?[Object.assign({uid:'local'},p)]:[]},
@@ -1798,7 +1818,7 @@ function startRider(p,isNew){applyProfile(p);moveRider(p,isNew);$('authG').hidde
     Store.watch('chapters',m=>{st.ch=m;a=true;ready();render()},()=>setStat("Couldn't load progress"));
     Store.watch('slots',(m,cached)=>{st.slots=m;b=true;ready();render();if(!cached)daysLive=true;P12Shop.days(ticketMins(),daysLive);settle()},()=>{b=true;ready()});
     let tutAsked=false;
-    Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};AVATAR=P12Avatar.parse(m.avatar&&m.avatar.v)?m.avatar.v:'';avatarFace();P12Shop.meta(m.tickets);EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();if(Cards)Cards.meta(m);
+    Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};HOMESEEN=Math.max(HOMESEEN,(m.home&&+m.home.seen)||0);AVATAR=P12Avatar.parse(m.avatar&&m.avatar.v)?m.avatar.v:'';avatarFace();P12Shop.meta(m.tickets);EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();if(Cards)Cards.meta(m);
       render();
       if(!cached){fbMeta(m);upMeta(m,isNew);Login.meta(m.login);People.meta(m.people);Missions.meta(m.missions);Friends.meta(m.friends);Carriage.meta(m.carriage);Crews.meta(m.crew)}
       if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},
@@ -1907,7 +1927,7 @@ let frWith=null;/* the friend whose chat opens with the window */
 const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends'),title:$('title'),
   me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),
   words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=53')).then(()=>window.P12Train.kit.words),
-  mute:(id,v)=>People.mute(id,v),battle:{show:()=>battleOpen(),join:c=>battleOpen(c),codeIn:t=>window.P12Battle.codeIn(t),fromFriend:(...a)=>Battle&&Battle.fromFriend(...a)},changed:()=>People.refresh(),carriage:carriageOn,report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
+  mute:(id,v)=>People.mute(id,v),battle:{show:()=>battleOpen(),join:c=>battleOpen(c),codeIn:t=>window.P12Battle.codeIn(t),fromFriend:(...a)=>Battle&&Battle.fromFriend(...a)},changed:()=>People.refresh(),carriage:carriageOn,visit:f=>homeOpen(f),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
 
 /* ---------- quiz battles (battle.js) ----------
    done() runs once at the end of each battle, and of each practice (solo). */
@@ -2061,7 +2081,7 @@ function upSaw(){const n=UPN;if(upSeen>=n)return;upSeen=n;setPref(upKey(),n);Sto
    kept in meta/guide. newTour lets the log play it again; `after` is the last number the rider had seen */
 let gdSeen=0;const gdKey=()=>'guide:'+(Store.uid?Store.uid():'local');
 function gdSaw(){if(gdSeen>=UPN)return;gdSeen=UPN;setPref(gdKey(),UPN);Store.set('meta','guide',{n:UPN}).catch(()=>{})}
-Guide=window.P12Guide.attach({updates:UPDATES,reduce,log:()=>upSeen<UPN,behind:on=>tutBehind(on),tour:then=>{tutThen=then;tutStart()},act:{study:()=>studyTrain(),ride:()=>ride(),avatar:()=>avatarOpen(),badges:()=>badgeOpen(true),
+Guide=window.P12Guide.attach({updates:UPDATES,reduce,log:()=>upSeen<UPN,behind:on=>tutBehind(on),tour:then=>{tutThen=then;tutStart()},act:{study:()=>studyTrain(),ride:()=>ride(),avatar:()=>avatarOpen(),home:()=>homeOpen(),badges:()=>badgeOpen(true),
   board:()=>openHours('lbG'),streak:()=>openHours('stkG'),login:()=>openHours('logG'),missions:()=>openHours('msG'),shop:()=>openHours('shopG'),riders:()=>openHours('ppG'),friends:()=>openHours('frG'),battle:()=>battleOpen(),creator:()=>openHours('mkG'),crews:()=>openHours('crG'),
   events:()=>openHours('evG'),settings:()=>{if($('pSet').hidden)$('bSet').click()},map:()=>{if($('mapov').hidden)$('bMap').click()},cards:()=>Cards.open('')}});
 const newTour={has:Guide.has,start:after=>Guide.start(after)};

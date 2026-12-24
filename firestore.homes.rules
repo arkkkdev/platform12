@@ -1,0 +1,53 @@
+// Apartments (apartment.js). Paste inside "match /databases/{database}/documents { ... }"
+// in Firebase console > Firestore Database > Rules, keeping everything already there.
+// homes/{uid} is one apartment. Its owner can always open it. Friends can while `open` is true, and nobody else ever can.
+function homeFriend(id) {
+  let me = request.auth.uid;
+  let pair = me < id ? me + '_' + id : id + '_' + me;
+  return exists(/databases/$(database)/documents/friends/$(pair))
+    && get(/databases/$(database)/documents/friends/$(pair)).data.st == 'ok';
+}
+function homeOpen(id) {
+  return get(/databases/$(database)/documents/homes/$(id)).data.open == true;
+}
+function homeIn(id) {
+  return request.auth != null && (request.auth.uid == id || (homeFriend(id) && homeOpen(id)));
+}
+match /homes/{uid} {
+  // a friend may also read that there is no apartment yet, or that it is closed
+  allow get: if request.auth != null && (request.auth.uid == uid || homeFriend(uid));
+  allow create, update: if request.auth != null && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['d', 'open', 't'])
+    && request.resource.data.keys().hasAll(['d', 'open', 't'])
+    && request.resource.data.d is string && request.resource.data.d.size() <= 500
+    && request.resource.data.d.matches('^1[0-9a-z]+$')
+    && request.resource.data.open is bool
+    && request.resource.data.t == request.time;
+  // who is inside. Everybody writes only their own entry
+  match /here/{who} {
+    allow read: if homeIn(uid);
+    allow create, update: if homeIn(uid) && request.auth.uid == who
+      && request.resource.data.keys().hasOnly(['n', 'a', 'x', 'z', 's', 'e', 't'])
+      && request.resource.data.keys().hasAll(['n', 'a', 'x', 'z', 's', 'e', 't'])
+      && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 24
+      && request.resource.data.a is string && request.resource.data.a.matches('^[0-9a-z]{0,40}$')
+      && request.resource.data.x is int && request.resource.data.x >= 0 && request.resource.data.x <= 64
+      && request.resource.data.z is int && request.resource.data.z >= 0 && request.resource.data.z <= 56
+      && request.resource.data.s is int && request.resource.data.s >= -1 && request.resource.data.s < 400
+      && request.resource.data.e is int && request.resource.data.e >= 0 && request.resource.data.e < 1000
+      && request.resource.data.t == request.time;
+    allow delete: if request.auth != null && (request.auth.uid == who || request.auth.uid == uid);
+  }
+  // the guestbook: one ready-made note from each friend, never free text
+  match /notes/{who} {
+    allow read: if request.auth != null && request.auth.uid == uid;
+    allow create, update: if homeIn(uid) && request.auth.uid == who && who != uid
+      && request.resource.data.keys().hasOnly(['k', 'n', 't'])
+      && request.resource.data.keys().hasAll(['k', 'n', 't'])
+      && request.resource.data.k is int && request.resource.data.k >= 0 && request.resource.data.k < 40
+      && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 24
+      && request.resource.data.t == request.time
+      && (resource == null || request.time > resource.data.t + duration.value(5, 's'));
+    allow delete: if request.auth != null && (request.auth.uid == who || request.auth.uid == uid);
+  }
+}

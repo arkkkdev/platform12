@@ -47,7 +47,7 @@ const css=`
 
 /* o = {store, box: the window's body, btn: the top bar button, title: the title screen, me: ()=>{uid, name}, learn(riders, true) and streak(uid) from streak.js, onTitle(), free(): nothing else is open,
         show(): opens the window, words: ()=>promise of {tidy, contact, soften}, mute(uid, on), changed(): something on the Riders page may differ,
-        report(text)->promise, join('study' | 'ride'), carriage(code): get on a private carriage, toast(text, big, tag), sound()} */
+        report(text)->promise, join('study' | 'ride'), carriage(code): get on a private carriage, visit({uid, name}): their apartment (apartment.js), toast(text, big, tag), sound()} */
 function attach(o){
   let S={read:{},shut:false},ready=false,on=false,isOpen=false,rows=[],loaded=false,err='',cur=null,ask='',msgs=null,msgErr='',lim=PAGE,offMsgs=null,words=null,sentAt=-1e9,busy=false,seen=new Set(),first=true,saveT=0,infoAt=0,all=[],offFr=null,started=false,began=0,slow=false,people=null,pErr='',pAt=0,pBusy=false,find=false,q='';
   const blocked=new Map(),info=new Map(),drafts=new Map(),wait=new Set();
@@ -154,7 +154,7 @@ function attach(o){
   function shell(){const c=by('.fr-c'),id=cur;by('.fr').classList.toggle('chat',!!id);by('.fr').classList.toggle('find',!id&&find);
     if(!id){c.innerHTML='<div class="fr-ah"><button type="button" class="tb fr-back" data-act="unfind">Back</button><h3>Add friends</h3><input class="dsearch" placeholder="Search names" aria-label="Search riders to add"></div><ul class="fr-al"></ul>';
       const i=by('.fr-ah input');i.value=q;i.oninput=()=>{q=i.value.trim().toLowerCase();drawAdd()};drawAdd();return}
-    c.innerHTML=`<div class="fr-h"><button type="button" class="tb fr-back" data-act="back">Back</button><div class="pp-f">${face(id)}</div><div class="fr-n"><b></b><span></span></div>${o.battle?'<button type="button" class="tb" data-act="battle">Quiz battle</button>':''}<button type="button" class="tb" data-act="join" hidden>Get on too</button><button type="button" class="tb" data-act="menu" aria-expanded="false">Options</button></div>
+    c.innerHTML=`<div class="fr-h"><button type="button" class="tb fr-back" data-act="back">Back</button><div class="pp-f">${face(id)}</div><div class="fr-n"><b></b><span></span></div>${o.battle?'<button type="button" class="tb" data-act="battle">Quiz battle</button>':''}${o.visit?'<button type="button" class="tb" data-act="visit">Visit home</button>':''}<button type="button" class="tb" data-act="join" hidden>Get on too</button><button type="button" class="tb" data-act="menu" aria-expanded="false">Options</button></div>
 <div class="fr-m" hidden></div><ol class="fr-g" role="log" tabindex="0" aria-label="Messages"></ol>
 <form class="fr-f"><input maxlength="${LINE}" placeholder="Write a message" autocomplete="off" enterkeyhint="send"><button class="tb go">Send</button></form>`;
     by('.fr-f input').value=drafts.get(id)||'';by('.fr-f').onsubmit=e=>{e.preventDefault();send()};head()}
@@ -212,7 +212,7 @@ function attach(o){
     else if(a==='add'){const p=(people||[]).find(r=>r.uid===id);if(p)add(id,p.name.slice(0,24))}
     else if(a==='retry'){watch();draw()}
     else if(a==='again'){crowd();drawAdd()}
-    else if(a==='join')o.join(info.get(cur).at);else if(a==='carriage')o.carriage(b.dataset.code);else if(a==='battle')o.battle.show();else if(a==='take')o.battle.join(b.dataset.code);
+    else if(a==='join')o.join(info.get(cur).at);else if(a==='carriage')o.carriage(b.dataset.code);else if(a==='battle')o.battle.show();else if(a==='visit')o.visit({uid:cur,name:name(cur)});else if(a==='take')o.battle.join(b.dataset.code);
     else if(a==='remove'||a==='block'||a==='report'){o.box.querySelectorAll('.fr-m button').forEach(x=>x.disabled=true);const nm=raw(id);
       if(a==='remove'){if(await remove(id)){if(cur===id)leave('');note(nm+' is no longer your friend.')}}else if(a==='block'){if(await block(id))note(nm+' is blocked. You can undo it under Requests and blocked riders.')}else await report(id);
       o.box.querySelectorAll('.fr-m button').forEach(x=>x.disabled=false)}});
@@ -225,6 +225,6 @@ function attach(o){
   setInterval(()=>{if(isOpen&&!document.hidden&&Date.now()-infoAt>12e4){infoAt=Date.now();pals().slice(0,60).forEach(r=>look(other(r),true))}},5000);
   function close(){if(!isOpen)return;stopMsgs();cur=null;msgs=null;shownFor='';isOpen=false;flush()}
   const pl=$('button','pn pp-pill fr-pill','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg><span><b>Friends</b><span class="pp-n" hidden></span><br><small></small></span>');pl.type='button';pl.hidden=true;pl.dataset.open='frG';o.title.appendChild(pl);
-  return{pals:()=>pals().map(r=>{const id=other(r);return{id,name:name(id),look:(info.get(id)||{}).look,here:here(id),where:where(id)}}),refresh:()=>pals().slice(0,60).forEach(r=>look(other(r),true)),send:(id,t)=>o.store.sendMsg(pair(id),t),start,meta,open,close,state,add,accept:yes,unblock,invite,list:()=>pals().map(r=>({uid:other(r),name:name(other(r))})),get ready(){return on}}}
+  return{pals:()=>pals().map(r=>{const id=other(r);return{id,name:name(id),look:(info.get(id)||{}).look,here:here(id),where:where(id)}}),refresh:()=>pals().slice(0,60).forEach(r=>look(other(r),true)),send:(id,t)=>o.store.sendMsg(pair(id),t),start,meta,open,close,state,add,accept:yes,unblock,invite,face,list:()=>pals().map(r=>{const id=other(r);return{uid:id,name:name(id),here:here(id),face:face(id)}}),get ready(){return on}}}
 window.P12Friends={attach};
 })();
