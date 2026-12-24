@@ -68,6 +68,22 @@ button{font:inherit;color:inherit}
 /* the two trains, in the city (.dock) and on the title screen (.duo) */
 .dock,.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .dock{position:fixed;right:max(28px,env(safe-area-inset-right,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px));z-index:4;width:min(1040px,calc(100vw - 412px));height:clamp(190px,31vh,300px)}
+.dock.ev{height:calc(clamp(190px,31vh,300px) + 72px);grid-template-rows:58px minmax(0,1fr)}
+/* city events: the bar over the trains, the list, and what is left on screen while watching */
+.evb{grid-column:1/-1;display:flex;align-items:stretch;border-radius:10px;overflow:hidden;background:rgba(9,11,14,.93);border:1px solid rgba(255,255,255,.22);--c:#8ea2ff}.evb[hidden],.evo[hidden]{display:none}
+.evb.on{border-color:var(--c)}
+.evi{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:0 16px;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.evd{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}.evb.on .evd{animation:lv 1.6s infinite}
+.evt{min-width:0;font-size:14px;line-height:1.35;color:#c9ccd1}.evt b{display:block;font-size:16px;font-weight:600;color:#fff}.evt b,.evt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.evt>span{display:block}
+.evw{flex:none;min-width:112px;padding:0 20px;border:0;border-left:1px solid rgba(255,255,255,.16);background:none;color:var(--ink);font:600 15px var(--F);cursor:pointer}.evb.on .evw{background:var(--c);color:#0b0d10;font-weight:700}
+.evi:hover,.evw:hover{background-color:rgba(255,255,255,.07)}.evb.on .evw:hover{background-color:var(--c);filter:brightness(1.1)}.evi:focus-visible,.evw:focus-visible{outline:2px solid #8fd3ff;outline-offset:-3px}
+.evl{list-style:none;margin:14px 0 18px;padding:0}.evl li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 4px;border-top:1px solid var(--ln)}.evl li:last-child{border-bottom:1px solid var(--ln)}
+.evl i{width:12px;height:12px;border-radius:50%;background:var(--c)}.evl b{font-size:16px;font-weight:600}.evl span{font-size:14px;color:var(--mut);text-align:right}.evl .on b,.evl .on span{color:var(--c)}
+.evp{flex-wrap:wrap;gap:8px}.evp .tb{min-height:44px}
+.evo{position:fixed;left:max(28px,env(safe-area-inset-left,0px));right:max(28px,env(safe-area-inset-right,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;pointer-events:none}
+.evot{padding:12px 18px;border-radius:10px;background:rgba(8,10,13,.80);color:#fff;max-width:560px}.evot b{font-size:20px;font-weight:600}.evot span{margin-left:12px;font-size:15px;color:#d5d7da;font-variant-numeric:tabular-nums}.evot p{margin:3px 0 0;font-size:15px;line-height:1.45;color:#e2e3e5}
+.evo .btn{pointer-events:auto;flex:none;width:auto}
+@media(max-width:560px){.evo{flex-direction:column;align-items:stretch;gap:10px}}
 .tr{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;text-align:left;padding:16px 18px 18px;border:1px solid rgba(255,255,255,.22);border-radius:10px;overflow:hidden;cursor:pointer;background:#0b0d10;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.5);transition:transform .2s,border-color .2s}
 .tr::before,.tr::after{content:"";position:absolute;inset:0}
 .tr::before{background:var(--p) 50% 40%/cover;transition:transform .5s}
@@ -227,7 +243,7 @@ textarea{width:100%;min-height:96px;font:inherit;font-size:16px;padding:10px 12p
 @keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
 .stat{font-size:12px;color:var(--dim);padding:0 2px}
 .hud,.dock{transition:opacity .6s,transform .6s}
-body.riding .hud,body.riding .dock{opacity:0;transform:translateY(14px);pointer-events:none}
+body.riding .hud,body.riding .dock,body.watching .hud,body.watching .dock,body.watching .drw,body.watching .top,body.watching .shade,body.watching .fact,body.watching #stI,body.watching .pop{opacity:0;transform:translateY(14px);pointer-events:none}
 body.riding .lines,body.riding .tools{opacity:.35;pointer-events:none;transition:opacity .4s}
 .serp{display:block;width:100%;height:auto}
 .serp a:hover circle.st{stroke-width:6}
@@ -285,7 +301,7 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
 .eggs{font-family:var(--N);font-size:12px;color:var(--mut)}
 @media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}.rcol{order:-1}.title{padding-left:16px;padding-right:16px;overflow:auto;justify-content:flex-start}.tl-logo{margin-top:30vh;margin-bottom:10px}.tfact{grid-template-columns:minmax(0,1fr)}.fact{top:auto;bottom:16px;right:16px}}
 /* an open subject covers the right side: the trains move beside it, or make way when there is no room */
-@media(min-width:821px){body.drwopen .dock{right:calc(max(28px,env(safe-area-inset-right,0px)) + min(560px,100vw - 460px) + 14px);width:min(420px,calc(100vw - 984px));height:auto;grid-template-columns:minmax(0,1fr)}body.drwopen .dock .tr{min-height:190px}body.drwopen .dock .on{left:auto;right:14px}}
+@media(min-width:821px){body.drwopen .dock{right:calc(max(28px,env(safe-area-inset-right,0px)) + min(560px,100vw - 460px) + 14px);width:min(420px,calc(100vw - 984px));height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}body.drwopen .dock .evb{min-height:58px}body.drwopen .dock .tr{min-height:190px}body.drwopen .dock .on{left:auto;right:14px}}
 @media(min-width:821px) and (max-height:580px){body.drwopen .dock{display:none}}
 @media(min-width:1260px){.lt3{left:382px;min-width:380px}}
 @media(min-width:821px) and (max-width:1259px){body.drwopen .dock{display:none}}
@@ -296,11 +312,11 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
  .top{position:sticky;flex-wrap:wrap;gap:10px;padding-left:16px;padding-right:16px}
  .lines{order:3;flex-basis:100%}
  .tools{flex:1 0 100%;justify-content:space-between;gap:0}.tools .tb{flex:1 1 0;min-width:0;padding:5px 1px;font-size:11px}.tools .wid{display:none}.tools .nar{display:inline}
- #gl{height:46vh;position:fixed}
+ #gl{height:46vh;position:fixed}body.watching #gl{height:100%}
  .shade{background:linear-gradient(0deg,rgba(4,6,9,1) 0,rgba(4,6,9,0) 50%);height:46vh}
  .hud,.drw,.dock{position:relative;left:auto;right:auto;bottom:auto;top:auto;width:auto;margin:0 16px 14px;max-height:none;transform:none}
  .ui{padding-top:clamp(60px,16vh,150px)}
- .dock{height:auto;grid-template-columns:minmax(0,1fr);gap:12px}.dock .tr{min-height:182px}.dock .tr b{font-size:26px}.tr .on{left:auto;right:14px}.pane{overflow:visible}
+ .dock,.dock.ev{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:12px}.evb{min-height:60px}.evw{min-width:88px;padding:0 14px}.dock .tr{min-height:182px}.dock .tr b{font-size:26px}.tr .on{left:auto;right:14px}.pane{overflow:visible}
  .drw{display:none}.drw.open{display:flex}
  .pop{left:16px;right:16px;width:auto}
  .ui{display:flex;flex-direction:column}.dock{order:-1}.drw.open{order:-2}
@@ -458,7 +474,8 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <section class="hud" id="hud" aria-label="Your day"><div class="pn side"><div class="sum" id="hudS"></div>
   <div class="tabs" id="tabs" role="tablist"><button role="tab" id="tbT" data-tab="T" aria-controls="hudT">Today</button><button role="tab" id="tbP" data-tab="P" aria-controls="hudP">Progress</button><button role="tab" id="tbE" data-tab="E" aria-controls="led">Exams</button></div>
   <div class="pane bdy" id="hudT" role="tabpanel" aria-labelledby="tbT"></div><div class="pane bdy prog" id="hudP" role="tabpanel" aria-labelledby="tbP" hidden></div><div class="pane led" id="led" role="tabpanel" aria-labelledby="tbE" hidden></div></div></section>
-<nav class="dock" id="dock" aria-label="Trains">
+<nav class="dock" id="dock" aria-label="Trains and city events">
+  <div class="evb" id="evB" hidden><button class="evi" id="evI" data-open="evG"><span class="evd" aria-hidden="true"></span><span class="evt"><b id="evN"></b><span id="evS"></span></span></button><button class="evw" id="evW"></button></div>
   <button class="tr study" id="bStudy"><span class="on" data-on="0"><span class="live"></span><span>Live</span></span><b>Study train<span class="j">自習</span></b><span class="d">Study with other riders, live. Your time counts as study hours.</span><span class="rg">Join <span aria-hidden="true">→</span></span></button>
   <button class="tr ride" id="bRide"><span class="on" data-on="1"><span class="live"></span><span>Live</span></span><b>The Ride<span class="j">乗車</span></b><span class="d">Take the last train. Meet 16 passengers and other riders, live.</span><span class="rg">Ride <span aria-hidden="true">→</span></span></button>
 </nav>
@@ -472,6 +489,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <div class="sndl" id="sndL" role="group" aria-label="Background sound" hidden></div>
   <div class="opt"><label for="sndV">Background volume</label><input type="range" id="sndV" min="0" max="100" step="5"></div>
   <div class="opt"><span>Falling rain</span><div class="seg" id="segR"><button data-r="on">On</button><button data-r="off">Off</button></div></div>
+  <div class="opt"><span>City events</span><div class="seg" id="segE"><button data-e="on">On</button><button data-e="off">Off</button></div></div>
   <div class="opt"><span>Scary surprises</span><div class="seg" id="segH"><button data-h="on">On</button><button data-h="off">Off</button></div></div>
   <button class="tb" id="inst" hidden style="width:100%;margin-top:8px"></button>
   <div class="opt"><span>Signed in as</span><span><b id="acName" style="font-weight:600"></b><span id="acFl"></span></span></div>
@@ -488,6 +506,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <p class="stat" id="stat" style="margin-top:10px">Connecting…</p>
 </div>
 <div class="mapov" id="mapov" hidden><div class="mh"><h2><span class="j">路線図</span>Route map</h2><button class="tb" id="mapX">Close</button></div><div class="mapw" id="mapw"></div></div>
+<div class="evo" id="evO" hidden><div class="evot"><b id="evoN"></b><span id="evoT"></span><p id="evoP"></p></div><button class="btn" id="evoX">Back to the city</button></div>
 <div class="lt3" id="lt3"><i></i><div><div class="j" id="lt3j">まもなく、12番線に電車がまいります</div><div class="e" id="lt3e">NOW ARRIVING AT PLATFORM 12</div></div></div>
 <section class="title" id="title" aria-label="Title screen">
   <div class="tl-logo"><span class="mk">12</span><div><h1>PLATFORM 12</h1><p class="j">十二番線 · 終電まで、もう一駅。</p><p class="tg">ONE MORE STATION BEFORE THE LAST TRAIN</p><p style="margin:16px 0 0;font-size:16px;font-weight:500;color:#f1f0ec" id="tlHiP"><span id="tlHi"></span><span style="white-space:nowrap"><span id="tlNm"></span><button class="flb" id="tlFl" data-open="logG" hidden></button></span></p><p id="tlTk" hidden>Golden ticket holder</p></div></div>
@@ -573,6 +592,12 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <div class="kick">毎日 · LOGIN STREAK</div><h2 id="logT">Your login streak</h2><div id="logB"></div>
   <p class="priv">It grows by one each day you open Platform 12, and starts again if you miss a day. Other riders see this number next to your name, unless you hide yourself on the Riders page. Your study streak is separate: that one needs 30 minutes on the study train.</p>
   <div class="row2"><button class="btn" data-shut>Got it</button><button class="btn ghost" data-open="stkG">Study streak</button></div></div></div>
+<div class="gate2" id="evG" role="dialog" aria-modal="true" aria-labelledby="evT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
+  <div class="kick">街の行事 · CITY EVENTS</div><h2 id="evT">City events</h2>
+  <p class="sub">Something happens in the street every half hour, for about 8 minutes. Everyone in the city sees it at the same moment.</p>
+  <ul class="evl" id="evL"></ul>
+  <div id="evP" hidden><p class="note" style="margin:0 0 8px">Start one now. Only you see it, because you are the creator.</p><div class="row2 evp" id="evPb"></div></div>
+  <div class="row2" style="margin-top:16px"><button class="btn" id="evGo" hidden>Watch now</button><button class="btn ghost" data-shut>Close</button></div></div></div>
 <div class="gate2" id="badgeG" role="dialog" aria-modal="true" aria-labelledby="badgeT" hidden><div class="card hcard"><button class="x" id="badgeX" aria-label="Close">✕</button><h2 id="badgeT">Badges</h2><div id="badgeL"></div><button class="btn" id="badgeS" data-open="stkG">Switch streak rewards on</button></div></div>
 <div class="gate2" id="lbG" role="dialog" aria-modal="true" aria-labelledby="lbT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
   <div class="kick"><span class="live"></span>今週 · THIS WEEK</div><h2 id="lbT">Live leaderboard</h2><p class="sub" id="lbS"></p>
@@ -623,14 +648,15 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="syllabus.js"></script>
 <!-- ?v= goes up when these files change together, so nobody gets a new page with an old file from their browser's memory -->
 <script src="gl.js?v=13"></script>
-<script src="city.js?v=13"></script>
+<script src="city.js?v=38"></script>
+<script src="events.js?v=38"></script>
 <script src="rain.js?v=18"></script>
 <script src="sounds.js?v=18"></script>
 <script src="avatar.js?v=34"></script>
 <script src="streak.js?v=34"></script>
 <script src="people.js?v=34"></script>
 <script src="friends.js?v=37"></script>
-<script src="guide.js?v=36"></script>
+<script src="guide.js?v=38"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -709,7 +735,7 @@ function makeRefl(){if(refl){sc.remove(refl);refl.dispose();refl=null}
   const rtx=refl.getRenderTarget().texture;rtx.generateMipmaps=true;rtx.minFilter=T.LinearMipmapLinearFilter; // the wet road samples blurrier levels where it is rough
   refl.rotation.x=-Math.PI/2;refl.position.set(0,-.002,-90);sc.add(refl);
   // The mirror redraws the whole city, so it is refreshed every other frame. In between, its matrix still matches its picture, so it stays in place.
-  const draw=refl.onBeforeRender;let odd=false;refl.onBeforeRender=function(r,s,c){odd=!odd;if(odd)draw.call(this,r,s,c)}}
+  const draw=refl.onBeforeRender;let odd=false;refl.onBeforeRender=function(r,s,c){if(cam.position.y>14)return;odd=!odd;if(odd)draw.call(this,r,s,c)}}
 const NEON=[['らーめん','#d8262f'],['カラオケ','#4de1ff'],['居酒屋','#ffb238'],['薬局','#1f9a4f'],['노래방','#ff5ad1'],['편의점','#2a7fd6'],['珈琲','#8a5a2a'],['歯科','#2a8fc4'],['酒場','#e8641e'],['치킨','#e0a11d'],['ホテル','#b98bff'],['ゲーム','#5ad8ff'],['焼鳥','#c92a1c'],['質屋','#1d4fae']];
 /* ---------- merge static meshes ----------
    Joins every still mesh under root that shares a material into one draw call. Meshes marked userData.dyn (or under a parent marked so) are left alone:
@@ -757,7 +783,7 @@ const lampB=C.wet(new T.MeshBasicMaterial({color:0xffffff}));lampB.color.setRGB(
 const signFrame=C.wet(C.lit({color:0x1a1d22,rough:.4,metal:.6}));
 function chapterSigns(s){const frame=signFrame;
   s.ch.forEach((_,i)=>{const side=i%2===0?-1:1;const z=-10-Math.floor(i/2)*9-(side<0?4.5:0);const x0=side>0?7.25:-8.45;
-    const[c,x]=cvs(512,200);const tx=tex(c);const m=C.wet(new T.MeshBasicMaterial({map:tx,toneMapped:false}),{keep:false});
+    const[c,x]=cvs(512,200);const tx=tex(c);const m=C.wet(new T.MeshBasicMaterial({map:tx,toneMapped:false}),{keep:false,min:.4});
     const g=new T.Group();g.position.set(x0,4.4,z);city.add(g);
     const fb=new T.Mesh(new T.BoxGeometry(2.72,1.12,.1),frame);g.add(fb);
     const p1=new T.Mesh(new T.PlaneGeometry(2.6,1.02),m);p1.position.z=.056;g.add(p1);
@@ -788,13 +814,26 @@ const stripeM={color:C.stripe.value};
 /* streak rewards: livery is the train colour the rider picked (a hex colour, 'rainbow' or null), fall is what comes down instead of rain ('snow', 'sakura' or null) */
 let livery=null,fall=null,lineCol='#2a9d4f';
 function paint(c){lineCol=c;stripeM.color.set(livery&&livery!=='rainbow'?livery:c);if(livery==='rainbow')stripeM.color.setHSL(.8,.8,.55);C.livery.value=livery?1:0}
-function setPerks(l,f){if(l!==livery){livery=l;paint(lineCol)}fall=f;C.flakeKind.value=f==='sakura'?1:0}
-const[dC,dX]=cvs(512,96);const destT=tex(dC);const dest=new T.Mesh(new T.PlaneGeometry(1.5,.28),C.wet(new T.MeshBasicMaterial({map:destT,toneMapped:false})));dest.material.color.setScalar(1.5);dest.position.set(0,2.56,.475);cab.add(dest);
+function setPerks(l,f){if(l!==livery){livery=l;paint(lineCol)}fall=f}
+const[dC,dX]=cvs(512,96);const destT=tex(dC);const dest=new T.Mesh(new T.PlaneGeometry(1.5,.28),C.wet(new T.MeshBasicMaterial({map:destT,toneMapped:false}),{own:true}));dest.material.color.setScalar(1.5);dest.position.set(0,2.56,.475);cab.add(dest);
 function drawDest(a,b){dX.fillStyle='#050505';dX.fillRect(0,0,512,96);dX.fillStyle='#ffb627';dX.font='700 52px "IBM Plex Sans JP",sans-serif';dX.textBaseline='middle';dX.fillText(a,18,50,230);dX.fillStyle='#fff';dX.font='700 44px "IBM Plex Sans",sans-serif';dX.textAlign='right';dX.fillText(b,494,52,230);dX.textAlign='left';destT.needsUpdate=true}
 const TY=.75;let tf=TL-110;
 function placeTrain(){cars.forEach((g,c)=>{const d=tf+c*(carL+gap)+carL/2;const u=T.MathUtils.clamp(d/TL,0,1);TRK.getPointAt(u,_p);TRK.getTangentAt(u,_t);g.position.set(_p.x,_p.y+TY,_p.z);g.lookAt(_p.x-_t.x,_p.y+TY,_p.z-_t.z)})}
 let STOPD=0;for(let d=0;d<TL;d+=.5){if(TRK.getPointAt(d/TL).z<-7){STOPD=d;break}}
 placeTrain();
+/* ---------- city events (events.js) ----------
+   evClock is the shared time; evTest is an event the creator started for themselves. */
+let evOn=pref('events','on')==='on',evW=null,evTest=null,evFree=true;
+const Ev=window.P12Events?window.P12Events.attach({T,sc,cam,C,R:()=>R,high:()=>quality==='high',reduce,batch:C.batch,train:()=>cars[0].position.z,free:()=>camMode==='street'&&evFree,
+  audio:()=>sound&&!document.hidden?ac():null,vol:()=>sound&&!document.hidden&&!held?(camMode==='title'?.35:.8):0,
+  ray(x,y){ndc.set(x,y);ray.setFromCamera(ndc,cam);return{o:ray.ray.origin.clone(),d:ray.ray.direction.clone()}}}):null;
+function evNow(){if(!Ev)return null;const ms=Date.now();if(evTest){evTest.t=(ms-evTest.at)/1000;if(evTest.t<evTest.len)return evTest;evTest=null}if(!evOn)return null;
+  if(!evW||ms>=evW.at+evW.len*1000||ms<evW.at-window.P12Events.SLOT*1000)evW=window.P12Events.when(ms);evW.t=(ms-evW.at)/1000;evW.on=evW.t>=0;return evW}
+/* set when an event starts or ends */
+let evCur=null,evPR=0,evDone=0;
+function evStep(dt,now){if(!Ev)return null;const c=Ev.frame(evNow(),dt,now);
+  if((c&&c.no)!==(evCur&&evCur.no)){if(c){if(!evCur)evPR=PR}else{Ev.watch(false);if(PR<evPR)setPR(evPR);perfStart=now+2500;fts=[];ftSum=0}evCur=c?{no:c.no,e:c.e}:null;api.onEvent&&api.onEvent(c)}
+  return c}
 [rain,C.splash,C.flakes,...C.noMirror].forEach(o=>o.layers.set(1));cam.layers.enable(1); // layer 1: seen by the camera, left out of the floor mirror
 /* ---------- post ---------- */
 const GRADE={uniforms:{tDiffuse:{value:null},uTime:{value:0},uRes:{value:new T.Vector2(1,1)},uExp:{value:1.15},uFade:{value:0}},
@@ -849,16 +888,20 @@ function arriveAfterRide(){const p=pending;pending=null;buildCity(p.key);curColo
 const curLook=new T.Vector3();let G_ready=false;
 const ray=new T.Raycaster(),ndc=new T.Vector2();let downXY=null,hoverT=0;
 function pickAt(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);const h=ray.intersectObjects(hits.concat(eggHits,vendHits),false)[0];return h&&h.distance<70?h.object.userData:null}
-cv.onpointerdown=e=>{downXY=[e.clientX,e.clientY]};
-cv.onpointerup=e=>{if(!downXY||camMode!=='street')return;if(Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])<6){const h=pickAt(e);if(h&&h.href){blip(true);location.hash=h.href}else if(h&&h.egg){api.onEgg&&api.onEgg(h.egg)}}downXY=null};
-cv.onpointermove=e=>{const n=performance.now();if(n-hoverT<90)return;hoverT=n;const pk=camMode==='street'&&pickAt(e);cv.style.cursor=pk&&(pk.href||pk.egg)?'pointer':''};
+const evPt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1]};
+cv.onpointerdown=e=>{downXY=[e.clientX,e.clientY];if(Ev&&Ev.on)Ev.pointer(...evPt(e))};
+cv.onpointerup=e=>{if(!downXY||camMode!=='street')return;if(Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])<6){const h=Ev&&Ev.watching?null:pickAt(e);if(h&&h.href){blip(true);location.hash=h.href}else if(h&&h.egg){api.onEgg&&api.onEgg(h.egg)}else if(Ev&&Ev.on)Ev.click(...evPt(e))}downXY=null};
+cv.onpointermove=e=>{if(Ev&&Ev.on)Ev.pointer(...evPt(e));const n=performance.now();if(n-hoverT<90)return;hoverT=n;const pk=camMode==='street'&&!(Ev&&Ev.watching)&&pickAt(e);cv.style.cursor=pk&&(pk.href||pk.egg)?'pointer':Ev&&Ev.watching&&Ev.on.e.id!=='dark'?'crosshair':''};
 /* Keeps the city smooth: every 1.5 s it looks at the typical frame time and gives up resolution first, then the mirror (High to Low).
    tried holds each step and its frame time. At the bottom it goes back to the sharpest step that was just as fast,
    because some browsers cap the frame rate themselves (battery saver does) and a blurrier picture gains nothing there. */
 let fts=[],ftSum=0,perfStart=performance.now()+3000,tried=[],settled=false;
 function setPR(p){PR=p;size()}
-function perf(ms,now){if(!R||settled||now<perfStart||(camMode!=='street'&&camMode!=='title')){fts=[];ftSum=0;return}
+function perf(ms,now){const ev=Ev&&Ev.on;if(!R||(settled&&!ev)||now<perfStart||(camMode!=='street'&&camMode!=='title')){fts=[];ftSum=0;return}
   fts.push(ms);ftSum+=ms;if(ftSum<1500)return;const med=fts.sort((a,b)=>a-b)[fts.length>>1];fts=[];ftSum=0;const floor=quality==='high'?.85:.6;
+  /* an event is over in a few minutes, so it never changes the rider's graphics setting: it gives up its own extras, then some sharpness */
+  if(ev&&med>19.5){if(Ev.less())perfStart=now+500;else if(PR>.7){setPR(Math.max(.7,PR-.15));perfStart=now+400}return}
+  if(ev)return;
   if(med<=19.5){if(med<10&&PR<PRMAX)setPR(Math.min(PRMAX,PR+.1));else if(tried.length&&tried[0].q!==quality){tried=[];toast('Switched to Low graphics to keep things smooth',false,'⚙')}return}
   tried.push({q:quality,pr:PR,med});
   if(PR>floor){setPR(Math.max(floor,PR-.15));perfStart=now+300}
@@ -880,7 +923,7 @@ document.addEventListener('visibilitychange',wake);
 function loop(now){if(!run)return;const ms=now-clk,dt=Math.max(0,Math.min(.05,ms/1000));clk=now;const t=now/1000;
   if(anim){const k=Math.max(0,Math.min(1,(now-anim.t0)/anim.dur));tf=anim.from+(anim.to-anim.from)*anim.e(k);placeTrain();if(k>=1){const d=anim.done;anim=null;d&&d()}}
   const sp=Math.abs(tf-lastTf)/Math.max(dt,.001);lastTf=tf;const fz=cars[0].position.z;rumbleSet(Math.min(1,sp/40)*(fz>-120&&fz<60?1:.3));
-  C.uT.value=t%3600;const wet=rainOn&&!fall;C.uRain.value=wet?1:0;rain.visible=C.splash.visible=wet;C.flakes.visible=!!fall;
+  C.uT.value=t%3600;const ev=evStep(dt,now),ei=ev&&ev.e.id,wet=rainOn&&!fall&&!ev;C.uRain.value=wet?1:0;rain.visible=C.splash.visible=wet;C.flakes.visible=ev?ei==='snow'||ei==='fest':!!fall;C.flakeKind.value=(ev?ei==='fest':fall==='sakura')?1:0;
   if(!reduce){crowd(dt);drive(dt);tail.rotation.z=Math.sin(t*1.7)*.25;tail.rotation.y=Math.sin(t*.9)*.2}
   if(fx.konami>now){stripeM.color.setHSL((t*.25)%1,.85,.55);bloom.strength=.9}else if(fx.konamiOn){fx.konamiOn=false;bloom.strength=BLOOM;paint(lineCol)}
   else if(livery==='rainbow'&&!reduce)stripeM.color.setHSL((t*.05)%1,.8,.55);
@@ -901,6 +944,7 @@ function loop(now){if(!run)return;const ms=now-clk,dt=Math.max(0,Math.min(.05,ms
     if(e>3.4&&pending)arriveAfterRide()}
   else{cam.position.set(base.x+mx*.6*s+Math.sin(t*.21)*.06*s,base.y-my*.25*s+Math.sin(t*.33)*.03*s,base.z);curLook.set(look.x+mx*1.1*s,look.y-my*.4*s,look.z);cam.lookAt(curLook);
     if(fadeT0>0){const f=(now-fadeT0)/1000;grade.uniforms.uFade.value=1-T.MathUtils.smoothstep(f,0,.9);zoom.uniforms.uAmt.value=Math.max(0,.9-f*1.2);zoom.enabled=zoom.uniforms.uAmt.value>.01;if(f>1)fadeT0=-1}}
+  if(Ev&&Ev.far>0&&camMode==='street'){Ev.camera(cam.position,curLook,t);cam.lookAt(curLook)}
   perf(ms,now);
   grade.uniforms.uTime.value=t;
   if(R){if(envStale){envStale=false;C.capture(R,[refl])}comp.render(dt)}if(!first){first=true;G_ready=true;bootDone()}
@@ -911,11 +955,13 @@ buildPost();makeRefl();drawDest('各停','ALL LINES');buildCity('all');
 crowd(0);drive(0);mergeStatic(sc);
 raf=requestAnimationFrame(loop);
 /* a new renderer starts empty: scenery and textures load by themselves, but the reflection of the city has to be taken again */
-function redo(){comp.renderer=R;size();envStale=true;perfStart=Math.max(perfStart,performance.now()+3000)}
+function redo(){if(Ev)Ev.redo();comp.renderer=R;size();envStale=true;perfStart=Math.max(perfStart,performance.now()+3000)}
 ready=true;if(R)redo();
 /* While a train covers the city, the city gives its graphics back. That leaves more for the train, and only one view to lose. */
 let restT=0;
-const api={hold(on){held=on;wake();clearTimeout(restT);if(on)restT=setTimeout(view.rest,1000);else view.wake()},arrive,travel,board,toTitle,updateSigns,rebuild(key){if(curKey===key&&camMode!=='ride')buildCity(key)},setQuality,setRain,onSettle:null,onEgg:null,fx,catBlink(){eyeM.color.setRGB(0,0,0);setTimeout(()=>eyeM.color.setRGB(1,1.6,.7),180)},spinCube(){const t0=performance.now();const sp=()=>{const k=(performance.now()-t0)/1800;cube.rotation.x=k*Math.PI*4;cubeM.color.setHSL(k%1,.9,.6).multiplyScalar(1.6);if(k<1)requestAnimationFrame(sp);else{cube.rotation.x=0;cubeM.color.setScalar(1.35)}};sp()},konami(){fx.konami=performance.now()+25000;fx.konamiOn=true},lastTrain(){fx.last=performance.now()+20000},get busy(){return camMode==='ride'||camMode==='swoop'||!!pending},get mode(){return camMode},get quality(){return quality},get rain(){return rainOn&&!fall},setPerks};return api;
+const api={onEvent:null,get events(){return{on:evOn,now:evNow(),cur:Ev&&Ev.on,test:!!evTest,watching:!!(Ev&&Ev.watching)}},watch(on){if(Ev)Ev.watch(on);if(innerWidth<=820)size()},evFree(v){evFree=v},setEvents(on){evOn=on;setPref('events',on?'on':'off')},
+  tryEvent(id){evTest=id&&Ev?{e:window.P12Events.LIST.find(e=>e.id===id),no:Math.floor(Math.random()*1e6),at:Date.now(),len:window.P12Events.LEN,on:true,t:0}:null},
+  hold(on){held=on;if(on&&Ev){Ev.watch(false);Ev.quiet()}wake();clearTimeout(restT);if(on)restT=setTimeout(view.rest,1000);else view.wake()},arrive,travel,board,toTitle,updateSigns,rebuild(key){if(curKey===key&&camMode!=='ride')buildCity(key)},setQuality,setRain,onSettle:null,onEgg:null,fx,catBlink(){eyeM.color.setRGB(0,0,0);setTimeout(()=>eyeM.color.setRGB(1,1.6,.7),180)},spinCube(){const t0=performance.now();const sp=()=>{const k=(performance.now()-t0)/1800;cube.rotation.x=k*Math.PI*4;cubeM.color.setHSL(k%1,.9,.6).multiplyScalar(1.6);if(k<1)requestAnimationFrame(sp);else{cube.rotation.x=0;cubeM.color.setScalar(1.35)}};sp()},konami(){fx.konami=performance.now()+25000;fx.konamiOn=true},lastTrain(){fx.last=performance.now()+20000},get busy(){return camMode==='ride'||camMode==='swoop'||!!pending},get mode(){return camMode},get quality(){return quality},get rain(){return rainOn&&!fall&&!evCur},setPerks};return api;
 })();
 let booted=false;function bootDone(){if(booted)return;booted=true;setTimeout(()=>$('boot').classList.add('gone'),300)}
 setTimeout(bootDone,G?3000:200);
@@ -940,7 +986,7 @@ const PERKS=[
   {d:50,k:'ticket',id:'ticket',n:'Golden ticket',t:'A golden ticket by your name on the title screen'}];
 var EQUIP={train:null,weather:null},stkNew=[];
 const days_=n=>n+' day'+(n===1?'':'s');
-const HWIN=['hrsG','lbG','ppG','frG','stkG','logG','newG','awayG'];
+const HWIN=['evG','hrsG','lbG','ppG','frG','stkG','logG','newG','awayG'];
 let NAMES=new Map();
 var Login=null;/* login streaks (streak.js), set further down */
 function slotList(d){if(!d||!d.slots||!d.slots.length)return '<p class="note" style="padding:12px 0">No study slots yet. Add some in Settings (⚙), under Edit subjects &amp; slots.</p>';
@@ -1185,7 +1231,7 @@ function egg(id){if(id==='cat'){meow();G.catBlink();eggFound('cat','にゃー. T
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let kI=0,typed='';
 const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELECT/.test(a.tagName||'')||!!a.isContentEditable};
 let Guide=null;/* the illustrated guide (guide.js) */
-const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','ppG','frG','stkG','logG','newG','awayG','badgeG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open);
+const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['authG','onbG','dashG','hrsG','lbG','ppG','frG','stkG','logG','newG','awayG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1203,13 +1249,38 @@ $('sndBtn').onclick=()=>{const l=$('sndL');l.hidden=!l.hidden;$('sndBtn').setAtt
 /* picking a sound is asking to hear it, so it also turns Sound on, and the volume up from nothing */
 $('sndL').onclick=e=>{const b=e.target.closest('button');if(!b)return;sndPick=b.dataset.snd;setPref('amb',sndPick);if(sndPick!=='none'){if(!sound){sound=true;setPref('snd','on')}if(!sndVol){sndVol=50;setPref('ambvol',50)}}ac();ambStart();ambSet();segs()};
 $('sndV').oninput=e=>{sndVol=+e.target.value;setPref('ambvol',sndVol);ambSet()};
-function segs(){sndUI();document.querySelectorAll('#segQ button').forEach(b=>b.classList.toggle('on',G&&b.dataset.q===G.quality));document.querySelectorAll('#segS button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='on')===sound));document.querySelectorAll('#segR button').forEach(b=>b.classList.toggle('on',G&&(b.dataset.r==='on')===G.rain));document.querySelectorAll('#segH button').forEach(b=>b.classList.toggle('on',(b.dataset.h==='on')===scary))}
+function segs(){sndUI();document.querySelectorAll('#segQ button').forEach(b=>b.classList.toggle('on',G&&b.dataset.q===G.quality));document.querySelectorAll('#segS button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='on')===sound));document.querySelectorAll('#segR button').forEach(b=>b.classList.toggle('on',G&&(b.dataset.r==='on')===G.rain));document.querySelectorAll('#segH button').forEach(b=>b.classList.toggle('on',(b.dataset.h==='on')===scary));document.querySelectorAll('#segE button').forEach(b=>b.classList.toggle('on',G&&(b.dataset.e==='on')===G.events.on))}
 $('segQ').onclick=e=>{const b=e.target.closest('button');if(b&&G){G.setQuality(b.dataset.q);segs()}};
 $('segS').onclick=e=>{const b=e.target.closest('button');if(b){sound=b.dataset.s==='on';setPref('snd',b.dataset.s);if(!sound)rumbleSet(0);ambSet();segs()}};
 $('segR').onclick=e=>{const b=e.target.closest('button');if(b&&G){if(EQUIP.weather)usePerk('weather',null);G.setRain(b.dataset.r==='on');ambSet();segs()}};
+$('segE').onclick=e=>{const b=e.target.closest('button');if(b&&G){G.setEvents(b.dataset.e==='on');evDraw();segs()}};
 $('segH').onclick=e=>{const b=e.target.closest('button');if(b){scary=b.dataset.h==='on';setPref('scare',b.dataset.h);segs()}};
 $('toTitle').onclick=()=>{$('pSet').hidden=true;location.hash=''};
-segs();if(!G){$('segQ').parentElement.hidden=true;$('segR').parentElement.hidden=true}
+segs();if(!G){$('segQ').parentElement.hidden=true;$('segR').parentElement.hidden=true;$('segE').parentElement.hidden=true}
+
+/* ---------- city events ----------
+   events.js decides what happens and draws it. This is the bar in the city, the list of what comes next, and Watch, which clears the
+   screen and takes the camera to the best place. */
+const evT_=ms=>new Date(ms).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}),evLeft=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+pad(s%60)};
+const touch=matchMedia('(pointer:coarse)').matches;let evSoon=0;
+function evDraw(){if(!G)return;const v=G.events,w=v.now,b=$('evB'),show=!!w;if(b.hidden===show){b.hidden=!show;$('dock').classList.toggle('ev',show)}
+  if(!w){if(document.body.classList.contains('watching'))evWatch(false);return}
+  const on=w.on,put=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t};b.classList.toggle('on',on);b.style.setProperty('--c',w.e.c);
+  put('evN',on?w.e.n:'Next in the city: '+w.e.n);const m=Math.ceil(-w.t/60);put('evS',on?evLeft(w.len-w.t)+' left · '+w.e.on:evT_(w.at)+(m<=30?' · in '+m+' min':''));put('evW',on?'Watch':'All events');
+  if(v.watching){put('evoN',w.e.n);put('evoT',evLeft(w.len-w.t)+' left');put('evoP',touch?w.e.tap:w.e.tip)}
+  if(!$('evG').hidden)evList()}
+function evList(){const now=Date.now(),v=G.events,l=window.P12Events.next(now,6);if(v.test)l.unshift(v.now);
+  const h=l.map(s=>{const on=s===v.now&&s.on||now>=s.at&&now<s.at+s.len*1000,m=Math.ceil((s.at-now)/6e4);return `<li style="--c:${s.e.c}"${on?' class="on"':''}><i></i><b>${s.ny?'New Year fireworks':s.e.n}</b><span>${on?'On now':evT_(s.at)+(m<=60?' · in '+m+' min':'')}</span></li>`}).join('');
+  if($('evL').innerHTML!==h)$('evL').innerHTML=h;$('evGo').hidden=!v.cur;$('evP').hidden=!(st.ready&&Store.isCreator())}
+if(G&&window.P12Events)$('evPb').innerHTML=window.P12Events.LIST.map(e=>`<button class="tb" data-ev="${e.id}">${e.n}</button>`).join('')+'<button class="tb" data-ev="">Stop</button>';
+$('evPb').onclick=e=>{const b=e.target.closest('button');if(!b)return;G.tryEvent(b.dataset.ev);if(b.dataset.ev){closeHours();setTimeout(()=>evWatch(true),150)}else evDraw()};
+function evWatch(on){on=!!(on&&G&&G.events.now&&G.events.now.on&&!onTitle());if(!G||on===document.body.classList.contains('watching'))return;document.body.classList.toggle('watching',on);$('evO').hidden=!on;$('gl').style.touchAction=on?'none':'';G.watch(on);
+  if(on){$('pSet').hidden=$('pFind').hidden=true;ac();evDraw();$('evoX').focus({preventScroll:true})}else if(!onTitle())$('evW').focus({preventScroll:true})}
+$('evW').onclick=()=>{if(G.events.now&&G.events.now.on)evWatch(true);else openHours('evG')};$('evoX').onclick=()=>evWatch(false);$('evGo').onclick=()=>{closeHours();evWatch(true)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('watching'))evWatch(false)});
+addEventListener('hashchange',()=>evWatch(false));
+if(G)G.onEvent=c=>{ambSet();segs();evDraw();if(!c)evWatch(false);else if(!onTitle()&&!gated()&&!document.body.classList.contains('watching')&&c.t<60)lower(c.e.jp+' · 始まりました',c.e.n.toUpperCase()+' IN THE CITY, FOR EVERYONE, RIGHT NOW',c.e.c)};
+setInterval(()=>{if(document.hidden||!G||!st.ready)return;evDraw();G.evFree(!gated());const w=G.events.now;if(w&&!w.on&&w.t>-60&&evSoon!==w.no&&!onTitle()&&!gated()){evSoon=w.no;toast(w.e.n+' in the city in one minute',true)}},500);
 
 const queue={};
 /* resolves to true once saved, false if that failed */
@@ -1631,6 +1702,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens before this list and shows riders how the new thing works. */
 const UPDATES=[
+  {n:37,at:'2026-12-24T11:17+05:30',h:'City events',p:'Something now happens in the city every half hour, and everyone sees it at the same moment. A snowstorm buries the street and you can throw snowballs. A lantern festival brings a dragon flying between the buildings. Fireworks light up the sky and you can launch your own. In a blackout the power fails block by block and the stars come out. Press Watch over the train buttons for the best view. You can turn events off in Settings (⚙).'},
   {n:36,at:'2026-12-24T00:21+05:30',h:'A guide that keeps you up to date',p:'Platform 12 now has a guide with pictures of everything you can do here. It opens by itself after each update and shows you only what is new, before this list. Open the guide any time from Settings (⚙).'},
   {n:35,at:'2026-12-24T00:01+05:30',h:'Every update, with dates',p:'This list now goes all the way back to the day Platform 12 opened. The newest update is at the top, with a New tag on everything you have not seen yet. Scroll down to catch up on older ones. You can open it any time with Update log in Settings (⚙).'},
   {n:34,at:'2026-12-23T23:53+05:30',h:'Ghost Hour on The Ride',p:'About every 20 minutes, day and night, the lamps on The Ride die and everyone on board is hunted together. He has no eyes, so he listens: running, jumping, loud emotes and talking in voice chat all give you away. Light the six lanterns before five minutes are up, and stand completely still when he is close. You get a warning first and can sit it out. Survive and you keep a badge and a new train style. It is extremely frightening and very loud. To turn it off, set Scary surprises to off in Settings.'},
@@ -1688,7 +1760,7 @@ let gdSeen=0;const gdKey=()=>'guide:'+(Store.uid?Store.uid():'local');
 function gdSaw(){if(gdSeen>=UPN)return;gdSeen=UPN;setPref(gdKey(),UPN);Store.set('meta','guide',{n:UPN}).catch(()=>{})}
 Guide=window.P12Guide.attach({updates:UPDATES,reduce,behind:on=>tutBehind(on),tour:then=>{tutThen=then;tutStart()},act:{study:()=>studyTrain(),ride:()=>ride(),avatar:()=>avatarOpen(),badges:()=>badgeOpen(true),
   board:()=>openHours('lbG'),streak:()=>openHours('stkG'),login:()=>openHours('logG'),riders:()=>openHours('ppG'),friends:()=>openHours('frG'),
-  settings:()=>{if($('pSet').hidden)$('bSet').click()},map:()=>{if($('mapov').hidden)$('bMap').click()}}});
+  events:()=>openHours('evG'),settings:()=>{if($('pSet').hidden)$('bSet').click()},map:()=>{if($('mapov').hidden)$('bMap').click()}}});
 const newTour={has:Guide.has,start:after=>Guide.start(after)};
 function upStart(){if(gdSeen<UPN&&Guide.has(gdSeen))Guide.start(gdSeen,()=>{gdSaw();if(upSeen<UPN)upOpen()});else upOpen()}
 let upAfter=0;
