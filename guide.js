@@ -17,6 +17,15 @@ const STEPS=[
   ['Press the coloured button on a slot to change it from To do to Done, Partly or Skipped.',[26,46.9,9,5.9]],
   ['Press the pencil to name a slot, such as "Chemistry revision". The name stays on that slot every day.',[19,46.9,3.5,6.2]],
   ['Progress shows how far you are against your target. Exams counts down the days to each paper.',[17.2,36.8,29.3,6.9]]]},
+ {id:'boards',c:'day',u:[45],pic:'boards',h:'ISC or CBSE, you choose',p:'Platform 12 runs for both boards, Class 12. Each has its own subjects, chapters and exam dates.',do:[
+  ['New riders press their board when they join, then pick their subjects.',[50,55.7,69.6,20.4]],
+  ['On the wrong board? Open Settings, press Edit board, subjects & slots, then Change board.',null],
+  ['Changing board deletes nothing. Your ticks for each board are kept, and XP counts the lines you ride now.',null]],go:['Open Settings','settings']},
+ {id:'missions',c:'day',u:[47],pic:'missions',h:'Finish your missions',p:'Three missions for today and three for the week, the same for every rider.',do:[
+  ['Press See missions at the top of your day panel, or on the title screen.',[25.5,47,8.5,6.2]],
+  ['Each mission shows how far you are. It counts by itself, so there is nothing to press when you finish.',[50,50.6,34.9,34.2]],
+  ['The button beside a mission takes you to the right place.',[64.3,60.7,6.3,6.8]],
+  ['Daily missions change at midnight and weekly ones on Monday. Finishing them earns badges.',[50,77.5,34.9,3.7]]],go:['See your missions','missions']},
  {id:'line',c:'day',u:[],pic:'line',h:'Ride a line',p:'Every subject is a metro line, and every chapter is a station on it.',do:[
   ['Press a subject at the top of the city to travel there.',[20.5,16.4,11.5,6.8]],
   ['Press a station to open its chapter. The little train marks the one you are on now.',[87.4,56,8,13]],
@@ -42,10 +51,19 @@ const STEPS=[
   ['Press Take a break under your timer, or the [B] key. The timer stops right away.',[12.6,19.9,19.3,6.8],'Press Take a break under your timer. The timer stops right away.'],
   ['Pick what the break is for, such as eating or stretching. Other riders see it above your head.',[41.3,31,11.4,8]],
   ['Press Back to studying and the timer goes on from where it stopped. Break time never counts as study time.',[12.6,19.9,19.3,6.8]]],go:['Board the study train','study']},
+ {id:'focus',c:'study',u:[44],pic:'focus',h:'Focus together',p:'Everyone on the study train shares one timer: 25 minutes of focus, then a 5 minute break. A round starts at every full and half hour, so you can join at any time.',do:[
+  ['The focus timer counts down to the next break. It is over the doors between the carriages too.',[12.6,30.5,19.3,10.6]],
+  ['When the break starts, the lights turn warm. Press Take the break to pause your study time, or keep studying.',[50,15.7,33,26.5]],
+  ['Rather study without it? Press Turn off. Only your own timer goes away.',[20.2,34.3,5.5,5.6]]],go:['Board the study train','study']},
  {id:'board',c:'study',u:[6,23],pic:'board',h:'Climb the leaderboard',p:'See who studied the most this week. It starts again every Monday.',do:[
   ['You are the highlighted row. Only time on the study train counts, so it stays fair.',[50,52.7,34.9,7.5]],
   ['Two riders with the same name? A small number after the name tells them apart.',[50,37.8,34.9,7.5]],
   ['Rather not be on it? Tick Hide me. Your hours are still saved for you.',[43,84.2,21,4]]],go:['Open the leaderboard','board']},
+ {id:'crews',c:'study',u:[43],pic:'crews',h:'Race with a study crew',p:'Team up with riders you know and see which crew studies the most by Sunday night.',do:[
+  ['Press Crews in the city to start one, or type in the invite code a friend gave you. You can also ask a crew to join.',null],
+  ['Open your crew to see what everyone added and to copy its invite code. A crew holds up to 8 riders.',[80.3,35.6,8.1,7]],
+  ['Every minute on the study train counts for your crew, from the moment you join. Yours is the highlighted row.',[50,71.6,71.6,11.7]],
+  ['The hours start again every Monday, and the winner keeps this label for a week.',[38.7,58,8.6,3]]],go:['Open study crews','crews']},
  {id:'streak',c:'study',u:[7],pic:'streak',h:'Build a study streak',p:'Study 30 minutes or more on the study train in a day and that day counts.',do:[
   ['Keep going day after day and the number grows. Miss a day and it starts again.',[34,23.9,6,10]],
   ['Rewards unlock at 3, 7, 14, 21, 30 and 50 days: coloured trains, snow, cherry blossom and more.',[50,70.5,35.5,57]],
@@ -58,7 +76,7 @@ const STEPS=[
   ['Choose an answer with the mouse or the number keys.',[50,81.9,62.5,28.9],'Tap the answer you want to give.'],
   ['Finish a talk and that passenger stamps your ticket. There are 16 to collect.',[87.5,5.9,10,6.5]],
   ['Very rarely, somebody secret gets on. Each one gives you a badge and a new train style.',null]],go:['Start The Ride','ride']},
- {id:'hunt',c:'ride',u:[40,34,39],pic:'hunt',h:'Survive Ghost Hour',p:'About every 20 minutes the lamps on The Ride die, and everyone on board is hunted together. ark can also start one at any moment. You are warned first, and you can sit it out.',do:[
+ {id:'hunt',c:'ride',u:[40,34,39],pic:'hunt',h:'Survive Ghost Hour',p:'About every 20 minutes the lamps on The Ride die, and everyone on board is hunted together. The creator can also start one at any moment. You are warned first, and you can sit it out.',do:[
   ['Light all six lanterns before five minutes are up. Stand next to one and hold [E]. Everyone on board shares them.',[43.6,51,9,14],'Light all six lanterns before five minutes are up. Stand next to one and tap the button. Everyone on board shares them.'],
   ['The time and the lanterns that are lit are at the top.',[45,17.8,14,4]],
   ['He has no eyes. He listens. The bar shows how much noise you make, so do not run, jump or talk when he is near.',[57,17.8,9.7,4]],
@@ -88,7 +106,12 @@ const STEPS=[
   ['Pick what you are up to, and other riders will see it.',[53,48,60.9,6.2]],
   ['Say hi, send a friend request, or press Get on too to join somebody on their train.',[44.6,79,9,24]],
   ['Others see your nickname and avatar, never your progress. Hide me is at the bottom of the page.',[50,30,69.6,14]],
-  ['ark, who runs Platform 12, can also see your progress and the exact time you were last online.',null]],go:['Open Riders','riders']},
+  ['The creator of Platform 12 can also see your progress and the exact time you were last online.',null]],go:['Open Riders','riders']},
+ {id:'creator',c:'people',u:[46],pic:'creator',h:'Meet the creator',p:'See who made Platform 12, and know when they are riding with you.',do:[
+  ['The yellow Creator badge is on the real creator only. A nickname can be copied, the badge can\'t.',[42.4,23.8,8,6]],
+  ['Their profile shows whether they are here. Say hi, or send a friend request.',[50,76.8,41,30]],
+  ['Open it from the title screen, the top of Riders, or Settings.',null],
+  ['When the creator gets on your train, a small pop-up tells you.',null]],go:['See the profile','creator']},
  {id:'friends',c:'people',u:[26,32],pic:'chat',h:'Add friends and chat in private',p:'Once somebody accepts, only the two of you can open that chat on the site.',do:[
   ['Accept or decline a request here. Press Add friends to send one.',[23.5,35.5,24,24]],
   ['Pick a friend and write. Their dot is green while they are here.',[60.6,78.2,41.8,6.8]],
@@ -106,7 +129,7 @@ const STEPS=[
   ['Open Settings and press Background sound.',[83.7,44.8,25.2,6.2]],
   ['Try them: lo-fi beats, soft piano, ocean waves, a fireplace and more.',[83.7,67.6,25.2,37.7]],
   ['Make it louder or quieter with the slider.',[83.7,90.7,25.2,5]]],go:['Open Settings','settings']},
- {id:'badges',c:'you',u:[],pic:'badges',h:'Hunt for badges and secrets',p:'Badges come from secret passengers, Ghost Hour, Platform 0 and study streaks.',do:[
+ {id:'badges',c:'you',u:[],pic:'badges',h:'Hunt for badges and secrets',p:'Badges come from secret passengers, Ghost Hour, Platform 0, missions and study streaks.',do:[
   ['Open Settings and press Badges to see which ones you have.',[50,30,35,24]],
   ['Five secrets are hidden in the city as well. Explore, click things and type things.',null]],go:['See your badges','badges']},
  {id:'help',c:'you',u:[1,9,12,35,36],pic:'help',h:'Everything else is in Settings',p:'The city runs slowly on your computer? Set Graphics to Low at the top of Settings.',do:[
@@ -161,7 +184,7 @@ const css=`
  .gd-b{padding:0 max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}.gd-s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px}.gd-l{margin:0}.gd-l button{padding:6px 8px;font-size:14px}.gd-f{padding:6px 18px 8px}}
 @media(prefers-reduced-motion:reduce){.gd-v .pl,.gd-v .sp,.gd-f .pg u i{transition:none}}
 `;
-const VER=41;/* raise it when a picture in guide/ changes */
+const VER=46;/* raise it when a picture in guide/ changes */
 const src=n=>`guide/${n}.webp?v=${VER}`,$=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const keys=s=>esc(s).replace(/\[(\w+)\]/g,'<kbd>$1</kbd>');

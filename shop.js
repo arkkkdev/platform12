@@ -98,7 +98,9 @@ function give(n,why,key){n=Math.round(+n);key=String(key||'');if(!(n>0&&n<=1000)
 function spend(id,price,name){id=String(id||'');price=Math.round(+price);if(!id||id.length>60||!(price>0&&price<=5000))return Promise.resolve(false);const had=has(id);
   return pay([{id,p:price}]).then(ok=>{if(ok&&!had&&name)o.toast(name+' is yours','\u2212'+many(price));return ok})}
 /* called whenever the account's documents or days have changed */
-function meta(d){got={...(d&&d.got)};own={...(d&&d.own)};live=true;sync()}
+/* only whole numbers a mission or gift could have paid, so rubbish in the document can't break the balance */
+const fair=m=>Object.fromEntries(Object.entries(m||{}).filter(([,n])=>Number.isInteger(n)&&n>=0&&n<=5000));
+function meta(d){got=fair(d&&d.got);own=fair(d&&d.own);live=true;sync()}
 function days(n,sure){mins=n;if(!sure)return sync();if(told===null)told=n;else if(n>told){due+=n-told;told=n;if(!dueT)dueT=setInterval(tell,900)}else told=n;sync()}
 /* the train covers the page, so what a ride earned is said after it */
 function tell(){if(o.riding())return;clearInterval(dueT);dueT=0;const n=due;due=0;if(n>0)o.toast('For your time on the study train','+'+many(n))}

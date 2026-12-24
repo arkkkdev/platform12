@@ -8,7 +8,7 @@
    How it is drawn: move() writes joint angles over the pose passengers.js has just made, so it works for every avatar and passenger.
    All sparkles, hearts and lights are flat pictures from one sheet, in two draw calls, whatever is going on (fx below). */
 (function(){
-const BUILD=42;/* the same number as in metro.js, train.js, real.js and passengers.js */
+const BUILD=48;/* the same number as in metro.js, train.js, real.js and passengers.js */
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,rnd=(a,b)=>a+Math.random()*(b-a);
 const ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},bump=(a,b,x)=>x<=a||x>=b?0:Math.sin((x-a)/(b-a)*PI),back=x=>{x=clamp(x,0,1)-1;return 1+2.7*x*x*x+1.7*x*x};
 const turn=(a,b)=>{const d=b-a;return Math.atan2(Math.sin(d),Math.cos(d))};

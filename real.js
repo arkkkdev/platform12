@@ -380,5 +380,5 @@ async function warm(R,scene,cam,city,extra,on){const g=R.getContext(),gone=()=>!
   try{city.draw(R,cam,extra?scene:null);R.render(scene,cam)}finally{was.forEach(([e,v,f])=>{e.visible=v;e.frustumCulled=f})}await pause(30);if(gone())return null;
   city.draw(R,cam,extra?scene:null);R.render(scene,cam);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));lin.dispose();rgb.dispose();await pause(30);return drop}
 return{ready,pace,std,dim,shade,paper,light,platform,lit:{u,glsl:'uniform vec3 uGain;'+SWEEP,defines:DEF},u,SWEEP,DEF,surface,carriage,stand,see,tiles,glass,backdrop,outside,probe,dispose(){trash.forEach(t=>t.dispose&&t.dispose());trash.length=0}}};
-window.P12Real.v=42;/* see metro.js */
+window.P12Real.v=48;/* see metro.js */
 })();

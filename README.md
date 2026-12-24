@@ -1,5 +1,23 @@
 # platform12
-Platform 12: ISC Class 12 board prep as a late-night metro
+Platform 12: ISC and CBSE Class 12 board prep as a late-night metro
+
+## Where the site lives
+Riders use https://platform-12.github.io. It is a copy of `main` here: a workflow in platform-12/platform-12.github.io looks for a new commit every 5 minutes (GitHub is often slower) and publishes it. To publish at once, press Run workflow under Actions there. `https://platform-12.github.io/version.txt` holds the commit that is live. So keep merging to `main` in this repository, and never put site files in the other one.
+
+The old address, https://arkkkdev.github.io/platform12/, is published from the folder `docs`, which only sends people to the new one. Do not put anything else in that folder, and do not delete it.
+
+## Security
+The site is only files, so every page can be changed by whoever has it open. **The database rules are the only lock**: never trust what a page checks.
+- The live Firestore rules are the `firestore.*.rules` files in the order riders, friends, crews, users, leaderboard. The live Realtime Database rules are `database.rules.json`. Always change the file here too, and publish rules before the code that needs them.
+- `firestore.users.rules` lists every profile field with its type and size, and the collections a rider may use under their account (`chapters`, `days`, `meta`, `custom`, `blocks`). Add a new one there first.
+- Text from another rider goes in with `textContent` or through `esc()`, also names. The Content-Security-Policy at the top of index.html lists every server a page may talk to.
+- Whatever is for the creator only goes by the account id in the rules, not by a button being hidden.
+- The free plan allows 50,000 reads and 20,000 saves a day in Firestore and 100 live connections, for everybody together. A list costs one read per rider in it, so `listRiders` and `watchRiders` stop at 100 (`LISTED`). Don't add saves on a timer.
+
+## Boards and syllabus
+`syllabus.js` holds the ISC subjects and `syllabus-cbse.js` the CBSE ones (2026-27 syllabus, 2027 date sheet of 6 November 2026). A subject's id says which board it belongs to: every CBSE id starts with `cb`, and no ISC id may. A rider's board is read from their first subject (`boardOf` in index.html), so it is not saved separately and needs no database rule. `BOARDS` in index.html holds what each board allows: the compulsory choices, how many subjects, and which ones can't be taken together.
+
+Progress is saved by subject id, chapter number and topic number (`chapters/{id}-{chapter}`). So never rename an id, and never remove or reorder chapters or topics once live. Add new topics at the end of a chapter. Raise `syllabus-cbse.js?v=` in index.html when that file changes.
 
 ## Study train
 `train.js` is the live study train. Riders' positions go through Firebase Realtime Database (`databaseURL` in `config.js`).
@@ -9,16 +27,27 @@ Time on board is the only source of study hours. `index.html` saves it during th
 
 A break (`restStart`, `restEnd` and `BREAKS` in train.js, `ridePause` in index.html) stops the timer: no study time is counted until the rider goes back to studying. What the break is for is a third decimal of x in the rider's position, 1 to 9, so it needs no database rule. Never change what a number means.
 
+`focus.js` is the focus timer everybody on the study train shares: 25 minutes, then a 5 minute break. The rounds come from the clock (`phase`), the same for every train, so nothing is sent and no database rule is involved. It never changes study hours; its Take the break button starts the rider's own break in train.js. Raise `focus.js?v=` in train.js when it changes.
+
 ## Voice chat
 `voice.js` is the proximity voice chat on both trains, `voice-gate.js` its noise gate. Voices go through a WebRTC relay (TURN). Its servers are kept in the Realtime Database at `relay/ice`, as the code snippet the relay's dashboard gives (or a JSON list), set by hand in the Firebase console. Delete that value to switch voice chat off for everybody.
 
+## Missions
+`missions.js` gives every rider three missions a day and three a week, picked by the date from the lists `DAY` and `WEEK`. Study and topic missions are worked out from data the site already saves. The fun ones are counted with `Missions.did(kind)`, called where the thing happens (metro.js, ghosthour.js, station.js and Watch in index.html). Progress is in the rider's own `meta/missions`. A finished mission pays through `earnTickets(amount, reason, key)` when that function exists, and stays owed until it does. A mission may never hint at the hidden scares. Raise its `?v=` in index.html when it changes.
+
 ## Login streaks
 `streak.js` counts the days in a row a rider opens the site (private `meta/login`) and draws the flame next to names. Others see it through the optional `days` field of `riders/{uid}`. It is separate from the study streak in `index.html`.
+
+## The creator
+`creator.js` holds the Creator badge, the creator's profile window and the pop-up riders see when the creator gets on their train. All of it goes by `creatorUid` in `config.js`, never by a nickname, and the database rules let an account write only its own entries, so nobody else can get the badge. It adds no stored data: the profile shows the creator's `riders/{uid}` record. Everywhere else the badge is added with `P12Creator.badge(uid)`. Leave it out of places where a name can be written by another rider.
 
 ## Friends and private chat
 `friends.js` is the Friends window: requests, private chats, blocking and reporting. The access rules are in `firestore.friends.rules`; paste them in the Firebase console under Firestore Database > Rules, together with `firestore.riders.rules`, which they use.
 
 `lib/firebase/fb.js` is Firebase 10.12.5 (app, auth, firestore) bundled with esbuild into `window.FB`. To use another Firestore function, bundle it again with that function added to the list.
+
+## Study crews
+`crews.js` is the Crews window: teams of up to 8 with a name, a logo and an invite code, ranked by weekly study hours. A crew's hours are never stored. They are added up from `leaderboard/{Monday}/riders`, minus what a member had already studied in the week they joined. The access rules are in `firestore.crews.rules`; publish them together with `firestore.friends.rules`, which they use. A logo is four characters, one for each list in crews.js: only add to the end of those lists.
 
 ## The guide
 `guide.js` is the illustrated guide. After each update it opens by itself in the city with only what the rider hasn't been shown, then leads into the update log. The last update it covered is kept in the rider's own `meta/guide`. Every new line in `UPDATES` (index.html) needs a step in `STEPS` (guide.js) in the same commit: a new one, or its number added to the step it changes. Raise `?v=` of guide.js in index.html each time, and `VER` in guide.js when a picture in `guide/` changes. Pictures are 1440 x 810 with made-up riders, and never show or hint at the hidden scares.
