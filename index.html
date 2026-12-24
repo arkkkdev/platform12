@@ -7,7 +7,7 @@ if(top!==self){window.stop();try{top.location.href=location.href}catch(e){}docum
 <title>Platform 12</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{color-scheme:dark;--ink:#f1f0ec;--mut:#a3a6ab;--dim:#6f747c;--pn:rgba(13,15,19,.86);--ln:rgba(255,255,255,.09);--am:#ffb627;--F:"IBM Plex Sans","IBM Plex Sans JP",system-ui,sans-serif;--J:"IBM Plex Sans JP","IBM Plex Sans",system-ui,sans-serif;--N:"IBM Plex Mono",ui-monospace,monospace}
+:root{color-scheme:dark;--ink:#f1f0ec;--mut:#a3a6ab;--dim:#8d9299;--pn:rgba(13,15,19,.86);--ln:rgba(255,255,255,.09);--am:#ffb627;--F:"IBM Plex Sans","IBM Plex Sans JP",system-ui,sans-serif;--J:"IBM Plex Sans JP","IBM Plex Sans",system-ui,sans-serif;--N:"IBM Plex Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
 /* No backdrop-filter on anything that sits over #gl: the canvas changes every frame, so the blur would be redone every frame. */
 [hidden]{display:none!important}
@@ -46,7 +46,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid #8fd3ff;outline-offset:2px}
 /* panels */
 .pn{background:var(--pn);border:1px solid var(--ln);border-radius:8px}
-.drw.pn,.pop.pn,.fact.pn{background:rgba(13,15,19,.97)} /* these open on top of other text */
+.drw.pn,.pop.pn,.fact.pn{background:#101317} /* these open on top of other text */
 .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 16px 10px;border-bottom:1px solid var(--ln)}
 .hd b{font-weight:600;font-size:13px;letter-spacing:.06em}
 .hd b .j{font-family:var(--J);font-weight:500;color:var(--mut);margin-right:8px;letter-spacing:0}
@@ -66,7 +66,15 @@ button{font:inherit;color:inherit}
 .tabs button:hover{color:var(--ink)}.tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--am)}
 .tabs button:focus-visible{outline-offset:-3px}
 .pane{overflow:auto}
-#hudT .hrow{flex-wrap:nowrap}#hudT .hrow .kp{font-size:12px;line-height:1.3}#hudT .hrow [data-open=lbG]{display:none}#hudT .hrow .tb{flex:none}#hudT .skrow b{white-space:nowrap}
+/* today: the same rows in the city's side panel (one under another) and on the title screen (.tday, side by side) */
+.dy{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;padding:12px 0;border-top:1px solid var(--ln)}
+#hudT .dy{padding:9px 0}.dy:first-child,#hudT .dy:first-child{border-top:0;padding-top:0}.dy:last-child{padding-bottom:0}
+.dy .k,.dy small{display:block;font-size:13px;line-height:1.35;color:var(--mut)}
+.dy b{display:block;margin:1px 0;font-size:20px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.dy b.t{font-size:16px}
+.dy .tb{min-height:44px;min-width:84px;justify-content:center;color:var(--ink)}
+a.tb{display:inline-flex;align-items:center;text-decoration:none}
+.tday{display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr));padding:14px 0}
+.tday .dy,.tday .dy:first-child,.tday .dy:last-child{padding:4px 20px;border:0;border-left:1px solid var(--ln);margin-left:-1px}.tday{overflow:hidden}
 /* the two trains, in the city (.dock) and on the title screen (.duo) */
 .dock,.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .dock{position:fixed;right:max(28px,env(safe-area-inset-right,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px));z-index:4;width:min(1040px,calc(100vw - 412px));height:clamp(190px,31vh,300px)}
@@ -100,7 +108,7 @@ button{font:inherit;color:inherit}
 .tr .d{margin-top:5px;font-size:14px;line-height:1.4;color:#e2e3e5}
 .tr .rg{margin-top:12px;padding:10px 18px;border-radius:8px;background:var(--am);color:#0b0d10;font-size:15px;font-weight:700;line-height:1.3;box-shadow:0 4px 0 #a86f00}
 .tr:active .rg{transform:translateY(3px);box-shadow:0 1px 0 #a86f00}
-.duo .tr{min-height:206px;padding:14px 16px 16px}.duo .tr b{font-size:22px}.duo .tr b .j{display:none}.duo .tr .d{font-size:13px}.duo .tr .rg{font-size:14px;padding:8px 14px}
+.duo .tr{min-height:clamp(230px,33vh,330px)}
 .prog .n{display:flex;align-items:baseline;gap:8px}
 .prog .n b{font:600 44px/1 var(--F);letter-spacing:-.02em}
 .prog .n span{color:var(--mut);font-family:var(--N);font-size:14px}
@@ -113,25 +121,6 @@ button{font:inherit;color:inherit}
 .rk b{font-weight:600;font-size:16px}
 .rk span{font-family:var(--N);font-size:12px;color:var(--dim)}
 .xp{height:2px;background:rgba(255,255,255,.1);margin-top:8px}.xp b{display:block;height:100%;background:#8fd3ff}
-.slots{display:grid}
-.slot{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;border-bottom:1px solid var(--ln);padding:9px 0 11px;min-height:56px}
-.slot:last-child{border-bottom:0}
-.slot .sn b{display:block;font-family:var(--N);font-weight:500;font-size:14px}
-.slot .sn.nm b{font-family:var(--F);font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
-.slot .sn small{display:block;font-family:var(--N);font-size:12px;color:var(--mut)}
-.slot.Skipped .sn{opacity:.5}
-.slot .ren{width:40px;height:40px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer}
-.slot .ren:hover{color:var(--ink);background:rgba(255,255,255,.1)}
-.slot .ren svg,.slot .stt svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.slot .stt{--b:#f1f0ec;--e:#96989c;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:104px;min-height:38px;padding:0 12px;border:0;border-radius:8px;background:var(--b);color:#0b0d10;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 var(--e),0 8px 16px rgba(0,0,0,.45);transition:transform .1s,box-shadow .1s,filter .15s}
-.slot .stt:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 5px 0 var(--e),0 10px 18px rgba(0,0,0,.5)}
-.slot .stt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--e),0 2px 6px rgba(0,0,0,.4)}
-.slot.Done .stt{--b:#7be3a6;--e:#3a9565}
-.slot.Partly .stt{--b:#ffb627;--e:#a86f00}
-.slot.Skipped .stt{--b:#8b9098;--e:#50545b}
-.slot input{width:100%;font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;border:1px solid #8fd3ff;background:rgba(0,0,0,.45);color:var(--ink)}
-.slot .ok{min-height:40px;padding:0 14px;border:0;border-radius:8px;background:#f1f0ec;color:#0b0d10;font-size:13px;font-weight:700;cursor:pointer}
-.slot.ed{grid-template-columns:minmax(0,1fr) auto}
 /* tutorial */
 .tut{position:fixed;inset:0;z-index:15}
 .tut .hole{position:absolute;border-radius:10px;box-shadow:0 0 0 9999px rgba(3,5,8,.76);outline:2px solid var(--am);outline-offset:2px;transition:left .25s,top .25s,width .25s,height .25s}
@@ -147,15 +136,19 @@ button{font:inherit;color:inherit}
 .note{color:var(--dim);font-size:12.5px;margin:0}
 /* LED board */
 .led{background:#070707}
-.led .lt{display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid #1b1b1b;font-size:11px;color:#8b8b8b;letter-spacing:.08em}
+.led .lt{display:flex;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #1b1b1b;font-size:12px;color:#a3a3a3;letter-spacing:.08em}
 .led .lt .j{font-family:var(--J)}
-.ledrow{display:grid;grid-template-columns:2.8em 2.6em minmax(0,1fr) 2.6em 4.4em;gap:6px;padding:9px 12px;font-family:DotGothic16,var(--N);font-size:14px;color:var(--am);text-shadow:0 0 5px rgba(255,182,39,.55);border-bottom:1px solid #141414;align-items:center}
+.ledrow{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3em 4.6em;gap:8px;padding:11px 16px;font-family:DotGothic16,var(--N);font-size:16px;line-height:1.3;color:var(--am);border-bottom:1px solid #1b1b1b;align-items:center;text-decoration:none}
+a.ledrow:hover{background:#151515}a.ledrow:focus-visible{outline-offset:-3px}
 .ledrow:last-child{border:0}
-.ledrow .k{color:#59d27f;text-shadow:0 0 5px rgba(89,210,127,.5)}
-.ledrow .r{color:#ff5a3c;text-shadow:0 0 5px rgba(255,90,60,.5)}
+.ledrow .k{color:#59d27f}
+.ledrow .r{color:#ff7a5c}
 .ledrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ledrow.h{font-family:var(--J);font-size:11px;color:#8b8b8b;text-shadow:none;padding:6px 12px}
-.ledrow .ty{font-family:var(--J);font-size:11px;background:#1c1c1c;color:#ddd;text-shadow:none;border-radius:2px;text-align:center;padding:1px 0}
+.ledrow.h{font-family:var(--F);font-size:12.5px;color:#a3a3a3;padding:8px 16px}
+.pgs{display:grid;gap:2px;margin:12px 0 10px}
+.pgs a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:6px 0;font-size:14px;line-height:1.3;text-decoration:none}
+.pgs a:hover span{text-decoration:underline}.pgs em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mut)}
+.pgs i{grid-column:1/-1;height:5px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.pgs i u{display:block;height:100%;border-radius:3px;background:var(--c)}
 /* drawer */
 .drw{position:fixed;top:var(--top,80px);right:max(28px,env(safe-area-inset-right,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100vw - 460px));z-index:6;display:flex;flex-direction:column;overflow:hidden;transform:translateX(30px);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .35s}
 .drw.open{transform:none;opacity:1;pointer-events:auto}
@@ -206,22 +199,42 @@ textarea{width:100%;min-height:96px;font:inherit;font-size:16px;padding:10px 12p
 .res small{display:block;color:var(--dim);font-size:13px}
 /* popovers */
 .pop{position:fixed;top:var(--top,80px);right:max(28px,env(safe-area-inset-right,0px));z-index:7;width:320px;padding:14px}
-.pop input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:6px;border:1px solid var(--ln);background:rgba(0,0,0,.4);color:var(--ink)}
-.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;font-size:14px}
+.pop input[type=search]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:6px;border:1px solid var(--ln);background:rgba(0,0,0,.4);color:var(--ink)}
+#pMore{width:min(360px,calc(100vw - 32px))}.mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mg .tb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:88px;padding:10px 6px;border-radius:10px;background:rgba(255,255,255,.05);color:var(--ink);font-size:14px;line-height:1.25;text-align:center}.mg .tb:hover{background:rgba(255,255,255,.1);border-color:var(--am)}
+.mg svg{width:26px;height:26px;fill:none;stroke:var(--am);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:48px;padding:4px 0;font-size:15px}
+.opt small{display:block;font-size:13px;line-height:1.35;color:var(--mut)}label.opt{cursor:pointer}
+/* a switch: role="switch" with aria-checked */
+.sw{flex:none;position:relative;width:52px;height:30px;padding:0;border:0;border-radius:15px;background:rgba(255,255,255,.2);cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#f1f0ec;transition:transform .15s}
+.sw[aria-checked=true]{background:var(--am)}.sw[aria-checked=true]::after{transform:translateX(22px);background:#0b0d10}
 .seg{display:flex;border:1px solid var(--ln);border-radius:6px;overflow:hidden}
 .seg button{border:0;background:none;padding:6px 12px;cursor:pointer;color:var(--mut);font-size:13px;min-height:36px}
 .seg button.on{background:rgba(255,255,255,.12);color:var(--ink)}
 /* background sounds, in Settings */
-#pSet{max-height:calc(100vh - var(--top,80px) - 16px);max-height:calc(100dvh - var(--top,80px) - 16px);overflow:auto}
-.sndb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0}.sndb b{font-weight:600;color:var(--ink)}
-.sndl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 4px}.sndl[hidden]{display:none}
+#pSet{width:min(392px,calc(100vw - 32px));padding:0;max-height:calc(100vh - var(--top,80px) - 16px);max-height:calc(100dvh - var(--top,80px) - 16px);overflow:auto;overscroll-behavior:contain}
+.sh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 18px;background:#101317;border-bottom:1px solid var(--ln)}
+.sh h2{margin:0;font-size:18px;font-weight:600}.sh .x{width:44px;height:44px;border:0;border-radius:8px;background:none;color:var(--mut);cursor:pointer;font-size:16px}.sh .x:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+.sg{padding:14px 18px;border-top:1px solid var(--ln)}.sh+.sg{border-top:0}
+.sg h3{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--am)}
+.sg .me{display:flex;align-items:center;gap:14px;margin-bottom:12px}.sg .me .avF{flex:none;width:52px;height:52px}.sg .me b{font-size:17px;font-weight:600;overflow-wrap:anywhere}.sg .me small{display:block;font-size:13px;line-height:1.35;color:var(--mut)}
+.sg .two,.sg.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sg .tb{min-height:44px;color:var(--ink)}
+/* a row that opens something */
+.rl{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 0;border:0;background:none;color:var(--ink);font-size:15px;text-align:left;cursor:pointer}
+.rl>span:first-child{flex:1}.rl .eggs,.rl b{font:500 14px var(--F);color:var(--mut)}.rl:hover>span:first-child{text-decoration:underline;text-underline-offset:3px}
+.rl::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 0 0;border:solid var(--mut);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.rl[aria-expanded]::after{transform:translateY(-2px) rotate(135deg)}.rl[aria-expanded=true]::after{transform:translateY(2px) rotate(-45deg)}
+.sndl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}.sndl[hidden]{display:none}
 .sndl .tb{text-align:left;min-height:44px}.sndl .tb[aria-pressed=true]{color:var(--ink);border-color:var(--am);background:rgba(255,182,39,.12)}
 .opt input[type=range]{all:revert;width:140px;height:32px;margin:0;accent-color:var(--am);cursor:pointer}
 /* map */
 .mapov{position:fixed;inset:0;z-index:8;background:rgba(5,7,10,.94);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 22px) max(28px,env(safe-area-inset-right,0px)) 22px max(28px,env(safe-area-inset-left,0px))}
 .mapov .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .mapov h2{margin:0;font-weight:600;font-size:22px}.mapov h2 .j{font-family:var(--J);color:var(--mut);font-weight:500;margin-right:10px}
-.mapw{flex:1;overflow:auto;background:#f3f2ee;border-radius:8px}
+.mapk{display:flex;flex-wrap:wrap;gap:6px 20px;margin-left:auto;font-size:14px;color:#d5d7da}.mapk span{display:flex;align-items:center;gap:8px}.mapk i{width:16px;height:16px;border-radius:50%;border:3px solid #f1f0ec;background:#0b0d10}.mapk .f{background:#5b8cff}.mapk .h{background:conic-gradient(#5b8cff 50%,#0b0d10 0)}
+.mapov .mh{gap:12px 24px;flex-wrap:wrap}@media(max-width:560px){.mapk{order:1;flex-basis:100%}}.mapov .tb{min-height:44px;color:var(--ink)}
+.mapw{flex:0 1 auto;overflow:auto;background:#f3f2ee;border-radius:8px}
 .mapw svg{display:block;min-width:980px;width:100%;height:auto}
 /* lower third / toast */
 .lt3{position:fixed;left:max(28px,env(safe-area-inset-left,0px));top:calc(var(--top,80px) + 4px);transform:translateY(-8px);z-index:6;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;background:rgba(8,10,13,.97);border:1px solid var(--ln);border-radius:6px;overflow:hidden;min-width:min(440px,calc(100vw - 56px));max-width:calc(100vw - 56px)}
@@ -260,11 +273,11 @@ body.titlemode .top,body.titlemode .hud,body.titlemode .dock,body.titlemode .drw
 .tl-logo h1{margin:0;font-weight:600;font-size:clamp(40px,6vw,76px);letter-spacing:.1em;line-height:1}
 .tl-logo .j{font-family:var(--J);font-size:16px;color:#d9dbdf;margin:10px 0 0;letter-spacing:.06em}
 .tl-logo .tg{font-size:13px;color:var(--mut);margin:4px 0 0;letter-spacing:.08em}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;max-width:1100px;width:100%}
-.tcard .bdy{padding-top:6px;padding-bottom:8px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px;max-width:1440px;width:100%}
+.tl-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px;max-width:1440px;width:100%}
 .board{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(10,12,16,.8);padding:22px 24px;cursor:pointer;overflow:hidden;min-height:220px;transition:transform .25s,border-color .25s,background .25s}
 .board:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.4);background:rgba(14,17,22,.7)}
-.board .stripes{position:absolute;right:-30px;top:0;bottom:0;width:58%;display:flex;gap:10px;transform:skewX(-24deg);opacity:.9}
+.board .stripes{position:absolute;right:-34px;top:0;bottom:0;width:44%;display:flex;gap:7px;transform:skewX(-24deg);opacity:.9}
 .board .stripes i{flex:1;background:var(--c);opacity:.85;transition:transform .4s}
 .board:hover .stripes i{transform:translateX(-8px)}
 .board .stripes i:nth-child(2){transition-delay:.04s}.board .stripes i:nth-child(3){transition-delay:.08s}.board .stripes i:nth-child(4){transition-delay:.12s}.board .stripes i:nth-child(5){transition-delay:.16s}
@@ -275,24 +288,25 @@ body.titlemode .top,body.titlemode .hud,body.titlemode .dock,body.titlemode .drw
 .board:hover .go span{transform:translateX(6px)}
 .board .sub{position:relative;display:block;font-family:var(--N);font-size:12px;color:var(--mut);margin-top:14px}
 .kb{font-family:var(--N);font-size:11px;border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:1px 6px;color:var(--mut)}
-.tfact{max-width:1100px;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 16px}
+.tday{max-width:1440px;width:100%}
+.tfact{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 16px}
 .tfact .lb{font-family:var(--J);font-size:12px;color:var(--am);white-space:nowrap}
 .tfact .tx{font-size:14px;color:#e6e6e2}
 .tfact .tb{white-space:nowrap}
-.rcol{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:12px}
 .avB{display:flex;align-items:center;gap:14px;padding:8px 12px 8px 14px;text-align:left;cursor:pointer;transition:border-color .2s,background .2s}.avB:hover{border-color:var(--am);background:rgba(28,24,14,.8)}
 .avB .rg{margin-left:auto;flex:none;padding:8px 14px;border-radius:8px;border:1px solid var(--ln);color:var(--ink);font-size:14px;font-weight:600}.avB .avF{flex:none;width:44px;height:44px}.avF svg{display:block;width:100%;height:100%;border-radius:50%}
 .avB .tx{font-size:13px;line-height:1.4;color:#d5d7da}.avB .tx b{display:block;font-weight:600;font-size:16px;color:var(--ink)}
-#badgeL section{margin-top:18px}#badgeL h3{margin:0 0 4px;font-size:15px;font-weight:600}#badgeL .note{color:var(--mut);font-size:14px}
-#badgeL ul{list-style:none;margin:10px 0 0;padding:0}#badgeL li{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--ln);color:var(--mut)}
-#badgeL li>span{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:22px;border:2px dashed rgba(255,255,255,.25)}
-#badgeL li.on{color:var(--ink)}#badgeL li.on>span{border:3px solid var(--c);background:rgba(255,255,255,.06)}
-#badgeL li b{display:block;font-size:15px;font-weight:600}#badgeL li small{font-size:13px;color:var(--mut)}
+#badgeL section+section{margin-top:22px}#badgeL h3{margin:0;font-size:16px;font-weight:600}#badgeL .note{margin-top:2px;color:var(--mut);font-size:14px}
+#badgeL ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+#badgeL li{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 12px;border-radius:10px;background:rgba(255,255,255,.04);color:var(--mut);text-align:center}
+#badgeL li>span{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:25px;font-weight:600;border:2px dashed rgba(255,255,255,.25)}
+#badgeL li.on{color:var(--ink);background:rgba(255,255,255,.08)}#badgeL li.on>span{border:3px solid var(--c);background:rgba(255,255,255,.06)}#badgeL li:not(.on)>span{filter:grayscale(1)}
+#badgeL li b{display:block;font-size:15px;font-weight:600;line-height:1.3}#badgeL li small{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:var(--mut)}
 /* the logo's auto margin keeps the cards at the bottom; when they don't all fit, the screen scrolls instead of losing the logo */
 .title>*{flex:none}
-@media(min-width:821px) and (max-height:860px){.board{padding:14px 24px;min-height:0}.board b{font-size:clamp(28px,2.7vw,38px)}.board .go{margin-top:12px}.board .sub{margin-top:8px}.duo .tr{min-height:186px}.title{gap:12px;padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+@media(min-width:821px) and (max-height:860px){.board{padding:14px 24px;min-height:0}.board b{font-size:clamp(28px,2.7vw,38px)}.board .go{margin-top:12px}.board .sub{margin-top:8px}.duo .tr{min-height:212px}.title{gap:12px;padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
  .tl-logo{margin-top:0;gap:18px}.tl-logo .mk{width:54px;height:54px;border-radius:11px;font-size:27px}.tl-logo h1{font-size:40px}.tl-logo .j{font-size:13px;margin-top:6px}.tl-logo .tg{display:none}#tlHiP{margin-top:6px!important}
- .tcard .slot{min-height:48px;padding:5px 0 7px}.tcard .hd{padding:9px 16px 7px}.tcard .hrow{padding:7px 0 3px}.tfact{padding:8px 16px}}
+ .tday{padding:10px 0}.tfact{padding:8px 16px}}
 /* fact popup */
 .fact{position:fixed;right:max(28px,env(safe-area-inset-right,0px));top:calc(var(--top,80px) + 4px);z-index:6;width:min(380px,calc(100vw - 56px));padding:14px 16px 14px 18px;transform:translateX(24px);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s}
 .fact.show{opacity:1;transform:none;pointer-events:auto}
@@ -301,19 +315,21 @@ body.titlemode .top,body.titlemode .hud,body.titlemode .dock,body.titlemode .drw
 .fact .x{position:absolute;right:6px;top:6px;border:0;background:none;color:var(--dim);cursor:pointer;width:32px;height:32px;font-size:16px}
 body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
 .eggs{font-family:var(--N);font-size:12px;color:var(--mut)}
-@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}.rcol{order:-1}.title{padding-left:16px;padding-right:16px;overflow:auto;justify-content:flex-start}.tl-logo{margin-top:30vh;margin-bottom:10px}.tfact{grid-template-columns:minmax(0,1fr)}.fact{top:auto;bottom:16px;right:16px}}
+@media(max-width:820px){.split,.tl-foot,.tday{grid-template-columns:minmax(0,1fr)}.duo{gap:10px}.duo .tr{min-height:216px;padding:14px}.duo .tr b{font-size:21px}.duo .tr b .j{display:none}.duo .tr .d{font-size:13px}
+ .tday{padding:16px}.tday .dy{margin:0;padding:12px 0;border:0;border-top:1px solid var(--ln)}.tday .dy:first-child{border:0;margin:0;padding:0 0 12px}.tday .dy:last-child{border:0;border-top:1px solid var(--ln);margin:0;padding:12px 0 0}
+ .title{padding-left:16px;padding-right:16px;overflow:auto;justify-content:flex-start}.tl-logo{margin-top:30vh;margin-bottom:10px}.tfact{grid-template-columns:minmax(0,1fr)}.fact{top:auto;bottom:16px;right:16px}}
 /* an open subject covers the right side: the trains move beside it, or make way when there is no room */
 @media(min-width:821px){body.drwopen .dock{right:calc(max(28px,env(safe-area-inset-right,0px)) + min(560px,100vw - 460px) + 14px);width:min(420px,calc(100vw - 984px));height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}body.drwopen .dock .evb{min-height:58px}body.drwopen .dock .tr{min-height:190px}body.drwopen .dock .on{left:auto;right:14px}}
 @media(min-width:821px) and (max-height:580px){body.drwopen .dock{display:none}}
 @media(min-width:1260px){.lt3{left:382px;min-width:380px}}
 @media(min-width:821px) and (max-width:1259px){body.drwopen .dock{display:none}}
-@media(min-width:821px) and (max-width:1100px){#hudT .skrow .kp{display:none}#hudT .skrow b{margin-right:auto}}
+@media(min-width:821px) and (max-width:1100px){.split{grid-template-columns:minmax(0,1fr) minmax(0,2.4fr)}.board b{font-size:28px}}
 @media(max-width:1100px){.hud{width:310px}.dock{width:calc(100vw - 380px)}.dock .tr b .j{display:none}.drw{width:min(560px,calc(100vw - 440px))}}
 @media(max-width:820px){
  body{overflow:auto}
  .top{position:sticky;flex-wrap:wrap;gap:10px;padding-left:16px;padding-right:16px}
  .lines{order:3;flex-basis:100%}
- .tools{flex:1 0 100%;justify-content:space-between;gap:0}.tools .tb{flex:1 1 0;min-width:0;padding:5px 1px;font-size:11px}.tools .wid{display:none}.tools .nar{display:inline}
+ .tools{flex:1 0 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:0}.tools .tb{min-width:0;padding:5px 1px;font-size:11px}.tools .wid{display:none}.tools .nar{display:inline}
  #gl{height:46vh;position:fixed}body.watching #gl{height:100%}
  .shade{background:linear-gradient(0deg,rgba(4,6,9,1) 0,rgba(4,6,9,0) 50%);height:46vh}
  .hud,.drw,.dock{position:relative;left:auto;right:auto;bottom:auto;top:auto;width:auto;margin:0 16px 14px;max-height:none;transform:none}
@@ -327,7 +343,7 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* ===== accounts, onboarding, creator dashboard ===== */
 .gate2{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:24px;background:radial-gradient(80% 70% at 50% 40%,rgba(4,6,9,.5),rgba(4,6,9,.88));overflow:auto}
-.card{width:min(460px,100%);background:rgba(12,14,18,.86);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:28px 28px 24px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.card{width:min(460px,100%);background:#101317;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:28px 28px 24px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .card.wide{width:min(860px,100%)}
 .card .kick{font-family:var(--J);font-size:12px;color:var(--am);letter-spacing:.12em}
 .card h2{margin:8px 0 6px;font-weight:600;font-size:28px;letter-spacing:.01em}
@@ -337,11 +353,12 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
 .fld input,.fld select{font:inherit;font-size:16px;padding:11px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);color:var(--ink);min-height:44px}
 .btn{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:6px;padding:12px 18px;min-height:46px;cursor:pointer;background:#f1f0ec;color:#0b0d10}
 .btn:disabled{opacity:.4;cursor:default}
+.btn.am{background:var(--am)}.btn:not(:disabled):hover{filter:brightness(1.08)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.2)}
 .btn.link{background:none;color:var(--mut);padding:8px 0;min-height:0;font-weight:500;font-size:13px}
 .row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .err{color:#ff7a5c;font-size:13px;min-height:18px;margin:4px 0 8px}
-.steps{display:flex;gap:6px;margin-bottom:18px}
+.steps{display:flex;gap:6px;padding:24px 28px 0}
 .steps i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.12)}
 .steps i.on{background:#f1f0ec}
 .seg2{display:inline-flex;border:1px solid rgba(255,255,255,.16);border-radius:6px;overflow:hidden;margin-bottom:16px}
@@ -349,8 +366,7 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
 .seg2 button.on{background:rgba(255,255,255,.14);color:var(--ink)}
 #oEng{flex-wrap:wrap}
 /* stays in sight under the long list of subjects, so a refused pick is explained where the rider is looking */
-.obf{position:sticky;bottom:-24px;margin:14px -28px -24px;padding:8px 28px 20px;background:#0f1216;border-top:1px solid rgba(255,255,255,.12);border-radius:0 0 10px 10px}
-.sbj{text-align:left}.obf .err{margin:0 0 6px}.obf .picked{flex:1 1 220px;min-width:0}
+.sbj{text-align:left}
 .lk{font:inherit;border:0;background:none;color:var(--am);padding:4px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 /* the two boards: two platform signs side by side */
 .bds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
@@ -368,10 +384,6 @@ body.drwopen .fact{right:calc(min(560px,100vw - 460px) + 44px)}
 .sbj.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,transparent)}
 .sbj:hover{border-color:rgba(255,255,255,.3)}
 .picked{font-family:var(--N);font-size:13px;color:var(--mut)}
-.slotsEd{display:grid;gap:6px;margin:10px 0}
-.slotsEd div{display:flex;gap:6px}
-.slotsEd input{flex:1;font:inherit;font-size:15px;padding:9px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);color:var(--ink)}
-.slotsEd button{width:42px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:none;color:var(--mut);cursor:pointer}
 .priv{font-size:12.5px;color:var(--dim);border-top:1px solid rgba(255,255,255,.08);padding-top:12px;margin-top:8px}
 .mode{display:inline-block;font-family:var(--N);font-size:11px;padding:2px 8px;border-radius:4px;background:rgba(255,182,39,.15);color:var(--am);margin-left:8px;vertical-align:middle}
 /* feedback */
@@ -439,24 +451,28 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 @media(max-width:640px){.utab .c3,.utab .c4{display:none}.dmore{padding-left:0;grid-template-columns:1fr 1fr}.dbar .seg2{width:100%}.dbar .seg2 button{flex:1;padding:6px 4px;font-size:13px}.dseen b{white-space:normal}}
 
 /* study hours + leaderboard */
-.hrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--ln);padding:10px 0 6px;font-size:13px;color:var(--mut)}
-.hrow b{color:var(--ink);font-family:var(--N);font-weight:500;font-size:14px;margin-right:auto}
-.hrow .tb{color:var(--ink)}
 .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a3c;margin-right:7px;animation:lv 1.6s ease-in-out infinite}
 @keyframes lv{50%{opacity:.3}}
-.hcard{position:relative}.hcard .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px}
-.hcard h2{padding-right:36px}
+/* every window: a heading (.hh) and buttons (.hf) that stay put, and what is between them (.hb) scrolls */
+.hcard{position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden;animation:hin .2s cubic-bezier(.2,.7,.2,1)}
+@keyframes hin{from{transform:translateY(14px);opacity:0}}
+.gate2>.hcard{max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px)}
+.hcard .x{position:absolute;right:12px;top:12px;z-index:2;width:44px;height:44px;border:0;border-radius:8px;background:none;color:var(--mut);cursor:pointer;font-size:16px}.hcard .x:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+.hh{flex:none;padding:24px 68px 14px 28px}.card .hh h2{margin:4px 0 0;font-size:26px;line-height:1.2}.card .hh p.sub{margin:6px 0 0;line-height:1.45}
+.hb{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 28px 20px}
+.hf{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 28px 18px;border-top:1px solid var(--ln)}
+.hf .err:empty{display:none}.hf .btn{flex:1 1 auto}.hf .lbhide{flex-basis:100%}
+#onbG section{display:flex;flex-direction:column;min-height:0}#onbG .hf{justify-content:space-between}#onbG .hf .btn{flex:none}#onbG .hf .picked{flex:1 1 200px}
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:20px 0 8px;text-align:center;font-size:12px;color:var(--mut)}
 .wk i{display:flex;align-items:flex-end;height:64px;border-radius:4px;background:rgba(255,255,255,.05);overflow:hidden;margin-bottom:6px}
 .wk i u{display:block;width:100%;background:#8fd3ff}.wk .now{color:var(--ink);font-weight:600}.wk .now u{background:var(--am)}
 .wk small{display:block;font-family:var(--N);font-size:11px}
-.lbl{list-style:none;margin:0 0 14px;padding:0;max-height:min(46vh,440px);overflow:auto}
+.lbl{list-style:none;margin:0;padding:0}
 .lbl li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 10px;border-radius:6px}
 .lbl li.me{background:rgba(255,182,39,.12)}
-.lbl .p{font-family:var(--N);color:var(--mut)}.lbl .nm{font-weight:600;overflow-wrap:anywhere}.lbl .nm small{font:400 13px var(--N);color:var(--mut)}.lbl .h{font-family:var(--N)}
+.lbl .p{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:600;color:var(--mut)}.lbl .p1{background:#f3c344;color:#2b1f00}.lbl .p2{background:#c9d0d8;color:#1b2027}.lbl .p3{background:#d08d57;color:#2a1405}.lbl .nm{font-weight:600;overflow-wrap:anywhere}.lbl .nm small{font:400 13px var(--N);color:var(--mut)}.lbl .h{font-family:var(--N)}
 .lbl .b{grid-column:2/4;height:4px;border-radius:2px;background:rgba(255,255,255,.08)}.lbl .b u{display:block;height:100%;border-radius:2px;background:#8fd3ff}.lbl .me .b u{background:var(--am)}
 .lbl .emp{display:block;color:var(--mut);padding:14px 0}
-.skrow b{margin-right:0}.skrow .kp{margin-right:auto}.hrow+.skrow{padding-top:8px}
 .skn{display:flex;align-items:baseline;gap:10px;margin:6px 0 4px}.skn b{font:600 56px/1 var(--F);color:var(--am)}.skn span{font-size:16px;font-weight:600}.skn em{margin-left:auto;font-style:normal;font-family:var(--N);font-size:13px;color:var(--mut)}
 .skd{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin:12px 0 6px;overflow:hidden}.skd u{display:block;height:100%;background:var(--am)}
 .skl{list-style:none;margin:14px 0 0;padding:0}
@@ -470,21 +486,24 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 #tlTk{display:inline-block;margin:10px 0 0;padding:5px 12px;border-radius:5px;background:linear-gradient(100deg,#b57b12,#ffe08a 45%,#d99a1e);color:#231703;font-size:13px;font-weight:700}#tlTk[hidden]{display:none}
 .lbhide{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:var(--mut);cursor:pointer}.lbhide input{width:18px;height:18px;accent-color:var(--am)}
 
-#newG .card,#awayG .card,#moveG .card{background:#101317}
 .adv{margin:0 0 14px;padding:12px 14px;border-left:3px solid var(--am);background:rgba(255,255,255,.05);font-size:15px;line-height:1.5}
-.upl{margin:0 0 16px;max-height:max(200px,calc(100vh - 320px));overflow:auto;outline:0;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}
+.upl{flex:1 1 auto;padding-top:0;outline:0}
 .upl:focus-visible{outline:2px solid #8fd3ff;outline-offset:2px}
 .upl h3{position:sticky;top:0;z-index:1;display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0;padding:10px 12px 8px 0;background:#101317;border-bottom:1px solid rgba(255,255,255,.2);font-size:15px;font-weight:600;color:var(--am)}
 .upl h3 small{flex:none;font-weight:400;font-size:13px;color:var(--mut)}
-.upl ul{list-style:none;margin:0 0 14px;padding:0}.upl ul:last-child{margin-bottom:36px}
+.upl ul{list-style:none;margin:0 0 14px;padding:0}.upl ul:last-child{margin-bottom:0}
 .upl li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:2px 12px;padding:12px 12px 12px 0}
 .upl li+li{border-top:1px solid var(--ln)}
 .upl time{font-size:13px;line-height:24px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
 .upl b{display:block;font-size:16px;line-height:24px}.upl span{display:block;margin-top:2px;font-size:14px;line-height:1.45;color:#d5d7da}
 .upl em{display:inline-block;margin-left:6px;padding:0 7px;border-radius:4px;background:var(--am);color:#0b0d10;font-style:normal;font-size:12px;font-weight:700;line-height:18px;vertical-align:1px}
 @media(max-width:520px){.upl li{grid-template-columns:minmax(0,1fr)}.upl time{line-height:18px}}
-.upb{display:flex;gap:10px}.upb .btn{flex:1}
-.gate2{overflow:auto;align-items:start}.gate2>.card{margin:auto 0;max-height:none}
+.gate2{overflow:auto;align-items:start}.gate2>.card{margin:auto 0}.gate2>.card:not(.hcard){max-height:none}
+/* a phone on its side: too low for parts that stay put, so the whole window scrolls */
+@media(max-height:480px){.gate2>.hcard{display:block;overflow:auto;max-height:calc(100dvh - 16px)}.gate2{padding:8px}.hb{overflow:visible}}
+/* on a phone a window comes up from the bottom edge and uses the whole width */
+@media(max-width:560px){.gate2:not(#authG){padding:0}.gate2>.hcard{width:100%;margin:auto 0 0;max-height:calc(100dvh - 28px);border-width:1px 0 0;border-radius:16px 16px 0 0}
+ .hh{padding:20px 64px 12px 18px}.card .hh h2{font-size:23px}.hb{padding:4px 18px 16px}.hf{padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px))}.steps{padding:20px 18px 0}}
 
 .bd{font-size:9.5px}
 </style>
@@ -501,9 +520,8 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
     <button class="tb" id="bCrew" data-open="crG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.500 2.500v6c0 4.500-3 7.700-7.500 9.500-4.500-1.800-7.500-5-7.500-9.500v-6zM12 8l1.200 2.500 2.800.4-2 1.900.5 2.700-2.500-1.300-2.500 1.300.5-2.700-2-1.900 2.800-.4z"/></svg>Crews<span class="pp-n" hidden></span></button>
     <button class="tb" id="bMap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6H14a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h6.5"/></svg>Map</button>
     <button class="tb" id="bFind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Find</button>
-    <button class="tb" id="bCards" data-cards="" aria-label="Flashcards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.5" width="13" height="13" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v10.500M6.500 12.500h6M6.500 16h4"/></svg>Cards</button>
     <button class="tb" id="bInst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg><span class="wid">Install app</span><span class="nar">Install</span></button>
-    <button class="tb" id="bAvatar" data-avatar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5 3 6.5 5 11l2-.8v10.3h10V10.2l2 .8 2-4.5-5.5-3a3.5 3.5 0 0 1-7 0z"/></svg>Avatar</button>
+    <button class="tb" id="bMore" aria-expanded="false" aria-controls="pMore"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>More</button>
     <button class="tb" id="bSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Settings</button>
   </div>
 </header>
@@ -518,47 +536,61 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 </nav>
 <aside class="drw pn" id="drw"><div class="sc" id="drwIn"></div></aside>
 </div>
-<div class="pop pn" id="pFind" hidden><input type="search" id="q" placeholder="Find a station or topic…" aria-label="Find a station or topic"></div>
-<div class="pop pn" id="pSet" hidden>
-  <div class="opt"><span>Graphics</span><div class="seg" id="segQ"><button data-q="high">High</button><button data-q="low">Low</button></div></div>
-  <div class="opt"><span>Sound</span><div class="seg" id="segS"><button data-s="on">On</button><button data-s="off">Off</button></div></div>
-  <button class="tb sndb" id="sndBtn" aria-expanded="false" aria-controls="sndL"><span>Background sound</span><b id="sndN"></b></button>
-  <div class="sndl" id="sndL" role="group" aria-label="Background sound" hidden></div>
-  <div class="opt"><label for="sndV">Background volume</label><input type="range" id="sndV" min="0" max="100" step="5"></div>
-  <div class="opt"><span>Falling rain</span><div class="seg" id="segR"><button data-r="on">On</button><button data-r="off">Off</button></div></div>
-  <div class="opt"><span>City events</span><div class="seg" id="segE"><button data-e="on">On</button><button data-e="off">Off</button></div></div>
-  <div class="opt"><span>Scary surprises</span><div class="seg" id="segH"><button data-h="on">On</button><button data-h="off">Off</button></div></div>
-  <button class="tb" id="inst" hidden style="width:100%;margin-top:8px"></button>
-  <div class="opt"><span>Signed in as</span><span><b id="acName" style="font-weight:600"></b><span id="acFl"></span></span></div>
-  <div class="opt"><span>Board</span><b id="acBoard" style="font-weight:600"></b></div>
-  <div class="row2" style="margin:4px 0 10px;gap:6px"><button class="tb" id="acEdit">Edit board, subjects &amp; slots</button><button class="tb" id="acOut">Sign out</button></div>
-  <button class="tb" id="bDash" hidden style="width:100%;margin-bottom:8px"><span class="j">運営</span>Creator dashboard</button>
-  <button class="tb" data-avatar style="width:100%;margin-bottom:8px">Change your avatar</button>
-  <button class="tb" id="fbBtn" style="width:100%;margin-bottom:8px">Send feedback</button>
-  <button class="tb" id="bBadge" style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span>Badges</span><span class="eggs" id="bBadgeN">0 / 5</span></button>
-  <div class="opt"><span>Secrets found</span><span class="eggs" id="eggCount">0 / 5</span></div>
-  <p class="note" style="margin-top:2px">Explore. Click things. Type things.</p>
-  <button class="tb" id="mkBtn" data-open="mkG" hidden style="width:100%;margin-top:10px">Who made Platform 12</button>
-  <button class="tb" id="newBtn" data-open="newG" style="width:100%;margin-top:10px">Update log</button>
-  <button class="tb" id="tutBtn" style="width:100%;margin-top:10px">Open the guide</button>
-  <button class="tb" id="toTitle" style="width:100%;margin-top:10px">Back to title screen</button>
-  <p class="stat" id="stat" style="margin-top:10px">Connecting…</p>
+<div class="pop pn" id="pFind" hidden><input type="search" id="q" placeholder="Find a station or topic…" aria-label="Find a station or topic"><p class="note" style="margin-top:8px">Type any word from a chapter or topic, such as “current”.</p></div>
+<div class="pop pn" id="pSet" role="region" aria-labelledby="setT" hidden>
+  <div class="sh"><h2 id="setT">Settings</h2><button class="x" id="setX" aria-label="Close settings">✕</button></div>
+  <div class="sg"><div class="me"><span class="avF" aria-hidden="true"></span><div><b id="acName"></b><span id="acFl"></span><small id="stat">Connecting…</small></div></div>
+    <div class="opt"><span>Board</span><b id="acBoard" style="font-weight:600"></b></div>
+    <div class="two"><button class="tb" id="acEdit">Board and subjects</button><button class="tb" data-avatar>Change avatar</button></div></div>
+  <div class="sg"><h3>City</h3>
+    <div class="opt"><span>Graphics<small>Low runs smoother on slower computers</small></span><div class="seg" id="segQ"><button data-q="high">High</button><button data-q="low">Low</button></div></div>
+    <label class="opt"><span>Falling rain</span><button class="sw" role="switch" id="segR"></button></label>
+    <label class="opt"><span>City events</span><button class="sw" role="switch" id="segE"></button></label>
+    <label class="opt"><span>Scary surprises<small>Loud and frightening. Ghost Hour is part of it</small></span><button class="sw" role="switch" id="segH"></button></label></div>
+  <div class="sg"><h3>Sound</h3>
+    <label class="opt"><span>Sound</span><button class="sw" role="switch" id="segS"></button></label>
+    <button class="rl" id="sndBtn" aria-expanded="false" aria-controls="sndL"><span>Background sound</span><b id="sndN"></b></button>
+    <div class="sndl" id="sndL" role="group" aria-label="Background sound" hidden></div>
+    <div class="opt"><label for="sndV">Background volume</label><input type="range" id="sndV" min="0" max="100" step="5"></div></div>
+  <div class="sg"><h3>Collection</h3>
+    <button class="rl" id="bBadge"><span>Badges</span><span class="eggs" id="bBadgeN">0 / 5</span></button>
+    <div class="opt"><span>Secrets found<small>Explore. Click things. Type things.</small></span><span class="eggs" id="eggCount">0 / 5</span></div></div>
+  <div class="sg"><h3>Help</h3>
+    <button class="rl" id="tutBtn"><span>Open the guide</span></button>
+    <button class="rl" id="newBtn" data-open="newG"><span>Update log</span></button>
+    <button class="rl" id="mkBtn" data-open="mkG" hidden><span>Who made Platform 12</span></button>
+    <button class="rl" id="fbBtn"><span>Send feedback</span></button>
+    <button class="rl" id="inst" hidden></button>
+    <button class="rl" id="bDash" hidden><span>Creator dashboard</span></button></div>
+  <div class="sg two"><button class="tb" id="toTitle">Title screen</button><button class="tb" id="acOut">Sign out</button></div>
 </div>
-<div class="mapov" id="mapov" hidden><div class="mh"><h2><span class="j">路線図</span>Route map</h2><button class="tb" id="mapX">Close</button></div><div class="mapw" id="mapw"></div></div>
+<!-- a new feature with a window of its own gets a tile here, not one more button in .tools: there is no room left in that row -->
+<div class="pop pn" id="pMore" role="region" aria-label="More" hidden><div class="mg">
+  <button class="tb" id="bAvatar" data-avatar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5 3 6.5 5 11l2-.8v10.3h10V10.2l2 .8 2-4.5-5.5-3a3.5 3.5 0 0 1-7 0z"/></svg>Avatar</button>
+  <button class="tb" data-open="hrsG"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Study hours</button>
+  <button class="tb" data-open="stkG"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9C9 9 7 7.500 7 6s2-2.500 3-1.500S12 9 12 9s1-3.500 2-4.500S17 4.500 17 6s-2 3-5 3"/></svg>Rewards</button>
+  <button class="tb" id="mBadge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.500 13.500 7 21l5-2.500L17 21l-1.500-7.500"/></svg>Badges</button>
+  <button class="tb" data-cards=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.500" width="13" height="13" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v10.500M6.500 12.500h6M6.500 16h4"/></svg>Flashcards</button>
+  <button class="tb" data-open="msG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7"/></svg>Missions</button>
+  <button class="tb" data-open="evG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.600 5.600l2.800 2.800M15.600 15.600l2.800 2.800M18.400 5.600l-2.800 2.800M8.400 15.600l-2.800 2.800"/></svg>City events</button>
+  <button class="tb" id="mGuide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg>Guide</button>
+  <button class="tb" data-log data-open="newG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h9l4 4V20.500H6zM14.500 3.500V8H19M9 12h7M9 16h7"/></svg>Update log</button>
+</div></div>
+<div class="mapov" id="mapov" hidden><div class="mh"><h2><span class="j">路線図</span>Route map</h2><div class="mapk"><span><i class="f"></i>Complete</span><span><i class="h"></i>Started</span><span><i></i>Not started</span></div><button class="tb" id="mapX">Close</button></div><div class="mapw" id="mapw"></div></div>
 <div class="evo" id="evO" hidden><div class="evot"><b id="evoN"></b><span id="evoT"></span><p id="evoP"></p></div><button class="btn" id="evoX">Back to the city</button></div>
 <div class="lt3" id="lt3"><i></i><div><div class="j" id="lt3j">まもなく、12番線に電車がまいります</div><div class="e" id="lt3e">NOW ARRIVING AT PLATFORM 12</div></div></div>
 <section class="title" id="title" aria-label="Title screen">
   <div class="tl-logo"><span class="mk">12</span><div><h1>PLATFORM 12</h1><p class="j">十二番線 · 終電まで、もう一駅。</p><p class="tg">ONE MORE STATION BEFORE THE LAST TRAIN</p><p style="margin:16px 0 0;font-size:16px;font-weight:500;color:#f1f0ec" id="tlHiP"><span id="tlHi"></span><span style="white-space:nowrap"><span id="tlNm"></span><button class="flb" id="tlFl" data-open="logG" hidden></button></span></p><p id="tlTk" hidden>Golden ticket holder</p></div></div>
   <div class="split">
-    <div class="pn tcard" id="tSlots"></div>
-    <div class="rcol"><button class="board" id="boardBtn"><span class="stripes"><i style="--c:#e6261f"></i><i style="--c:#00a05a"></i><i style="--c:#7b3fe4"></i><i style="--c:#0a5cff"></i><i style="--c:#f29100"></i></span>
+    <button class="board" id="boardBtn"><span class="stripes"><i style="--c:#e6261f"></i><i style="--c:#00a05a"></i><i style="--c:#7b3fe4"></i><i style="--c:#0a5cff"></i><i style="--c:#f29100"></i></span>
       <span><span class="j">乗車 · 승차</span><b>Get On<br>Board</b></span>
       <span><span class="go"><span>→</span>Enter the city</span><span class="sub" id="boardSub"></span></span></button>
     <div class="duo"><button class="tr study" id="studyBtn"><span class="on" data-on="0"><span class="live"></span><span>Live</span></span><b>Study train<span class="j">自習</span></b><span class="d">Study with other riders, live. Your time counts as study hours.</span><span class="rg">Join <span aria-hidden="true">→</span></span></button>
     <button class="tr ride" id="rideBtn"><span class="on" data-on="1"><span class="live"></span><span>Live</span></span><b>The Ride<span class="j">乗車</span></b><span class="d">Take the last train. Meet 16 passengers and other riders, live.</span><span class="rg">Ride <span aria-hidden="true">→</span></span></button></div>
-    <button class="pn avB" id="avBtn" data-avatar><span class="avF" aria-hidden="true"></span><span class="tx"><b>Your avatar</b>Choose how other riders see you</span><span class="rg">Change <span aria-hidden="true">→</span></span></button></div>
   </div>
-  <div class="pn tfact"><span class="lb">豆知識 · FUN FACT</span><span class="tx" id="tfTx"></span><button class="tb" id="factBtn"><span class="j">次</span>Another one</button></div>
+  <div class="pn tday" id="tDay" role="group" aria-label="Today"></div>
+  <div class="tl-foot"><button class="pn avB" id="avBtn" data-avatar><span class="avF" aria-hidden="true"></span><span class="tx"><b>Your avatar</b>Choose how other riders see you</span><span class="rg">Change <span aria-hidden="true">→</span></span></button>
+    <div class="pn tfact"><span class="lb">豆知識 · FUN FACT</span><span class="tx" id="tfTx"></span><button class="tb" id="factBtn"><span class="j">次</span>Another one</button></div></div>
 </section>
 <aside class="fact pn" id="fact" aria-live="polite"><button class="x" id="factX" aria-label="Close">✕</button><div class="lb"><span class="j">豆知識</span>FUN FACT</div><p id="factTx"></p></aside>
 <div class="gate2" id="authG" hidden>
@@ -577,48 +609,50 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   </div>
 </div>
 <div class="gate2" id="onbG" hidden>
-  <div class="card wide">
+  <div class="card wide hcard">
     <div class="steps"><i id="st1"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
     <section id="onb1">
-      <div class="kick">お名前は? · STEP 1 OF 4</div>
+      <div class="hh"><div class="kick">お名前は? · STEP 1 OF 4</div>
       <h2>What should we call you?</h2>
-      <p class="sub">This is the name on your ticket. A nickname is fine.</p>
+      <p class="sub">This is the name on your ticket. A nickname is fine.</p></div>
+      <div class="hb">
       <div class="fld"><label for="oName">Name</label><input id="oName" maxlength="24" autocomplete="nickname" placeholder="e.g. Arjun"></div>
-      <p class="err" id="o1Err"></p>
-      <button class="btn" id="o1Next">Next</button>
+      <p class="err" id="o1Err"></p></div>
+      <div class="hf"><span></span><button class="btn" id="o1Next">Next</button></div>
     </section>
     <section id="onb2" hidden>
-      <div class="kick">学校の種類 · STEP 2 OF 4</div>
+      <div class="hh"><div class="kick">学校の種類 · STEP 2 OF 4</div>
       <h2 id="obT">Which board are you in?</h2>
-      <p class="sub">Your subjects, chapters and exam dates come from your board.</p>
+      <p class="sub">Your subjects, chapters and exam dates come from your board.</p></div>
+      <div class="hb">
       <div class="bds" id="oBoard" role="group" aria-labelledby="obT">
         <button data-bd="ISC" style="--c:#2f7bff"><i>12</i><b>ISC</b><span>Council for the Indian School Certificate Examinations (CISCE)</span></button>
         <button data-bd="CBSE" style="--c:#ff9d2e"><i>12</i><b>CBSE</b><span>Central Board of Secondary Education</span></button>
       </div>
-      <p class="note" id="obKeep" style="margin:0 0 16px" hidden>Changing board does not delete anything. Your ticks and notes for each board are kept, and XP counts the lines you ride now.</p>
-      <button class="btn ghost" id="obBack">Back</button>
+      <p class="note" id="obKeep" style="margin:0" hidden>Changing board does not delete anything. Your ticks and notes for each board are kept, and XP counts the lines you ride now.</p>
+      </div>
+      <div class="hf"><button class="btn ghost" id="obBack">Back</button></div>
     </section>
     <section id="onb3" hidden>
-      <div class="kick">科目を選ぶ · STEP 3 OF 4</div>
+      <div class="hh"><div class="kick">科目を選ぶ · STEP 3 OF 4</div>
       <h2 id="oH">Pick your subjects</h2>
-      <p class="sub">Each subject becomes a metro line. Every chapter is a station. <button class="lk" id="oSwap">Change board</button></p>
+      <p class="sub">Each subject becomes a metro line. Every chapter is a station. <button class="lk" id="oSwap">Change board</button></p></div>
+      <div class="hb">
       <div class="grp" id="oEngT"></div>
       <div class="seg2" id="oEng"></div>
       <div class="row2" style="justify-content:space-between"><div class="grp" style="margin:0" id="oElT"></div><input class="dsearch" id="oFind" placeholder="Search subjects" aria-label="Search subjects"></div>
       <div id="oSubs"></div>
-      <div class="obf"><p class="err" id="o2Err" role="alert"></p>
-      <div class="row2" style="justify-content:space-between"><span class="picked" id="oCount">0 selected</span><div class="row2"><button class="btn ghost" id="o2Back">Back</button><button class="btn" id="o2Next">Next</button></div></div></div>
+      </div>
+      <div class="hf"><p class="err" id="o2Err" role="alert" style="flex-basis:100%;margin:0"></p><span class="picked" id="oCount">0 selected</span><div class="row2"><button class="btn ghost" id="o2Back">Back</button><button class="btn" id="o2Next">Next</button></div></div>
     </section>
     <section id="onb4" hidden>
-      <div class="kick">時刻表 · STEP 4 OF 4</div>
-      <h2>Your daily study slots</h2>
-      <p class="sub">These show up as Today's Service. You can change them any time in settings.</p>
-      <div class="row2" id="oPre"><button class="btn ghost" data-p="school">School days</button><button class="btn ghost" data-p="holiday">Holidays</button><button class="btn ghost" data-p="clear">Clear</button></div>
-      <div class="slotsEd" id="oSlots"></div>
-      <button class="btn link" id="oAdd">+ Add a slot</button>
-      <div class="fld" style="max-width:260px;margin-top:10px"><label for="oFin">Finish the whole syllabus by</label><input id="oFin" type="date"></div>
-      <p class="priv">Heads up: the creator of Platform 12 can see your name, your subjects, how much you've cleared, your study hours on the leaderboard and exactly when you were last online, so they know who's riding. Other riders see your name, your avatar, your login streak, when you were last here and the month you joined on the Riders page, and you can hide yourself there. Your time on the study train counts as study hours. Other riders see your name and weekly hours on the leaderboard, and you can hide yourself there. On the study train and The Ride, riders in the same train see your name, where you are, how long you've been on board and what you write in the chat. If you turn on voice chat, riders near you can hear you. Your email and notes stay private.</p>
-      <div class="row2" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" id="o3Back">Back</button><button class="btn" id="o3Go">Board the first train →</button></div>
+      <div class="hh"><div class="kick">時刻表 · STEP 4 OF 4</div>
+      <h2>When do you want to be done?</h2>
+      <p class="sub">Your target is worked out from this date. You can change it any time in Settings.</p></div>
+      <div class="hb">
+      <div class="fld" style="max-width:260px;margin-top:2px"><label for="oFin">Finish the whole syllabus by</label><input id="oFin" type="date"></div>
+      <p class="priv">Heads up: the creator of Platform 12 can see your name, your subjects, how much you've cleared, your study hours on the leaderboard and exactly when you were last online, so they know who's riding. Other riders see your name, your avatar, your login streak, when you were last here and the month you joined on the Riders page, and you can hide yourself there. Your time on the study train counts as study hours. Other riders see your name and weekly hours on the leaderboard, and you can hide yourself there. On the study train and The Ride, riders in the same train see your name, where you are, how long you've been on board and what you write in the chat. If you turn on voice chat, riders near you can hear you. Your email and notes stay private.</p></div>
+      <div class="hf"><button class="btn ghost" id="o3Back">Back</button><button class="btn" id="o3Go">Board the first train →</button></div>
     </section>
   </div>
 </div>
@@ -633,52 +667,53 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
   <div class="dpane" id="dP_o" hidden><div class="dgrid"><div class="dbox"><h3>NEW RIDERS, LAST 14 DAYS</h3><div class="dday" id="dNew"></div></div><div class="dbox"><h3>MOST POPULAR SUBJECTS</h3><div id="dPop"></div></div></div></div>
 </div>
 <div class="gate2" id="hrsG" role="dialog" aria-modal="true" aria-labelledby="hrsT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
-  <div class="kick">勉強時間 · STUDY HOURS</div><h2 id="hrsT">Your study hours</h2><p class="sub">Your time on the study train is added here by itself, even if you close the page.</p>
-  <p class="hrsK" id="hrsK"></p><div class="wk" id="hrsW"></div><p class="priv" id="hrsP"></p>
-  <div class="row2"><button class="btn" data-board>Board the study train</button><button class="btn ghost" data-open="lbG">Live leaderboard</button></div></div></div>
+  <div class="hh"><div class="kick">勉強時間 · STUDY HOURS</div><h2 id="hrsT">Your study hours</h2><p class="sub">Your time on the study train is added here by itself, even if you close the page.</p></div><div class="hb">
+  <p class="hrsK" id="hrsK" style="margin-top:0"></p><div class="wk" id="hrsW"></div><p class="priv" id="hrsP"></p></div>
+  <div class="hf"><button class="btn am" data-board>Board the study train</button><button class="btn ghost" data-open="lbG">Live leaderboard</button></div></div></div>
 <div class="gate2" id="stkG" role="dialog" aria-modal="true" aria-labelledby="stkT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
-  <div class="kick">連続記録 · STUDY STREAK</div><h2 id="stkT">Your study streak</h2>
+  <div class="hh"><div class="kick">連続記録 · STUDY STREAK</div><h2 id="stkT">Your study streak</h2></div><div class="hb">
   <div class="skn"><b id="stkN"></b><span id="stkU"></span><em id="stkB"></em></div><p class="sub" id="stkS" style="margin:0"></p>
   <div class="skd"><u id="stkP"></u></div><p class="note" id="stkX"></p>
   <ul class="skl" id="stkL"></ul>
-  <p class="priv">A day counts once you spend 30 minutes or more on the study train. Rewards you unlock are yours to keep, even if the streak ends. Only you see them.</p>
-  <button class="btn" data-board>Board the study train</button></div></div>
+  <p class="priv">A day counts once you spend 30 minutes or more on the study train. Rewards you unlock are yours to keep, even if the streak ends. Only you see them.</p></div>
+  <div class="hf"><button class="btn am" data-board>Board the study train</button></div></div></div>
 <div class="gate2" id="logG" role="dialog" aria-modal="true" aria-labelledby="logT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
-  <div class="kick">毎日 · LOGIN STREAK</div><h2 id="logT">Your login streak</h2><div id="logB"></div>
-  <p class="priv">It grows by one each day you open Platform 12, and starts again if you miss a day. Other riders see this number next to your name, unless you hide yourself on the Riders page. Your study streak is separate: that one needs 30 minutes on the study train.</p>
-  <div class="row2"><button class="btn" data-shut>Got it</button><button class="btn ghost" data-open="stkG">Study streak</button></div></div></div>
+  <div class="hh"><div class="kick">毎日 · LOGIN STREAK</div><h2 id="logT">Your login streak</h2></div><div class="hb"><div id="logB"></div>
+  <p class="priv">It grows by one each day you open Platform 12, and starts again if you miss a day. Other riders see this number next to your name, unless you hide yourself on the Riders page. Your study streak is separate: that one needs 30 minutes on the study train.</p></div>
+  <div class="hf"><button class="btn" data-shut>Got it</button><button class="btn ghost" data-open="stkG">Study streak</button></div></div></div>
 <div class="gate2" id="msG" role="dialog" aria-modal="true" aria-labelledby="msT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
-  <div class="kick">任務 · MISSIONS</div><h2 id="msT">Missions</h2><p class="sub" style="margin:0">Three for today and three for the week. They count by themselves.</p><div id="msB"></div>
-  <p class="priv">Weekly missions start again on Monday. Study time counts from the study train only. Only you see your missions.</p></div></div>
+  <div class="hh"><div class="kick">任務 · MISSIONS</div><h2 id="msT">Missions</h2><p class="sub">Three for today and three for the week. They count by themselves.</p></div><div class="hb"><div id="msB"></div>
+  <p class="priv">Weekly missions start again on Monday. Study time counts from the study train only. Only you see your missions.</p></div></div></div>
 <div class="gate2" id="evG" role="dialog" aria-modal="true" aria-labelledby="evT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
-  <div class="kick">街の行事 · CITY EVENTS</div><h2 id="evT">City events</h2>
-  <p class="sub">Something happens in the street every half hour, for about 8 minutes. Everyone in the city sees it at the same moment.</p>
+  <div class="hh"><div class="kick">街の行事 · CITY EVENTS</div><h2 id="evT">City events</h2>
+  <p class="sub">Something happens in the street every half hour, for about 8 minutes. Everyone in the city sees it at the same moment.</p></div><div class="hb">
   <ul class="evl" id="evL"></ul>
-  <div id="evP" hidden><p class="note" style="margin:0 0 8px">Creator only: start one now.</p><label class="lbhide" style="margin:0 0 10px"><input type="checkbox" id="evAll" checked>For everybody in the city. Untick to see it alone.</label><div class="row2 evp" id="evPb"></div></div>
-  <div class="row2" style="margin-top:16px"><button class="btn" id="evGo" hidden>Watch now</button><button class="btn ghost" data-shut>Close</button></div></div></div>
-<div class="gate2" id="badgeG" role="dialog" aria-modal="true" aria-labelledby="badgeT" hidden><div class="card hcard"><button class="x" id="badgeX" aria-label="Close">✕</button><h2 id="badgeT">Badges</h2><div id="badgeL"></div><button class="btn" id="badgeS" data-open="stkG">Switch streak rewards on</button></div></div>
+  <div id="evP" hidden><p class="note" style="margin:0 0 8px">Creator only: start one now.</p><label class="lbhide" style="margin:0 0 10px"><input type="checkbox" id="evAll" checked>For everybody in the city. Untick to see it alone.</label><div class="row2 evp" id="evPb"></div></div></div>
+  <div class="hf"><button class="btn am" id="evGo" hidden>Watch now</button><button class="btn ghost" data-shut>Close</button></div></div></div>
+<div class="gate2" id="badgeG" role="dialog" aria-modal="true" aria-labelledby="badgeT" hidden><div class="card wide hcard"><button class="x" id="badgeX" aria-label="Close">✕</button>
+  <div class="hh"><div class="kick">記念 · COLLECTION</div><h2 id="badgeT">Badges</h2><p class="sub" id="badgeC"></p></div><div class="hb" id="badgeL" tabindex="-1"></div><div class="hf"><button class="btn" id="badgeS" data-open="stkG">Switch streak rewards on</button></div></div></div>
 <div class="gate2" id="lbG" role="dialog" aria-modal="true" aria-labelledby="lbT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
-  <div class="kick"><span class="live"></span>今週 · THIS WEEK</div><h2 id="lbT">Live leaderboard</h2><p class="sub" id="lbS"></p>
-  <ol class="lbl" id="lbL"></ol><div class="row2"><button class="btn" data-board>Board the study train</button><button class="btn ghost" data-open="crG">Crew leaderboard</button></div>
-  <label class="lbhide"><input type="checkbox" id="lbH">Hide me from the leaderboard</label></div></div>
-<div class="gate2" id="mkG" role="dialog" aria-modal="true" aria-labelledby="mkT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button><div class="kick">駅長 · CREATOR</div><div id="mkB"></div></div></div>
+  <div class="hh"><div class="kick"><span class="live"></span>今週 · THIS WEEK</div><h2 id="lbT">Live leaderboard</h2><p class="sub" id="lbS"></p></div>
+  <div class="hb"><ol class="lbl" id="lbL"></ol></div><div class="hf"><button class="btn am" data-board>Board the study train</button><button class="btn ghost" data-open="crG">Crew leaderboard</button>
+  <label class="lbhide"><input type="checkbox" id="lbH">Hide me from the leaderboard</label></div></div></div>
+<div class="gate2" id="mkG" role="dialog" aria-modal="true" aria-labelledby="mkT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button><div class="hh"><div class="kick">駅長 · CREATOR</div></div><div class="hb" id="mkB"></div></div></div>
 <div class="gate2" id="ppG" role="dialog" aria-modal="true" aria-labelledby="ppT" hidden><div class="card wide hcard"><button class="x" data-shut aria-label="Close">✕</button>
-  <div class="kick">乗客 · RIDERS</div><h2 id="ppT">Who rides Platform 12</h2><p class="sub">The people studying here with you. Say hi to someone.</p><div id="ppB"></div></div></div>
+  <div class="hh"><div class="kick">乗客 · RIDERS</div><h2 id="ppT">Who rides Platform 12</h2><p class="sub">The people studying here with you. Say hi to someone.</p></div><div class="hb" id="ppB"></div></div></div>
 <div class="gate2" id="frG" role="dialog" aria-modal="true" aria-labelledby="frT" hidden><div class="card wide hcard"><button class="x" data-shut aria-label="Close">✕</button>
-  <div class="kick">友達 · FRIENDS</div><h2 id="frT">Friends</h2><p class="sub" style="margin-bottom:14px">Add riders you know, and chat in private once they accept.</p><div id="frB"></div></div></div>
+  <div class="hh"><div class="kick">友達 · FRIENDS</div><h2 id="frT">Friends</h2><p class="sub">Add riders you know, and chat in private once they accept.</p></div><div class="hb" id="frB"></div></div></div>
 <div class="gate2" id="crG" role="dialog" aria-modal="true" aria-labelledby="crT" hidden><div class="card wide hcard"><button class="x" data-shut aria-label="Close">✕</button>
-  <div class="kick">班 · STUDY CREWS</div><h2 id="crT">Study crews</h2><p class="sub" style="margin-bottom:14px">Team up with riders you know. Every minute you study on the study train counts for your crew.</p><div id="crB"></div></div></div>
+  <div class="hh"><div class="kick">班 · STUDY CREWS</div><h2 id="crT">Study crews</h2><p class="sub">Team up with riders you know. Every minute you study on the study train counts for your crew.</p></div><div class="hb" id="crB"></div></div></div>
 <div class="gate2" id="awayG" role="dialog" aria-modal="true" aria-labelledby="awT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
-  <div class="kick" id="awK"></div><h2 id="awT"></h2><p class="sub" id="awS" style="font-size:15px"></p>
-  <p class="adv" id="awA"></p><p class="note" id="awN" style="margin-bottom:16px"></p>
-  <div class="row2"><button class="btn" id="awGo" data-shut>Back to studying</button><button class="btn ghost" data-board>Board the study train</button></div></div></div>
+  <div class="hh"><div class="kick" id="awK"></div><h2 id="awT"></h2><p class="sub" id="awS" style="font-size:15px"></p></div><div class="hb">
+  <p class="adv" id="awA"></p><p class="note" id="awN"></p></div>
+  <div class="hf"><button class="btn" id="awGo" data-shut>Got it</button><button class="btn am" data-board>Board the study train</button></div></div></div>
 <div class="gate2" id="moveG" role="dialog" aria-modal="true" aria-labelledby="mvT" aria-describedby="mvS" hidden><div class="card hcard"><button class="x" data-moved aria-label="Close">✕</button>
-  <div class="kick">お詫び · SORRY ABOUT THIS</div><h2 id="mvT"></h2><p class="sub" id="mvS" style="font-size:15px">Platform 12 has a new link: <b style="white-space:nowrap">platform-12.github.io</b>. Browsers keep a separate sign-in for every link, so yours couldn't come along by itself.</p>
-  <p class="adv" id="mvA"></p><p class="note" style="margin-bottom:16px">Please save the new link. Sounds and riders you muted in the train chat need setting once more.</p>
-  <div class="row2"><button class="btn" id="mvGo" data-moved></button></div></div></div>
+  <div class="hh"><div class="kick">お詫び · SORRY ABOUT THIS</div><h2 id="mvT"></h2><p class="sub" id="mvS" style="font-size:15px">Platform 12 has a new link: <b style="white-space:nowrap">platform-12.github.io</b>. Browsers keep a separate sign-in for every link, so yours couldn't come along by itself.</p></div>
+  <div class="hb"><p class="adv" id="mvA"></p><p class="note">Please save the new link. Sounds and riders you muted in the train chat need setting once more.</p></div>
+  <div class="hf"><button class="btn" id="mvGo" data-moved></button></div></div></div>
 <div class="gate2" id="newG" role="dialog" aria-modal="true" aria-labelledby="newT" hidden><div class="card hcard"><button class="x" data-shut aria-label="Close">✕</button>
-  <div class="kick">お知らせ · WHAT'S NEW</div><h2 id="newT">Update log</h2><p class="sub" id="newS"></p>
-  <div class="upl" id="newL" role="region" tabindex="0" aria-labelledby="newT"></div><div class="upb"><button class="btn" id="newGuide" hidden>Show me how</button><button class="btn" data-shut>Got it</button></div></div></div>
+  <div class="hh"><div class="kick">お知らせ · WHAT'S NEW</div><h2 id="newT">Update log</h2><p class="sub" id="newS"></p></div>
+  <div class="hb upl" id="newL" role="region" tabindex="0" aria-labelledby="newT"></div><div class="hf"><button class="btn am" id="newGuide" hidden>Show me how</button><button class="btn" data-shut>Got it</button></div></div></div>
 <div class="tut" id="tut" role="dialog" aria-modal="true" aria-labelledby="tutH" aria-describedby="tutP" hidden><div class="hole" id="tutHole"></div><div class="tc" id="tutC"><h2 id="tutH"></h2><p id="tutP"></p><div class="tf"><span id="tutN"></span><button id="tutSkip">Skip</button><button id="tutBack">Back</button><button class="go" id="tutGo">Next</button></div></div></div>
 <section class="fbp" id="fbP" role="dialog" aria-labelledby="fbH" hidden>
   <div class="fh"><h2 id="fbH">How is Platform 12?</h2><button class="x" id="fbX" aria-label="Close">✕</button></div>
@@ -719,14 +754,14 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="rain.js?v=18"></script>
 <script src="sounds.js?v=18"></script>
 <script src="avatar.js?v=34"></script>
-<script src="streak.js?v=34"></script>
+<script src="streak.js?v=48"></script>
 <script src="creator.js?v=46"></script>
-<script src="people.js?v=47"></script>
-<script src="friends.js?v=46"></script>
+<script src="people.js?v=49"></script>
+<script src="friends.js?v=49"></script>
 <script src="cards.js?v=1"></script>
-<script src="crews.js?v=45"></script>
-<script src="guide.js?v=51"></script>
-<script src="missions.js?v=1"></script>
+<script src="crews.js?v=49"></script>
+<script src="guide.js?v=52"></script>
+<script src="missions.js?v=2"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -1043,9 +1078,6 @@ function inkOn(c){const m=/^#?([0-9a-f]{6})$/i.exec(c);if(!m)return '#fff';const
   return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)>.179?'#0b0d10':'#fff'}
 function linesBar(){const r=route();
   $('lines').innerHTML=D.map(s=>`<a class="ln${r.s===s?' on':''}" href="#${s.id}"${r.s===s?' aria-current="true"':''} style="--c:${s.c};--t:${inkOn(s.c)}"><span class="bd">${LET[s.id]}</span><span>${esc(s.name)}</span><em>${pct(sp(s).p)}</em></a>`).join('');topFit()}
-const ICO_PEN='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg>';
-const ICO_TURN='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5"/></svg>';
-/* Slot names belong to the slot's time, so a name stays on that slot every day. Kept in the rider's own meta/slots document. */
 /* study streak settings; see "study streak + rewards" further down. Up here because the first draw already needs them. */
 const STREAK_MIN=30;
 const PERKS=[
@@ -1058,39 +1090,36 @@ const PERKS=[
 var EQUIP={train:null,weather:null},stkNew=[];
 const days_=n=>n+' day'+(n===1?'':'s');
 const HWIN=['msG','evG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG'];
-let NAMES=new Map();
 var Login=null;/* login streaks (streak.js), set further down */
 var Missions=null;/* daily and weekly missions (missions.js), set further down */
-function slotList(d){if(!d||!d.slots||!d.slots.length)return '<p class="note" style="padding:12px 0">No study slots yet. Add some in Settings (⚙), under Edit board, subjects &amp; slots.</p>';
-  return `<div class="slots">${d.slots.map((x,i)=>{const s=x.status||'To do',nm=NAMES.get(x.t),label=nm||x.t;return `<div class="slot ${esc(s)}" data-row="${i}"><div class="sn${nm?' nm':''}"><b>${esc(label)}</b>${nm?`<small>${esc(x.t)}</small>`:''}</div><button class="ren" data-ren="${i}" title="Rename" aria-label="Rename ${esc(label)}">${ICO_PEN}</button><button class="stt" data-slot="${i}" title="Press to change" aria-label="${esc(label)}: ${esc(s)}. Press to change">${esc(s)}${ICO_TURN}</button></div>`}).join('')}</div>`}
-/* While a name is being typed, its panel (hud or tSlots) is not redrawn, so incoming data can't wipe it. */
-let edit=null;
-function startEdit(box,i){if(edit)endEdit(true);const x=daySlots().slots[i],row=$(box).querySelector(`[data-row="${i}"]`);if(!x||!row)return;
-  row.className='slot ed';row.innerHTML='<input id="slotName" type="text" maxlength="60" autocomplete="off" aria-label="Slot name"><button class="ok">Save</button>';
-  const inp=row.firstChild;inp.placeholder=x.t;inp.value=NAMES.get(x.t)||'';edit={box,i,t:x.t,inp};inp.focus();inp.select();
-  inp.onkeydown=e=>{e.stopPropagation();if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();endEdit(true)}else if(e.key==='Escape')endEdit(false)};
-  inp.onblur=()=>{if(edit&&edit.inp===inp&&document.hasFocus())endEdit(true)};
-  row.lastChild.onpointerdown=e=>e.preventDefault();row.lastChild.onclick=()=>endEdit(true)}
-function endEdit(save){if(!edit)return;const{box,i,t,inp}=edit,name=inp.value.trim(),had=document.activeElement===inp;edit=null;
-  if(save&&name!==(NAMES.get(t)||'')){if(name)NAMES.set(t,name);else NAMES.delete(t);
-    write('meta','slots',{names:[...NAMES].map(([t,name])=>({t,name}))});toast(name?'Slot renamed':'Name removed')}
-  render();if(had){const b=$(box).querySelector(`[data-ren="${i}"]`);if(b)b.focus()}}
+/* where to go on: the unfinished station the rider worked on last, or the first one left on the line with the nearest exam */
+function nextStop(){let best=null;D.forEach(s=>s.ch.forEach((_,i)=>{const u=(st.ch[cid(s,i)]||{}).updated;if(u&&!cp(s,i).done&&(!best||u>best.u))best={s,i,u}}));if(best)return best;
+  const l=D.filter(s=>s.ch.some((_,i)=>!cp(s,i).done)).sort((a,b)=>(daysTo(a.exam)??999)-(daysTo(b.exam)??999)),s=l.find(s=>!(daysTo(s.exam)<0))||l[0];return s?{s,i:s.ch.findIndex((_,i)=>!cp(s,i).done)}:null}
+/* one row of today. btn is ready-made HTML, the rest is escaped */
+const dayRow=(k,b,note,btn,small)=>`<div class="dy"><div><span class="k">${esc(k)}</span><b${small?' class="t"':''}>${esc(b)}</b><small>${esc(note)}</small></div>${btn}</div>`;
+/* the title screen has no other place for the syllabus, so it shows that until the missions have loaded */
+function dayRows(){const n=nextStop(),s=studyStreak(),q=n&&cp(n.s,n.i),m=Missions&&Missions.tally(),c=Cards&&Cards.sum;
+  const sk=s.done?`${s.n}-day streak, today counts ✓`:hm(STREAK_MIN-minsOn(today()))+(s.n?` more keeps your ${s.n}-day streak`:' more starts a streak');
+  return dayRow('Studied today',hm(minsOn(today())),sk,'<button class="tb" data-open="hrsG">This week</button>')
+    +dayRow('Flashcards',!c?'…':c.due?c.due+' to review':c.fresh?c.fresh+' new':'Done today',c&&c.n?'ready for you':'or study any chapter',`<button class="tb" data-cards="${c&&c.n?'today':''}">${c&&c.n?'Start':'Open'}</button>`)
+    +(m?dayRow('Missions',`${m.d} of 3`,(m.d<3?'today':'Today is done ✓')+` · ${m.w} of 3 this week`,'<button class="tb" data-open="msG" aria-label="See missions">See all</button>'):'')
+    +(n?dayRow('Carry on with',n.s.ch[n.i].n,`${n.s.name} · ${q.k} of ${q.n} topics`,`<a class="tb" data-next href="#${cid(n.s,n.i)}" aria-label="Open ${esc(n.s.ch[n.i].n)}">Open</a>`,true):'')}
 /* the rider's own login streak, next to their name; it opens the login streak window */
 function flameBtn(){const n=Login?Login.mine():0;return n?`<button class="flb" data-open="logG" aria-label="${n}-day login streak. See more">${window.P12Login.flame(n)}</button>`:''}
-function hud(){if(edit&&edit.box==='hud')return;const a=all(),t=target(),need=Math.round(t*a.n),x=xp(),r=rankOf(x),sk=streak();const d=daySlots();
+function hud(){const a=all(),t=target(),need=Math.round(t*a.n),x=xp(),r=rankOf(x),sk=streak();
   const pace=a.k>=need?'On schedule':(need-a.k)+' behind';
   $('hudS').innerHTML=`<div><b>${esc(r.name)}${flameBtn()}</b><span>${a.k} / ${a.n} topics</span></div><div class="bar"><b style="width:${a.p*100}%"></b><u style="left:calc(${t*100}% - 1px)"></u></div>`;
-  $('hudT').innerHTML=(Missions?Missions.line():'')+slotList(d)+hoursRow()+cardsRow();
+  $('hudT').innerHTML=dayRows();
   $('hudP').innerHTML=`<div class="n"><b>${pct(a.p)}</b><span>target ${pct(t)}</span></div>
-    <div class="row" style="margin-top:12px">Pace for ${esc(PROF&&PROF.finishBy?fmt(PROF.finishBy):'15 Jan')}<b>${pace}</b></div>
-    <div class="row">Subtopics cleared<b>${a.k} / ${a.n}</b></div>
+    <div class="pgs">${D.map(s=>{const p=sp(s);return `<a href="#${s.id}" style="--c:${s.c}"><span>${esc(s.name)}</span><em>${pct(p.p)}</em><i><u style="width:${p.p*100}%"></u></i></a>`}).join('')}</div>
+    <div class="row">Pace for ${esc(PROF&&PROF.finishBy?fmt(PROF.finishBy):'15 Jan')}<b>${pace}</b></div>
     <div class="row">Stations complete<b>${a.d} / ${a.t}</b></div>
     <div class="row">Topic streak<b>${days_(sk)}</b></div>
     <div class="rk"><b>${esc(r.name)} <span style="font-family:var(--J);color:var(--mut);font-size:12px;font-weight:500">${esc(r.jp)}</span></b><span>${x} XP</span></div>
     <div class="xp"><b style="width:${r.p*100}%"></b></div><p class="note" style="margin-top:6px">${r.next?`${r.need} XP to ${esc(r.next)}`:'Highest rank reached'}</p>`}
-/* the side panel's three pages: today's slots (T), progress (P) and the exam board (E) */
+/* the side panel's three pages: today (T), progress (P) and the exam board (E) */
 function hudTab(t){const f=t==='P'||t==='E'?t:'T';[['T','hudT'],['P','hudP'],['E','led']].forEach(([k,id])=>{const on=k===f,b=$('tb'+k);$(id).hidden=!on;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1})}
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(edit)endEdit(true);setPref('tab',b.dataset.tab);hudTab(b.dataset.tab)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;setPref('tab',b.dataset.tab);hudTab(b.dataset.tab)};
 $('tabs').onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;const l=[...$('tabs').children],b=l[(l.indexOf(e.target)+d+l.length)%l.length];b.click();b.focus()};
 hudTab(pref('tab','T'));
 const topEl=document.querySelector('.top'),topRO=new ResizeObserver(topFit);
@@ -1098,10 +1127,10 @@ function topFit(){const w=e=>topEl.querySelector(e).offsetWidth,cs=getComputedSt
   let l=8;for(const a of $('lines').children)l+=a.offsetWidth+8;topEl.classList.toggle('two',w('.mark')+w('.tools')+l+40>room);
   document.documentElement.style.setProperty('--top',topEl.offsetHeight+'px')}
 topRO.observe(topEl);topRO.observe(topEl.querySelector('.tools'));
-function led(){const t=target();const ex=D.map(s=>({s,d:daysTo(s.exam),p:sp(s).p})).filter(e=>e.d!==null&&e.d>=0);
+function led(){const t=target();const ex=D.map(s=>({s,d:daysTo(s.exam),p:sp(s).p})).filter(e=>e.d!==null&&e.d>=0).sort((a,b)=>a.d-b.d);
   $('led').innerHTML=`<div class="lt"><span><span class="j">発車案内</span> &nbsp;DEPARTURES</span><span id="clock"></span></div>
-  <div class="ledrow h"><span>あと / DAYS</span><span>種別</span><span>行先 / DESTINATION</span><span>進捗</span><span>状態</span></div>
-  ${ex.map((e,i)=>`<div class="ledrow"><span>${e.d}日</span><span class="ty">${i===0?'急行':'各停'}</span><span class="nm">${esc(e.s.id==='english'?'ENGLISH P1':e.s.name.toUpperCase())}</span><span>${pct(e.p)}</span><span class="${e.p>=t?'k':'r'}">${e.p>=t?'定刻 OK':'遅れ LATE'}</span></div>`).join('')}`;tick()}
+  <div class="ledrow h"><span>Days</span><span>Exam</span><span>Done</span><span>Status</span></div>
+  ${ex.map(e=>`<a class="ledrow" href="#${e.s.id}"><span>${e.d}日</span><span class="nm">${esc(e.s.id==='english'?'ENGLISH P1':e.s.name.toUpperCase())}</span><span>${pct(e.p)}</span><span class="${e.p>=t?'k':'r'}">${e.p>=t?'ON TIME':'LATE'}</span></a>`).join('')||'<div class="ledrow h" style="display:block">No exam dates to show yet.</div>'}`;tick()}
 function tick(){const c=$('clock');if(c){const d=new Date();c.textContent=(G&&G.fx.last>performance.now())?'23:59':pad(d.getHours())+':'+pad(d.getMinutes())}}
 setInterval(tick,15000);
 function dot(c,q){return `<span class="dot${q.done?' full':q.k?' part':''}" style="--p:${q.p*100}%"></span>`}
@@ -1142,18 +1171,18 @@ function stationFill(){const{s,i}=shell,c=s.ch[i],x=chS(cid(s,i)),q=cp(s,i);
 function searchView(q){q=q.trim().toLowerCase();const out=[];
   D.forEach(s=>s.ch.forEach((c,i)=>{if(c.n.toLowerCase().includes(q)&&out.length<60)out.push({s,i,t:null});c.s.forEach((t,j)=>{if(out.length<60&&t.toLowerCase().includes(q))out.push({s,i,t,on:chS(cid(s,i)).subs?.[j]})})}));
   $('drwIn').innerHTML=`<div class="lh" style="--c:#8fd3ff"><span class="crumb">Search</span><div class="ttl"><div><span class="j">検索結果</span><h1>${out.length} results</h1></div></div></div><ul class="res">${out.map(r=>`<li><a href="#${cid(r.s,r.i)}" style="--c:${r.s.c}"><b>${code(r.s,r.i)}</b> · ${esc(r.s.ch[r.i].n)}${r.t?`<small>${r.on?'✓ ':''}${esc(r.t)}</small>`:'<small>Whole station</small>'}</a></li>`).join('')}</ul>`}
-function mapSVG(){const W=1240,x0=200,x1=1190,top=56,gap=92;
+function mapSVG(){const W=1290,x0=270,x1=1240,top=56,gap=92;
   const body=D.map((s,k)=>{const y=top+k*gap,n=s.ch.length,step=n>1?(x1-x0)/(n-1):0;const pts=s.ch.map((_,i)=>[x0+i*step,y]);
    const d=`M${x0-30} ${y} L${x1} ${y}`;
    const sts=pts.map((p,i)=>{const q=cp(s,i);return `<a href="#${cid(s,i)}" data-close="1"><title>${esc(s.ch[i].n)} · ${q.k}/${q.n}</title><circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${q.done?s.c:'#fff'}" stroke="#16181c" stroke-width="3.5"/>${!q.done&&q.k?`<path d="M${p[0]} ${p[1]} L${p[0]} ${p[1]-8} A8 8 0 ${q.p>.5?1:0} 1 ${p[0]+8*Math.sin(q.p*2*Math.PI)} ${p[1]-8*Math.cos(q.p*2*Math.PI)} Z" fill="${s.c}"/>`:''}<text x="${p[0]}" y="${p[1]+28}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#555">${code(s,i)}</text></a>`}).join('');
-   return `<path d="${d}" stroke="${s.c}" stroke-width="10" stroke-linecap="round"/><a href="#${s.id}" data-close="1"><circle cx="40" cy="${y}" r="17" fill="#fff" stroke="${s.c}" stroke-width="6"/><text x="40" y="${y+5}" text-anchor="middle" font-family="IBM Plex Sans,Arial" font-weight="700" font-size="14" fill="#111">${LET[s.id]}</text><text x="66" y="${y-4}" font-family="IBM Plex Sans,Arial" font-weight="600" font-size="15" fill="#111">${esc(s.name)}</text><text x="66" y="${y+14}" font-family="IBM Plex Sans JP,Arial" font-size="12" fill="#666">${JP[s.id]}線 · ${pct(sp(s).p)}</text></a>${sts}`}).join('');
+   return `<path d="${d}" stroke="${s.c}" stroke-width="10" stroke-linecap="round"/><a href="#${s.id}" data-close="1"><circle cx="40" cy="${y}" r="17" fill="#fff" stroke="${s.c}" stroke-width="6"/><text x="40" y="${y+5}" text-anchor="middle" font-family="IBM Plex Sans,Arial" font-weight="700" font-size="14" fill="#111">${LET[s.id]}</text><text x="66" y="${y-4}" font-family="IBM Plex Sans,Arial" font-weight="600" font-size="15" fill="#111">${esc(s.name.length>21?s.name.slice(0,20)+'…':s.name)}</text><text x="66" y="${y+14}" font-family="IBM Plex Sans JP,Arial" font-size="12" fill="#666">${JP[s.id]}線 · ${pct(sp(s).p)}</text></a>${sts}`}).join('');
   return `<svg viewBox="0 0 ${W} ${top+gap*D.length-20}" role="img" aria-label="Route map">${body}</svg>`}
 
 let statTxt='Connecting…';let lastKey='__';
 function render(full){linesBar();const r=route(),q=$('q').value.trim();
-  const f=document.activeElement,fd=f&&f.dataset||{},fk=fd.slot!=null?'slot':fd.ren!=null?'ren':'',fb=fk&&(f.closest('#hud')?'hud':'tSlots');
+  const f=document.activeElement,fb=f&&f.closest('#hudT,#tDay'),fk=fb&&(f.dataset.open?`[data-open="${f.dataset.open}"]`:f.dataset.cards!=null?'[data-cards]':'[data-next]');
   hud();led();titleUI();applyPerks();
-  if(fk&&!f.isConnected){const b=$(fb).querySelector(`[data-${fk}="${fd[fk]}"]`);if(b)b.focus({preventScroll:true})}
+  if(fk&&!f.isConnected){const b=fb.querySelector(fk);if(b)b.focus({preventScroll:true})}
   const key=r.title?'title':r.s?r.s.id:'all';
   if(G&&key!==lastKey){const prev=lastKey;lastKey=key;
     if(key==='title')G.toTitle();
@@ -1168,12 +1197,10 @@ function render(full){linesBar();const r=route(),q=$('q').value.trim();
   else{shell=null;if(r.s)lineView(r.s)}
   if(!$('mapov').hidden)$('mapw').innerHTML=mapSVG();
   if(G)G.updateSigns();tutPlace()}
-function titleUI(){if(edit&&edit.box==='tSlots')return;const d=daySlots();const a=all();
+function titleUI(){const a=all();
   document.querySelectorAll('#boardBtn .stripes i').forEach((el,k)=>{if(D.length)el.style.setProperty('--c',D[k%D.length].c)});
-  $('tSlots').innerHTML=`<div class="hd"><b><span class="j">本日の運行</span>Today's service</b><span>${esc(fmt(today()).toUpperCase())}</span></div><div class="bdy">
-   ${slotList(d)}${hoursRow()}${cardsRow()}${Missions?Missions.line():''}
-   <div class="row" style="border-top:1px solid var(--ln);margin-top:4px;padding-top:10px">Syllabus cleared<b>${a.k} / ${a.n} · ${pct(a.p)}</b></div></div>`;
-  const nx=D.filter(s=>s.exam&&daysTo(s.exam)>=0)[0];$('boardSub').textContent=(nx?daysTo(nx.exam)+' days to '+(nx.id==='english'?'English P1':nx.name)+'  ·  ':'')+'Press Enter';}
+  $('tDay').innerHTML=dayRows()+(Missions&&Missions.tally()?'':dayRow('Syllabus cleared',pct(a.p),`${a.k} of ${a.n} topics`,'<button class="tb" data-open="lbG">Leaderboard</button>'));
+  const nx=D.filter(s=>s.exam&&daysTo(s.exam)>=0)[0];$('boardSub').textContent=(nx?daysTo(nx.exam)+' days to '+(nx.id==='english'?'English P1':nx.name):touch?'':'Press Enter')}
 if(G){G.onSettle=()=>render(false);G.onEgg=id=>egg(id)}
 
 /* ---------------- fun facts ----------------
@@ -1308,26 +1335,33 @@ const gated=()=>!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(windo
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
-  if(e.key.length===1){typed=(typed+e.key.toLowerCase()).slice(-12);if(typed.endsWith('lasttrain')){typed='';if(G)G.lastTrain();lower('終電です · 本日の運行は終了しました','THE LAST TRAIN. FINISH THIS SLOT, THEN SLEEP.','#ff5a3c');eggFound('last','You summoned the last train. 終電.')}}
+  if(e.key.length===1){typed=(typed+e.key.toLowerCase()).slice(-12);if(typed.endsWith('lasttrain')){typed='';if(G)G.lastTrain();lower('終電です · 本日の運行は終了しました','THE LAST TRAIN. FINISH THIS TOPIC, THEN SLEEP.','#ff5a3c');eggFound('last','You summoned the last train. 終電.')}}
   if(e.key==='Enter'&&document.body.classList.contains('titlemode')&&(document.activeElement===document.body||!document.activeElement))enterCity()});
 
 /* ---------------- controls ---------------- */
-function togglePop(id){['pFind','pSet'].forEach(p=>{if(p!==id)$(p).hidden=true});$(id).hidden=!$(id).hidden;if(id==='pFind'&&!$(id).hidden)$('q').focus()}
-$('bFind').onclick=()=>togglePop('pFind');$('bSet').onclick=()=>togglePop('pSet');
+function togglePop(id){['pFind','pSet','pMore'].forEach(p=>{if(p!==id)$(p).hidden=true});$(id).hidden=!$(id).hidden;if(id==='pFind'&&!$(id).hidden)$('q').focus()}
+$('bFind').onclick=()=>togglePop('pFind');$('bSet').onclick=()=>{togglePop('pSet');segs()};$('bMore').onclick=()=>togglePop('pMore');
+/* whatever closes the panel, the button says so */
+new MutationObserver(()=>$('bMore').setAttribute('aria-expanded',!$('pMore').hidden)).observe($('pMore'),{attributes:true,attributeFilter:['hidden']});
+$('pMore').addEventListener('click',e=>{if(e.target.closest('[data-cards]')){$('pMore').hidden=true;$('bMore').focus({preventScroll:true})}});/* cards.js gives the focus back to what had it */
+$('mBadge').onclick=()=>badgeOpen(true,$('bMore'));$('mGuide').onclick=()=>{$('pMore').hidden=true;Guide.all()};
 $('bMap').onclick=()=>{$('mapov').hidden=false;$('mapw').innerHTML=mapSVG()};$('mapX').onclick=()=>$('mapov').hidden=true;
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('mapov').hidden=true;$('pFind').hidden=true;$('pSet').hidden=true}if(e.key==='Escape'&&$('dashG'))$('dashG').hidden=true;if((e.key==='m'||e.key==='M')&&!typing()&&!gated()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){$('mapov').hidden=!$('mapov').hidden;if(!$('mapov').hidden)$('mapw').innerHTML=mapSVG()}});
-function sndUI(){const n=sndNow();$('sndN').textContent=sndOf(n).name+($('sndL').hidden?' ▾':' ▴');$('sndV').value=sndVol;$('sndL').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.snd===n))}
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('mapov').hidden=true;$('pFind').hidden=$('pSet').hidden=$('pMore').hidden=true}if(e.key==='Escape'&&$('dashG'))$('dashG').hidden=true;if((e.key==='m'||e.key==='M')&&!typing()&&!gated()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){$('mapov').hidden=!$('mapov').hidden;if(!$('mapov').hidden)$('mapw').innerHTML=mapSVG()}});
+function sndUI(){const n=sndNow();$('sndN').textContent=sndOf(n).name;$('sndV').value=sndVol;$('sndL').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.snd===n))}
 $('sndL').innerHTML=SNDS.map(x=>`<button class="tb" data-snd="${x.id}">${x.name}</button>`).join('');
 $('sndBtn').onclick=()=>{const l=$('sndL');l.hidden=!l.hidden;$('sndBtn').setAttribute('aria-expanded',!l.hidden);sndUI()};
 /* picking a sound is asking to hear it, so it also turns Sound on, and the volume up from nothing */
 $('sndL').onclick=e=>{const b=e.target.closest('button');if(!b)return;sndPick=b.dataset.snd;setPref('amb',sndPick);if(sndPick!=='none'){if(!sound){sound=true;setPref('snd','on')}if(!sndVol){sndVol=50;setPref('ambvol',50)}}ac();ambStart();ambSet();segs()};
 $('sndV').oninput=e=>{sndVol=+e.target.value;setPref('ambvol',sndVol);ambSet()};
-function segs(){sndUI();document.querySelectorAll('#segQ button').forEach(b=>b.classList.toggle('on',G&&b.dataset.q===G.quality));document.querySelectorAll('#segS button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='on')===sound));document.querySelectorAll('#segR button').forEach(b=>b.classList.toggle('on',G&&(b.dataset.r==='on')===G.rain));document.querySelectorAll('#segH button').forEach(b=>b.classList.toggle('on',(b.dataset.h==='on')===scary));document.querySelectorAll('#segE button').forEach(b=>b.classList.toggle('on',G&&(b.dataset.e==='on')===G.events.on))}
+/* what the rider chose, not G.rain: that is also off while a city event is on */
+const rainSet=()=>pref('rain','on')==='on'&&!EQUIP.weather;
+function segs(){sndUI();document.querySelectorAll('#segQ button').forEach(b=>b.classList.toggle('on',G&&b.dataset.q===G.quality));[['segS',sound],['segR',rainSet()],['segH',scary],['segE',G&&G.events.on]].forEach(([i,on])=>$(i).setAttribute('aria-checked',!!on))}
 $('segQ').onclick=e=>{const b=e.target.closest('button');if(b&&G){G.setQuality(b.dataset.q);segs()}};
-$('segS').onclick=e=>{const b=e.target.closest('button');if(b){sound=b.dataset.s==='on';setPref('snd',b.dataset.s);if(!sound)rumbleSet(0);ambSet();segs()}};
-$('segR').onclick=e=>{const b=e.target.closest('button');if(b&&G){if(EQUIP.weather)usePerk('weather',null);G.setRain(b.dataset.r==='on');ambSet();segs()}};
-$('segE').onclick=e=>{const b=e.target.closest('button');if(b&&G){G.setEvents(b.dataset.e==='on');evDraw();segs()}};
-$('segH').onclick=e=>{const b=e.target.closest('button');if(b){scary=b.dataset.h==='on';setPref('scare',b.dataset.h);segs()}};
+$('segS').onclick=()=>{sound=!sound;setPref('snd',sound?'on':'off');if(!sound)rumbleSet(0);ambSet();segs()};
+$('segR').onclick=()=>{if(!G)return;const on=!rainSet();if(EQUIP.weather)usePerk('weather',null);G.setRain(on);ambSet();segs()};
+$('segE').onclick=()=>{if(G){G.setEvents(!G.events.on);evDraw();segs()}};
+$('segH').onclick=()=>{scary=!scary;setPref('scare',scary?'on':'off');segs()};
+$('setX').onclick=()=>{$('pSet').hidden=true;$('bSet').focus({preventScroll:true})};
 $('toTitle').onclick=()=>{$('pSet').hidden=true;location.hash=''};
 segs();if(!G){$('segQ').parentElement.hidden=true;$('segR').parentElement.hidden=true;$('segE').parentElement.hidden=true}
 
@@ -1358,7 +1392,7 @@ $('evPb').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if($('evAll').checked&&Store.app){const id=b.dataset.ev;evCity({k:id||'stop',d:id?45:0}).then(()=>{closeHours();toast(id?b.textContent+' begins in 45 seconds, for everybody in the city':'Stopped for everybody',true)},()=>toast("That didn't go through. Try again."));return}
   G.tryEvent(b.dataset.ev);if(b.dataset.ev){closeHours();setTimeout(()=>evWatch(true),150)}else evDraw()};
 function evWatch(on){on=!!(on&&G&&G.events.now&&G.events.now.on&&!onTitle());if(!G||on===document.body.classList.contains('watching'))return;document.body.classList.toggle('watching',on);$('evO').hidden=!on;$('gl').style.touchAction=on?'none':'';G.watch(on);
-  if(on){if(!G.events.test)Missions.did('event',G.events.now.at);$('pSet').hidden=$('pFind').hidden=true;ac();evDraw();$('evoX').focus({preventScroll:true})}else if(!onTitle())$('evW').focus({preventScroll:true})}
+  if(on){if(!G.events.test)Missions.did('event',G.events.now.at);$('pSet').hidden=$('pFind').hidden=$('pMore').hidden=true;ac();evDraw();$('evoX').focus({preventScroll:true})}else if(!onTitle())$('evW').focus({preventScroll:true})}
 $('evW').onclick=()=>{if(G.events.now&&G.events.now.on)evWatch(true);else openHours('evG')};$('evoX').onclick=()=>evWatch(false);$('evGo').onclick=()=>{closeHours();evWatch(true)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('watching'))evWatch(false)});
 addEventListener('hashchange',()=>evWatch(false));
@@ -1372,10 +1406,7 @@ function write(col,id,body){if(!st.ready){toast('Still loading your account…')
 function guard(){if(!st.ready){toast('Still connecting…');return false}return true}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-close]'))$('mapov').hidden=true;
-  const t=e.target.closest('[data-tick],[data-whole],[data-slot],[data-ren]');if(!t)return;if(!guard())return;
-  if(t.dataset.ren!=null){startEdit(t.closest('#hud')?'hud':'tSlots',+t.dataset.ren);return}
-  if(t.dataset.slot!=null){const d=daySlots();if(!d)return;const order=['To do','Done','Partly','Skipped'];const slots=d.slots.map(x=>({...x}));const x=slots[+t.dataset.slot];x.status=order[(order.indexOf(x.status||'To do')+1)%4];
-    const body={...d,slots};st.slots[today()]=body;blip(x.status==='Done');render();write('slots',today(),body);return}
+  const t=e.target.closest('[data-tick],[data-whole]');if(!t)return;if(!guard())return;
   if(!shell)return;const before=rankOf(xp()).i;const{s,i}=shell,id=cid(s,i),cur=chS(id);
   const body={subject:s.name,chapter:s.ch[i].n,subs:{...(cur.subs||{})},done:!!cur.done,doneOn:cur.doneOn||null,notes:cur.notes||'',updated:new Date().toISOString()};
   if(t.dataset.tick!=null){const j=t.dataset.tick;if(body.subs[j]){delete body.subs[j];toast('Unmarked','', '−10');blip(false)}else{body.subs[j]=today();toast('Gate cleared',false,'+10 XP');blip(true)}}
@@ -1387,7 +1418,7 @@ let nt;document.addEventListener('input',e=>{if(e.target.id==='q'){render(true);
     noteSave=()=>{noteSave=null;const id=cid(s,i),cur=chS(id);const body={subject:s.name,chapter:s.ch[i].n,subs:{...(cur.subs||{})},done:!!cur.done,doneOn:cur.doneOn||null,notes:val,updated:new Date().toISOString()};st.ch[id]=body;write('chapters',id,body);const ns=$('ns');if(ns&&shell&&shell.s.id===s.id&&shell.i===i)ns.textContent='Saved'};
     nt=setTimeout(()=>noteSave&&noteSave(),900)}});
 var noteSave=null;function flushNotes(){if(noteSave){clearTimeout(nt);noteSave()}}
-addEventListener('hashchange',()=>{if(edit)endEdit(true);flushNotes();$('q').value='';$('pFind').hidden=true;render(true)});
+addEventListener('hashchange',()=>{flushNotes();$('q').value='';$('pFind').hidden=$('pMore').hidden=true;render(true)});
 /* ---------------- badges ----------------
    The one place badges are listed. Saved in the rider's own meta/badges document as {got:{id:day}}. An entry with has() is
    worked out instead of saved. A hidden one shows no name until it is found. */
@@ -1408,8 +1439,10 @@ const hasBadge=id=>{const b=BADGES.find(x=>x.id===id);return!!(b&&(b.has?b.has()
 function awardBadge(id){if(GOT[id])return;GOT={...GOT,[id]:today()};write('meta','badges',{got:GOT});badgeUI()}
 const GROUPN={ride:['Secret passengers','Somebody rare is sometimes on the last train. Each one gives a badge and a train style.'],mission:['Missions','Every day has three missions, and so does every week.'],streak:['Study streaks','']};
 function badgeUI(){$('bBadgeN').textContent=BADGES.filter(b=>hasBadge(b.id)).length+' / '+BADGES.length;if($('badgeG').hidden)return;
+  $('badgeC').textContent=`You have ${BADGES.filter(b=>hasBadge(b.id)).length} of ${BADGES.length}.`;
   $('badgeL').innerHTML=[...new Set(BADGES.map(b=>b.group))].map(g=>{const[t,p]=GROUPN[g]||[g,''];return `<section><h3>${esc(t)}</h3>${p?`<p class="note">${esc(p)}</p>`:''}<ul>${BADGES.filter(b=>b.group===g).map(b=>{const on=hasBadge(b.id),q=!on&&b.hidden;return `<li class="${on?'on':''}" style="--c:${b.color}"><span aria-hidden="true">${q?'?':esc(b.icon)}</span><div><b>${q?'Not found yet':esc(b.name)}</b><small>${q?'Very rare':esc(b.how)}${on&&GOT[b.id]?' · '+esc(fmt(GOT[b.id])):''}</small></div></li>`}).join('')}</ul></section>`}).join('')}
-function badgeOpen(on){$('badgeG').hidden=!on;$('pSet').hidden=true;badgeUI();(on?$('badgeX'):$('bSet')).focus({preventScroll:true})}
+let badgeFrom=null;
+function badgeOpen(on,from){if(on)badgeFrom=from||$('bSet');$('badgeG').hidden=!on;$('pSet').hidden=$('pMore').hidden=true;badgeUI();(on?$('badgeX'):badgeFrom).focus({preventScroll:true})}
 $('bBadge').onclick=()=>badgeOpen(true);$('badgeX').onclick=()=>badgeOpen(false);
 $('badgeG').onclick=e=>{if(e.target===$('badgeG'))badgeOpen(false)};$('badgeG').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')badgeOpen(false);else if(e.key==='Tab'){e.preventDefault();$(document.activeElement===$('badgeX')?'badgeS':'badgeX').focus()}});
 $('badgeS').onclick=()=>{$('badgeG').hidden=true};/* the click then opens the streak panel, like every data-open button */
@@ -1421,7 +1454,7 @@ function rideExam(){const s=D.filter(x=>x.exam&&daysTo(x.exam)>0).sort((a,b)=>da
 const people3D=()=>[window.P12Passengers||addScript('passengers.js?v=43'),window.P12Real||addScript('real.js?v=43'),window.P12Wardrobe||addScript('wardrobe.js?v=34')];
 /* opens a full-screen train (metro.js or train.js), fetching its file the first time, and stops the city while it is on screen */
 function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
-  const go=()=>{rideLoad=null;if(gated())return;if(edit)endEdit(true);flushNotes();['pSet','pFind','mapov'].forEach(x=>$(x).hidden=true);ac();rumbleStart();
+  const go=()=>{rideLoad=null;if(gated())return;flushNotes();['pSet','pFind','pMore','mapov'].forEach(x=>$(x).hidden=true);ac();rumbleStart();
     const done=()=>{tutBehind(false);if(amb)amb.bg.hush(1);if(G)G.hold(false);ambSet()};tutBehind(true);
     const ok=window[name].open({reduce,high:!G||G.quality==='high',rumble:rumbleSet,hush:k=>{if(amb)amb.bg.hush(k)},onClose:done,play:(f,dl,d,v,ty)=>{if(sound&&ac())note(f,AC.currentTime+dl,d,v,ty)},sfx:()=>sound?ac():null,...opts()});
     if(ok){if(G)G.hold(true)}else{done();toast('The train needs 3D graphics, and your browser has them off right now. Try again in two minutes.')}};
@@ -1460,9 +1493,9 @@ $('rideBtn').onclick=$('bRide').onclick=ride;
 /* ---------------- avatar ----------------
    avatar.js has the choices and the little face, avatar-edit.js the editor. The rider's own avatar is kept in their meta/avatar document. */
 let AVATAR='',avLoad=null;
-function avatarFace(){const uid=Store.uid();if(uid)document.querySelector('#avBtn .avF').innerHTML=P12Avatar.face(uid,AVATAR)}
+function avatarFace(){const uid=Store.uid();if(uid)document.querySelectorAll('.avF').forEach(e=>e.innerHTML=P12Avatar.face(uid,AVATAR))}
 function avatarOpen(){if(!guard()||(G&&G.busy))return;closeHours();if(gated())return;
-  const go=()=>{avLoad=null;if(gated())return;if(edit)endEdit(true);flushNotes();['pSet','pFind','mapov'].forEach(x=>$(x).hidden=true);tutBehind(true);if(G)G.hold(true);
+  const go=()=>{avLoad=null;if(gated())return;flushNotes();['pSet','pFind','pMore','mapov'].forEach(x=>$(x).hidden=true);tutBehind(true);if(G)G.hold(true);
     P12AvatarEdit.open({uid:Store.uid(),code:AVATAR,name:String(PROF.nickname||'').slice(0,24),reduce,high:!G||G.quality==='high',toast,onClose(){tutBehind(false);if(G)G.hold(false)},
       save:c=>Store.set('meta','avatar',{v:c}).then(()=>{AVATAR=c;avatarFace();People.looked()})})};
   if(window.P12AvatarEdit&&window.P12Wardrobe)return go();if(avLoad)return;toast('Opening the wardrobe…');
@@ -1484,7 +1517,7 @@ const rideKeep=()=>setPref(rideKey(),JSON.stringify(rideSegs));
 /* adds whatever is not counted yet to the day it happened on; a ride past midnight is split between both days. Returns the minutes added. */
 function rideCredit(){if(!st.ready||!daysLive||!rideSegs.length)return 0;const was=studyStreak(),days=new Set(),end=Math.max(...rideSegs.map(r=>r[1]));let sum=0;
   rideSegs.forEach(([a,to])=>{while(a<to){const d=new Date(a),day=ymd(d),b=Math.min(to,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()),old=st.slots[day],from=Math.max(a,(old&&+old.upto)||0),m=Math.floor((b-from)/6e4);a=b;if(m<1)continue;
-    st.slots[day]={...(day===today()?daySlots():old||{date:day,slots:[]}),mins:Math.min(1440,minsOn(day)+m),upto:from+m*6e4};sum+=m;days.add(day)}});
+    st.slots[day]={...(old||{date:day,slots:[]}),mins:Math.min(1440,minsOn(day)+m),upto:from+m*6e4};sum+=m;days.add(day)}});
   ridePend++;Promise.all([...days].map(d=>write('slots',d,st.slots[d]))).then(ok=>{ridePend--;if(ridePend||!ok.every(Boolean))return;
     /* saved for certain: forget it here, except the stretch still being ridden */
     if(!rideOn)rideSegs=rideLeft();rideSegs=rideSegs.filter((r,i)=>r[1]>end||(rideOn&&i===rideSegs.length-1));rideKeep()});
@@ -1512,11 +1545,9 @@ $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
    A short tour of the screen. It opens by itself once for each new account (remembered in the rider's own meta/tutorial document), and again
    from the first page of the guide (guide.js), which has everything else. */
 const onTitle=()=>document.body.classList.contains('titlemode');
-const slotBox=()=>$(onTitle()?'tSlots':'hud');
 const TUT=[
   {h:'Welcome to Platform 12',p:'Your subjects are train lines and your chapters are stations. Here is how it works, in under a minute.'},
-  {h:'Mark your study slots',p:"Today's study slots are listed here. Press the button on a slot to switch it from To do to Done, Partly or Skipped.",at:()=>slotBox().querySelector('.stt')||(onTitle()?$('tSlots'):$('hudT'))},
-  {h:'Name a slot',p:'Press the pencil to call a slot anything you like, such as "Chemistry revision". The name stays on that slot every day. You can change the times in Settings.',at:()=>slotBox().querySelector('.ren')||(onTitle()?$('tSlots'):$('hudT'))},
+  {h:'See your day',p:'How long you studied today, your study streak and the station you were working on. Press Open to go straight back to it.',at:()=>$(onTitle()?'tDay':'hud')},
   {h:'Get on board',p:'This takes you into the city, where all your subjects are.',at:()=>$('boardBtn'),when:onTitle},
   {h:'Pick a line',p:'Each line is a subject. Choose one to ride there and see its stations.',at:()=>$('lines'),when:()=>!onTitle()},
   {h:'Ride with everyone',p:'On the study train you study beside other riders, live, and your time counts as study hours. The Ride is for a break: walk through the last train and meet its passengers.',at:()=>onTitle()?document.querySelector('.duo'):$('dock')},
@@ -1531,8 +1562,8 @@ function tutPlace(){if(tutI<0)return;const s=tutS[tutI],el=s.at&&s.at(),h=$('tut
   c.style.left=x+'px';c.style.top=y+'px'}
 function tutShow(i){tutI=i;const s=tutS[i],last=i===tutS.length-1;$('tutH').textContent=s.h;$('tutP').textContent=s.p;$('tutN').textContent=(i+1)+' of '+tutS.length;$('tutBack').hidden=!i;$('tutSkip').textContent=last?'Full guide':'Skip';$('tutGo').textContent=last?'Start studying':'Next';
   const el=s.at&&s.at();if(el)el.scrollIntoView({block:'center'});tutPlace();$('tutGo').focus({preventScroll:true})}
-const tutBehind=on=>document.querySelectorAll('.top,.ui,#title,#pSet,#pFind').forEach(e=>{e.inert=on});
-function tutStart(){if(edit)endEdit(true);hudTab('T');['pSet','pFind','mapov'].forEach(x=>$(x).hidden=true);tutFrom=document.activeElement;tutS=TUT.filter(s=>!s.when||s.when());$('tut').hidden=false;tutBehind(true);tutShow(0)}
+const tutBehind=on=>document.querySelectorAll('.top,.ui,#title,#pSet,#pFind,#pMore').forEach(e=>{e.inert=on});
+function tutStart(){hudTab('T');['pSet','pFind','pMore','mapov'].forEach(x=>$(x).hidden=true);tutFrom=document.activeElement;tutS=TUT.filter(s=>!s.when||s.when());$('tut').hidden=false;tutBehind(true);tutShow(0)}
 function tutEnd(){tutI=-1;$('tut').hidden=true;tutBehind(false);if(!tutSeen){tutSeen=true;setPref(tutKey(),'1');if(st.ready)Store.set('meta','tutorial',{seen:true}).catch(()=>{})}if(tutFrom&&tutFrom.isConnected&&tutFrom!==document.body)tutFrom.focus({preventScroll:true});const f=tutThen;tutThen=null;if(f)f()}
 $('tutGo').onclick=()=>tutI<tutS.length-1?tutShow(tutI+1):tutEnd();$('tutBack').onclick=()=>tutShow(tutI-1);$('tutSkip').onclick=()=>{const last=tutI===tutS.length-1;tutEnd();if(last)Guide.all()};$('tutBtn').onclick=()=>{$('pSet').hidden=true;Guide.all()};
 /* capture phase, so page shortcuts (Enter, M, secrets) stay quiet while it is open */
@@ -1542,7 +1573,7 @@ addEventListener('resize',tutPlace);document.addEventListener('scroll',tutPlace,
 /* called once the rider's account has loaded; waits for the loading screen, sign-in or setup screens, and any train ride */
 let tutSeen=true;const tutKey=()=>'tut:'+(Store.uid?Store.uid():'local');
 function tutMaybe(seen){tutSeen=!!seen;if(seen)return;const w=setInterval(()=>{if(tutSeen||tutI>=0){clearInterval(w);return}
-  if(!st.ready||!booted||gated()||(G&&G.busy)||edit||!$('mapov').hidden)return;clearInterval(w);tutStart()},400)}
+  if(!st.ready||!booted||gated()||(G&&G.busy)||!$('mapov').hidden)return;clearInterval(w);tutStart()},400)}
 
 function setStat(t){statTxt=t;$('stat').textContent=t}
 render(true);
@@ -1641,7 +1672,6 @@ const BOARDS={
     clash:[['cbenglish','cbeleng'],['cbhindi','cbhindiel'],['cbsanskrit','cbsanskritel'],['cburdu','cburduel'],['cbtelugu','cbtelugutg'],['cbmaths','cbapplmaths'],['cbcs','cbip','cbit'],['cbaccounts','cbaccountsca']]}};
 const sylOf=id=>SYL.find(s=>s.id===id);
 const GROUPS=['Sciences','Commerce','Humanities','Languages','Arts & Skills','Arts & Sports','Skill subjects'];
-const PRESETS={school:['4:30–5:20 PM','5:25–6:15 PM','7:00–7:50 PM','8:30–9:20 PM','9:25–10:00 PM'],holiday:['9:30–10:20 AM','10:30–11:20 AM','2:30–3:20 PM','3:30–4:20 PM','6:00–6:50 PM','7:00–7:50 PM']};
 function distinctColors(list){const used=[];return list.map(s=>{let c=new THREE.Color(s.c);let tries=0;while(used.some(u=>{const a={},b={};u.getHSL(a);c.getHSL(b);return Math.min(Math.abs(a.h-b.h),1-Math.abs(a.h-b.h))<.05})&&tries<12){c.offsetHSL(.083,0,0);tries++}used.push(c);return '#'+c.getHexString()})}
 function applyProfile(p){PROF=p;const ids=[p.english||'english'].concat(p.subjects||[]);const chosen=ids.map(id=>SYL.find(s=>s.id===id)).filter(Boolean);
   const cols=window.THREE?distinctColors(chosen):chosen.map(s=>s.c);
@@ -1649,10 +1679,6 @@ function applyProfile(p){PROF=p;const ids=[p.english||'english'].concat(p.subjec
   chosen.forEach((s,i)=>{const ch=s.ch.map(c=>({n:c.n,s:c.s.slice()})).concat((CUSTOM[s.id]||[]).map(c=>({n:c.n,s:c.s.slice(),custom:true})));
     D.push({id:s.id,name:s.name,c:cols[i],exam:s.exam,examLabel:s.exam?fmt(s.exam):'TBA',ch});LET[s.id]=s.b;JP[s.id]=s.jp})}
 var CUSTOM={};
-function daySlots(){const saved=st.slots[today()],plan=(PROF&&PROF.slots)||[];if(!saved||!saved.slots)return{date:today(),slots:plan.map(t=>({t,status:'To do'}))};
-  if(!plan.length)return saved;const by={};saved.slots.forEach(x=>{if(!(x.t in by))by[x.t]=x.status||'To do'});
-  /* slots edited in settings show up today too; keep today's statuses, and keep old slots that were already marked */
-  return Object.assign({},saved,{slots:plan.map(t=>({t,status:by[t]||'To do'})).concat(saved.slots.filter(x=>!plan.includes(x.t)&&x.status&&x.status!=='To do'))})}
 var profT;function syncSummary(){if(!PROF||!st.ready)return;clearTimeout(profT);profT=setTimeout(()=>{const a=all();Store.saveProfile({cleared:a.k,total:a.n,stations:a.d,xp:xp(),lastActive:new Date(hereAt=People.now()).toISOString()}).catch(()=>{});syncBoard()},2500)}
 /* "last online": saved every 4 minutes while the page is on screen or a train is running, and once more on leaving, so the creator's dashboard is right to the minute
    once they have left. The free plan allows 20,000 saves a day for everybody together, so don't save more often.
@@ -1672,8 +1698,8 @@ $('authF').onsubmit=async e=>{e.preventDefault();const em=$('aEmail').value.trim
 $('aForgot').onclick=async()=>{const em=$('aEmail').value.trim();if(!em){$('aErr').textContent='Type your email first.';return}try{await Store.reset(em);$('aErr').textContent='Reset link sent. Check your inbox.'}catch(x){$('aErr').textContent=authMsg(x)}};
 
 /* ---------- onboarding ---------- */
-const ob={board:'',eng:'english',subs:[],kept:{},slots:PRESETS.school.slice(),edit:false};
-function obStep(n){[1,2,3,4].forEach(i=>{$('onb'+i).hidden=i!==n;$('st'+i).classList.toggle('on',i<=n)});if(n===2)obBoards();if(n===3)obSubs();if(n===4)obSlots();$('onbG').scrollTop=0}
+const ob={board:'',eng:'english',subs:[],kept:{},edit:false};
+function obStep(n){[1,2,3,4].forEach(i=>{$('onb'+i).hidden=i!==n;$('st'+i).classList.toggle('on',i<=n)});if(n===2)obBoards();if(n===3)obSubs();$('onbG').scrollTop=0}
 function obBoards(){$('oBoard').querySelectorAll('button').forEach(b=>{const on=b.dataset.bd===ob.board;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('obKeep').hidden=!ob.edit;$('obBack').textContent=ob.edit?'Keep my board':'Back'}
 /* what was picked for the other board is remembered until the window closes */
 function obBoard(bd){if(bd===ob.board)return;if(ob.board)ob.kept[ob.board]={eng:ob.eng,subs:ob.subs};ob.board=bd;const k=ob.kept[bd]||{eng:BOARDS[bd].first[0],subs:[]};ob.eng=k.eng;ob.subs=k.subs;$('oFind').value='';$('o2Err').textContent=''}
@@ -1684,7 +1710,6 @@ function obSubs(){const q=$('oFind').value.trim().toLowerCase(),B=BOARDS[ob.boar
     return `<div class="grp">${esc(g.toUpperCase())}</div><div class="chips2">${ss.map(s=>`<button class="sbj${ob.subs.includes(s.id)?' on':''}" data-sbj="${s.id}" style="--c:${s.c}" aria-pressed="${ob.subs.includes(s.id)}"><span class="bd" style="--c:${s.c}">${esc(s.b)}</span>${esc(s.name)}</button>`).join('')}</div>`}).join('')||'<p class="note">No subject with that name. You can add your own stations to any line later.</p>';
   $('oCount').textContent=ob.subs.length+' selected'+(ob.subs.length?': '+ob.subs.map(id=>sylOf(id).name).join(', '):'');
   $('oEng').innerHTML=B.first.map(id=>`<button data-e="${id}" class="${id===ob.eng?'on':''}" aria-pressed="${id===ob.eng}">${esc(sylOf(id).name)}</button>`).join('')}
-function obSlots(){$('oSlots').innerHTML=ob.slots.map((t,i)=>`<div><input value="${esc(t)}" data-si="${i}" aria-label="Slot ${i+1}"><button data-sx="${i}" aria-label="Remove slot">✕</button></div>`).join('')||'<p class="note">No slots yet. Add one or pick a preset.</p>'}
 $('oBoard').onclick=e=>{const b=e.target.closest('[data-bd]');if(b){obBoard(b.dataset.bd);obStep(3)}};
 $('obBack').onclick=()=>obStep(ob.edit?3:1);$('oSwap').onclick=()=>obStep(2);
 $('oSubs').onclick=e=>{const b=e.target.closest('[data-sbj]');if(!b)return;const id=b.dataset.sbj,B=BOARDS[ob.board],x=clashOf(id).find(c=>ob.subs.includes(c));let er='';
@@ -1699,15 +1724,11 @@ $('oName').onkeydown=e=>{if(e.key==='Enter')$('o1Next').click()};
 $('o2Back').onclick=()=>obStep(2);
 $('o2Next').onclick=()=>{const B=BOARDS[ob.board];if(ob.subs.length<B.min){$('o2Err').textContent=B.few;return}obStep(4)};
 $('o3Back').onclick=()=>obStep(3);
-$('oPre').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;ob.slots=b.dataset.p==='clear'?[]:PRESETS[b.dataset.p].slice();obSlots()};
-$('oAdd').onclick=()=>{ob.slots.push('');obSlots();const ins=$('oSlots').querySelectorAll('input');ins[ins.length-1].focus()};
-$('oSlots').oninput=e=>{const i=e.target.dataset.si;if(i!=null)ob.slots[+i]=e.target.value};
-$('oSlots').onclick=e=>{const x=e.target.closest('[data-sx]');if(x){ob.slots.splice(+x.dataset.sx,1);obSlots()}};
-$('o3Go').onclick=async()=>{const p={nickname:$('oName').value.trim().slice(0,24),english:ob.eng,subjects:ob.subs.slice(),slots:ob.slots.map(s=>s.trim()).filter(Boolean).slice(0,10),finishBy:$('oFin').value||'2027-01-15'};
+$('o3Go').onclick=async()=>{const p={nickname:$('oName').value.trim().slice(0,24),english:ob.eng,subjects:ob.subs.slice(),finishBy:$('oFin').value||'2027-01-15'};
   if(!ob.edit){p.joinedAt=ob.joined||new Date().toISOString();p.start=today()}p.lastActive=new Date().toISOString();
   $('o3Go').disabled=true;try{await Store.saveProfile(p);const full=Object.assign({},PROF||{},p);$('onbG').hidden=true;startRider(full,!ob.edit)}catch(x){toast("Couldn't save. Check your internet.")}$('o3Go').disabled=false};
-function openOnboarding(edit){ob.edit=!!edit;if(edit&&PROF){$('oName').value=PROF.nickname||'';ob.eng=PROF.english||'english';ob.board=boardOf(ob.eng);ob.kept={};ob.subs=(PROF.subjects||[]).filter(id=>sylOf(id)&&boardOf(id)===ob.board);ob.slots=(PROF.slots||[]).slice();$('oFin').value=PROF.finishBy||'2027-01-15'}else{$('oFin').value='2027-01-15'}
-  $('o1Err').textContent=$('o2Err').textContent='';$('oFind').value='';$('onbG').hidden=false;obStep(edit?3:1)}
+function openOnboarding(edit){ob.edit=!!edit;if(edit&&PROF){$('oName').value=PROF.nickname||'';ob.eng=PROF.english||'english';ob.board=boardOf(ob.eng);ob.kept={};ob.subs=(PROF.subjects||[]).filter(id=>sylOf(id)&&boardOf(id)===ob.board);$('oFin').value=PROF.finishBy||'2027-01-15'}else{$('oFin').value='2027-01-15'}
+  $('o1Err').textContent=$('o2Err').textContent='';$('oFind').value='';$('onbG').hidden=false;$('o3Go').textContent=edit?'Save':'Board the first train →';obStep(edit?3:1)}
 
 /* ---------- start a rider ---------- */
 var watching=false;
@@ -1722,7 +1743,7 @@ function startRider(p,isNew){applyProfile(p);moveRider(p,isNew);$('authG').hidde
     Store.watch('slots',(m,cached)=>{st.slots=m;b=true;ready();render();if(!cached)daysLive=true;settle()},()=>{b=true;ready()});
     let tutAsked=false;
     Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};AVATAR=P12Avatar.parse(m.avatar&&m.avatar.v)?m.avatar.v:'';avatarFace();EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();if(Cards)Cards.meta(m);
-      NAMES=new Map(((m.slots&&m.slots.names)||[]).map(x=>[x.t,x.name]));render();
+      render();
       if(!cached){fbMeta(m);upMeta(m,isNew);Login.meta(m.login);People.meta(m.people);Missions.meta(m.missions);Friends.meta(m.friends);Crews.meta(m.crew)}
       if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},
       /* the account's copy can't be read: fall back to what this browser remembers, so nobody misses the tutorial */
@@ -1766,13 +1787,12 @@ document.addEventListener('submit',async e=>{if(!e.target||e.target.id!=='addCh'
   try{await Store.set('custom',sid,{chapters:list});toast('New station added to the line',false,'+')}catch(x){toast("Couldn't save the station")}});
 
 /* ---------- study hours + live leaderboard ----------
-   Minutes sit in the rider's own days/{date} document next to the slot statuses. Only the week's total is shared. */
+   Minutes sit in the rider's own days/{date} document. Older days also hold `slots`, from the study slots that were removed in update 49: nothing reads them, and they are kept. Only the week's total is shared. */
 var boardSent='',boardOff=null,boardRows=null,boardErr='',boardWk='',openFrom=null;
 function weekDays(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return[0,1,2,3,4,5,6].map(i=>{const x=new Date(d);x.setDate(d.getDate()+i);return ymd(x)})}
 function minsOn(day){const m=st.slots[day]&&st.slots[day].mins;return Number.isFinite(m)?Math.max(0,Math.min(1440,Math.round(m))):0}
 function weekMins(){return weekDays().reduce((a,d)=>a+minsOn(d),0)}
 function hm(m){const h=Math.floor(m/60),r=m%60;return h?(r?h+'h '+r+'m':h+'h'):r+'m'}
-function hoursRow(){const m=minsOn(today());return `<div class="hrow">Studied today<b>${hm(m)}</b><button class="tb" data-open="hrsG">This week</button><button class="tb" data-open="lbG"><span class="live"></span>Live leaderboard</button></div>${streakRow()}`}
 /* publishes this week's total; skipped when nothing changed or there is nothing to show */
 function syncBoard(){if(!PROF||!PROF.nickname||!st.ready)return Promise.resolve();const wk=weekDays()[0],hide=!!PROF.boardHide,mins=hide?0:weekMins();
   const body={name:hide?'':String(PROF.nickname).slice(0,24),mins},key=wk+JSON.stringify(body);
@@ -1789,16 +1809,16 @@ function drawBoard(){if($('lbG').hidden)return;const L=$('lbL'),me=Store.uid();
   let p=0;rs.forEach((r,i)=>{if(!i||r.mins<rs[i-1].mins)p=i+1;r.p=p});
   /* only the first 100 are loaded: a rider further down still sees their own row */
   if(boardRows.length>=100&&weekMins()&&PROF&&!PROF.boardHide&&!rs.some(r=>r.uid===me))rs.push({uid:me,name:PROF.nickname,mins:weekMins(),p:'100+'});const mine=rs.findIndex(r=>r.uid===me),tw=window.P12People.twins(rs),show=rs.slice(0,50);if(mine>=50)show.push(rs[mine]);
-  L.innerHTML=show.map(r=>`<li${r.uid===me?' class="me"':''}><span class="p">${r.p}</span><span class="nm">${esc(r.name)}${tw.has(r.uid)?` <small>${tw.get(r.uid)}</small>`:''}${r.uid===me?' (you)':''}${window.P12Creator.badge(r.uid)}${window.P12Login.flame(Login.known(r.uid))}</span><span class="h">${hm(r.mins)}</span><span class="b"><u style="width:${r.mins/rs[0].mins*100}%"></u></span></li>`).join('')||'<li class="emp">Nobody has ridden the study train yet this week. Be the first.</li>'}
+  L.innerHTML=show.map(r=>`<li${r.uid===me?' class="me"':''}><span class="p${r.p<4?" p"+r.p:""}">${r.p}</span><span class="nm">${esc(r.name)}${tw.has(r.uid)?` <small>${tw.get(r.uid)}</small>`:''}${r.uid===me?' (you)':''}${window.P12Creator.badge(r.uid)}${window.P12Login.flame(Login.known(r.uid))}</span><span class="h">${hm(r.mins)}</span><span class="b"><u style="width:${r.mins/rs[0].mins*100}%"></u></span></li>`).join('')||'<li class="emp">Nobody has ridden the study train yet this week. Be the first.</li>'}
 function boardStop(){if(boardOff){boardOff();boardOff=null}}
 function boardStart(){boardStop();boardRows=null;boardErr='';boardWk=weekDays()[0];Login.load().then(got=>{if(got)drawBoard()});
   boardOff=Store.watchBoard(boardWk,l=>{boardRows=l;boardErr='';drawBoard()},e=>{boardOff=null;boardErr=e&&e.code==='permission-denied'?"The leaderboard isn't switched on yet. Your own hours are still saved.":"Couldn't load the leaderboard. Check your internet and open it again.";drawBoard()},100);drawBoard()}
 function shutHours(){const was=HWIN.some(x=>!$(x).hidden);HWIN.forEach(x=>$(x).hidden=true);boardStop();People.close();Creator.close();Friends.close();Crews.close();return was}
-function openHours(id){if(!guard())return;if(edit)endEdit(true);shutHours();['pSet','pFind'].forEach(x=>$(x).hidden=true);$(id).hidden=false;
+function openHours(id){if(!guard())return;shutHours();['pSet','pFind','pMore'].forEach(x=>$(x).hidden=true);$(id).hidden=false;
   if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else if(id==='ppG'){People.open();$('ppG').querySelector('[data-shut]').focus()}else if(id==='mkG'){Creator.open();$('mkG').querySelector('[data-shut]').focus()}else if(id==='frG'){Friends.open(frWith);frWith=null;if(!$('frG').contains(document.activeElement))$('frG').querySelector('[data-shut]').focus()}else if(id==='crG'){Crews.open();$('crG').querySelector('[data-shut]').focus()}else if(id==='logG'){Login.draw($('logB'));$('logG').querySelector('[data-shut]').focus()}else if(id==='stkG'){drawStreak();$('stkG').querySelector('[data-shut]').focus()}else if(id==='msG'){Missions.open($('msB'));$('msG').querySelector('[data-shut]').focus()}else if(id==='awayG'){$('awGo').focus()}else if(id==='newG'){$('newL').focus();$('newL').scrollTop=0}else{drawWeek();$('hrsG').querySelector('[data-board]').focus()}}
-function closeHours(){if(!$('newG').hidden)upSaw();stkNew=[];if(!shutHours())return;const f=openFrom;openFrom=null;if(!f)return;const b=f.box?$(f.box).querySelector(`[data-open="${f.id}"]`):f.el;if(b)b.focus({preventScroll:true})}
+function closeHours(){if(!$('newG').hidden)upSaw();stkNew=[];if(!shutHours())return;const f=openFrom;openFrom=null;if(!f)return;const b=f.box?$(f.box).querySelector(`[data-open="${f.id}"]`):f.el;if(b)(b.closest('#pMore')?$('bMore'):b).focus({preventScroll:true})}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');
-  if(o){if(o.id==='newBtn')upDraw(upSeen||0);if(!o.closest('#hrsG,#msG,#lbG,#stkG,#logG,#awayG,#ppG,#mkG,#frG,#crG')){const bx=o.closest('#hud,#tSlots');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}stkNew=[];openHours(o.dataset.open);return}
+  if(o){if(o.id==='newBtn'||o.dataset.log!=null)upDraw(upSeen||0);if(!o.closest('#hrsG,#msG,#lbG,#stkG,#logG,#awayG,#ppG,#mkG,#frG,#crG')){const bx=o.closest('#hudT,#tDay');openFrom={id:o.dataset.open,box:bx&&bx.id,el:o}}stkNew=[];openHours(o.dataset.open);return}
   if(e.target.closest('[data-shut]')||(HWIN.includes(e.target.id)&&!['newG','awayG'].includes(e.target.id)))closeHours()});
 /* capture phase: Escape closes only this window, Tab stays inside it */
 addEventListener('keydown',e=>{const g=HWIN.map($).find(x=>!x.hidden);if(!g)return;
@@ -1863,9 +1883,6 @@ function studyStreak(){const t=dayNum(today()),ds=Object.keys(st.slots).filter(d
   return{n:ds.length&&ds[ds.length-1]>=t-1?run:0,best,done:minsOn(today())>=STREAK_MIN}}
 function streakLine(s){const left=hm(STREAK_MIN-Math.min(STREAK_MIN,minsOn(today())));
   return s.done?`Today counts. Ride ${STREAK_MIN} minutes tomorrow for day ${s.n+1}.`:s.n?`Spend ${left} more on the study train today to keep your ${s.n}-day streak.`:`Spend ${left}${minsOn(today())?' more':''} on the study train today to start a streak.`}
-function streakRow(){const s=studyStreak();return `<div class="hrow skrow">Study streak<b>${days_(s.n)}</b><span class="kp">${s.done?'Today counts ✓':hm(STREAK_MIN-minsOn(today()))+' to go today'}</span><button class="tb" data-open="stkG">Rewards</button></div>`}
-/* flashcards for today, in the city's Today panel and on the title screen */
-function cardsRow(){const c=Cards&&Cards.sum;return `<div class="hrow">Flashcards<b>${!c?'':c.due?c.due+' to review':c.fresh?c.fresh+' new':'Done today'}</b><button class="tb" data-cards="${c&&c.n?'today':''}">${c&&c.n?'Start':'Open'}</button></div>`}
 function perkOn(k,best){return PERKS.find(p=>p.k===k&&p.id===EQUIP[k]&&p.d<=best)}
 /* runs on every redraw, so rewards appear as soon as the account has loaded */
 function applyPerks(){const best=st.ready?studyStreak().best:0,t=perkOn('train',best),w=perkOn('weather',best);$('tlTk').hidden=best<PERKS[PERKS.length-1].d;
@@ -1894,7 +1911,8 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
-  {n:48,at:'2026-12-24T16:52+05:30',h:'Flashcards for your subjects',p:'Press Cards in the city, or F on the study train, for ready-made flashcards. There are more than 3,000, chapter by chapter, for 34 ISC subjects and the 25 CBSE subjects most students take. Say whether you knew each one: the ones you miss come back sooner, and the ones you know wait longer. Cards you keep getting wrong get their own pile. You can add your own cards to any chapter, and only you can see them.'},
+  {n:49,at:'2026-12-24T16:56+05:30',h:'Cleaner menus everywhere',p:'Study slots are gone, because you can simply join the study train. In their place, Today shows how long you studied, your streak, flashcards, missions and the station to carry on with. The title screen, Settings, Riders, Badges, the leaderboard and every other window have a tidier look, on phones too. Avatar, study hours, flashcards, missions, rewards, badges and city events are now together under More. Your progress, hours and streaks are all still there.'},
+  {n:48,at:'2026-12-24T16:52+05:30',h:'Flashcards for your subjects',p:'Press Start beside Flashcards in your day panel, or F on the study train, for ready-made flashcards. There are more than 3,000, chapter by chapter, for 34 ISC subjects and the 25 CBSE subjects most students take. Say whether you knew each one: the ones you miss come back sooner, and the ones you know wait longer. Cards you keep getting wrong get their own pile. You can add your own cards to any chapter, and only you can see them.'},
   {n:47,at:'2026-12-24T16:37+05:30',h:'Daily and weekly missions',p:'You now get three missions every day and three every week, like studying for 45 minutes, ticking off topics or surviving a Ghost Hour. They count by themselves while you use Platform 12, and finishing them earns new badges. Press See missions at the top of your day panel in the city, or on the title screen.'},
   {at:'2026-12-24T16:30+05:30',h:'Safer, and ready for more riders',p:'The database now checks everything that is saved much more strictly: made-up study hours and streaks are refused, and nobody can fill it with rubbish. New accounts need a password of at least 8 characters. Lists such as Riders and the leaderboard load only what is needed, so the site keeps working when a lot of people are on it.'},
   {at:'2026-12-24T16:28+05:30',h:'Sorry about signing in again',p:'Riders from before the move to platform-12.github.io now get a short note that explains why they had to sign in once more. Nothing was lost: it is the same account, with the same email and password.'},
@@ -1995,10 +2013,10 @@ setInterval(()=>{const t=onTitle();if(upSeen===null||(upSeen>=UPN&&(t||!(Guide.w
 const AWAY_H=30;
 const SCOLDS=[
   ['The stationmaster has been tapping their watch','That syllabus was not going to study itself. We checked.','Start with one topic, not a whole chapter. Ten minutes in, carrying on is easy.'],
-  ['Your train left without you. Twice.','The station cat has been keeping your seat warm, and it wants a word.','Put your phone in another room for one slot. Just one. See how much you get through.'],
+  ['Your train left without you. Twice.','The station cat has been keeping your seat warm, and it wants a word.','Put your phone in another room for one chapter. Just one. See how much you get through.'],
   ['Oh, so you do remember us','Your chapters have been standing on the platform in the rain, looking sad.','Begin with what you studied last time. Try to recall it without looking, then check your notes.'],
   ['Ticket inspection! Where have you been?','"I was going to start tomorrow" is not a valid ticket.','Pick the topic you keep avoiding and give it 25 minutes, then take a 5 minute break.']];
-const LONG_AWAY=['There you are! We saved your seat','No telling-off after this long. We are just glad you are back.','Do not try to catch up on everything today. One slot now, one tomorrow, and you are moving again.'];
+const LONG_AWAY=['There you are! We saved your seat','No telling-off after this long. We are just glad you are back.','Do not try to catch up on everything today. One topic now, one tomorrow, and you are moving again.'];
 let awayAt=0,awayMs=0,awaySaved=0,awayClear=0;
 const awKey=k=>k+':'+(Store.uid?Store.uid():'local');
 function awayStart(fresh){awayMs=fresh?0:+pref(awKey('away'),0)||0;awayAt=fresh?Date.now():Math.max(Date.parse(PROF.lastActive||'')||0,+pref(awKey('here'),0)||0)}
@@ -2094,7 +2112,7 @@ $('fbGo').onclick=async()=>{const text=$('fbT').value.trim().slice(0,500),at=new
   clearTimeout(slow);fbSending=false;$('fbGo').textContent='Send';fbDraw()};
 /* typing or pressing Enter in here must not set off page shortcuts */
 ['fbP','fbNew'].forEach(id=>$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'&&!e.isComposing)id==='fbP'?fbHide():$('fnNo').click()}));
-const fbBusy=()=>moveDue||!st.ready||!booted||document.hidden||gated()||tutI>=0||!tutSeen||(G&&G.busy)||edit||typing()||['mapov','pSet','pFind'].some(x=>!$(x).hidden);
+const fbBusy=()=>moveDue||!st.ready||!booted||document.hidden||gated()||tutI>=0||!tutSeen||(G&&G.busy)||typing()||['mapov','pSet','pFind','pMore'].some(x=>!$(x).hidden);
 setInterval(()=>{if(fbNote&&!fbBusy()&&$('fbP').hidden){fbNotify();return}
   if(fbDay===null||fbDay===today()||Store.isCreator()||!$('fbP').hidden)return;
   if(tutI>=0){fbClear=0;return}if(fbBusy())return;if(++fbClear>=FB_WAIT){fbClear=0;fbShow(false)}},1000);
