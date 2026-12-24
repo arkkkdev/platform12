@@ -655,7 +655,8 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="avatar.js?v=34"></script>
 <script src="streak.js?v=34"></script>
 <script src="people.js?v=34"></script>
-<script src="friends.js?v=37"></script>
+<script src="friends.js?v=41"></script>
+<script src="carriage.js?v=41"></script>
 <script src="guide.js?v=42"></script>
 <script>
 {
@@ -1357,8 +1358,9 @@ function openTrain(src,name,opts){if(!guard()||gated()||(G&&G.busy))return;
   rideLoad.then(go,()=>{rideLoad=null;toast("Couldn't load the train. Check your internet and try again.")})}
 /* a reported chat message reaches the creator as feedback */
 const chatReport=text=>Store.sendFeedback('f'+Date.now(),{stars:0,text:text.slice(0,500),at:new Date().toISOString()});
-const ride=()=>openTrain('metro.js?v=40','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
-  look:AVATAR,uid:Store.uid(),name:String(PROF.nickname||'').slice(0,24),flame:trainFlame,badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),badge:awardBadge,badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),scary,online:!!Store.app,report:chatReport,extra:rideExtra}));
+const rideTrain=()=>openTrain('metro.js?v=40','P12Metro',()=>({audio:ac,exam:rideExam,heard:METRO,first:!METRO.length,save:h=>{METRO=h;write('meta','metro',{heard:h})},
+  look:AVATAR,uid:Store.uid(),name:String(PROF.nickname||'').slice(0,24),flame:trainFlame,badges:()=>Object.fromEntries(BADGES.filter(b=>hasBadge(b.id)).map(b=>[b.id,1])),carriage:Store.app?Carriage.of('ride'):null,badge:awardBadge,badgeInfo:id=>BADGES.find(b=>b.id===id),style:pref('ridestyle','city'),setStyle:v=>setPref('ridestyle',v),creator:Store.isCreator(),scary,online:!!Store.app,report:chatReport,extra:rideExtra}));
+const ride=()=>{Carriage.board('ride');rideTrain()};
 /* other riders, live: ride-live.js, which shares its connection code with the study train (train.js) */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 function rideRiders(live){if(!Store.app)return;
@@ -1428,9 +1430,21 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)rideFlush()
 function rideSettle(){if(rideOn)return;rideSegs=rideLeft();const m=rideCredit();if(m)toast('Your last ride was added to your study hours',false,hm(m))}
 /* another rider's login streak, for their name tag on both trains */
 const trainFlame=id=>Login.of(id).then(window.P12Login.flame);
-const studyTrain=()=>openTrain('train.js?v=40','P12Train',()=>({audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,off:rideOff}));
+const studyOpen=()=>openTrain('train.js?v=40','P12Train',()=>({carriage:Store.app?Carriage.of('study'):null,audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,off:rideOff}));
+const studyTrain=()=>{Carriage.board('study');studyOpen()};
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')){closeHours();studyTrain()}});
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
+/* ---------------- private carriages (carriage.js) ----------------
+   The buttons above always start with the public trains. An invite, from a friend's message or a link, opens the right train with its carriage already chosen. */
+const Carriage=window.P12Carriage.attach({save:c=>write('meta','carriage',c),friends:()=>Friends.list(),invite:(id,t)=>Friends.invite(id,t),
+  async count(c){const u=new URL(CFG.firebase.databaseURL);u.pathname='/train/'+c+'.json';u.searchParams.set('shallow','true');u.searchParams.set('auth',await Store.token());
+    const a=await fetch(u,{cache:'no-store'});if(!a.ok)throw new Error('count '+a.status);const me=Store.uid();return Object.keys(await a.json()||{}).filter(x=>x!==me).length}});
+function carriageOn(c){closeHours();const k=P12Carriage.kindOf(c);Carriage.board(k,c);(k==='ride'?rideTrain:studyOpen)()}
+/* ?carriage=CODE. It is kept for this tab only, until the rider has signed in and nothing else is open */
+{const k='p12carriage',keep=v=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch(e){}};let c='';
+  if(/[?&]carriage=/.test(location.search)){c=P12Carriage.parse(location.search);if(!c)setTimeout(()=>toast('That invite link is not complete. Ask your friend for the code.',true),3000);history.replaceState(null,'',location.pathname+location.hash)}
+  else try{c=P12Carriage.parse(sessionStorage.getItem(k))}catch(e){}
+  keep(c);if(c){const w=setInterval(()=>{if(!st.ready||!booted||!Store.app||document.hidden||gated()||tutI>=0||(G&&G.busy)||edit)return;clearInterval(w);keep('');carriageOn(c)},400)}}
 /* ---------------- tutorial ----------------
    A short tour of the screen. It opens by itself once for each new account (remembered in the rider's own meta/tutorial document), and again
    from the first page of the guide (guide.js), which has everything else. */
@@ -1596,7 +1610,7 @@ function startRider(p,isNew){applyProfile(p);$('authG').hidden=true;$('onbG').hi
     let tutAsked=false;
     Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};AVATAR=P12Avatar.parse(m.avatar&&m.avatar.v)?m.avatar.v:'';avatarFace();EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();
       NAMES=new Map(((m.slots&&m.slots.names)||[]).map(x=>[x.t,x.name]));render();
-      if(!cached){fbMeta(m);upMeta(m,isNew);Login.meta(m.login);People.meta(m.people);Friends.meta(m.friends)}
+      if(!cached){fbMeta(m);upMeta(m,isNew);Login.meta(m.login);People.meta(m.people);Friends.meta(m.friends);Carriage.meta(m.carriage)}
       if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},
       /* the account's copy can't be read: fall back to what this browser remembers, so nobody misses the tutorial */
       ()=>{fbMeta({});upMeta({},isNew);if(!tutAsked){tutAsked=true;tutMaybe(pref(tutKey(),'')==='1')}})}
@@ -1671,7 +1685,8 @@ Login=window.P12Login.attach({store:Store,today,dayNum,ymd,uid:()=>Store.uid(),f
 const People=window.P12People.attach({store:Store,box:$('ppB'),btn:$('bPpl'),title:$('title'),onTitle,
   me:()=>({uid:Store.uid(),look:AVATAR,name:String(PROF&&PROF.nickname||'').slice(0,24),since:/^\d{4}-\d\d/.test(PROF&&PROF.joinedAt||'')?PROF.joinedAt.slice(0,7):'',boardHide:!!(PROF&&PROF.boardHide),days:Login.mine()}),learn:l=>Login.learn(l),streak:id=>Login.known(id),
   agreed:()=>upSeen>=UPDATES.find(u=>u.riders).n,
-  at:()=>window.P12Train&&window.P12Train.running?'study':window.P12Metro&&window.P12Metro.running?'ride':'city',
+  /* somebody in a private carriage is only shown as here: others could not get on, and it is nobody's business */
+  at:()=>window.P12Train&&window.P12Train.running&&!Carriage.inside('study')?'study':window.P12Metro&&window.P12Metro.running&&!Carriage.inside('ride')?'ride':'city',
   free:()=>booted&&!gated(),join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true),
   friend:{state:id=>Friends.state(id),add:(id,n)=>Friends.add(id,n),accept:id=>Friends.accept(id),unblock:id=>Friends.unblock(id),open:id=>{frWith=id;openHours('frG')}}});
 
@@ -1680,7 +1695,7 @@ let frWith=null;/* the friend whose chat opens with the window */
 const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends'),title:$('title'),
   me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),
   words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=40')).then(()=>window.P12Train.kit.words),
-  mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
+  mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),carriage:carriageOn,report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
 
 /* ---------- study streak + rewards ----------
    Nothing about the streak itself is stored: it is worked out from the minutes in days/{date}, so it can't drift from the

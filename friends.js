@@ -28,7 +28,7 @@ const css=`
 .fr-g{flex:1;min-height:0;overflow:auto;margin:0;padding:14px;list-style:none;display:flex;flex-direction:column;gap:4px;outline-offset:-2px}
 .fr-g>:first-child{margin-top:auto}
 .fr-g li{max-width:78%;width:fit-content;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.09);font-size:15px;line-height:1.4;overflow-wrap:anywhere}
-.fr-g li.me{align-self:flex-end;background:#5a4413}.fr-g li.wait{opacity:.6}
+.fr-g li .tb{display:block;margin:8px 0 2px}.fr-g li.me{align-self:flex-end;background:#5a4413}.fr-g li.wait{opacity:.6}
 .fr-g .d{align-self:center;background:none;padding:10px 0 4px;font-size:12.5px;color:var(--mut)}.fr-g .more{align-self:center;background:none;padding:0}
 .fr-g time{float:right;margin:5px 0 0 10px;font-size:11.5px;color:#b9bcc0}
 .fr-s{margin:8px 0 0;min-height:21px;font-size:14px;color:#ffcf6e}
@@ -47,7 +47,7 @@ const css=`
 
 /* o = {store, box: the window's body, btn: the top bar button, title: the title screen, me: ()=>{uid, name}, learn(riders, true) and streak(uid) from streak.js, onTitle(), free(): nothing else is open,
         show(): opens the window, words: ()=>promise of {tidy, contact, soften}, mute(uid, on), changed(): something on the Riders page may differ,
-        report(text)->promise, join('study' | 'ride'), toast(text, big, tag), sound()} */
+        report(text)->promise, join('study' | 'ride'), carriage(code): get on a private carriage, toast(text, big, tag), sound()} */
 function attach(o){
   let S={read:{},shut:false},ready=false,on=false,isOpen=false,rows=[],loaded=false,err='',cur=null,ask='',msgs=null,msgErr='',lim=PAGE,offMsgs=null,words=null,sentAt=-1e9,busy=false,seen=new Set(),first=true,saveT=0,infoAt=0,all=[],offFr=null,started=false,began=0,slow=false,people=null,pErr='',pAt=0,pBusy=false,find=false,q='';
   const blocked=new Map(),info=new Map(),drafts=new Map(),wait=new Set();
@@ -125,6 +125,8 @@ function attach(o){
   function listen(){const id=cur;if(offMsgs)offMsgs();offMsgs=o.store.watchMsgs(pair(id),lim,l=>{if(cur!==id)return;msgs=l;msgErr='';drawMsgs()},e=>{offMsgs=null;if(cur!==id)return;msgErr=denied(e)?'':"Couldn't load the chat. Check your internet and open it again.";drawMsgs()})}
   function stopMsgs(){if(offMsgs){offMsgs();offMsgs=null}const i=by('.fr-f input');if(cur&&i)drafts.set(cur,i.value)}
   function leave(t){stopMsgs();cur=null;ask='';msgs=null;shell();note(t);draw()}
+  /* an invite to a private carriage (carriage.js), sent from the train. The rules allow one message a second in each chat */
+  const invite=(id,t)=>{const r=row(id);if(!r||r.st!=='ok')return Promise.reject(new Error('not friends'));return o.store.sendMsg(r.id,t)};
   async function send(){const i=by('.fr-f input'),id=cur;if(!words||busy||!id)return;const t=words.tidy(i.value,LINE),at=performance.now();if(!t)return;
     if(words.contact(t)){note("Links, phone numbers, emails and usernames can't be sent here.");return}
     if(at-sentAt<GAP){note('One moment. You are sending too quickly.');return}
@@ -176,7 +178,8 @@ function attach(o){
     if(!msgs.length)h=`<li class="d">You and ${esc(name(cur))} are friends. Say hi! Never share where you live, your passwords or your contact details.</li>`;
     /* checked again here, because the sender's own page can't be trusted */
     msgs.forEach(m=>{const mine=m.f===me(),t=ms(m.t)||Date.now(),x=words.tidy(m.m,LINE);if(!x||(!mine&&words.contact(x)))return;const k=day(t);if(k!==d){d=k;h+=`<li class="d">${esc(k)}</li>`}
-      h+=`<li class="${mine?'me':''}${m.wait?' wait':''}">${esc(words.soften(x))}<time>${m.wait?'Sending…':esc(time(t))}</time></li>`});
+      const inv=!mine&&o.carriage&&window.P12Carriage?window.P12Carriage.find(x):'';
+      h+=`<li class="${mine?'me':''}${m.wait?' wait':''}">${esc(words.soften(x))}${inv?`<button type="button" class="tb go" data-act="carriage" data-code="${inv}">Get on</button>`:''}<time>${m.wait?'Sending…':esc(time(t))}</time></li>`});
     g.innerHTML=h;g.scrollTop=low||(last&&last.wait)?1e6:g.scrollHeight-top;seenNow()}
   function seenNow(){const r=cur&&row(cur);if(r&&isOpen&&!document.hidden&&msgs&&fresh(r)){mark(r);draw();count()}}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else seenNow()});
@@ -205,7 +208,7 @@ function attach(o){
     else if(a==='add'){const p=(people||[]).find(r=>r.uid===id);if(p)add(id,p.name.slice(0,24))}
     else if(a==='retry'){watch();draw()}
     else if(a==='again'){crowd();drawAdd()}
-    else if(a==='join')o.join(info.get(cur).at);
+    else if(a==='join')o.join(info.get(cur).at);else if(a==='carriage')o.carriage(b.dataset.code);
     else if(a==='remove'||a==='block'||a==='report'){o.box.querySelectorAll('.fr-m button').forEach(x=>x.disabled=true);const nm=raw(id);
       if(a==='remove'){if(await remove(id)){if(cur===id)leave('');note(nm+' is no longer your friend.')}}else if(a==='block'){if(await block(id))note(nm+' is blocked. You can undo it under Requests and blocked riders.')}else await report(id);
       o.box.querySelectorAll('.fr-m button').forEach(x=>x.disabled=false)}});
@@ -218,6 +221,6 @@ function attach(o){
   setInterval(()=>{if(isOpen&&!document.hidden&&Date.now()-infoAt>12e4){infoAt=Date.now();pals().slice(0,60).forEach(r=>look(other(r),true))}},5000);
   function close(){if(!isOpen)return;stopMsgs();cur=null;msgs=null;shownFor='';isOpen=false;flush()}
   const pl=$('button','pn pp-pill fr-pill','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg><span><b>Friends</b><span class="pp-n" hidden></span><br><small></small></span>');pl.type='button';pl.hidden=true;pl.dataset.open='frG';o.title.appendChild(pl);
-  return{start,meta,open,close,state,add,accept:yes,unblock,get ready(){return on}}}
+  return{start,meta,open,close,state,add,accept:yes,unblock,invite,list:()=>pals().map(r=>({uid:other(r),name:name(other(r))})),get ready(){return on}}}
 window.P12Friends={attach};
 })();
