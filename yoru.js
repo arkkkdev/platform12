@@ -258,8 +258,10 @@ gl_FragColor=vec4((b.rgb*on+vec3(.588,.635,.667)*mist)/max(a,.001),a*fade);}`}))
       if(S.t>S.D0+S.T&&fit())dropNow()}};
   function quiet(){wall.visible=false;light(...DARK);clunk(.5);droneOff(.05);S.nodes.forEach(n=>{if(n.level)try{n.level.gain.setTargetAtTime(0,ac.currentTime,.03)}catch(e){}});S.lit=S.cr=false;S.D0=rnd(.7,1.6);S.T=S.plan.dark?rnd(.6,4):rnd(1.2,7);go('still')}
 
+  /* Scary surprises was turned off during the ride (o.on): whatever has begun is called off, unless they are already in the middle of it */
+  function calm(){S.call=S.called=null;handU.fade.value=0;if(/^(idle|hit|after|gift)$/.test(S.st))return S.st==='idle';if(wall)wall.visible=false;city(1);end();S.second=false;return true}
   function update(dt){
-    if(S.dead||waiting(dt))return;const st=S.st;
+    if(S.dead||waiting(dt))return;if(o&&o.on&&!o.on()&&calm())return;const st=S.st;
     if(st==='hit'||st==='after'){
       const t=now()-S.T0;
       if(st==='hit'){

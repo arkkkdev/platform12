@@ -209,9 +209,9 @@ function attach(o){
     else if(S.on&&(e.key==='1'||e.key==='ArrowLeft')){e.preventDefault();answer(false)}
     else if(S.on&&(e.key==='2'||e.key==='ArrowRight')){e.preventDefault();answer(true)}},true);
 
-  /* ---- on the study train ---- a button beside Leave and Sit, so cards can be done while the time counts */
+  /* ---- on the study train ---- a button in the train's menu, so cards can be done while the time counts */
   const trainBtn=()=>{const b=document.querySelector('.st .fcT');return b&&o.train()&&!document.querySelector('.st .st-card')?b:null};
-  setInterval(()=>{if(!o.train())return;const r=document.querySelector('.st .st-r');if(r&&!r.querySelector('.fcT')){const b=$('button','st-b fcT','Flashcards<kbd style="margin-left:9px;padding:2px 7px;border-radius:5px;background:var(--am);color:#0b0d10;font:600 13px/1.2 var(--F)">F</kbd>');b.type='button';b.onclick=()=>open('');r.appendChild(b)}},700);
+  setInterval(()=>{if(!o.train())return;const r=document.querySelector('.st .tm-l>div:nth-of-type(2)')||document.querySelector('.st .st-r');if(r&&!r.querySelector('.fcT')){const b=$('button','st-b fcT','Flashcards'+(matchMedia('(pointer:coarse)').matches?'':'<kbd>F</kbd>'));b.type='button';b.onclick=()=>open('');r.appendChild(b)}},700);
   let day=0;setInterval(()=>{if(!o.ready()||document.hidden)return;if(o.lines().some(s=>!files[s.id])){load().catch(()=>{});return}if(day!==o.day()){day=o.day();moved()}},5000);
 
   return{open,close,meta,get open_(){return!!root&&!root.hidden},get sum(){return sum},count:cid=>deck(split(cid)[0],cid).length,

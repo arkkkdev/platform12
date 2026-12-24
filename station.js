@@ -542,7 +542,9 @@ ${END}}`}));
     fix.leaf.forEach((l,i)=>l.position.z=(i?1:-1)*lerp(1.24,.41,smooth((S.t-.35)/.9)));if(S.t>1.5&&!S.saw){S.saw=1;play('thud',.9,[-.1,1.2,0],{reach:6})}
     E.on=S.t>1.45;if(E.on){E.x=.34;E.z=.02;E.y=0;E.yaw=-PI/2;E.sp=0;E.mode=0;E.hold=0;E.vis=Math.max(E.vis,.6);E.split=Math.min(E.split,.44*(1-smooth((S.t-1.6)/1.5)))}else E.vis=0;dress(dt,t);if(E.on)E.split=.44*(1-smooth((S.t-1.6)/1.5));light(dt,t);draw(dt,t);if(S.t>4.1){S.saw=0;home('won')}}
 
-  function update(dt,t){if(S.dead)return;if(msgT>0){msgT-=dt;if(msgT<=0)msg.textContent=''}
+  /* Scary surprises was turned off during the ride (o.on): nothing new begins, and a rider who got off is brought back */
+  const calm=()=>!!(o&&o.on&&!o.on());
+  function update(dt,t){if(S.dead)return;if(calm()){if(S.st==='in'&&S.alive)leave();else if(S.st==='warn'){S.over=S.id;back(1)}else if(S.st==='idle')return}if(msgT>0){msgT-=dt;if(msgT<=0)msg.textContent=''}
     if(S.st==='film')return show(dt);if(S.st==='in'){black.style.opacity=(1-smooth(S.t/1.6)).toFixed(3);return down_(dt,t)}if(S.st==='won'){black.style.opacity=smooth((S.t-3.2)/.8).toFixed(3);return won(dt,t)}
     if(S.st==='home'){S.t+=dt;const k=smooth(S.t/.9);if(+black.style.opacity<k)black.style.opacity=k.toFixed(3);if(W&&live.renderer===W.R&&S.t<.9){light(dt,t);draw(dt,t)}if(S.t>1.1)finish();return}
     if(S.st==='down'){S.t+=dt;S.k=1-smooth(S.t/.7);black.style.opacity=smooth(S.t/.7).toFixed(3);return}
