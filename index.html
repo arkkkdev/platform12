@@ -656,7 +656,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="streak.js?v=34"></script>
 <script src="people.js?v=34"></script>
 <script src="friends.js?v=37"></script>
-<script src="guide.js?v=41"></script>
+<script src="guide.js?v=42"></script>
 <script>
 {
 const D=[];const SYL=window.SYL;let PROF=null;
@@ -1715,13 +1715,14 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
 
 /* ---------- what's new: the update log ----------
    To announce a change, add a line at the TOP of UPDATES with the next number and `at`, the time it goes live (with +05:30),
-   in the same commit that puts it live. Every rider then gets the log as a pop-up the next time they enter the city: every
+   in the same commit that puts it live. Every rider then gets the log as a pop-up as soon as they open the website: every
    update since release, newest first, with a New tag on what they haven't seen. An entry without `n` is a small change that
    is listed but opens no pop-up. Times are shown in the rider's own time zone. The newest
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
-   An entry with `n` also needs its step in STEPS (guide.js): the guide opens before this list and shows riders how the new thing works. */
+   An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
-  {n:40,at:'2026-12-24T12:33+05:30',h:'Anything can start at any moment',p:'Ghost Hour, the stop at Platform 0 and the city events still come at their usual times. From now on, ark can also start one whenever they like, for everyone at once. So keep an ear out on The Ride, even when the next one seems far away. Scary surprises in Settings (⚙) still turns off everything scary for you.'},
+  {n:40,at:'2026-12-24T12:27+05:30',h:'Anything can start at any moment',p:'Ghost Hour, the stop at Platform 0 and the city events still come at their usual times. From now on, ark can also start one whenever they like, for everyone at once. So keep an ear out on The Ride, even when the next one seems far away. Scary surprises in Settings (⚙) still turns off everything scary for you.'},
+  {at:'2026-12-24T12:18+05:30',h:'This log opens right away',p:'After an update, the update log now pops up as soon as you open Platform 12, before you press Get On Board. The guide to what is new still opens in the city.'},
   {n:39,at:'2026-12-24T12:16+05:30',h:'Ghost Hour: survive together',p:'If he takes one of you, Ghost Hour is now over for everyone on board, so look after each other. Ghost Hour could also fail to start for one rider while everyone else was being hunted. You can now join late if something held you up, and the train tells you why if you are not in it.'},
   {at:'2026-12-24T12:15+05:30',h:'Platform 0 preview fix',p:'The button that stops The Ride at Platform 0 was missing the first time the train was opened. Only the creator has this button.'},
   {at:'2026-12-24T12:06+05:30',h:'Scary surprises fix',p:'The hidden scare could sometimes start and then never happen. Now, once it starts, there is no getting out of it. You can still turn it off with Scary surprises in Settings.'},
@@ -1778,15 +1779,17 @@ const upKey=()=>'new:'+(Store.uid?Store.uid():'local');
 let upSeen=null,upClear=0;
 function upMeta(m,fresh){const first=upSeen===null;upSeen=Math.max(upSeen||0,+(m.whatsNew&&m.whatsNew.n)||0,+pref(upKey(),0)||0);gdSeen=Math.max(gdSeen,+(m.guide&&m.guide.n)||0,+pref(gdKey(),0)||0);if(first&&fresh){upSaw();gdSaw()}}
 function upSaw(){const n=UPN;if(upSeen>=n)return;upSeen=n;setPref(upKey(),n);Store.set('meta','whatsNew',{n}).catch(()=>{})}
-/* the guide (guide.js) opens first after an update, with what this rider hasn't been shown, and leads into the log. The last update it covered is
+/* the guide (guide.js) opens in the city after an update, with what this rider hasn't been shown. Whoever got there without seeing the log
+   gets that straight after the guide. The last update it covered is
    kept in meta/guide. newTour lets the log play it again; `after` is the last number the rider had seen */
 let gdSeen=0;const gdKey=()=>'guide:'+(Store.uid?Store.uid():'local');
 function gdSaw(){if(gdSeen>=UPN)return;gdSeen=UPN;setPref(gdKey(),UPN);Store.set('meta','guide',{n:UPN}).catch(()=>{})}
-Guide=window.P12Guide.attach({updates:UPDATES,reduce,behind:on=>tutBehind(on),tour:then=>{tutThen=then;tutStart()},act:{study:()=>studyTrain(),ride:()=>ride(),avatar:()=>avatarOpen(),badges:()=>badgeOpen(true),
+Guide=window.P12Guide.attach({updates:UPDATES,reduce,log:()=>upSeen<UPN,behind:on=>tutBehind(on),tour:then=>{tutThen=then;tutStart()},act:{study:()=>studyTrain(),ride:()=>ride(),avatar:()=>avatarOpen(),badges:()=>badgeOpen(true),
   board:()=>openHours('lbG'),streak:()=>openHours('stkG'),login:()=>openHours('logG'),riders:()=>openHours('ppG'),friends:()=>openHours('frG'),
   events:()=>openHours('evG'),settings:()=>{if($('pSet').hidden)$('bSet').click()},map:()=>{if($('mapov').hidden)$('bMap').click()}}});
 const newTour={has:Guide.has,start:after=>Guide.start(after)};
-function upStart(){if(gdSeen<UPN&&Guide.has(gdSeen))Guide.start(gdSeen,()=>{gdSaw();if(upSeen<UPN)upOpen()});else upOpen()}
+const gdDue=()=>gdSeen<UPN&&Guide.has(gdSeen);
+function upStart(){if(gdDue())Guide.start(gdSeen,()=>{gdSaw();if(upSeen<UPN)upOpen()});else upOpen()}
 let upAfter=0;
 function upDraw(after){const seen=UPDATES.reduce((m,u)=>u.n<=after?Math.max(m,Date.parse(u.at)):m,0),isNew=u=>u.n?u.n>after:Date.parse(u.at)>seen;
   const l=[...UPDATES].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)),fresh=l.filter(isNew).length,days=[];
@@ -1794,13 +1797,13 @@ function upDraw(after){const seen=UPDATES.reduce((m,u)=>u.n<=after?Math.max(m,Da
     g.l.push(`<li${isNew(u)?' class="new"':''}><time datetime="${u.at}">${d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true})}</time><div><b>${esc(u.h)}${isNew(u)?' <em>New</em>':''}</b><span>${esc(u.p)}</span></div></li>`)});
   $('newS').textContent=(fresh?fresh+' new since your last visit. ':'')+l.length+' updates since Platform 12 opened, newest first.';
   $('newL').innerHTML=days.map(g=>`<h3>${g.k}<small>${g.l.length} update${g.l.length===1?'':'s'}</small></h3><ul>${g.l.join('')}</ul>`).join('');
-  upAfter=after<UPN?after:UPN-1;$('newGuide').hidden=!newTour.has(upAfter)}
+  upAfter=after<UPN?after:UPN-1;$('newGuide').hidden=onTitle()||!newTour.has(upAfter)}/* the guide needs the city, and opens there by itself */
 $('newGuide').onclick=()=>{const a=upAfter;closeHours();newTour.start(a)};
 function upOpen(){upDraw(upSeen);openHours('newG')}
-/* opens about a second after the rider reaches the city, once nothing else is on screen */
-setInterval(()=>{if(upSeen===null||(upSeen>=UPN&&!Guide.waiting))return;
-  if(onTitle()||awayMs||fbBusy()||!$('fbP').hidden||!$('fbNew').hidden){upClear=0;return}
-  if(++upClear<3)return;upClear=0;if(Guide.waiting)Guide.back();else upStart()},400);
+/* title screen: the log, as soon as the rider's account has loaded. City: the guide, about a second after they get there. Never over anything else */
+setInterval(()=>{const t=onTitle();if(upSeen===null||(upSeen>=UPN&&(t||!(Guide.waiting||gdDue()))))return;
+  if(awayMs||fbBusy()||!$('fbP').hidden||!$('fbNew').hidden){upClear=0;return}
+  if(++upClear<(t?2:3))return;upClear=0;if(t)upOpen();else if(Guide.waiting)Guide.back();else upStart()},400);
 
 /* ---------- missed you ----------
    A rider who comes back after AWAY_H hours or more gets one playful telling-off with a study tip, before anything else.
@@ -1898,14 +1901,14 @@ function invPlace(){const p=$('stI'),l=onTitle()&&innerWidth>820?[...document.qu
 /* the same count, on the train cards in the city and on the title screen */
 function invCards(){document.querySelectorAll('[data-on]').forEach(e=>{const n=invN[+e.dataset.on],t=n?n+' on board now':'Live',s=e.lastElementChild;if(s.textContent!==t)s.textContent=t})}
 function invLater(ms){setPref(invKey(),Date.now()+ms);invShow(false)}
-/* the other pop-ups go first: missed you, what's new (which waits for the city) and feedback */
+/* the other pop-ups go first: missed you, what's new, the guide (which waits for the city) and feedback */
 setInterval(()=>{if(!Store.app||!CFG.firebase.databaseURL)return;const now=Date.now();
   if((window.P12Train&&P12Train.running)||(window.P12Metro&&P12Metro.running)){invOff=now+INV_AFTER;invN=[0,0]}
   const busy=fbBusy();
   if(!busy&&!invBusy&&now-invAt>=INV_EVERY){invBusy=true;invAt=now;const me=Store.uid();
     Promise.all([INV_STUDY,INV_RIDE].map(t=>invCount(t).catch(()=>0))).then(n=>{invN=Store.uid()===me?n:[0,0];invBusy=false})}
   invCards();
-  if(busy||now<invOff||now<(+pref(invKey(),0)||0)||awayMs||upSeen===null||(!onTitle()&&upSeen<UPN)||!$('fbP').hidden||!$('fbNew').hidden){invShow(false);return}
+  if(busy||now<invOff||now<(+pref(invKey(),0)||0)||awayMs||upSeen===null||upSeen<UPN||(!onTitle()&&gdDue())||!$('fbP').hidden||!$('fbNew').hidden){invShow(false);return}
   invShow(invN[0]+invN[1]>0)},500);
 $('stNo').onclick=()=>invLater(INV_LATER);
 $('stGo').onclick=()=>{invShow(false);studyTrain()};
