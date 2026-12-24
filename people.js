@@ -105,7 +105,7 @@ function attach(o){
 <section class="pp-w" id="ppW" hidden><h3>They said hi to you</h3><ul></ul></section>
 <div class="pp-bar"><h3 id="ppC" aria-live="polite"></h3><input class="dsearch" id="ppQ" placeholder="Search names" aria-label="Search names"><div class="seg2" role="group" aria-label="Show"><button type="button" data-only="">Everyone</button><button type="button" data-only="1">Here now</button></div></div>
 <ul class="pp-l" id="ppL"></ul>
-<p class="priv">Other riders can see your nickname, your avatar, your login streak, whether you are here, what you picked above and the month you joined. They can't see your progress, subjects, study hours or email here.</p>
+<p class="priv">Other riders can see your nickname, your avatar, your login streak, whether you are here, what you picked above and the month you joined. They can't see your progress, subjects, study hours or email here. The creator of Platform 12 can see your subjects, your progress and exactly when you were last online, even if you hide.</p>
 <label class="lbhide"><input type="checkbox" id="ppH">Hide me from this page</label>`;
   const by=id=>o.box.querySelector('#'+id);
   function draw(){if(!isOpen||!S)return;fresh=Date.now();const m=o.me();
@@ -159,6 +159,6 @@ function attach(o){
   const pl=$('button','pn pp-pill','<span class="pp-fs"></span><span><b></b><span></span></span>');pl.type='button';pl.hidden=true;pl.dataset.open='ppG';o.title.appendChild(pl);
   function chip(l){const x=withMe(l).sort((a,b)=>b.seen-a.seen),[a,b]=count(x);pl.hidden=!x.length;pl.querySelector('.pp-fs').innerHTML=x.slice(0,4).map(r=>`<span class="pp-f">${face(r.uid,r.look)}</span>`).join('');pl.querySelector('b').textContent=a;pl.lastChild.lastChild.textContent=b+'. See who'}
   function pill(){if(document.hidden||!o.onTitle())return;pillAt=Date.now();o.store.listRiders().then(l=>chip(clean(l))).catch(()=>{pl.hidden=true})}
-  return{meta,open,close,looked,mute:(id,v)=>{mutes.set(id,v);if(S)notice()},refresh(){if(isOpen&&S)draw()}}}
+  return{meta,open,close,looked,now,at:o.at,mute:(id,v)=>{mutes.set(id,v);if(S)notice()},refresh(){if(isOpen&&S)draw()}}}
 window.P12People={attach,face,twins};
 })();
