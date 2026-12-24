@@ -102,6 +102,11 @@ const STEPS=[
   ['Say hi, send a friend request, or press Get on too to join somebody on their train.',[44.6,79,9,24]],
   ['Others see your nickname and avatar, never your progress. Hide me is at the bottom of the page.',[50,30,69.6,14]],
   ['The creator of Platform 12 can also see your progress and the exact time you were last online.',null]],go:['Open Riders','riders']},
+ {id:'creator',c:'people',u:[46],pic:'creator',h:'Meet the creator',p:'See who made Platform 12, and know when they are riding with you.',do:[
+  ['The yellow Creator badge is on the real creator only. A nickname can be copied, the badge can\'t.',[42.4,23.8,8,6]],
+  ['Their profile shows whether they are here. Say hi, or send a friend request.',[50,76.8,41,30]],
+  ['Open it from the title screen, the top of Riders, or Settings.',null],
+  ['When the creator gets on your train, a small pop-up tells you.',null]],go:['See the profile','creator']},
  {id:'friends',c:'people',u:[26,32],pic:'chat',h:'Add friends and chat in private',p:'Once somebody accepts, only the two of you can open that chat on the site.',do:[
   ['Accept or decline a request here. Press Add friends to send one.',[23.5,35.5,24,24]],
   ['Pick a friend and write. Their dot is green while they are here.',[60.6,78.2,41.8,6.8]],
@@ -174,7 +179,7 @@ const css=`
  .gd-b{padding:0 max(18px,env(safe-area-inset-right,0px)) 10px max(18px,env(safe-area-inset-left,0px))}.gd-s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px}.gd-l{margin:0}.gd-l button{padding:6px 8px;font-size:14px}.gd-f{padding:6px 18px 8px}}
 @media(prefers-reduced-motion:reduce){.gd-v .pl,.gd-v .sp,.gd-f .pg u i{transition:none}}
 `;
-const VER=45;/* raise it when a picture in guide/ changes */
+const VER=46;/* raise it when a picture in guide/ changes */
 const src=n=>`guide/${n}.webp?v=${VER}`,$=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const keys=s=>esc(s).replace(/\[(\w+)\]/g,'<kbd>$1</kbd>');

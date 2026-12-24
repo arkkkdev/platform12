@@ -27,6 +27,9 @@ A break (`restStart`, `restEnd` and `BREAKS` in train.js, `ridePause` in index.h
 ## Login streaks
 `streak.js` counts the days in a row a rider opens the site (private `meta/login`) and draws the flame next to names. Others see it through the optional `days` field of `riders/{uid}`. It is separate from the study streak in `index.html`.
 
+## The creator
+`creator.js` holds the Creator badge, the creator's profile window and the pop-up riders see when the creator gets on their train. All of it goes by `creatorUid` in `config.js`, never by a nickname, and the database rules let an account write only its own entries, so nobody else can get the badge. It adds no stored data: the profile shows the creator's `riders/{uid}` record. Everywhere else the badge is added with `P12Creator.badge(uid)`. Leave it out of places where a name can be written by another rider.
+
 ## Friends and private chat
 `friends.js` is the Friends window: requests, private chats, blocking and reporting. The access rules are in `firestore.friends.rules`; paste them in the Firebase console under Firestore Database > Rules, together with `firestore.riders.rules`, which they use.
 
