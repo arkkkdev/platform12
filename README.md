@@ -6,6 +6,14 @@ Riders use https://platform-12.github.io. It is a copy of `main` here: a workflo
 
 The old address, https://arkkkdev.github.io/platform12/, is published from the folder `docs`, which only sends people to the new one. Do not put anything else in that folder, and do not delete it.
 
+## Security
+The site is only files, so every page can be changed by whoever has it open. **The database rules are the only lock**: never trust what a page checks.
+- The live Firestore rules are the `firestore.*.rules` files in the order riders, friends, crews, users, leaderboard. The live Realtime Database rules are `database.rules.json`. Always change the file here too, and publish rules before the code that needs them.
+- `firestore.users.rules` lists every profile field with its type and size, and the collections a rider may use under their account (`chapters`, `days`, `meta`, `custom`, `blocks`). Add a new one there first.
+- Text from another rider goes in with `textContent` or through `esc()`, also names. The Content-Security-Policy at the top of index.html lists every server a page may talk to.
+- Whatever is for the creator only goes by the account id in the rules, not by a button being hidden.
+- The free plan allows 50,000 reads and 20,000 saves a day in Firestore and 100 live connections, for everybody together. A list costs one read per rider in it, so `listRiders` and `watchRiders` stop at 100 (`LISTED`). Don't add saves on a timer.
+
 ## Boards and syllabus
 `syllabus.js` holds the ISC subjects and `syllabus-cbse.js` the CBSE ones (2026-27 syllabus, 2027 date sheet of 6 November 2026). A subject's id says which board it belongs to: every CBSE id starts with `cb`, and no ISC id may. A rider's board is read from their first subject (`boardOf` in index.html), so it is not saved separately and needs no database rule. `BOARDS` in index.html holds what each board allows: the compulsory choices, how many subjects, and which ones can't be taken together.
 

@@ -87,7 +87,7 @@ function attach(o){
   /* a greeting that arrives during a train ride or another window waits until the rider is back */
   function pop(l){const nw=(l||unread()).filter(w=>w.t>told&&names.get(w.uid));if(!nw.length||!o.free())return;told=Math.max(...nw.map(w=>w.t));o.sound();
     if(nw.length===1)o.toast(names.get(nw[0].uid)+' '+HI[nw[0].k][2],true,HI[nw[0].k][0]);else o.toast(nw.length+' riders said hi to you',true,'👋')}
-  setInterval(()=>{if(S&&!isOpen)pop();if(S&&Date.now()-pillAt>18e4)pill();if(isOpen&&Date.now()-fresh>3e4)draw()},4000);
+  setInterval(()=>{if(S&&!isOpen)pop();if(S&&Date.now()-pillAt>6e5)pill();if(isOpen&&Date.now()-fresh>3e4)draw()},4000);
   async function greet(id,k,el){menu=null;greeted.set(id,Date.now());draw();const nm=names.get(id)||'them';
     try{await o.store.sendWave(id,{k,t:now()});o.sound();o.toast(HI[k][1]+' sent to '+nm,false,HI[k][0])}
     catch(e){if(!(e&&e.code==='permission-denied'))greeted.delete(id);o.toast(e&&e.code==='permission-denied'?"That didn't go through. You can greet the same rider once every 5 minutes.":"Couldn't send that. Check your internet.");draw()}
@@ -98,7 +98,7 @@ function attach(o){
   const when=r=>{const d=(now()-r.seen)/DAY;if(here(r))return r.at==='study'?'On the study train now':r.at==='ride'?'On The Ride now':'Here now';return d<1/24?'Here a few minutes ago':d<1?'Here in the last day':d<7?'Here this week':d<31?'Here this month':'Away for a while'};
   const since=s=>/^\d{4}-(0[1-9]|1[0-2])$/.test(s||'')?'Riding since '+MON[+s.slice(5)-1]+' '+s.slice(0,4):'';
   const clean=l=>{o.learn(l);l.forEach(r=>{looks.set(r.uid,r.look);if(r.name)names.set(r.uid,String(r.name).slice(0,24));else names.set(r.uid,'')});return l.filter(r=>r.name&&typeof r.name==='string'&&typeof r.seen==='number')};
-  const count=l=>{const n=l.length,h=l.filter(here).length;return[n+(n===1?' rider':' riders'),h+' here now']};
+  const count=l=>{const n=l.length,h=l.filter(here).length;return[(n>=100?'100+':n)+(n===1?' rider':' riders'),h+' here now']};
   /* I always count as here on my own screen, unless hidden */
   const withMe=l=>{const m=o.me(),x=l.filter(r=>r.uid!==m.uid);return S.hide?x:x.concat([{uid:m.uid,name:m.name,seen:now(),at:'city',look:m.look}])};
 

@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en"><head><title>Platform 12</title><meta name="description" content="Class 12 board prep as a late-night metro, for ISC and CBSE. Your subjects are train lines, and your chapters are stations."><meta property="og:title" content="Platform 12"><meta property="og:description" content="Class 12 board prep as a late-night metro, for ISC and CBSE."><link rel="icon" href="icon.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; script-src 'self' app: 'unsafe-inline'; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: data: blob: https://www.google.com; font-src 'self' app: data:; connect-src 'self' app: https://en.wikipedia.org data: blob: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; media-src 'self' app: blob:; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; script-src 'self' app: 'unsafe-inline'; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: data: blob:; font-src 'self' app: data:; connect-src 'self' app: data: blob: https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; object-src 'none'; base-uri 'none'; form-action 'self'; media-src 'self' app: blob:; worker-src 'self' blob:">
+<script>/* another website must not show this one inside itself and trick riders into pressing things */
+if(top!==self){window.stop();try{top.location.href=location.href}catch(e){}document.documentElement.innerHTML='<body style="font:18px system-ui;padding:24px;background:#0b0d14;color:#f3ead8">Open Platform 12 at <a style="color:#ffb84d" target="_blank" rel="noopener" href="https://platform-12.github.io/">platform-12.github.io</a>';throw new Error('framed')}</script>
 </head><body>
 <title>Platform 12</title>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -710,7 +712,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="avatar.js?v=34"></script>
 <script src="streak.js?v=34"></script>
 <script src="creator.js?v=46"></script>
-<script src="people.js?v=46"></script>
+<script src="people.js?v=47"></script>
 <script src="friends.js?v=46"></script>
 <script src="crews.js?v=45"></script>
 <script src="guide.js?v=49"></script>
@@ -1117,7 +1119,7 @@ function stationView(s,i){const c=s.ch[i],x=chS(cid(s,i));
    <div class="ttl"><span class="code">${code(s,i)}</span><div><span class="j">${JP[s.id]}線 · ${i+1}番目の駅</span><h1>${esc(c.n)}</h1></div></div>
    <div class="meta" id="cm"></div><button class="cta" id="whole" data-whole="1" style="--c:${s.c}"></button></div>
   <ul class="gates" id="subs" style="--c:${s.c}"></ul>
-  <div class="sec"><h3><span class="j">メモ</span>Notes</h3><textarea id="notes" placeholder="Shaky bits, questions left, page numbers…"></textarea><p class="note" id="ns" style="margin-top:6px"></p></div>
+  <div class="sec"><h3><span class="j">メモ</span>Notes</h3><textarea id="notes" maxlength="50000" placeholder="Shaky bits, questions left, page numbers…"></textarea><p class="note" id="ns" style="margin-top:6px"></p></div>
   <div class="nav2">${i>0?`<a href="#${cid(s,i-1)}">← ${code(s,i-1)} ${esc(s.ch[i-1].n)}</a>`:'<span></span>'}${i<s.ch.length-1?`<a href="#${cid(s,i+1)}">${code(s,i+1)} ${esc(s.ch[i+1].n)} →</a>`:''}</div>`;
   $('notes').value=x.notes||'';shell={s,i};stationFill()}
 function stationFill(){const{s,i}=shell,c=s.ch[i],x=chS(cid(s,i)),q=cp(s,i);
@@ -1419,7 +1421,7 @@ const ride=()=>openTrain('metro.js?v=42','P12Metro',()=>({audio:ac,exam:rideExam
 /* other riders, live: ride-live.js, which shares its connection code with the study train (train.js) */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 function rideRiders(live){if(!Store.app)return;
-  Promise.all([window.P12Train||addScript('train.js?v=46'),window.P12Riders||addScript('ride-live.js?v=46'),window.P12Spawn||addScript('spawn.js?v=40').catch(()=>{})]).then(()=>{if(window.P12Metro.live!==live)return;P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL});if(window.P12Spawn)P12Spawn.attach(live)}).catch(()=>{})}
+  Promise.all([window.P12Train||addScript('train.js?v=47'),window.P12Riders||addScript('ride-live.js?v=46'),window.P12Spawn||addScript('spawn.js?v=40').catch(()=>{})]).then(()=>{if(window.P12Metro.live!==live)return;P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL});if(window.P12Spawn)P12Spawn.attach(live)}).catch(()=>{})}
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null,stLoad=null;
 function rideExtra(live){rideRiders(live);
@@ -1488,7 +1490,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)rideFlush()
 function rideSettle(){if(rideOn)return;rideSegs=rideLeft();const m=rideCredit();if(m)toast('Your last ride was added to your study hours',false,hm(m))}
 /* another rider's login streak, for their name tag on both trains */
 const trainFlame=id=>Login.of(id).then(window.P12Login.flame);
-const studyTrain=()=>openTrain('train.js?v=46','P12Train',()=>({audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,rest:ridePause,off:rideOff}));
+const studyTrain=()=>openTrain('train.js?v=47','P12Train',()=>({audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,rest:ridePause,off:rideOff}));
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')){closeHours();studyTrain()}});
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
 /* ---------------- tutorial ----------------
@@ -1535,7 +1537,7 @@ const CFG=window.P12_CONFIG||{};
 const CLOUD=!!(CFG.firebase&&CFG.firebase.apiKey&&!/PASTE/.test(CFG.firebase.apiKey)&&window.FB);
 const COL={chapters:'chapters',slots:'days',meta:'meta',custom:'custom'};
 const Store=CLOUD?(()=>{const F=window.FB;
-  const fapp=F.initializeApp(CFG.firebase);const auth=F.initializeAuth(fapp,{persistence:F.browserLocalPersistence});const fs=F.getFirestore(fapp);let uid=null,email=null;const unsubs=[];
+  const fapp=F.initializeApp(CFG.firebase);const auth=F.initializeAuth(fapp,{persistence:F.browserLocalPersistence});const fs=F.getFirestore(fapp);let uid=null,email=null,riderL=null,riderAt=0;const unsubs=[],LISTED=100;/* the same number as in people.js */
   const uref=()=>F.doc(fs,'users',uid);const sub=c=>F.collection(fs,'users',uid,COL[c]);
   return{cloud:true,app:fapp,
     init(cb){F.onAuthStateChanged(auth,u=>{uid=u?u.uid:null;email=u?u.email:null;cb(u?{uid,email}:null)})},
@@ -1550,13 +1552,15 @@ const Store=CLOUD?(()=>{const F=window.FB;
     async getMeta(id){const s=await F.getDoc(F.doc(sub('meta'),id));return{data:s.exists()?s.data():null,fresh:!s.metadata.fromCache}},
     async listUsers(){const sn=await F.getDocs(F.collection(fs,'users'));const out=[];sn.forEach(d=>out.push(Object.assign({uid:d.id},d.data())));return out},
     /* leaderboard/{Monday's date}/riders/{uid}: the only thing riders can read about each other (nickname + minutes) */
-    watchBoard:(wk,cb,err)=>F.onSnapshot(F.collection(fs,'leaderboard',wk,'riders'),sn=>{const l=[];sn.forEach(d=>l.push(Object.assign({},d.data(),{uid:d.id})));cb(l)},err),
+    watchBoard:(wk,cb,err,top)=>F.onSnapshot(top?F.query(F.collection(fs,'leaderboard',wk,'riders'),F.orderBy('mins','desc'),F.limit(top)):F.collection(fs,'leaderboard',wk,'riders'),sn=>{const l=[];sn.forEach(d=>l.push(Object.assign({},d.data(),{uid:d.id})));cb(l)},err),
     setBoard:(wk,body)=>F.setDoc(F.doc(fs,'leaderboard',wk,'riders',uid),body),
     /* riders/{uid} and waves/{to}/from/{from}: the Riders page (people.js) */
     setRider:b=>F.setDoc(F.doc(fs,'riders',uid),b),
     async getRider(id){const s=await F.getDoc(F.doc(fs,'riders',id));return s.exists()?s.data():null},
-    async listRiders(){const l=[];(await F.getDocs(F.collection(fs,'riders'))).forEach(d=>l.push({...d.data(),uid:d.id}));return l},
-    watchRiders:(cb,err)=>F.onSnapshot(F.collection(fs,'riders'),sn=>{const l=[];sn.forEach(d=>l.push({...d.data(),uid:d.id}));cb(l)},err),
+    /* The free plan allows 50,000 reads a day and every rider in a list is one, so lists stop at the riders seen last, and one answer serves the whole page for three minutes */
+    async listRiders(){if(!riderL||Date.now()-riderAt>18e4){riderAt=Date.now();const p=riderL=F.getDocs(F.query(F.collection(fs,'riders'),F.orderBy('seen','desc'),F.limit(LISTED))).then(sn=>{const l=[];sn.forEach(d=>l.push({...d.data(),uid:d.id}));return l});p.catch(()=>{if(riderL===p)riderL=null})}return(await riderL).slice()},
+    /* all: everybody, for the creator's dashboard */
+    watchRiders:(cb,err,all)=>F.onSnapshot(all?F.collection(fs,'riders'):F.query(F.collection(fs,'riders'),F.orderBy('seen','desc'),F.limit(LISTED)),sn=>{const l=[];sn.forEach(d=>l.push({...d.data(),uid:d.id}));cb(l)},err),
     sendWave:(to,b)=>F.setDoc(F.doc(fs,'waves',to,'from',uid),b),
     watchWaves(cb,err){const f=F.onSnapshot(F.collection(fs,'waves',uid,'from'),sn=>{const l=[];sn.forEach(d=>l.push({...d.data(),uid:d.id}));cb(l)},err);unsubs.push(f);return f},
     /* friends/{a_b}, its msgs, and users/{uid}/blocks: friends and private chat (friends.js) */
@@ -1632,18 +1636,19 @@ function daySlots(){const saved=st.slots[today()],plan=(PROF&&PROF.slots)||[];if
   /* slots edited in settings show up today too; keep today's statuses, and keep old slots that were already marked */
   return Object.assign({},saved,{slots:plan.map(t=>({t,status:by[t]||'To do'})).concat(saved.slots.filter(x=>!plan.includes(x.t)&&x.status&&x.status!=='To do'))})}
 var profT;function syncSummary(){if(!PROF||!st.ready)return;clearTimeout(profT);profT=setTimeout(()=>{const a=all();Store.saveProfile({cleared:a.k,total:a.n,stations:a.d,xp:xp(),lastActive:new Date(hereAt=People.now()).toISOString()}).catch(()=>{});syncBoard()},2500)}
-/* "last online": saved once a minute while the page is on screen or a train is running, and once more on leaving, so the creator's dashboard is right to the minute.
+/* "last online": saved every 4 minutes while the page is on screen or a train is running, and once more on leaving, so the creator's dashboard is right to the minute
+   once they have left. The free plan allows 20,000 saves a day for everybody together, so don't save more often.
    One save at a time: without internet they would pile up */
 var hereAt=0,hereBusy=false;
-function hereSave(leaving){if(!PROF||!st.ready||(hereBusy&&!leaving)||(document.hidden&&!leaving&&People.at()==='city'))return;const t=People.now();if(t-hereAt<(leaving?5e3:58e3)&&t>=hereAt)return;
+function hereSave(leaving){if(!PROF||!st.ready||(hereBusy&&!leaving)||(document.hidden&&!leaving&&People.at()==='city'))return;const t=People.now();if(t-hereAt<(leaving?5e3:24e4)&&t>=hereAt)return;
   hereAt=t;hereBusy=true;Store.saveProfile({lastActive:new Date(t).toISOString()}).catch(()=>{}).then(()=>{hereBusy=false})}
 setInterval(hereSave,5000);document.addEventListener('visibilitychange',()=>hereSave(document.hidden));addEventListener('pagehide',()=>hereSave(true));
 
 /* ---------- auth UI ---------- */
 let signUpMode=false;
-function authMode(up){signUpMode=up;$('authF').hidden=false;$('authS').textContent='For ISC and CBSE, Class 12. Your progress syncs to your account, on any computer.';$('authT').textContent=up?'Create your Platform 12 account':'Sign in to Platform 12';$('aGo').textContent=up?'Create account':'Sign in';$('aSwap').textContent=up?'I already have an account':'Create an account';$('aPw').autocomplete=up?'new-password':'current-password';$('aErr').textContent=''}
+function authMode(up){signUpMode=up;$('authF').hidden=false;$('authS').textContent='For ISC and CBSE, Class 12. Your progress syncs to your account, on any computer.';$('authT').textContent=up?'Create your Platform 12 account':'Sign in to Platform 12';$('aGo').textContent=up?'Create account':'Sign in';$('aSwap').textContent=up?'I already have an account':'Create an account';$('aPw').autocomplete=up?'new-password':'current-password';$('aPw').minLength=up?8:6;$('aErr').textContent=''}
 $('aSwap').onclick=()=>authMode(!signUpMode);
-const authMsg=e=>({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email yet. Create one?','auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/weak-password':'Use at least 6 characters.','auth/invalid-email':'That email looks off.','auth/network-request-failed':'No internet connection.','auth/too-many-requests':'Too many tries. Wait a minute.'}[e&&e.code]||'Something went wrong. Try again.');
+const authMsg=e=>({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email yet. Create one?','auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/weak-password':'Use at least 8 characters.','auth/invalid-email':'That email looks off.','auth/network-request-failed':'No internet connection.','auth/too-many-requests':'Too many tries. Wait a minute.'}[e&&e.code]||'Something went wrong. Try again.');
 $('authF').onsubmit=async e=>{e.preventDefault();const em=$('aEmail').value.trim(),pw=$('aPw').value;$('aGo').disabled=true;$('aErr').textContent='';
   try{signUpMode?await Store.signUp(em,pw):await Store.signIn(em,pw)}catch(x){$('aErr').textContent=authMsg(x)}$('aGo').disabled=false};
 $('aForgot').onclick=async()=>{const em=$('aEmail').value.trim();if(!em){$('aErr').textContent='Type your email first.';return}try{await Store.reset(em);$('aErr').textContent='Reset link sent. Check your inbox.'}catch(x){$('aErr').textContent=authMsg(x)}};
@@ -1744,11 +1749,13 @@ function drawBoard(){if($('lbG').hidden)return;const L=$('lbL'),me=Store.uid();
   $('lbS').textContent='Hours studied since Monday, '+fmt(boardWk)+'. Starts again every Monday.';$('lbH').checked=!!(PROF&&PROF.boardHide);
   if(boardErr||!boardRows){L.innerHTML=`<li class="emp">${esc(boardErr||'Loading the leaderboard…')}</li>`;return}
   const rs=boardRows.filter(r=>r.name&&Number.isFinite(r.mins)&&r.mins>0).sort((a,b)=>b.mins-a.mins||String(a.name).localeCompare(String(b.name)));
-  let p=0;rs.forEach((r,i)=>{if(!i||r.mins<rs[i-1].mins)p=i+1;r.p=p});const mine=rs.findIndex(r=>r.uid===me),tw=window.P12People.twins(rs),show=rs.slice(0,50);if(mine>=50)show.push(rs[mine]);
+  let p=0;rs.forEach((r,i)=>{if(!i||r.mins<rs[i-1].mins)p=i+1;r.p=p});
+  /* only the first 100 are loaded: a rider further down still sees their own row */
+  if(boardRows.length>=100&&weekMins()&&PROF&&!PROF.boardHide&&!rs.some(r=>r.uid===me))rs.push({uid:me,name:PROF.nickname,mins:weekMins(),p:'100+'});const mine=rs.findIndex(r=>r.uid===me),tw=window.P12People.twins(rs),show=rs.slice(0,50);if(mine>=50)show.push(rs[mine]);
   L.innerHTML=show.map(r=>`<li${r.uid===me?' class="me"':''}><span class="p">${r.p}</span><span class="nm">${esc(r.name)}${tw.has(r.uid)?` <small>${tw.get(r.uid)}</small>`:''}${r.uid===me?' (you)':''}${window.P12Creator.badge(r.uid)}${window.P12Login.flame(Login.known(r.uid))}</span><span class="h">${hm(r.mins)}</span><span class="b"><u style="width:${r.mins/rs[0].mins*100}%"></u></span></li>`).join('')||'<li class="emp">Nobody has ridden the study train yet this week. Be the first.</li>'}
 function boardStop(){if(boardOff){boardOff();boardOff=null}}
 function boardStart(){boardStop();boardRows=null;boardErr='';boardWk=weekDays()[0];Login.load().then(got=>{if(got)drawBoard()});
-  boardOff=Store.watchBoard(boardWk,l=>{boardRows=l;boardErr='';drawBoard()},e=>{boardOff=null;boardErr=e&&e.code==='permission-denied'?"The leaderboard isn't switched on yet. Your own hours are still saved.":"Couldn't load the leaderboard. Check your internet and open it again.";drawBoard()});drawBoard()}
+  boardOff=Store.watchBoard(boardWk,l=>{boardRows=l;boardErr='';drawBoard()},e=>{boardOff=null;boardErr=e&&e.code==='permission-denied'?"The leaderboard isn't switched on yet. Your own hours are still saved.":"Couldn't load the leaderboard. Check your internet and open it again.";drawBoard()},100);drawBoard()}
 function shutHours(){const was=HWIN.some(x=>!$(x).hidden);HWIN.forEach(x=>$(x).hidden=true);boardStop();People.close();Creator.close();Friends.close();Crews.close();return was}
 function openHours(id){if(!guard())return;if(edit)endEdit(true);shutHours();['pSet','pFind'].forEach(x=>$(x).hidden=true);$(id).hidden=false;
   if(id==='lbG'){quietSync();boardStart();$('lbG').querySelector('[data-shut]').focus()}else if(id==='ppG'){People.open();$('ppG').querySelector('[data-shut]').focus()}else if(id==='mkG'){Creator.open();$('mkG').querySelector('[data-shut]').focus()}else if(id==='frG'){Friends.open(frWith);frWith=null;if(!$('frG').contains(document.activeElement))$('frG').querySelector('[data-shut]').focus()}else if(id==='crG'){Crews.open();$('crG').querySelector('[data-shut]').focus()}else if(id==='logG'){Login.draw($('logB'));$('logG').querySelector('[data-shut]').focus()}else if(id==='stkG'){drawStreak();$('stkG').querySelector('[data-shut]').focus()}else if(id==='awayG'){$('awGo').focus()}else if(id==='newG'){$('newL').focus();$('newL').scrollTop=0}else{drawWeek();$('hrsG').querySelector('[data-board]').focus()}}
@@ -1783,7 +1790,7 @@ const People=window.P12People.attach({store:Store,box:$('ppB'),btn:$('bPpl'),tit
 let frWith=null;/* the friend whose chat opens with the window */
 const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends'),title:$('title'),
   me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),
-  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=46')).then(()=>window.P12Train.kit.words),
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=47')).then(()=>window.P12Train.kit.words),
   mute:(id,v)=>People.mute(id,v),changed:()=>People.refresh(),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
 
 /* ---------- the creator's profile, badge and train pop-up (creator.js) ---------- */
@@ -1793,7 +1800,7 @@ const Creator=window.P12Creator.attach({store:Store,box:$('mkB'),title:$('title'
 /* ---------- study crews (crews.js) ---------- */
 const Crews=window.P12Crews.attach({store:Store,box:$('crB'),btn:$('bCrew'),me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24),hide:!!(PROF&&PROF.boardHide)}),free:()=>booted&&!gated(),
   week:n=>{const d=new Date(weekDays()[0]+'T12:00');d.setDate(d.getDate()+7*(n||0));return ymd(d)},mins:weekMins,sync:quietSync,hm,blocked:id=>Friends.state(id)==='blocked',
-  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=46')).then(()=>window.P12Train.kit.words),creator:()=>Store.isCreator(),report:chatReport,toast,sound:()=>blip(true)});
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=47')).then(()=>window.P12Train.kit.words),creator:()=>Store.isCreator(),report:chatReport,toast,sound:()=>blip(true)});
 
 /* ---------- study streak + rewards ----------
    Nothing about the streak itself is stored: it is worked out from the minutes in days/{date}, so it can't drift from the
@@ -1834,6 +1841,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
+  {at:'2026-12-24T16:31+05:30',h:'Safer, and ready for more riders',p:'The database now checks everything that is saved much more strictly: made-up study hours and streaks are refused, and nobody can fill it with rubbish. New accounts need a password of at least 8 characters. Lists such as Riders and the leaderboard load only what is needed, so the site keeps working when a lot of people are on it.'},
   {n:46,at:'2026-12-24T16:24+05:30',h:'Meet the creator',p:'You can now see who made Platform 12. Their name has a yellow Creator badge on the Riders page, the leaderboard, in Friends and on both trains. Press the button under the logo on the title screen, or the one at the top of Riders, to open their profile, say hi or send a friend request. When the creator gets on your train, a small pop-up tells you. Only the real creator can have the badge.'},
   {at:'2026-12-24T16:21+05:30',h:'A new address',p:'Platform 12 has moved to platform-12.github.io. Your account and all your progress came along, and the old link brings you here by itself. You only have to sign in once more. Choices kept in your browser, like sounds and riders you muted in the train chat, start fresh, so set those again.'},
   {n:45,at:'2026-12-24T16:20+05:30',h:'CBSE is here',p:'Platform 12 now runs for CBSE Class 12 as well as ISC. New riders choose their board when they join, and then see their own subjects, with the 2026-27 chapters as stations and the 2027 exam dates on the board. CBSE has 86 subjects to pick from. If you ride with ISC, nothing changes for you. Picked the wrong board? Open Settings, press Edit board, subjects & slots, then Change board. Your ticks for each board are kept. If you have a friend in CBSE, send them the link.'},
@@ -1952,7 +1960,7 @@ setInterval(()=>{if(!awayAt||!PROF||document.hidden)return;const now=Date.now();
    study hours change, and every 15 seconds so "ago" stays right. */
 var RIDERS=[],dDead=false,DS={tab:'r',only:'',sort:'seen',up:false,open:new Set(),here:new Map(),mins:null,off:[],err:''};
 async function openDash(tab){dStop();DS.tab=tab||'r';DS.err='';$('dashG').hidden=false;
-  DS.off=[Store.watchRiders(l=>{DS.here=new Map(l.map(r=>[r.uid,r]));drawDash()},()=>{}),Store.watchBoard(weekDays()[0],l=>{DS.mins=new Map(l.map(r=>[r.uid,+r.mins||0]));drawDash()},()=>{})];
+  DS.off=[Store.watchRiders(l=>{DS.here=new Map(l.map(r=>[r.uid,r]));drawDash()},()=>{},true),Store.watchBoard(weekDays()[0],l=>{DS.mins=new Map(l.map(r=>[r.uid,+r.mins||0]));drawDash()},()=>{})];
   dTab(DS.tab);$('dTabs').querySelector(`[data-tab="${DS.tab}"]`).focus({preventScroll:true});
   try{RIDERS=await Store.listUsers()}catch(e){if(!RIDERS.length)DS.err="Couldn't load the riders. Check your internet and press Refresh."}
   if(DS.tab==='f')fbOpened();drawDash()}
@@ -1960,7 +1968,7 @@ function dStop(){DS.off.splice(0).forEach(f=>f&&f())}
 function dTab(t){DS.tab=t;['r','f','o'].forEach(x=>$('dP_'+x).hidden=x!==t);$('dOnly').hidden=t!=='r';$('dFind').hidden=t==='o';if(t==='f')fbOpened();drawDash()}
 /* The last minute a rider was online: the later of their profile and their Riders record. Profiles are saved every minute; a page from before that
    only saves the Riders record, every 4 minutes, so it is given longer before it counts as gone. */
-function lastOn(r){const now=People.now(),v=DS.here.get(r.uid),a=Date.parse(r.lastActive||r.joinedAt||'')||0,b=v&&+v.seen||0,t=Math.min(now,Math.max(a,b)),on=t>0&&now-t<(b>a+9e4?36e4:15e4);
+function lastOn(r){const now=People.now(),v=DS.here.get(r.uid),a=Date.parse(r.lastActive||r.joinedAt||'')||0,b=v&&+v.seen||0,t=Math.min(now,Math.max(a,b)),on=t>0&&now-t<36e4;
   return{t,on,at:on&&v&&v.name&&now-b<36e4?v.at:''}}
 const clock=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 function exact(t){if(!t)return'Not known';const d=new Date(t),n=new Date(People.now()),day=Math.round((new Date(n).setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);
