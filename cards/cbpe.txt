@@ -1,0 +1,89 @@
+# 0
+Matches in a knock-out and a single league with n teams? :: n − 1, and n(n − 1)/2
+Number of byes in a knock-out with 11 teams? :: 5, to reach 16.
+Cyclic, staircase and tabular: what are they? :: Methods of drawing up a league fixture.
+What is seeding? :: Placing strong teams so that they don't meet in the early rounds.
+Rounds in a knock-out with 16 teams, and in a league with an even number n? :: 4, and n − 1
+Matches in a double league with n teams? :: n(n − 1)
+Teams in the upper and lower half of a knock-out with odd n? :: (n + 1)/2 and (n − 1)/2
+Intramural vs extramural? :: Intramural: within one school. Extramural: between schools.
+Name three committees for a tournament. :: Publicity, transport, and first aid. Also officials, boarding and finance.
+# 1
+WHO activity advice for ages 5 to 17? :: An average of at least 60 minutes a day of moderate to vigorous activity.
+WHO advice for adults each week? :: 150 to 300 minutes moderate, or 75 to 150 minutes vigorous, plus strength work on 2 days.
+Kyphosis, lordosis and scoliosis? :: Rounded upper back, too much inward curve of the lower back, and a sideways bend of the spine.
+Knock knees vs bow legs? :: Knock knees: knees touch and ankles stay apart. Bow legs: knees stay apart.
+What helps flat feet? :: Walking on toes, picking up marbles with the toes, and skipping.
+Female athlete triad: three parts? :: Osteoporosis (weak bones), amenorrhoea (missed periods) and eating disorders
+What is menarche? :: The first menstrual period.
+Which asanas help kyphosis? :: Bhujangasana, Dhanurasana and Chakrasana
+# 2
+Which asanas help with diabetes? Name two. :: Bhujangasana and Paschimottanasana.
+Name two asanas for high blood pressure. :: Shavasana and Ardha Halasana. Tadasana is another.
+Name two asanas or pranayamas for asthma. :: Anulom-Vilom and Bhujangasana. Gomukhasana is another.
+Name two asanas for back pain. :: Bhujangasana and Shalabhasana
+Name two asanas or kriyas for obesity. :: Trikonasana and Kapalabhati. Dhanurasana is another.
+What does the word yoga mean? :: To join, from the Sanskrit root "yuj".
+# 3
+Paralympics vs Special Olympics? :: Paralympics: elite sport, mostly for physical and visual disabilities. Special Olympics: for people with intellectual disabilities.
+Why are Para athletes classified? :: So that athletes with similar effects of impairment compete fairly.
+Who are the Deaflympics for? :: Deaf athletes. First held in Paris in 1924.
+Who started the Special Olympics? :: Eunice Kennedy Shriver. First games in Chicago in 1968.
+What is divisioning in the Special Olympics? :: Grouping athletes by ability, age and sex so that contests are even.
+What is inclusion in sports? :: Children with and without special needs play together, with changes where needed.
+Name three ways to make an activity accessible. :: Change the equipment, the rules, and the space.
+# 4
+Macro vs micronutrients? :: Macro: carbohydrates, proteins, fats. Micro: vitamins and minerals.
+BMI formula and healthy range? :: Weight in kg ÷ height in m squared. 18.5 to 24.9 (WHO).
+Energy per gram of carbohydrate, protein and fat? :: 4, 4 and 9 kcal
+What are non-nutritive parts of the diet? :: Fibre, water, colour and flavour compounds: they give no energy.
+What to eat before a competition? :: Mostly carbohydrates, easy to digest, about 3 to 4 hours before.
+Fat-soluble vitamins? :: A, D, E and K
+What is food intolerance? :: Trouble digesting a food, such as milk sugar. It is not an allergy.
+# 5
+What does the Harvard step test measure? :: Cardiovascular fitness, from the pulse after stepping for up to 5 minutes.
+What does the Rikli and Jones test do? :: It checks the fitness of senior citizens with 6 items, such as the chair stand and the arm curl.
+BMR stands for? :: Basal metabolic rate: energy the body uses at complete rest.
+Johnsen-Methney test: what does it measure? :: Motor educability: how easily new movement skills are learnt.
+What does the back scratch test measure? :: Shoulder flexibility
+What does the 8 foot up and go test measure? :: Agility, speed and balance while moving
+# 6
+What does RICE stand for? :: Rest, ice, compression and elevation.
+Sprain vs strain? :: Sprain: ligament. Strain: muscle or tendon.
+CPR rate and ratio for an adult? :: 100 to 120 compressions a minute, 30 compressions to 2 breaths.
+What is VO_2 max? :: The most oxygen the body can take in and use in a minute of hard exercise.
+Stroke volume and cardiac output? :: Blood pumped in one beat, and in one minute. Output = stroke volume × heart rate.
+Long-term effect of exercise on the resting heart rate? :: It falls, because the heart pumps more with each beat.
+Slow twitch vs fast twitch fibres? :: Slow: red, for endurance. Fast: white, for speed and power.
+Greenstick, simple and compound fracture? :: Bent and partly broken, broken with the skin whole, and broken through the skin.
+Abrasion, laceration and contusion? :: Scraped skin, a jagged cut, and a bruise.
+Name three changes of ageing. :: Less muscle, lower bone density, and lower lung capacity
+# 7
+Give a sports example of each of Newton's laws. :: 1st: a ball rolls until friction stops it. 2nd: a harder kick speeds it up more. 3rd: a swimmer pushes water back and moves forward.
+Three classes of lever, by what is in the middle? :: 1st: fulcrum. 2nd: load. 3rd: effort.
+What makes a stance more stable? :: A wide base, a low centre of gravity, and the line of gravity inside the base.
+Best angle for a projectile thrown from ground level, without air? :: 45°
+Static vs dynamic equilibrium? :: Balance at rest (handstand), and balance while moving (cycling).
+Static, sliding and rolling friction: which is smallest? :: Rolling
+Name one way friction helps and one way it is cut down. :: Helps: spikes grip the track. Cut down: polished skates or swimsuits.
+What path does a projectile take? :: A parabola
+Three things that affect a projectile's range? :: Angle, speed and height of release
+# 8
+Intrinsic vs extrinsic motivation? :: Intrinsic: from enjoyment. Extrinsic: from rewards.
+What does SMART stand for in goal setting? :: Specific, measurable, achievable, relevant and time-bound.
+The Big Five traits? :: Openness, conscientiousness, extraversion, agreeableness, neuroticism.
+Jung's types? :: Introvert, extrovert and ambivert
+Hostile, instrumental and assertive aggression? :: Meant to hurt, meant to win, and forceful but within the rules.
+What is mental imagery? :: Practising a skill in the mind, using all the senses.
+What is exercise adherence? :: Sticking to an exercise programme over time.
+What is self-talk? :: What athletes say to themselves to keep focus and confidence.
+# 9
+Interval, circuit and fartlek training? :: Work with set rests, a round of exercise stations, and free changes of speed over natural ground.
+Three phases of periodisation? :: Preparation, competition and transition.
+Micro, meso and macro cycles: how long? :: About a week, about a month (3 to 6 weeks), and several months to a year.
+Isometric, isotonic and isokinetic exercise? :: Length stays the same, length changes, and constant speed on a special machine.
+Active vs passive flexibility? :: Active: without help. Passive: with help from outside, and greater.
+Two methods to develop flexibility? :: Ballistic (swinging) and static stretching. PNF is another.
+Two methods to develop speed? :: Acceleration runs and pace runs
+Name three coordinative abilities. :: Balance, rhythm and reaction. Also orientation, coupling and adaptation.
+Circuit training: how many stations and what breaks? :: Usually 6 to 12 stations with little rest between them.

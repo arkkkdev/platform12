@@ -1,0 +1,62 @@
+# 0
+NumPy, Pandas and Matplotlib: what for? :: Number arrays, tables of data, and charts
+Series vs DataFrame? :: One-dimensional with an index, and two-dimensional with rows and columns
+How do you find missing values in a DataFrame? :: df.isnull(), and df.isnull().sum() counts them in each column.
+Two ways to handle missing values? :: Drop the rows with dropna(), or fill them with fillna(), for example with the mean.
+Read and write CSV with Pandas? :: pd.read_csv('a.csv') and df.to_csv('a.csv')
+# 1
+First step of the methodology? :: Business understanding: asking what the problem really is.
+Train-test split vs k-fold cross validation? :: One split of the data, and k rounds in which each part is the test set once.
+MSE and RMSE? :: Mean of the squared errors, and its square root, in the units of the data.
+Precision and recall? :: Precision = TP/(TP + FP). Recall = TP/(TP + FN).
+F1 score? :: 2 × precision × recall/(precision + recall)
+Accuracy? :: (TP + TN)/all predictions. Misleading when one class is rare.
+Descriptive, diagnostic, predictive and prescriptive analytics? :: What happened, why, what will happen, and what to do
+# 2
+What is computer vision? :: AI that lets machines understand images and video.
+Steps of computer vision? :: Image acquisition, preprocessing, feature extraction, detection or segmentation, high-level processing
+What is a pixel, and its range in an 8-bit grey image? :: The smallest part of a picture. 0 (black) to 255 (white).
+How many channels does a colour image have? :: Three: red, green and blue
+Classification vs object detection? :: What is in the picture, and what is where in it
+Name three uses. :: Face recognition, medical scans and self-driving cars
+Name two challenges. :: Privacy, and poor or biased image data
+# 3
+What is data mining? :: Finding useful patterns in large sets of data.
+What is Orange? :: A free tool for data mining where you join widgets on a canvas, with no code.
+What are widgets in Orange? :: Building blocks that load, show or model data and pass it on.
+Which widget compares models by accuracy and F1? :: Test and Score. The Confusion Matrix widget shows the mistakes.
+What does Image Embedding do in Orange? :: Turns pictures into numbers so that they can be classified.
+What does a word cloud show? :: Words of a text, larger when they appear more often.
+# 4
+The three main Vs of big data? :: Volume, velocity and variety. Also veracity, value and variability.
+Structured, semi-structured and unstructured data? :: Tables, tagged files such as XML or JSON, and free text, pictures or video
+Name two advantages and two problems of big data. :: Better decisions and service. Privacy and cost.
+Steps in big data analytics? :: Gather, process, clean and analyse
+What is data stream mining? :: Finding patterns in data as it keeps coming, such as sensor readings.
+Name a tool for big data. :: Apache Hadoop. Also Spark, Cassandra or Tableau.
+# 5
+Three kinds of layer in a neural network? :: Input, hidden and output
+What do weights, bias and an activation function do? :: Weights set the importance of each input, bias shifts the sum, and activation decides the output.
+Forward vs backward propagation? :: Forward: inputs give a prediction. Backward: the error is used to adjust weights.
+CNN vs RNN? :: CNN: pictures. RNN: sequences such as text or speech.
+What is a perceptron? :: The simplest network: a single layer for yes or no answers.
+What is a GAN? :: Two networks, a generator and a discriminator, that train against each other.
+What makes learning "deep"? :: More than one hidden layer (many of them).
+# 6
+Generative vs discriminative models? :: Generative make new data like the training data. Discriminative tell classes apart.
+What is an LLM? :: A large language model, trained on huge amounts of text to predict and write language. Built on transformers.
+What is a hallucination in AI? :: A confident answer that is false or made up.
+What is a deepfake? :: A fake picture, sound or video made by AI to look real.
+Name three ethical concerns. :: Bias, copyright and false information. Also privacy.
+What is a prompt? :: The instruction or question you give a generative AI.
+# 7
+Three elements of a data story? :: Data, visuals and narrative
+Freytag's pyramid: five parts? :: Exposition, rising action, climax, falling action, resolution
+Which chart: change over time, comparing groups, parts of a whole? :: Line, bar and pie
+Why tell a story with data? :: People remember a story better than bare numbers, and act on it.
+One ethical rule for data stories? :: Don't mislead: show the axis from zero for bars, and don't hide data that disagrees.
+# 8
+Intrinsic vs extrinsic motivation? :: From enjoyment, and from rewards
+Three clusters of personality disorders? :: A: suspicious. B: emotional and impulsive. C: anxious.
+Name two barriers to entrepreneurship. :: Lack of money and fear of failure. Also lack of a team or market.
+What are green jobs? :: Work that protects the environment, such as solar panel fitting or organic farming.

@@ -1,0 +1,14 @@
+# 0
+Pitch vs lead of a screw thread? :: Pitch: distance between neighbouring threads. Lead: distance moved in one turn. Lead = starts × pitch.
+What does M20 × 2 mean? :: Metric thread, 20 mm nominal diameter, 2 mm pitch.
+Which joint is used for rods under pull: cotter or knuckle? :: Cotter: rigid, axial push or pull. Knuckle: pull, with some turning allowed.
+Rigid vs flexible coupling? :: Rigid: shafts exactly in line. Flexible: allows slight misalignment.
+Module of a gear? :: Pitch circle diameter ÷ number of teeth
+Clearance, interference and transition fits? :: Always a gap, always tight, and may be either.
+What does H7 mean in H7/g6? :: The hole: basic size as its lower limit (H), with tolerance grade 7.
+What does a journal bearing do? :: It supports a rotating shaft on a sliding surface.
+# 1
+First angle vs third angle projection: where does the top view go? :: First angle: below the front view. Third angle: above it.
+Which projection is standard in India? :: First angle.
+What does a chain thin line show, and a dashed line? :: Centre lines, and hidden edges.
+What is tolerance? :: Upper limit − lower limit of a size.

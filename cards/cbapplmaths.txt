@@ -1,0 +1,79 @@
+# 0
+What does a ≡ b (mod n) mean? :: n divides a − b, so a and b leave the same remainder when divided by n.
+Find 17 mod 5 and −7 mod 5. :: 2 and 3. The remainder is never negative.
+Rule of alligation? :: Cheaper : dearer = (dearer price − mean price) : (mean price − cheaper price).
+Speed downstream and upstream? :: Downstream: u + v. Upstream: u − v. (u is the boat in still water, v the stream.)
+Speed of the boat and the stream from downstream D and upstream U? :: Boat: ½(D + U). Stream: ½(D − U).
+Pipes that fill in a and b hours: time together? :: ab/(a + b) hours
+One pipe fills in a hours and another empties in b hours (b > a). Time to fill? :: ab/(b − a) hours
+What does "A beats B by 20 m in a 100 m race" mean? :: When A finishes 100 m, B has run 80 m.
+What happens to an inequality when you multiply by a negative number? :: The sign is reversed.
+AM and GM of two positive numbers? :: AM ≥ GM, and they are equal only when the numbers are equal.
+# 1
+When can AB be worked out? :: When the columns of A equal the rows of B.
+A^{-1} in terms of the adjoint? :: adj A/|A|, when |A| ≠ 0
+Cramer's rule for x? :: x = D_1/D, where D_1 is D with the x column replaced by the constants, and D ≠ 0.
+What does D = 0 with D_1 ≠ 0 mean? :: The equations have no solution.
+(AB)^T equals? :: B^TA^T
+When is a matrix symmetric, and when skew-symmetric? :: Symmetric: A^T = A. Skew-symmetric: A^T = −A, with zeros on the diagonal.
+Write any square matrix as symmetric plus skew-symmetric. :: A = ½(A + A^T) + ½(A − A^T)
+det(kA) for an n × n matrix? :: k^n det A
+# 2
+Marginal cost and marginal revenue? :: MC = dC/dx and MR = dR/dx
+Condition for maximum profit? :: MR = MC, and the second derivative of profit is negative.
+Break-even point? :: Where total revenue equals total cost.
+Second derivative test? :: f'(c) = 0 with f''(c) < 0 is a maximum, with f''(c) > 0 a minimum.
+When is f increasing, and when decreasing? :: Increasing where f'(x) > 0. Decreasing where f'(x) < 0.
+Derivative of x^n, e^x and log x? :: nx^{n−1}, e^x and 1/x
+Average cost, and its value at the lowest point? :: AC = C/x. At its lowest point AC = MC.
+# 3
+How do you get total cost from marginal cost? :: C = ∫MC dx + k, where k is the fixed cost.
+How do you get total revenue from marginal revenue? :: R = ∫MR dx, with R = 0 when x = 0.
+∫ x^n dx? :: x^{n+1}/(n + 1) + C, when n ≠ −1
+What is a family of curves? :: The curves y = F(x) + C, one for each value of the constant C.
+Consumer's surplus at price p_0 and quantity x_0? :: ∫ D(x) dx from 0 to x_0, minus p_0x_0
+Producer's surplus at price p_0 and quantity x_0? :: p_0x_0 minus ∫ S(x) dx from 0 to x_0
+Order and degree of a differential equation? :: Order: the highest derivative. Degree: its power, once the equation is a polynomial in derivatives.
+General solution of dy/dx = ky? :: y = Ce^{kx}
+# 4
+Binomial distribution: P(X = r), mean, variance? :: ^{n}C_rp^rq^{n−r}, np, npq
+Poisson distribution: P(X = r), mean, variance? :: e^{−λ}λ^r/r!. Mean and variance are both λ.
+Standard score of a normal variable? :: Z = (X − μ)/σ
+Share of a normal distribution within 1, 2 and 3 standard deviations? :: About 68%, 95% and 99.7%.
+Expected value and variance of a discrete random variable? :: E(X) = Σxp(x). Variance = E(X^2) − [E(X)]^2.
+Sum of all probabilities in a distribution? :: 1
+When can Poisson be used in place of binomial? :: When n is large and p is small, with λ = np.
+# 5
+Population vs sample? :: Population: the whole group being studied. Sample: the part of it that is measured.
+Parameter vs statistic? :: A parameter describes the population. A statistic describes a sample.
+What is a null hypothesis? :: The claim that there is no difference or effect. The test tries to reject it.
+Formula for the one-sample t-test? :: t = (x̄ − μ)/(s/√n)
+Degrees of freedom in a one-sample t-test? :: n − 1
+When do you reject the null hypothesis in a t-test? :: When |t| is greater than the table value at the chosen level of significance.
+# 6
+Four components of a time series? :: Secular trend, seasonal, cyclical and irregular variation.
+Seasonal vs cyclical variation? :: Seasonal repeats within a year. Cyclical takes more than a year, like boom and slump.
+Name methods of measuring trend. :: Moving averages and the method of least squares.
+Equation of a straight line trend, and its constants when Σx = 0? :: y = a + bx, with a = Σy/n and b = Σxy/Σx^2.
+Why use a moving average? :: It smooths short-term ups and downs so the trend shows.
+With a 4-yearly moving average, what extra step is needed? :: Centring, because the averages fall between two years.
+# 7
+Present value of a perpetuity paying R each period? :: P = R/i, first payment at the end of the period.
+What is a sinking fund? :: A fund built from regular equal deposits to repay a debt or replace an asset.
+EMI by the reducing balance method? :: E = P·i(1 + i)^n/((1 + i)^n − 1), i = monthly rate, n = months.
+CAGR? :: (final value/initial value)^{1/n} − 1
+Yearly depreciation by the straight line method? :: (cost − scrap value)/useful life
+EMI by the flat rate method? :: (principal + interest on the full principal)/number of months
+Present value of a bond? :: The present value of all its coupons plus the present value of the amount repaid at maturity.
+Payment into a sinking fund to reach A in n periods? :: R = A·i/((1 + i)^n − 1)
+A bond's coupon rate is above the market yield. Is its price above or below face value? :: Above face value (at a premium).
+# 8
+What is the objective function? :: The linear expression to be made largest or smallest, such as Z = ax + by.
+Where does the optimum occur? :: At a corner point of the feasible region, if an optimum exists.
+What are the non-negativity constraints? :: x ≥ 0 and y ≥ 0
+What is the feasible region? :: The set of points that satisfy every constraint, including x ≥ 0 and y ≥ 0.
+Two corner points give the same maximum. What does that mean? :: Every point on the segment joining them is also a maximum.
+What does it mean when there is no feasible region? :: The constraints contradict each other, so the problem has no solution.
+# 9
+Spreadsheet formulas for the product and inverse of matrices? :: =MMULT(range1, range2) and =MINVERSE(range), entered as array formulas.
+Spreadsheet formula to simulate rolling a dice? :: =RANDBETWEEN(1, 6)
