@@ -25,6 +25,8 @@ The access rules are in `database.rules.json`; paste them in the Firebase consol
 
 Time on board is the only source of study hours. `index.html` saves it during the ride (`rideNote`, `rideCredit`) into `days/{date}.mins`, next to `upto`, the moment counted up to, so no minute is added twice.
 
+If the laptop is closed or the page is frozen while on board, that time is added on waking (`RIDE_SHUT`, at most 3 hours until the rider touches the site again). Before it is counted, `rideFresh` reads the days from the database again, because another device may have counted some of the same minutes.
+
 A break (`restStart`, `restEnd` and `BREAKS` in train.js, `ridePause` in index.html) stops the timer: no study time is counted until the rider goes back to studying. What the break is for is a third decimal of x in the rider's position, 1 to 9, so it needs no database rule. Never change what a number means.
 
 ## The menu on both trains

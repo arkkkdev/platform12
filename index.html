@@ -780,7 +780,7 @@ body.fbopen .fact,body.stopen .fact{visibility:hidden}
 <script src="carriage.js?v=1"></script>
 <script src="cards.js?v=55"></script>
 <script src="crews.js?v=49"></script>
-<script src="guide.js?v=59"></script>
+<script src="guide.js?v=60"></script>
 <script src="missions.js?v=53"></script>
 <script>
 {
@@ -1522,7 +1522,7 @@ const ride=()=>{Carriage.board('ride');rideTrain()};
 /* other riders, live: ride-live.js, which shares its connection code with the study train (train.js) */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.appendChild(s)});
 function rideRiders(live){if(!Store.app)return;
-  Promise.all([window.P12Train||addScript('train.js?v=55'),window.P12Riders||addScript('ride-live.js?v=55'),window.P12Spawn||addScript('spawn.js?v=55').catch(()=>{})]).then(()=>{if(window.P12Metro.live!==live)return;P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL});if(window.P12Spawn)P12Spawn.attach(live)}).catch(()=>{})}
+  Promise.all([window.P12Train||addScript('train.js?v=56'),window.P12Riders||addScript('ride-live.js?v=55'),window.P12Spawn||addScript('spawn.js?v=55').catch(()=>{})]).then(()=>{if(window.P12Metro.live!==live)return;P12Riders.attach(live,{uid:Store.uid(),app:Store.app,url:CFG.firebase.databaseURL});if(window.P12Spawn)P12Spawn.attach(live)}).catch(()=>{})}
 /* yoru.js: only fetched when Scary surprises is on in Settings, and after the ride itself has opened */
 let yoruLoad=null,stLoad=null;
 let rideScary=false;/* was Scary surprises on when this ride began? Only then are its files there */
@@ -1588,15 +1588,16 @@ P12Shop.attach({save:b=>Store.merge('meta','tickets',b),toast:(t,tag)=>toast(t,t
    and added the next time the site opens.
    Nothing is counted twice, because each day's document holds upto, the moment its train time has been counted up to. It is
    saved together with mins, and only time after it is ever added, whichever tab or device adds it. */
-const RIDE_SAVE=5*6e4,RIDE_GAP=15e4;/* a longer silence than RIDE_GAP means the device slept or froze the page: not counted */
+const RIDE_SAVE=5*6e4,RIDE_GAP=15e4,RIDE_SHUT=3*36e5;/* a longer silence than RIDE_GAP means the laptop was closed or slept, or the browser froze the page. That time counts too, up to
+   RIDE_SHUT until the rider touches the site again, so a laptop left closed overnight doesn't win the leaderboard */
 const rideKey=()=>'train:'+Store.uid();
-let rideOn=false,rideSegs=[],rideKept=0,rideSaved=0,rideSum=0,rideWas=null,ridePend=0,daysLive=false,rideRest=null;/* rideRest: on a break. The seconds before it that don't fill a minute yet, in ms */
+let rideOn=false,rideSegs=[],rideKept=0,rideSaved=0,rideSum=0,rideWas=null,ridePend=0,daysLive=false,rideRest=null,rideShut=0,rideHold=false,rideTry=0;/* rideShut: closed time counted since the rider last touched the site. rideHold: see rideFresh. rideRest: on a break. The seconds before it that don't fill a minute yet, in ms */
 /* rides not yet confirmed as saved, as [from, to]. Older versions kept a single unanswered ride: it counts only if that day has no hours yet. */
 function rideLeft(){try{const u=JSON.parse(pref(rideKey(),'null'));if(!Array.isArray(u))return[];
   const l=typeof u[0]==='number'?(minsOn(ymd(new Date(u[0])))?[]:[u]):u;return l.filter(r=>Array.isArray(r)&&r[1]>=r[0]&&Date.now()-r[1]<14*864e5)}catch(e){return[]}}
 const rideKeep=()=>setPref(rideKey(),JSON.stringify(rideSegs));
 /* adds whatever is not counted yet to the day it happened on; a ride past midnight is split between both days. Returns the minutes added. */
-function rideCredit(){if(!st.ready||!daysLive||!rideSegs.length)return 0;const was=studyStreak(),days=new Set(),end=Math.max(...rideSegs.map(r=>r[1]));let sum=0;
+function rideCredit(){if(rideHold||!st.ready||!daysLive||!rideSegs.length)return 0;const was=studyStreak(),days=new Set(),end=Math.max(...rideSegs.map(r=>r[1]));let sum=0;
   rideSegs.forEach(([a,to])=>{while(a<to){const d=new Date(a),day=ymd(d),b=Math.min(to,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()),old=st.slots[day],from=Math.max(a,(old&&+old.upto)||0),m=Math.floor((b-from)/6e4);a=b;if(m<1)continue;
     st.slots[day]={...(old||{date:day,slots:[]}),mins:Math.min(1440,minsOn(day)+m),upto:from+m*6e4};sum+=m;days.add(day)}});
   ridePend++;Promise.all([...days].map(d=>write('slots',d,st.slots[d]))).then(ok=>{ridePend--;if(ridePend||!ok.every(Boolean))return;
@@ -1604,9 +1605,18 @@ function rideCredit(){if(!st.ready||!daysLive||!rideSegs.length)return 0;const w
     if(!rideOn)rideSegs=rideLeft();rideSegs=rideSegs.filter((r,i)=>r[1]>end||(rideOn&&i===rideSegs.length-1));rideKeep()});
   /* the train covers the page, so a streak that moves during a ride is celebrated on leaving */
   if(sum){P12Shop.days(ticketMins(),true);render();quietSync();if(!rideOn)streakMoved(was,false)}return sum}
-/* the train calls this every second with the time now. Returns how long the device was asleep, if it was. */
-function rideNote(t){let skip=0;const first=!rideOn;if(first){rideSegs=rideLeft();rideSum=rideKept=0;rideSaved=t;rideWas=studyStreak();rideOn=true}
-  const r=rideSegs[rideSegs.length-1];if(!first&&rideRest!==null){rideSegs.push([t-rideRest,t]);rideRest=null;rideKeep()}else if(!first&&t>=r[1]&&t-r[1]<=RIDE_GAP)r[1]=t;else{if(!first)skip=Math.max(0,t-r[1]);rideSegs.push([t,t])}
+/* after closed time: this page may have missed a ride on another device, and must not count those minutes again or save over them.
+   So nothing is counted until the days have been read from the database once more */
+function rideFresh(){const n=++rideTry,who=Store.uid(),days=new Set();rideHold=true;
+  rideSegs.forEach(([a,b])=>{for(let t=a;t<b;){const d=new Date(t);days.add(ymd(d));t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()}});
+  Promise.all([...days].map(d=>Store.getDay(d).then(r=>{if(!r.fresh)throw new Error('offline');return[d,r.data]}))).then(l=>{if(n!==rideTry)return;rideHold=false;if(who!==Store.uid())return;
+    l.forEach(([d,v])=>{if(v)st.slots[d]=v});if(rideOn)rideSum+=rideCredit();else rideSettle()},
+    ()=>setTimeout(()=>{if(n!==rideTry)return;if(who===Store.uid())rideFresh();else rideHold=false},15e3))}
+/* the train calls this every second with the time now. Returns how much closed time was too long to count, if any. */
+function rideNote(t){let skip=0;const first=!rideOn;if(first){rideSegs=rideLeft();rideSum=rideKept=rideShut=0;rideSaved=t;rideWas=studyStreak();rideOn=true}
+  const r=rideSegs[rideSegs.length-1];if(!first&&rideRest!==null){rideSegs.push([t-rideRest,t]);rideRest=null;rideKeep()}else if(!first&&t>=r[1]&&t-r[1]<=RIDE_GAP)r[1]=t;else{let shut=0;
+    if(!first){const gap=Math.max(0,t-r[1]);shut=Math.min(gap,RIDE_SHUT-rideShut);rideShut+=shut;r[1]+=shut;skip=gap-shut}
+    if(first||skip||!shut)rideSegs.push([t,t]);if(shut){rideKept=t;rideKeep();rideFresh()}}
   if(skip||Math.abs(t-rideKept)>=15e3){rideKept=t;rideKeep()}
   if(Math.abs(t-rideSaved)>=RIDE_SAVE){rideSaved=t;rideSum+=rideCredit()}return skip}
 /* a break starts: save the ride so far. The next rideNote begins a new stretch, and brings along the part of a minute that was left over. */
@@ -1615,11 +1625,13 @@ function ridePause(){if(!rideOn||rideRest!==null)return;rideFlush();const[a,b]=r
 function rideFlush(){if(!rideOn)return;rideKeep();rideSum+=rideCredit()}
 function rideOff(){if(!rideOn)return;rideFlush();rideOn=false;rideRest=null;if(rideSum){toast('Added to your study hours',false,hm(rideSum));streakMoved(rideWas,false)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)rideFlush()});addEventListener('pagehide',rideFlush);
+/* the rider is here: the next closed time gets the full allowance. Not before the train has noticed the closed time that just ended */
+['pointermove','pointerdown','keydown'].forEach(n=>addEventListener(n,()=>{if(rideShut&&rideOn&&rideSegs.length&&Date.now()-rideSegs[rideSegs.length-1][1]<RIDE_GAP)rideShut=0},{capture:true,passive:true}));
 /* once the account's days have arrived: add what the last ride left behind */
 function rideSettle(){if(rideOn)return;rideSegs=rideLeft();const m=rideCredit();if(m)toast('Your last ride was added to your study hours',false,hm(m))}
 /* another rider's login streak, for their name tag on both trains */
 const trainFlame=id=>Login.of(id).then(window.P12Login.flame);
-const studyOpen=()=>openTrain('train.js?v=55','P12Train',()=>({carriage:Store.app?Carriage.of('study'):null,audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,rest:ridePause,off:rideOff}));
+const studyOpen=()=>openTrain('train.js?v=56','P12Train',()=>({carriage:Store.app?Carriage.of('study'):null,audio:ac,look:AVATAR,name:String(PROF.nickname).slice(0,24),flame:trainFlame,uid:Store.uid(),app:Store.app,url:CFG.firebase&&CFG.firebase.databaseURL,hm,report:chatReport,note:rideNote,rest:ridePause,off:rideOff}));
 const studyTrain=()=>{Carriage.board('study');studyOpen()};
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')){closeHours();studyTrain()}});
 $('studyBtn').onclick=$('bStudy').onclick=studyTrain;
@@ -1687,6 +1699,7 @@ const Store=CLOUD?(()=>{const F=window.FB;
     /* cached: not yet confirmed by the database. A listener that began while the connection was down is told again once it is confirmed, even if nothing changed */
     watch(col,cb,err){let was;unsubs.push(F.onSnapshot(sub(col),{includeMetadataChanges:true},sn=>{const c=sn.metadata.fromCache;if(was!==undefined&&(c||!was)&&!sn.docChanges().length)return;was=c;const m={};sn.forEach(d=>m[d.id]=d.data());cb(m,c)},err))},
     set:(col,id,body)=>F.setDoc(F.doc(sub(col),id),body),
+    async getDay(id){const s=await F.getDoc(F.doc(sub('slots'),id));return{data:s.exists()?s.data():null,fresh:!s.metadata.fromCache}},
     /* changes only the fields in body, also inside maps */
     merge:(col,id,body)=>F.setDoc(F.doc(sub(col),id),body,{merge:true}),
     /* fresh: it came from the server, not from this browser's memory */
@@ -1748,6 +1761,7 @@ const Store=CLOUD?(()=>{const F=window.FB;
     watch(col,cb){subs[col]=cb;cb(get(col)||{},false)},
     async set(col,id,body){const m=get(col)||{};m[id]=body;put(col,m);subs[col]&&subs[col](m,false)},
     merge(col,id,body){const mix=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?mix(o[k]&&typeof o[k]==='object'?o[k]:{},b[k]):b[k];return o};return this.set(col,id,mix((get(col)||{})[id]||{},body))},
+    async getDay(id){return{data:(get('slots')||{})[id]||null,fresh:true}},
     async getMeta(id){return{data:(get('meta')||{})[id]||null,fresh:true}},
     uid:()=>'local',watchBoard(wk,cb){const f=()=>{const b=get('board:'+wk);cb(b?[Object.assign({uid:'local'},b)]:[])};subs.board=f;f();return()=>{delete subs.board}},
     async setBoard(wk,b){put('board:'+wk,b);subs.board&&subs.board()},
@@ -1950,7 +1964,7 @@ const People=window.P12People.attach({store:Store,box:$('ppB'),btn:$('bPpl'),tit
 let frWith=null;/* the friend whose chat opens with the window */
 const Friends=window.P12Friends.attach({store:Store,box:$('frB'),btn:$('bFriends'),title:$('title'),
   me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24)}),streak:id=>Login.known(id),learn:l=>Login.learn(l,true),free:()=>booted&&!gated(),
-  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=55')).then(()=>window.P12Train.kit.words),
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=56')).then(()=>window.P12Train.kit.words),
   mute:(id,v)=>People.mute(id,v),battle:{show:()=>battleOpen(),join:c=>battleOpen(c),codeIn:t=>window.P12Battle.codeIn(t),fromFriend:(...a)=>Battle&&Battle.fromFriend(...a)},changed:()=>People.refresh(),carriage:carriageOn,visit:f=>homeOpen(f),report:chatReport,join:at=>{closeHours();(at==='study'?studyTrain:ride)()},toast,sound:()=>blip(true)});
 
 /* ---------- quiz battles (battle.js) ----------
@@ -1974,7 +1988,7 @@ const Creator=window.P12Creator.attach({store:Store,box:$('mkB'),title:$('title'
 /* ---------- study crews (crews.js) ---------- */
 const Crews=window.P12Crews.attach({store:Store,box:$('crB'),btn:$('bCrew'),me:()=>({uid:Store.uid(),name:String(PROF&&PROF.nickname||'').slice(0,24),hide:!!(PROF&&PROF.boardHide)}),free:()=>booted&&!gated(),
   week:n=>{const d=new Date(weekDays()[0]+'T12:00');d.setDate(d.getDate()+7*(n||0));return ymd(d)},mins:weekMins,sync:quietSync,hm,blocked:id=>Friends.state(id)==='blocked',
-  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=55')).then(()=>window.P12Train.kit.words),creator:()=>Store.isCreator(),report:chatReport,toast,sound:()=>blip(true)});
+  words:()=>(window.P12Train?Promise.resolve():addScript('train.js?v=56')).then(()=>window.P12Train.kit.words),creator:()=>Store.isCreator(),report:chatReport,toast,sound:()=>blip(true)});
 
 /* ---------- missions (missions.js) ----------
    To count a new kind of thing, call Missions.did(kind) where it happens, and add the kind to the lists in missions.js. */
@@ -2025,6 +2039,7 @@ function streakMoved(was,show){const s=studyStreak(),got=PERKS.filter(p=>p.d>was
    number a rider has seen is kept in their own meta/whatsNew document. Brand-new riders start with everything seen.
    An entry with `n` also needs its step in STEPS (guide.js): the guide opens in the city and shows riders how the new thing works. */
 const UPDATES=[
+  {n:56,at:'2026-12-25T10:59+05:30',h:'Close your laptop, keep your time',p:'Your study timer now keeps counting with the laptop closed.'},
   {n:55,at:'2026-12-24T22:23+05:30',h:'Tidier trains',p:'One Menu button holds everything, with Settings, on both trains.'},
   {n:54,at:'2026-12-24T21:50+05:30',h:'Your own apartment',p:'Decorate it with tickets and rewards, and visit your friends.'},
   {n:53,at:'2026-12-24T20:52+05:30',h:'Quiz battles',p:'Challenge a friend or your whole train to a live quiz.'},
