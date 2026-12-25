@@ -48,10 +48,11 @@ const STEPS=[
   ['Press Watch to clear the screen and move to the best view. Press Back to the city to return.',[92.6,58,9.7,8.6]],
   ['Click in the street to join in: throw snowballs, let a lantern go or launch your own fireworks. In a blackout your mouse is a torch.',null,'Tap in the street to join in: throw snowballs, let a lantern go or launch your own fireworks. In a blackout, drag to move your torch.'],
   ['Want a quiet city? Set City events to Off in Settings.',null]],go:['See what is coming up','events']},
- {id:'study',c:'study',u:[8,17,20,24,28],pic:'study',h:'Study on the study train',p:'A live train where everyone is studying at the same time as you. Take a seat, put your books out and start.',do:[
+ {id:'study',c:'study',u:[8,17,20,24,28,56],pic:'study',h:'Study on the study train',p:'A live train where everyone is studying at the same time as you. Take a seat, put your books out and start.',do:[
   ['Walk with [W] [A] [S] [D] and look around with the mouse. Press [E] by a seat to sit down.',[51,92.8,15,7],'Drag on the left side to walk and on the right side to look around. Press Sit by a seat to sit down.'],
   ['The name over a rider shows how long they have been studying.',[42.5,30.5,15,9]],
-  ['Your own time is at the top left. It counts as study hours by itself, so there is nothing to type in.',[12.6,28.7,21.7,52.4]]],go:['Board the study train','study']},
+  ['Your own time is at the top left. It counts as study hours by itself, so there is nothing to type in.',[12.6,28.7,21.7,52.4]],
+  ['You can close your laptop and keep studying. Leave the site open on the train, and up to 3 hours with the laptop closed counts each time. Taking a break? Pause your timer first.',null]],go:['Board the study train','study']},
  {id:'tmenu',c:'study',u:[55],pic:'tmenu',h:'Everything in one menu',p:'The buttons on both trains have moved into one drop-down menu, so you see more of the train.',do:[
   ['Press [M] or the Menu button. Your mouse is freed by itself, and comes back when you close the menu.',[81.9,5.9,11.4,6.8],'Press Menu at the top right.'],
   ['Emotes, flashcards, quiz battles and your ticket are in the list. The keys beside them still work.',[77.6,26.2,20.1,31.5],'Emotes, flashcards, quiz battles and your ticket are in the list.'],

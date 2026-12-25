@@ -1,7 +1,7 @@
 /* Platform 12: the study train, a shared 3D space riders walk around in first person while they study.
    Its own canvas, scene and styles. How things look comes from real.js (carriages, light, glass, city) and passengers.js (riders).
    index.html loads this file the first time someone boards and calls
-   P12Train.open(ctx). ctx = {reduce, high, name, uid, app, url, note(now) -> ms asleep, rest(), off(), hm(mins), play(f,delay,dur,vol,type), rumble(v), onClose()}
+   P12Train.open(ctx). ctx = {reduce, high, name, uid, app, url, note(now) -> ms the device was closed that don't count, rest(), off(), hm(mins), play(f,delay,dur,vol,type), rumble(v), onClose()}
 
    While someone rides, note() is called every second and off() once at the end: index.html turns that into study hours.
    On a break note() is not called. rest() is called once when the break starts, so the time until the next note() doesn't count.
@@ -179,7 +179,7 @@ function live(ctx,on,o){
   return{S,stop,now:()=>Date.now()+S.offset,
     send(p,crowd){last=p;const n=performance.now();if(!S.live||p===S.sent||n-S.at<(crowd>8?BEAT*1.6:BEAT)-10)return;S.sent=p;S.at=n;F.set(F.ref(db,'train/'+room+'/'+ctx.uid+'/p'),p).catch(()=>{})},
     first(p){last=p},db,get room(){return room},
-    /* time the device was asleep does not count as time on board */
+    /* a break, or closed time that is too long to count, moves the boarding time on */
     skip(ms){if(!S.joined)return;S.joined=Math.min(Date.now()+S.offset,S.joined+ms);if(S.live)F.set(F.ref(db,'train/'+room+'/'+ctx.uid+'/t'),S.joined).catch(()=>{})},
     /* resolves once the database has taken the message, which every other rider then gets */
     say(m){return S.live?F.set(F.ref(db,'train/'+room+'/'+ctx.uid+'/c'),{m,t:F.serverTimestamp()}):Promise.reject(new Error('offline'))}}}
@@ -361,7 +361,11 @@ function start(ctx){
   /* once a second: clocks and meters. The bar fills up over each hour. */
   let minute='';
   function meter(ms,tm,bar,word){const t=clock(ms)+word;if(tm.textContent!==t)tm.textContent=t;bar.style.transform='scaleX('+((ms/36e5)%1).toFixed(3)+')'}
-  function ticks(){if(!t0||!going)return;const z=rest?0:ctx.note(now());if(z){t0=Math.min(now(),t0+z);if(net)net.skip(z)}meter(since(),myT,myBar,'');const n=now();others.forEach(o=>{o.tm.classList.toggle('rest',!!o.rest);o.bar.parentNode.hidden=!!o.rest;if(o.rest){const t=o.rest>1?'Break: '+BREAKS[o.rest-1]:'On a break';if(o.tm.textContent!==t)o.tm.textContent=t}else meter(o.t?n-o.t:0,o.tm,o.bar,' studying')});restDraw();
+  let tickAt=0;
+  function ticks(){if(!t0||!going)return;const gap=tickAt?now()-tickAt:0;tickAt=now();const z=rest?0:ctx.note(now());if(z){t0=Math.min(now(),t0+z);if(net)net.skip(z)}
+    /* back after the laptop was closed: say what was counted */
+    if(!rest&&gap>15e4&&gap-z>=6e4)setHint(z>=6e4?`Welcome back. The first ${ctx.hm(mins(z,gap+3e4))} with your laptop closed counted.`:`Welcome back. Your timer kept going for ${ctx.hm(mins(0,gap+3e4))} while you were away.`,12);
+    meter(since(),myT,myBar,'');const n=now();others.forEach(o=>{o.tm.classList.toggle('rest',!!o.rest);o.bar.parentNode.hidden=!!o.rest;if(o.rest){const t=o.rest>1?'Break: '+BREAKS[o.rest-1]:'On a break';if(o.tm.textContent!==t)o.tm.textContent=t}else meter(o.t?n-o.t:0,o.tm,o.bar,' studying')});restDraw();
     stat.classList.toggle('on',state==='live');const s=rest?restText(rest):state==='live'?priv()?others.size?`Private carriage. ${others.size+1} riders on board`:'Private carriage. Nobody else is here yet':others.size?`Live. ${others.size+1} riders on board`:"Live. You're the first on board":TXT[state];if(stat.textContent!==s)stat.textContent=s;
     const rows=[...others.values()].sort((a,b)=>(a.t||0)-(b.t||0));list.hidden=!rows.length;if(fold)fold();while(list.children.length>rows.length)list.lastChild.remove();while(list.children.length<rows.length)list.appendChild($('li','','<b></b><span></span>'));
     rows.forEach((o,i)=>{const li=list.children[i];li.classList.toggle('mkr',!!window.P12Creator&&window.P12Creator.is(o.id));const c=o.rest?BREAKS[o.rest-1]:'Carriage '+carOf(o.to[1]);if(li.firstChild.textContent!==o.name)li.firstChild.textContent=o.name;if(li.lastChild.textContent!==c)li.lastChild.textContent=c});
@@ -400,7 +404,7 @@ function start(ctx){
   const MENU='flashcards, quiz battle, emotes and settings';
   function intro(){
     show(`<h2>Study train</h2><p>A shared train for studying. Walk around, pick a seat, and stay as long as you like. Other riders are here live.</p>
-      <p>Your time on board goes into your study hours by itself, even if you close the page.</p>
+      <p>Your time on board goes into your study hours by itself. You can close your laptop: if the site stays open, up to 3 hours of that still counts.</p>
       <p>Everyone on board shares one focus timer: 25 minutes of focus, then a 5 minute break.</p>
       <div id="stPc"></div>
       <dl>${touch?'<dt>Left side</dt><dd>Drag to walk</dd><dt>Right side</dt><dd>Drag to look around</dd><dt>Menu</dt><dd>'+MENU[0].toUpperCase()+MENU.slice(1)+'</dd>':'<dt>W A S D</dt><dd>Walk. Hold Shift to run</dd><dt>Mouse</dt><dd>Look around. Click the train first, press Esc to get your mouse back</dd><dt>E</dt><dd>Sit down or stand up</dd><dt>Space</dt><dd>Jump</dd><dt>M</dt><dd>Menu: '+MENU+'</dd><dt>Q</dt><dd>Emotes: wave, dance, high five and more</dd><dt>T</dt><dd>Chat</dd>'+(ctx.rest?'<dt>B</dt><dd>Take a break, or go back to studying</dd>':'')}</dl>
