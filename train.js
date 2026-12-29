@@ -116,10 +116,14 @@ CARS.forEach((cz,c)=>[-1,1].forEach(s=>{
   const box=(xa,xb,za,zb)=>BLOCK.push(s>0?[xa,xb,cz+za,cz+zb]:[-xb,-xa,cz+za,cz+zb]);
   if(c!==1)BAYS.forEach(b=>{box(1.13,HW,b-1,b+1);[-1,1].forEach(k=>SEATS.push({x:s*1.72,z:cz+b+k*.70,yaw:k>0?0:PI,out:s*.80}))});
   else{box(1.87,HW,-7.95,7.95);STOOLS.forEach(z=>{box(1.34,1.80,z-.2,z+.2);SEATS.push({x:s*1.56,z:cz+z,yaw:-s*PI/2,out:s*1.05})})}}));
+/* the plush unicorn by the doors of every carriage (unicorn.js): where it stands, which way it looks (as a rider's yaw), where on its back
+   they sit, how much higher that is than a seat, and the box it takes up. on: its files are here. Without them the place is simply empty */
+const TOY={on:false,x:-1.78,z:9.16,yaw:-.10,back:.30,lift:.40,box:[-HW,-1.24,8.05,HL]};
+CARS.forEach((cz,i)=>{SEATS.push({x:TOY.x+Math.sin(TOY.yaw)*TOY.back,z:cz+TOY.z+Math.cos(TOY.yaw)*TOY.back,yaw:TOY.yaw,out:-.92,lift:TOY.lift,toy:i});const b=[TOY.box[0],TOY.box[1],cz+TOY.box[2],cz+TOY.box[3]];b.toy=true;BLOCK.push(b)});
 const RAD=.2,END=STEP+HL-.3;
 function free(x,z){const lz=Math.abs(z-CARS.reduce((a,c)=>Math.abs(c-z)<Math.abs(a-z)?c:a));
   if(Math.abs(z)>END||Math.abs(x)>HW-RAD-.03)return false;if(lz>HL-RAD-.05&&Math.abs(x)>GW-RAD)return false;
-  return!BLOCK.some(b=>x>b[0]-RAD&&x<b[1]+RAD&&z>b[2]-RAD&&z<b[3]+RAD)}
+  return!BLOCK.some(b=>(!b.toy||TOY.on)&&x>b[0]-RAD&&x<b[1]+RAD&&z>b[2]-RAD&&z<b[3]+RAD)}
 
 /* ================= THE TRAIN: LOOKS ================= */
 /* paint and materials of real/booth.bin and real/lounge.bin: [colour, roughness, metal, tile, repeats a metre, relief]. b1 to b4 are bags and books */
@@ -140,7 +144,7 @@ function build(id,PPL,code){if(PPL.wears&&window.P12Avatar&&window.P12Wardrobe)t
 function rider(id,PPL,desk,code){const[A,P]=build(id,PPL,code),root=P.root,L=P.look,st={sit:0,yaw:0,jump:1};
   /* bodyYaw: way the body points. headYaw: way the rider looks. Both in the camera's convention, so the model turns half a circle. */
   function pose(dt,t,o){st.sit+=((o.sit?1:0)-st.sit)*Math.min(1,dt*9);st.yaw+=turn(st.yaw,o.bodyYaw)*Math.min(1,dt*12);root.rotation.y=st.yaw+PI;if(st.jump<1)st.jump=Math.min(1,st.jump+dt/JUMP);
-    L.yaw=clamp(turn(st.yaw,o.headYaw),-1.2,1.2);L.up=4*JH*st.jump*(1-st.jump);L.desk=desk?1:0;P.pose(dt,t,st.sit,o.speed>.06?clamp(o.speed/1.5,.35,1.5):0,0,null)}
+    L.yaw=clamp(turn(st.yaw,o.headYaw),-1.2,1.2);L.up=4*JH*st.jump*(1-st.jump);L.desk=desk&&!o.lift?1:0;if(o.sit){L.lift=o.lift||0;L.ride=o.lift?1:0}P.pose(dt,t,st.sit,o.speed>.06?clamp(o.speed/1.5,.35,1.5):0,0,null)}
   return{root,pose,st,bones:P.bones,H:P.H,tall:A.tall,detail:n=>P.detail(n),top:()=>root.position.y+L.up+P.headY(st.sit)+(.17+(A.tall||0))*P.H,dispose(){root.traverse(e=>{if(!e.isMesh||e.userData.keep)return;e.geometry.dispose();if(e.material.isMeshStandardMaterial&&e.material.map)e.material.map.dispose()})}}}/* the picture on their clothes is their own */
 const JUMP=.55,JH=.42;
 
@@ -315,14 +319,14 @@ function start(ctx){
   const[sc1,sx1]=cvs(64,64),sg=sx1.createRadialGradient(32,32,2,32,32,32);sg.addColorStop(0,'rgba(0,0,0,.5)');sg.addColorStop(1,'rgba(0,0,0,0)');sx1.fillStyle=sg;sx1.fillRect(0,0,64,64);const blobG=new T.PlaneGeometry(.85,.85),blobM=new T.MeshBasicMaterial({map:tex(sc1),transparent:true,depthWrite:false});
 
   /* ---- you ---- */
-  const p={x:(Math.random()-.5)*.7,z:8.9+Math.random()*.6,y:0,vx:0,vz:0,vy:0,yaw:0,pitch:-.04,seat:null,eye:1.52,speed:0,bob:0};
+  const p={x:.25+Math.random()*.35,z:9.75+Math.random()*.4,/* the unicorn of this carriage is the first thing they see */y:0,vx:0,vz:0,vy:0,yaw:.38,pitch:-.04,seat:null,eye:1.52,speed:0,bob:0};
   const keys={};let paused=true,card=null,hintT=0;
   function setHint(t,s){hint.textContent=t;hint.style.opacity=t?1:0;hintT=s||0}
   const seatTaken=s=>[...others.values()].some(o=>o.sit&&Math.hypot(o.to[0]-s.x,o.to[1]-s.z)<.35);
-  function nearSeat(){let b=null,bd=1.5;for(const s of SEATS){const dx=s.x-p.x,dz=s.z-p.z,d=Math.hypot(dx,dz);if(d>1.5)continue;const f=(-Math.sin(p.yaw)*dx-Math.cos(p.yaw)*dz)/(d||1),v=d-f*.55;if(v<bd&&!seatTaken(s)){bd=v;b=s}}return b}
+  function nearSeat(){let b=null,bd=1.5;for(const s of SEATS){if(s.lift&&!TOY.on)continue;const dx=s.x-p.x,dz=s.z-p.z,d=Math.hypot(dx,dz);if(d>1.5)continue;const f=(-Math.sin(p.yaw)*dx-Math.cos(p.yaw)*dz)/(d||1),v=d-f*.55;if(v<bd&&!seatTaken(s)){bd=v;b=s}}return b}
   function sit(){if(paused)return;if(p.seat){stand();return}const s=nearSeat();if(!s){setHint(SEATS.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<1.5)?'That seat is taken. Try the next one.':'Walk up to a seat first.',3);return}
-    p.seat=s;p.x=s.x;p.z=s.z;p.y=p.vy=0;p.yaw=s.yaw;p.pitch=-.12;bSit.textContent='Stand up';ctx.play(170,0,.12,.05);setHint(touch?'You are seated. Your time counts while this page is open.':'You are seated. Your time keeps counting, even if you switch to another tab. Press E to stand up.',7)}
-  function stand(){const s=p.seat;p.seat=null;bSit.textContent='Sit';p.x=s.out;p.z=s.z;setHint('')}
+    p.seat=s;p.x=s.x;p.z=s.z;p.y=p.vy=0;p.yaw=s.yaw;p.pitch=s.lift?-.2:-.12;bSit.textContent=s.lift?'Get down':'Stand up';if(s.lift&&toys)toys.squish(s.toy);ctx.play(170,0,.12,.05);setHint(s.lift?'You are on the unicorn. Your time counts here too.'+(touch?'':' Press E to get down.'):touch?'You are seated. Your time counts while this page is open.':'You are seated. Your time keeps counting, even if you switch to another tab. Press E to stand up.',7)}
+  function stand(){const s=p.seat;p.seat=null;if(s.lift&&toys)toys.squish(s.toy);bSit.textContent='Sit';p.x=s.out;p.z=s.z;setHint('')}
   function step(dt){
     let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),run=keys.ShiftLeft||keys.ShiftRight;if(stick){f=-stick.y;r=stick.x;run=Math.hypot(f,r)>.95}
     const l=Math.hypot(f,r);if(l>1){f/=l;r/=l}
@@ -336,7 +340,7 @@ function start(ctx){
   /* ---- emotes (emotes.js) ---- the train works the same without them */
   let E=null;try{E=window.P12Emotes&&window.P12Emotes.attach({T,people:PPL,scene:sc,camera:cam,root,bar,btn:'st-b',touch,reduce,uid:ctx.uid,look:ctx.look,desk:true,ceil:CH,half:1.05,quiet:.35,
     fits:(x,z,sit)=>{const lz=Math.abs(z-CARS.reduce((a,c)=>Math.abs(c-z)<Math.abs(a-z)?c:a));return Math.abs(z)<END&&Math.abs(x)<(lz>HL-.3?GW-.2:sit?HW-.3:1.12)},
-    me:()=>({x:p.x,z:p.z,y:p.y,yaw:p.yaw,sit:!!p.seat,seat:p.seat&&p.seat.yaw,speed:p.speed}),stand,can:()=>going&&!paused&&!talk.open,hunt:()=>false,now:()=>now(),audio:ctx.sfx,play:ctx.play,locked:()=>locked(),tell:setHint})}catch(e){console.warn('Platform 12: no emotes',e)}
+    me:()=>({x:p.x,z:p.z,y:p.y,yaw:p.yaw,sit:!!p.seat,lift:p.seat&&p.seat.lift||0,seat:p.seat&&p.seat.yaw,speed:p.speed}),stand,can:()=>going&&!paused&&!talk.open,hunt:()=>false,now:()=>now(),audio:ctx.sfx,play:ctx.play,locked:()=>locked(),tell:setHint})}catch(e){console.warn('Platform 12: no emotes',e)}
 
   /* ---- everybody else ---- */
   const others=new Map(),V=new T.Vector3();let net=null,state='wait',t0=0;
@@ -348,7 +352,7 @@ function start(ctx){
     else{const d=Math.hypot(q[0]-o.x,q[1]-o.z);o.from=[o.x,o.z];o.k=0;if(d>3.5){o.x=q[0];o.z=q[1];o.k=1}if(q[3]===2&&o.to[3]!==2)o.b.st.jump=0;o.to=q;o.sit=q[3]===1}
     const b=restOf(v.p);if(b!==(o.rest||0)){o.rest=b;turned=true}
     if(E){if(!o.em)o.em=E.rider(o.b,id);o.em.set(v.p)}
-    o.seat=o.sit?SEATS.reduce((a,s)=>Math.hypot(s.x-q[0],s.z-q[1])<Math.hypot(a.x-q[0],a.z-q[1])?s:a):null;
+    {const was=o.seat;o.seat=o.sit?SEATS.reduce((a,s)=>Math.hypot(s.x-q[0],s.z-q[1])<Math.hypot(a.x-q[0],a.z-q[1])?s:a):null;const u=o.seat||was;if(toys&&u&&u.lift&&was!==o.seat)toys.squish(u.toy)}
     o.name=String(v.n||'Rider').slice(0,24);o.nm.textContent=o.name;if(typeof v.t==='number')o.t=v.t;talk.got(id,o.name,v.c);if(turned)crowd()}
   function onGone(id){const o=others.get(id);if(!o)return;if(o.em)o.em.gone();sc.remove(o.b.root);o.b.dispose();o.tag.remove();others.delete(id);if(state==='live')setHint(o.name+' got off the train.',3);crowd()}
   function crowd(){screen();ticks()}
@@ -413,9 +417,11 @@ function start(ctx){
       <div class="st-row"><button class="st-b go" id="stGo"></button><button class="st-b" id="stNo">Not now</button></div>`,d=>{
       const nm=d.querySelector('.nm');if(nm)nm.textContent=ctx.name;if(ctx.carriage)ctx.carriage.pick(d.querySelector('#stPc'));goText();d.querySelector('#stGo').onclick=()=>{if(failed)load();else if(loaded)board()};d.querySelector('#stNo').onclick=()=>end()})}
   /* the carriages come from files. Boarding opens when they are here. */
-  let failed=false;
+  let failed=false,toys=null;
+  /* the unicorns. The train leaves without them if they can't load, or take too long */
+  const addToys=()=>Promise.race([(window.P12Unicorn?Promise.resolve():script('unicorn.js?v=1')).then(async()=>{const u=window.P12Unicorn(T,M);await u.load();return u}),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),15000))]).catch(e=>{console.warn('Platform 12: no unicorns',e);return null});
   function goText(){const b=card&&card.querySelector('#stGo');if(!b)return;b.disabled=!loaded&&!failed;b.textContent=loaded?'Get on board':failed?"The train didn't load. Try again":'The train is pulling in…';if(!b.disabled&&(document.activeElement===document.body||document.activeElement===root))b.focus({preventScroll:true})}
-  function load(){failed=false;goText();Promise.all([X.tiles(),X.carriage('booth',BRIGHT.booth*1.3),X.carriage('lounge',BRIGHT.lounge*1.3)]).then(async([,b,l])=>{if(!open)return;fit(b,l);/* one rider nobody sees, so the first real one to board costs nothing */const q=rider('p12',PPL,true).root;q.visible=false;q.add(X.shade(.5,.5));sc.add(q);
+  function load(){failed=false;goText();Promise.all([X.tiles(),X.carriage('booth',BRIGHT.booth*1.3),X.carriage('lounge',BRIGHT.lounge*1.3),addToys()]).then(async([,b,l,u])=>{if(!open)return;fit(b,l);TOY.on=!!u;toys=u;if(u)CARS.forEach(c=>{u.add(sc,TOY.x,c+TOY.z,TOY.yaw+PI);const q=X.shade(1.5,2.5,.85);q.position.set(TOY.x,.012,c+TOY.z);sc.add(q)});/* one rider nobody sees, so the first real one to board costs nothing */const q=rider('p12',PPL,true).root;q.visible=false;q.add(X.shade(.5,.5));sc.add(q);
     const r=R;const d=r&&await X.ready(r,sc,cam,city,false);if(!open)return;loaded=true;if(d&&R===r)drops=d;else if(R)try{drops=X.probe(R,sc,0)}catch(e){console.warn(e)}easy=performance.now()+3000;goText()}).catch(()=>{if(open){failed=true;goText()}})}
   const mins=(a,b)=>Math.floor((b-a)/6e4);
   let going=false;
@@ -472,18 +478,18 @@ function start(ctx){
     if(loaded&&R&&n>easy)pace.frame(gap);else pace.rest();
     draw(dt,n/1000)}
   function draw(dt,t){frames++;step(dt);
-    const eye=p.seat?1.36:1.55;p.eye+=(eye-p.eye)*Math.min(1,dt*9);p.bob+=dt*p.speed*3.4;
+    const eye=p.seat?1.36+(p.seat.lift?p.seat.lift+.16:0):1.55;p.eye+=(eye-p.eye)*Math.min(1,dt*9);p.bob+=dt*p.speed*3.4;
     const sway=reduce?0:1;cam.position.set(p.x+Math.sin(t*1.1)*.006*sway,p.eye+p.y+(reduce?0:Math.abs(Math.sin(p.bob))*.028*Math.min(1,p.speed/2))+Math.sin(t*7.3)*.0014*sway,p.z);cam.rotation.set(p.pitch,p.yaw,Math.sin(t*.8)*.0022*sway);
-    if(E)E.view(dt);if(focus)focus.frame(dt);dist+=dt*(reduce?6:15);city.move(dist,dt,t,1);
+    if(E)E.view(dt);if(focus)focus.frame(dt);if(toys)toys.frame(dt);dist+=dt*(reduce?6:15);city.move(dist,dt,t,1);
     others.forEach(o=>{if(o.k<1){const a=Math.min(1,o.k+dt/.24),nx=lerp(o.from[0],o.to[0],a),nz=lerp(o.from[1],o.to[1],a);o.k=a;o.x=nx;o.z=nz}
       const ts=o.k<1?Math.hypot(o.to[0]-o.from[0],o.to[1]-o.from[1])/.24:0;o.speed+=(ts-o.speed)*Math.min(1,dt*8);
-      o.b.root.position.set(o.x,0,o.z);o.b.pose(dt,t,{sit:o.sit,speed:o.sit?0:o.speed,bodyYaw:o.seat?o.seat.yaw:o.to[2],headYaw:o.to[2]});if(o.em)o.em.place(o.x,o.z,o.sit);o.blob.visible=!o.sit;o.b.detail(Math.hypot(o.x-cam.position.x,o.z-cam.position.z)<4.5)});
+      o.b.root.position.set(o.x,0,o.z);o.b.pose(dt,t,{sit:o.sit,speed:o.sit?0:o.speed,lift:o.seat&&TOY.on?o.seat.lift||0:0,bodyYaw:o.seat?o.seat.yaw:o.to[2],headYaw:o.to[2]});if(o.em)o.em.place(o.x,o.z,o.sit);o.blob.visible=!o.sit;o.b.detail(Math.hypot(o.x-cam.position.x,o.z-cam.position.z)<4.5)});
     if(E)E.frame(dt,t);place();if(R&&loaded){X.see(cam.position.z);city.draw(R,cam,null);R.render(sc,cam)}}
   /* the name and time above each head */
   let W=1,H=1;
   function place(){W=root.clientWidth;H=root.clientHeight;cam.updateMatrixWorld();others.forEach(o=>{V.set(o.x,o.b.top()+.12,o.z).project(cam);const d=Math.hypot(o.x-cam.position.x,o.z-cam.position.z),v=V.z<1&&V.z>-1&&Math.abs(V.x)<1.15&&V.y>-1.2;
       if(o.shown!==v){o.shown=v;o.tag.style.display=v?'':'none'}if(!v)return;const k=clamp(1.18-d*.055,.55,1.1),y=Math.max((1-V.y)/2*H,(74+(o.bh||0))*k);o.tag.style.transform=`translate(${((V.x+1)/2*W).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(3)})`;const zi=Math.round(1000-d*10);if(o.zi!==zi){o.zi=zi;o.tag.style.zIndex=zi}})}
-  function hints(){if(hintT>0){hintT-=.5;if(hintT<=0)setHint('')}else if(!hint.textContent||hint.dataset.s){const s=!paused&&!p.seat&&!(E&&E.busy)&&p.speed<.3&&nearSeat();if(s&&!touch){hint.textContent='Press E to sit here';hint.dataset.s=1;hint.style.opacity=1}else if(hint.dataset.s){delete hint.dataset.s;setHint('')}}}
+  function hints(){if(hintT>0){hintT-=.5;if(hintT<=0)setHint('')}else if(!hint.textContent||hint.dataset.s){const s=!paused&&!p.seat&&!(E&&E.busy)&&p.speed<.3&&nearSeat();if(s&&!touch){hint.textContent=s.lift?'Press E to ride the unicorn':'Press E to sit here';hint.dataset.s=1;hint.style.opacity=1}else if(hint.dataset.s){delete hint.dataset.s;setHint('')}}}
   const hk=setInterval(hints,500);
 
   function end(why){if(!open)return;if(going){if(!rest)ctx.note(now());ctx.off();going=false}open=null;api.running=false;clearInterval(tk);clearInterval(snd);clearInterval(hk);clearTimeout(slow);clearTimeout(tipT);cancelAnimationFrame(raf);if(voice)voice.stop();if(focus)focus.stop();if(net)net.stop();talk.stop();if(E)E.end();
@@ -497,7 +503,7 @@ function start(ctx){
 /* A page left open during an update holds older files than the ones it fetches next. They need not fit together, so the numbers are
    compared, and the right files fetched, before the ride opens. Raise BUILD here, in metro.js, real.js and passengers.js, and after ?v= in
    index.html, all together. */
-const BUILD=53;
+const BUILD=58;
 function boarded(ctx){const old=[['P12Passengers','passengers.js'],['P12Real','real.js'],['P12Emotes','emotes.js']].filter(([n])=>!window[n]||window[n].v!==BUILD);if(!old.length)return start(ctx);
   Promise.all(old.map(([,f])=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'?v='+BUILD;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))).catch(()=>{}).then(()=>{let ok=false;try{ok=start(ctx)}catch(e){console.error(e)}if(!ok)ctx.onClose()});return true}
 const api=window.P12Train={open:boarded,running:false,kit:{live,loadLive,loadVoice,rider,clock,chat,speech,mutes,words:{tidy,soften,contact:s=>CONTACT.test(s)},css:style}};
