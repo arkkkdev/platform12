@@ -118,8 +118,9 @@ const STEPS=[
   ['Send the code or the invite link to your friends. Nobody can get on without it.',[50,42.8,35.8,6.8]],
   ['Got a code from a friend? Enter it here and press Use code.',[50,58.6,35.8,11.2]],
   ['On board, press Menu, then Invite to ask your friends on Platform 12. They get a message with a button that brings them to you.',null]],go:['Open the study train','study'],note:'Only share your code with people you know. If the wrong person has it, make a new one.'},
- {id:'talk',c:'people',u:[15],pic:'talk',h:'Chat on both trains',p:'Talk to everyone in your train while you ride.',do:[
+ {id:'talk',c:'people',u:[15,57],pic:'talk',h:'Chat on both trains',p:'Talk to everyone in your train while you ride.',do:[
   ['Press [T], type a message and press Enter.',[12.5,75.6,19.5,6.8],'Press Chat, type a message and press Send.'],
+  ['The box stays open, so keep typing. Press [Esc] when you are done.',null,'The box stays open, so keep typing. Press Close when you are done.'],
   ['Press a name to mute or report that rider.',[4.3,59.7,5,9]],
   ['Want quiet? Turn chat off for yourself here.',[15.6,82.7,25.7,4.9]]],go:['Board the study train','study'],note:'Never share where you live, your number or your accounts.'},
  {id:'voice',c:'people',u:[16],pic:'voice',h:'Talk out loud',p:'Voice chat works by distance. Stand close to hear someone clearly, walk away and their voice fades.',do:[
