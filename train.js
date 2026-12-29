@@ -205,11 +205,11 @@ const mutes=(()=>{let m=keep.get('muted',{});const fs=new Set(),put=(id,v)=>{if(
 /* o = {touch, bar: where the button goes on touch screens, me: your name, now(), send(text) -> promise, bubble(uid, text or null), report(text) -> promise, sound()}
    key(event, free) belongs first in the train's own keydown handler: true means the chat used the key. free: T may open the chat now. */
 function chat(root,o){
-  const box=$('div','ch'),log=$('ol'),note=$('p','ch-p'),form=$('form','','<input maxlength="'+LINE+'" aria-label="Message to the riders on this train" placeholder="Say something" autocomplete="off" enterkeyhint="send"><button class="ch-b go">Send</button>'),foot=$('div','ch-f','<button class="ch-b sm" type="button">Close</button><button class="ch-b sm" type="button">Turn chat off</button><button class="ch-b sm" type="button">Unmute everyone</button>'),
+  const box=$('div','ch'),log=$('ol'),note=$('p','ch-p'),form=$('form','','<input maxlength="'+LINE+'" aria-label="Message to the riders on this train" placeholder="Say something" autocomplete="off" enterkeyhint="send"><button class="ch-b go">Send</button>'),foot=$('div','ch-f','<button class="ch-b sm" type="button">Close'+(o.touch?'':'<kbd>Esc</kbd>')+'</button><button class="ch-b sm" type="button">Turn chat off</button><button class="ch-b sm" type="button">Unmute everyone</button>'),
     btn=$('button','ch-b'),inp=form.firstChild,[bX,bOff,bUn]=foot.children;
   const TIP='Press a name to mute or report someone. Never share where you live or your contact details.';
   log.setAttribute('role','log');note.setAttribute('role','status');btn.type='button';box.append(log,note,form,foot);(o.touch?o.bar:box).append(btn);root.appendChild(box);
-  const seen=new Map(),timers=new Map();let off=keep.get('off',false),ready=false,show=true,isOpen=false,relock=false,sentAt=-1e9,busy=false,noteT=0;
+  const seen=new Map(),timers=new Map();let off=keep.get('off',false),ready=false,show=true,isOpen=false,relock=false,sentAt=-1e9,busy=false,gone=false,noteT=0;
   function draw(){box.hidden=!ready||!show;btn.hidden=!ready||!show||isOpen;box.classList.toggle('open',isOpen);note.hidden=form.hidden=foot.hidden=!isOpen;log.hidden=off;btn.innerHTML=(off?'Turn chat on':'Chat')+(o.touch?'':'<kbd>T</kbd>');bUn.hidden=!mutes.list().length}
   function tell(t){clearTimeout(noteT);note.textContent=t||TIP;if(t)noteT=setTimeout(()=>tell(''),6000)}
   function bubble(id,t){clearTimeout(timers.get(id));timers.delete(id);o.bubble(id,t);if(t)timers.set(id,setTimeout(()=>{timers.delete(id);o.bubble(id,null)},5000+t.length*60))}
@@ -224,10 +224,11 @@ function chat(root,o){
   /* back: hand the mouse and the keys back to the train */
   function close(back){if(!isOpen)return;isOpen=false;log.querySelectorAll('.ch-x').forEach(e=>e.remove());draw();log.scrollTop=1e6;if(!back)return;root.focus({preventScroll:true});
     if(relock)try{const q=root.querySelector('canvas').requestPointerLock();if(q&&q.catch)q.catch(()=>{})}catch(e){}}
-  function send(){const t=tidy(inp.value),at=performance.now();if(busy)return;if(!t){close(true);return}
+  function send(){const t=tidy(inp.value),at=performance.now();if(!t){close(true);return}if(busy){tell('One moment. Your last message is still being sent.');return}
     if(CONTACT.test(t)){tell("Links, phone numbers, emails and usernames can't be sent here.");return}
-    if(at-sentAt<CHATGAP){tell('One moment. You are sending too quickly.');return}
-    busy=true;sentAt=at;o.send(t).then(()=>{busy=false;add('',o.me,soften(t));inp.value='';if(!o.touch&&isOpen)close(true)},e=>{busy=false;tell(/permission/i.test((e&&(e.code||e.message))||'')?"That message wasn't accepted. Wait a moment and try again.":"You're not connected to the other riders right now.")})}
+    /* the box stays open and empties at once, so the next message can be typed while this one goes out. One sent too soon waits its turn */
+    const wait=Math.max(0,sentAt+CHATGAP-at);busy=true;sentAt=at+wait;inp.value='';inp.focus({preventScroll:true});
+    new Promise(f=>setTimeout(f,wait)).then(()=>{if(gone||off)throw new Error('offline');return o.send(t)}).then(()=>{busy=false;add('',o.me,soften(t))},e=>{busy=false;if(gone||off)return;inp.value=tidy(t+' '+inp.value);tell(/permission/i.test((e&&(e.code||e.message))||'')?"That message wasn't accepted. Wait a moment and try again.":"You're not connected to the other riders right now.")})}
   form.onsubmit=e=>{e.preventDefault();send()};btn.onclick=open;bX.onclick=()=>close(true);
   bOff.onclick=()=>{off=true;keep.set('off',true);[...timers.keys()].forEach(id=>bubble(id,null));log.textContent='';close(true)};
   bUn.onclick=()=>{mutes.list().forEach(mutes.remove);tell('Nobody is muted now.');inp.focus()};
@@ -242,7 +243,7 @@ function chat(root,o){
     ready(on){if(ready===on)return;ready=on;if(!on)close(false);draw()},show(on){if(show===on)return;if(!on)close(false);show=on;draw()},
     key(e,free){if(isOpen&&box.contains(e.target)){if(e.key==='Tab')return false;e.stopImmediatePropagation();if(e.key==='Escape'&&!e.isComposing){e.preventDefault();close(true)}return true}
       if(free&&ready&&show&&e.code==='KeyT'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopImmediatePropagation();open();return true}return false},
-    stop(){unsub();timers.forEach(clearTimeout);timers.clear();clearTimeout(noteT);root.removeEventListener('pointerdown',out,true)}}}
+    stop(){gone=true;unsub();timers.forEach(clearTimeout);timers.clear();clearTimeout(noteT);root.removeEventListener('pointerdown',out,true)}}}
 /* what somebody says, shown above their name tag */
 function speech(tag,t){let p=tag.querySelector('.ch-say');if(!t){if(p)p.remove();return 0}if(!p){p=$('p','ch-say');tag.prepend(p)}p.textContent=t;return p.offsetHeight+6}
 
