@@ -141,20 +141,22 @@ function person(id,look,bare){if(id==='cat')return cat(vm);const o=look||LOOK[id
   const only=[];root.traverse(e=>{if(e.userData.standOnly||e.userData.sitOnly)only.push(e)});
   /* sit: 0 standing to 1 seated. talk: 0..1. target: world point to look at, or null */
   const wv=new T.Vector3();
-  const body2={up:0,desk:0,yaw:null,pitch:0};/* for riders: how high they jump, writing at a table, which way they look */
-  function pose(dt,t,sit,walk,talk,target){const desk=body2.desk*sit;
-    st.walk+=dt*walk*7.2;const sw=Math.sin(st.walk)*walk*.5,seatY=(SEAT+.055)/S,standY=LH;
+  const body2={up:0,desk:0,yaw:null,pitch:0,ride:0,lift:0};/* for riders: how high they jump, writing at a table, which way they look, sitting astride something (1), and how much higher than a seat it is */
+  function pose(dt,t,sit,walk,talk,target){const desk=body2.desk*sit,ride=body2.ride*sit;
+    st.walk+=dt*walk*7.2;const sw=Math.sin(st.walk)*walk*.5,seatY=(SEAT+.055+body2.lift)/S,standY=LH;
     hips.position.y=lerp(standY,seatY,sit)+Math.abs(Math.cos(st.walk))*walk*.018+body2.up/S;hips.position.z=lerp(0,-.06/S,sit);
-    legs.forEach((l,i)=>{const s=i?1:-1;l.hip.rotation.x=lerp(sw*s,-1.5,sit);l.hip.rotation.z=lerp(0,s*.06,sit);l.knee.rotation.x=lerp(Math.max(0,-sw*s)*1.3,1.5-(S<.8?.25+.18*Math.sin(t*2.2+i*2):0),sit)});
+    legs.forEach((l,i)=>{const s=i?1:-1;l.hip.rotation.x=lerp(sw*s,-1.5,sit);l.hip.rotation.z=lerp(0,s*.06,sit);l.knee.rotation.x=lerp(Math.max(0,-sw*s)*1.3,1.5-(S<.8?.25+.18*Math.sin(t*2.2+i*2):0),sit);
+      if(body2.ride){l.hip.rotation.x=lerp(l.hip.rotation.x,-1.02,ride);l.hip.rotation.z=lerp(l.hip.rotation.z,s*.86,ride);l.knee.rotation.x=lerp(l.knee.rotation.x,.92,ride);l.knee.rotation.z=-s*.62*ride}else l.knee.rotation.z=0});
     const br=Math.sin(t*1.4+S*9)*.004;body.scale.set(1+br,1,1+br*2);body.rotation.x=lerp(.02,o.pose==='read'?.06:-.03,sit)+desk*.17+st.sleep*.05;
     const read=o.pose==='read'?1:0;
     arms.forEach((a,i)=>{const s=a.s,g=talk&&i===1?Math.max(0,Math.sin(t*2.3+S*5))*.35*talk:0;
       a.sh.rotation.x=lerp(-sw*s*.8,read?-.62:-.42-g*.5,Math.max(sit,read*.7));a.sh.rotation.z=lerp(s*.09,read?s*-.04:s*.10,sit);
       a.el.rotation.x=lerp(-.18,read?-1.15:-1.02-g,Math.max(sit,read*.7));a.el.rotation.z=lerp(0,-s*(read?.42:.48),sit)});
     if(desk>0)arms.forEach((a,i)=>{const w=i?0:Math.sin(t*7.3)*.02+Math.sin(t*3.1)*.03;a.sh.rotation.x=lerp(a.sh.rotation.x,-.62+w*.4,desk);a.sh.rotation.z=lerp(a.sh.rotation.z,a.s*.16,desk);a.el.rotation.x=lerp(a.el.rotation.x,-1.02+w,desk);a.el.rotation.z=lerp(a.el.rotation.z,-a.s*.62+w,desk)});
+    if(ride>0)arms.forEach((a,i)=>{const w=Math.sin(t*1.7+i)*.03;a.sh.rotation.x=lerp(a.sh.rotation.x,-.80+w,ride);a.sh.rotation.z=lerp(a.sh.rotation.z,a.s*.06,ride);a.el.rotation.x=lerp(a.el.rotation.x,-.62,ride);a.el.rotation.z=lerp(a.el.rotation.z,-a.s*.22,ride)});
     if(cane){cane.position.set(lerp(.27,.10,sit),0,lerp(.12,.44,sit));if(!sit){arms[1].sh.rotation.x=-.42;arms[1].el.rotation.x=-.45}}
     only.forEach(e=>e.visible=e.userData.sitOnly?sit>.6:sit<.5);
-    prop.visible=true;blob.position.set(0,.012,sit*.34);blob.scale.set(1,1+sit*.25,1);lap.visible=sit>.6;lap.position.set(0,SEAT/S+.004,0);
+    prop.visible=true;blob.position.set(0,.012,sit*.34);blob.scale.set(1,1+sit*.25,1);lap.visible=sit>.6&&!body2.ride;lap.position.set(0,SEAT/S+.004,0);
     /* head */
     let ty=0,tp=read&&sit>.5?.34:.03;if(target&&!st.sleepHold){wv.copy(target);head.parent.worldToLocal(wv);wv.sub(head.position);ty=clamp(Math.atan2(wv.x,wv.z),-1.15,1.15);tp=clamp(-Math.atan2(wv.y-.11,Math.hypot(wv.x,wv.z)),-.5,.5)}else if(body2.yaw!=null){ty=body2.yaw;tp=desk>.5&&Math.abs(ty)<.4?.36:body2.pitch}else if(!read)ty=Math.sin(t*.23+S*40)*.35*(1-st.sleep);
     if(st.sleep>.5){tp=.42+Math.sin(t*1.1)*.02;ty=.18}
@@ -165,7 +167,7 @@ function person(id,look,bare){if(id==='cat')return cat(vm);const o=look||LOOK[id
     browG.position.y=st.mouth*.004;if(led)led.scale.y=.25+st.mouth*1.6}
   const face=[mo,smile,browG,...eyes.map(e=>e.lid)];let near=true;
   if(o.ghost)haunt(root);
-  return{root,pose,st,head,look:body2,H:S,/* the joints, for emotes.js */bones:{hips,body,head,arms,legs,mo,smile,browG,eyes},headY:sit=>(lerp(LH,(SEAT+.055)/S,sit)+.565+.13*hs)*S,detail(n){if(n===near)return;near=n;face.forEach(e=>{if(!n)e.layers.disable(0);else e.layers.enable(0)})}}}
+  return{root,pose,st,head,look:body2,H:S,/* the joints, for emotes.js */bones:{hips,body,head,arms,legs,mo,smile,browG,eyes},headY:sit=>(lerp(LH,(SEAT+.055+body2.lift)/S,sit)+.565+.13*hs)*S,detail(n){if(n===near)return;near=n;face.forEach(e=>{if(!n)e.layers.disable(0);else e.layers.enable(0)})}}}
 /* joins the parts of each limb into one mesh with the colours stored in it, so a person costs about 20 draw calls and not 60 */
 function fuse(root,vm,keep){const groups=[];root.traverse(o=>{if(o.isGroup)groups.push(o)});groups.forEach(g=>{const ms=g.children.filter(e=>e.isMesh&&!keep.includes(e)&&!e.userData.standOnly&&!e.userData.sitOnly&&e.material.isMeshStandardMaterial&&!e.material.map&&!e.material.side);if(!ms.length)return;
   const gs=ms.map(e=>{e.updateMatrix();const q=e.geometry.index?e.geometry.toNonIndexed():e.geometry.clone();q.applyMatrix4(e.matrix);return[q,e.material.color,e.material.userData.k||0]}),n=gs.reduce((a,[q])=>a+q.attributes.position.count,0),p=new Float32Array(n*3),nr=new Float32Array(n*3),cl=new Float32Array(n*3),kd=new Float32Array(n);let i=0;
@@ -184,5 +186,5 @@ function cat(vm){const root=new T.Group(),b=new T.Group(),head=new T.Group(),tai
 /* a ghost is see-through, and glows a little */
 function haunt(root){const m=new Map();root.traverse(e=>{if(!e.isMesh||e.material.isMeshBasicMaterial)return;if(!m.has(e.material)){const a=e.material,q=a.clone();q.onBeforeCompile=a.onBeforeCompile;q.customProgramCacheKey=a.customProgramCacheKey;q.transparent=true;q.opacity=.5;q.emissive=C('#2f8f78');q.emissiveIntensity=.7;m.set(a,q)}e.material=m.get(e.material)})}
 return{person,wears:true}};/* wears: person() can dress a rider from wardrobe.js */
-window.P12Passengers.v=53;/* see metro.js */
+window.P12Passengers.v=58;/* see metro.js */
 })();

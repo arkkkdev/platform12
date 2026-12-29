@@ -8,7 +8,7 @@
    How it is drawn: move() writes joint angles over the pose passengers.js has just made, so it works for every avatar and passenger.
    All sparkles, hearts and lights are flat pictures from one sheet, in two draw calls, whatever is going on (fx below). */
 (function(){
-const BUILD=53;/* the same number as in metro.js, train.js, real.js and passengers.js */
+const BUILD=58;/* the same number as in metro.js, train.js, real.js and passengers.js */
 const PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,rnd=(a,b)=>a+Math.random()*(b-a);
 const ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},bump=(a,b,x)=>x<=a||x>=b?0:Math.sin((x-a)/(b-a)*PI),back=x=>{x=clamp(x,0,1)-1;return 1+2.7*x*x*x+1.7*x*x};
 const turn=(a,b)=>{const d=b-a;return Math.atan2(Math.sin(d),Math.cos(d))};
@@ -330,7 +330,7 @@ const st={sit:0};let cur=0,seq=Math.floor(Math.random()*10),lastAt=-1e9,block=fa
 function ended(){cur=0;lastAt=performance.now()}
 function stop(){if(!cur)return;ended();if(mine)finish(mine)}
 function go(id){const e=LIST[id];if(!e||block||!mine||!o.can()||performance.now()-lastAt<350)return;const m=o.me();if(m.sit&&!e.sit)o.stand();cur=id;seq=(seq+1)%10;sat=o.me().sit;/* where the camera swings to: in front of you, a little to one side, wherever there is most room */
-  if(orbit.k<.02){const yaw=o.me().sit?m.seat:m.yaw;let b=-9;const seen=o.me().sit;/* minus: the side of the arm that waves */for(const a of [-.38,.38,-.75,.75,-1.2,1.2,-1.9,1.9]){const s=clear(o.me().x,m.z,yaw+PI+a,seen)-Math.abs(a)-(a>0?.12:0);if(s>b){b=s;orbit.yaw=yaw+PI+a}}orbit.s=0;orbit.pitch=.16;orbit.d=.6;orbit.drift=1;st.sit=sat?1:0}orbit.side=false;begin(mine,id);react(id);
+  if(orbit.k<.02){const yaw=o.me().sit?m.seat:m.yaw;let b=-9;const seen=o.me().sit;/* minus: the side of the arm that waves */for(const a of m.lift?[-1.3,1.3,-1.6,1.6]/* past the head of what they ride */:[-.38,.38,-.75,.75,-1.2,1.2,-1.9,1.9]){const s=clear(o.me().x,m.z,yaw+PI+a,seen)-Math.abs(a)-(a>0?.12:0);if(s>b){b=s;orbit.yaw=yaw+PI+a}}orbit.s=0;orbit.pitch=.16;orbit.d=.6;orbit.drift=1;st.sit=sat?1:0}orbit.side=false;begin(mine,id);react(id);
   if(!told){told=true;o.tell(o.touch?'Walk to stop. Drag to look around yourself.':'Walk to stop. Move the mouse to look around yourself.',5)}}
 let told=false;
 /* passengers close by answer, on your screen only: they have their own ride on everybody else's */
@@ -353,7 +353,7 @@ function view(dt){ear.copy(cam.position);const m=o.me(),on=cur&&!o.hunt()&&body;
     if(orbit.side===true){const M=mine.mate,a=Math.atan2(M.x-m.x,M.z-m.z),cx=(m.x+M.x)/2,cz=(m.z+M.z)/2;let b=-9;for(let i=0;i<16;i++){const q=a+i*PI/8,s=clear(cx,cz,q,false,M)+Math.abs(Math.sin(q-a))*1.1-Math.abs(turn(orbit.yaw,q))*.12;if(s>b&&Math.abs(Math.sin(q-a))>.35){b=s;orbit.side={yaw:q}}}}
     orbit.yaw+=turn(orbit.yaw,orbit.side.yaw)*Math.min(1,dt*7)}
   else if(orbit.drift&&!reduce){orbit.s+=dt;orbit.yaw+=Math.cos(orbit.s*.55)*dt*.13}
-  const f=mine.mate?.5:0,x=m.x+(mine.mate?(mine.mate.x-m.x)*f:0),z=m.z+(mine.mate?(mine.mate.z-m.z)*f:0),low=m.sit?.98:LIST[cur||ID.wave].id==='sleep'&&mine.t>1.6?.62:LIST[cur||ID.wave].id==='float'?1.12:1.02;const d=room(x,z,orbit.yaw,m.sit)*Math.cos(orbit.pitch);orbit.d+=(d-orbit.d)*Math.min(1,dt*(d<orbit.d?14:4));orbit.h=orbit.h==null?low:orbit.h+(low-orbit.h)*Math.min(1,dt*4);
+  const f=mine.mate?.5:0,x=m.x+(mine.mate?(mine.mate.x-m.x)*f:0),z=m.z+(mine.mate?(mine.mate.z-m.z)*f:0),low=m.sit?.98+(m.lift||0):LIST[cur||ID.wave].id==='sleep'&&mine.t>1.6?.62:LIST[cur||ID.wave].id==='float'?1.12:1.02;const d=room(x,z,orbit.yaw,m.sit)*Math.cos(orbit.pitch);orbit.d+=(d-orbit.d)*Math.min(1,dt*(d<orbit.d?14:4));orbit.h=orbit.h==null?low:orbit.h+(low-orbit.h)*Math.min(1,dt*4);
   aim.set(x,orbit.h,z);want.set(x+Math.sin(orbit.yaw)*orbit.d,clamp(orbit.h+Math.sin(orbit.pitch)*2.3,.22,o.ceil-.25),z+Math.cos(orbit.yaw)*orbit.d);const k=ss(0,1,orbit.k);
   /* turned as a head turns, so the picture never tips over on the way round */const e=cam.rotation,dx=aim.x-want.x,dz=aim.z-want.z;e.set(lerp(e.x,Math.atan2(aim.y-want.y,Math.hypot(dx,dz)),k),e.y+turn(e.y,Math.atan2(-dx,-dz))*k,e.z*(1-k));pf.copy(cam.position);cam.position.lerpVectors(pf,want,k);
   if(shake>0&&!reduce){shakeT+=dt*46;cam.position.x+=Math.sin(shakeT)*.022*shake;cam.position.y+=Math.sin(shakeT*1.31+1)*.020*shake;shake=Math.max(0,shake-dt*1.9)}else shake=0;
@@ -362,7 +362,7 @@ function view(dt){ear.copy(cam.position);const m=o.me(),on=cur&&!o.hunt()&&body;
 
 /* ---- each frame, after everybody on board has been posed ---- */
 function frame(dt,t){const now=o.now(),beat=(now/(6e4/BPM))%64;cam.updateMatrixWorld();cam.matrixWorld.extractBasis(cr,cu,cf);cf.negate();
-  if(body&&(body.root.visible||mine.live)){const m=o.me();st.sit+=((m.sit?1:0)-st.sit)*Math.min(1,dt*9);const yaw=m.sit&&m.seat!=null?m.seat:m.yaw;body.root.position.set(m.x,0,m.z);body.root.rotation.y=yaw+PI;body.look.yaw=0;body.look.up=0;body.look.desk=o.desk?1:0;body.pose(dt,t,st.sit,0,0,null);mine.x=m.x;mine.z=m.z;mine.sit=!!m.sit;if(body.root.visible&&!m.sit)quad(NORM,'glow',m.x,.013,m.z,1,1,0,[0,0,0],.55,1)}
+  if(body&&(body.root.visible||mine.live)){const m=o.me();st.sit+=((m.sit?1:0)-st.sit)*Math.min(1,dt*9);const yaw=m.sit&&m.seat!=null?m.seat:m.yaw;body.root.position.set(m.x,0,m.z);body.root.rotation.y=yaw+PI;body.look.yaw=0;body.look.up=0;body.look.desk=o.desk&&!m.lift?1:0;if(m.sit){body.look.lift=m.lift||0;body.look.ride=m.lift?1:0}body.pose(dt,t,st.sit,0,0,null);mine.x=m.x;mine.z=m.z;mine.sit=!!m.sit;if(body.root.visible&&!m.sit)quad(NORM,'glow',m.x,.013,m.z,1,1,0,[0,0,0],.55,1)}
   crowd.forEach((A,p)=>{A.x=p.root.position.x;A.z=p.root.position.z;A.sit=p.sit>.5;if(A.due>0){A.due-=dt;if(A.due<=0&&/seat|stand/.test(p.state)&&p.root.visible){const id=A.next;begin(A,id)}}if(!A.id&&!A.live&&!(A.due>0))crowd.delete(p);else if(A.id===ID.five&&!A.mate&&cur!==ID.five)finish(A);else if(A.id&&!/seat|stand/.test(p.state))finish(A)});
   match();acts.forEach(A=>pose(A,dt,beat));if(mine&&!mine.live&&!cur)mine.id=0;acts.forEach(A=>{if(A.id&&A.root.visible!==false&&Math.hypot(A.x-cam.position.x,A.z-cam.position.z)<16)effects(A,dt,beat)});
   tunes(now);bits(dt);NORM.flush();GLOW.flush()}

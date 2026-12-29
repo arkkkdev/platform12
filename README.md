@@ -29,6 +29,9 @@ If the laptop is closed or the page is frozen while on board, that time is added
 
 A break (`restStart`, `restEnd` and `BREAKS` in train.js, `ridePause` in index.html) stops the timer: no study time is counted until the rider goes back to studying. What the break is for is a third decimal of x in the rider's position, 1 to 9, so it needs no database rule. Never change what a number means.
 
+## The unicorns
+`unicorn.js` puts a plush unicorn by the doors of every study train carriage, and riders can sit on it. Where it stands is `TOY` in train.js; its seat is an ordinary entry in `SEATS` with `lift` (how much higher than a seat it is), so nothing new is shared and no database rule is involved. passengers.js sits a rider astride when `ride` and `lift` are set. If the files don't load, the train leaves without them. The shape and its colours are in `real/unicorn.bin`, made by unicorn.py, which is kept with the project. Raise `VER` in unicorn.js when the .bin changes, and `unicorn.js?v=` in train.js when unicorn.js changes.
+
 ## The menu on both trains
 `train-menu.js` is the drop-down menu at the top right of the study train and The Ride. A new feature on a train adds its button to the list (`bar` in train.js, `live.menu` for add-ons on The Ride), not to the row beside it. Only Leave, Next stop, chat and voice stay outside.
 
