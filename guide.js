@@ -48,11 +48,11 @@ const STEPS=[
   ['Press Watch to clear the screen and move to the best view. Press Back to the city to return.',[92.6,58,9.7,8.6]],
   ['Click in the street to join in: throw snowballs, let a lantern go or launch your own fireworks. In a blackout your mouse is a torch.',null,'Tap in the street to join in: throw snowballs, let a lantern go or launch your own fireworks. In a blackout, drag to move your torch.'],
   ['Want a quiet city? Set City events to Off in Settings.',null]],go:['See what is coming up','events']},
- {id:'study',c:'study',u:[8,17,20,24,28,56],pic:'study',h:'Study on the study train',p:'A live train where everyone is studying at the same time as you. Take a seat, put your books out and start.',do:[
+ {id:'study',c:'study',u:[8,17,20,24,28,56,59],pic:'study',h:'Study on the study train',p:'A live train where everyone is studying at the same time as you. Take a seat, put your books out and start.',do:[
   ['Walk with [W] [A] [S] [D] and look around with the mouse. Press [E] by a seat to sit down.',[51,92.8,15,7],'Drag on the left side to walk and on the right side to look around. Press Sit by a seat to sit down.'],
   ['The name over a rider shows how long they have been studying.',[42.5,30.5,15,9]],
   ['Your own time is at the top left. It counts as study hours by itself, so there is nothing to type in.',[12.6,28.7,21.7,52.4]],
-  ['You can close your laptop and keep studying. Leave the site open on the train, and up to 3 hours with the laptop closed counts each time. Taking a break? Pause your timer first.',null]],go:['Board the study train','study']},
+  ['You can close your laptop and keep studying. Leave the site open on the train, and when you come back it asks if you were studying. Say yes and up to 3 hours are added. Taking a break? Pause your timer first.',null]],go:['Board the study train','study']},
  {id:'unicorn',c:'study',u:[58],pic:'unicorn',h:'Ride the rainbow unicorn',p:'A big, soft unicorn stands by the doors in every carriage of the study train.',do:[
   ['Walk up to it and press [E] to climb on.',[60.5,58.5,25,54],'Walk up to it and press Sit to climb on.'],
   ['Study from up there. Your time counts just like in any other seat, and everyone on board sees you riding.',[54,48,13,38]],
