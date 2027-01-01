@@ -1352,7 +1352,7 @@ const typing=()=>{const a=document.activeElement||{};return /INPUT|TEXTAREA|SELE
 let Guide=null;/* the illustrated guide (guide.js) */
 let Cards=null;/* flashcards (cards.js) */
 var Battle=null;/* quiz battles (battle.js), set further down */
-const gated=()=>!!(window.P12Home&&window.P12Home.running)||!!(Battle&&Battle.open)||!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['msG','authG','onbG','dashG','shopG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG','moveG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open)||!!(Cards&&Cards.open_);
+const gated=()=>loveDue||!!(window.P12Home&&window.P12Home.running)||!!(Battle&&Battle.open)||!!(window.P12AvatarEdit&&window.P12AvatarEdit.running)||!!(window.P12Metro&&window.P12Metro.running)||!!(window.P12Train&&window.P12Train.running)||['msG','authG','onbG','dashG','shopG','hrsG','lbG','ppG','mkG','frG','crG','stkG','logG','newG','awayG','moveG','badgeG','evG'].some(id=>$(id)&&!$(id).hidden)||!!(Guide&&Guide.open)||!!(Cards&&Cards.open_);
 addEventListener('keydown',e=>{if(typing()||gated()||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;kI=k===KON[kI]?kI+1:(k===KON[0]?1:0);
   if(kI===KON.length){kI=0;if(G)G.konami();melody();eggFound('konami','↑↑↓↓←→←→BA · Konami Express: rainbow line for 25 seconds.')}
@@ -1855,7 +1855,7 @@ function openOnboarding(edit){ob.edit=!!edit;if(edit&&PROF){$('oName').value=PRO
 
 /* ---------- start a rider ---------- */
 var watching=false;
-function startRider(p,isNew){applyProfile(p);moveRider(p,isNew);$('authG').hidden=true;$('onbG').hidden=true;
+function startRider(p,isNew){applyProfile(p);loveRider();moveRider(p,isNew);$('authG').hidden=true;$('onbG').hidden=true;
   $('tlHi').textContent=(isNew?'Welcome aboard, ':'お帰りなさい · Welcome back, ');$('tlNm').textContent=p.nickname;
   $('acName').textContent=p.nickname;$('acBoard').textContent=boardOf(p.english)+', Class 12';$('bDash').hidden=!Store.isCreator();
   awayStart(isNew);
@@ -1867,11 +1867,21 @@ function startRider(p,isNew){applyProfile(p);moveRider(p,isNew);$('authG').hidde
     let tutAsked=false;
     Store.watch('meta',(m,cached)=>{if(m.eggs)(m.eggs.found||[]).forEach(x=>found.add(x));eggCount();METRO=(m.metro&&m.metro.heard)||[];GOT={...(m.badges&&m.badges.got)};HOMESEEN=Math.max(HOMESEEN,(m.home&&+m.home.seen)||0);AVATAR=P12Avatar.parse(m.avatar&&m.avatar.v)?m.avatar.v:'';avatarFace();P12Shop.meta(m.tickets);EQUIP={train:(m.streak&&m.streak.train)||null,weather:(m.streak&&m.streak.weather)||null};badgeUI();if(Cards)Cards.meta(m);
       render();
-      if(!cached){fbMeta(m);upMeta(m,isNew);Login.meta(m.login);People.meta(m.people);Missions.meta(m.missions);Friends.meta(m.friends);Carriage.meta(m.carriage);Crews.meta(m.crew)}
+      if(!cached){loveMeta(m.love);fbMeta(m);upMeta(m,isNew);Login.meta(m.login);People.meta(m.people);Missions.meta(m.missions);Friends.meta(m.friends);Carriage.meta(m.carriage);Crews.meta(m.crew)}
       if(!tutAsked&&!cached){tutAsked=true;tutMaybe(m.tutorial&&m.tutorial.seen)}},
       /* the account's copy can't be read: fall back to what this browser remembers, so nobody misses the tutorial */
-      ()=>{fbMeta({});upMeta({},isNew);if(!tutAsked){tutAsked=true;tutMaybe(pref(tutKey(),'')==='1')}})}
+      ()=>{loveDue=false;fbMeta({});upMeta({},isNew);if(!tutAsked){tutAsked=true;tutMaybe(pref(tutKey(),'')==='1')}})}
   if(location.hash)location.hash='';lastKey='__';render(true)}
+/* ---------- a note for one rider (love.js) ----------
+   Shown once, before every other window: while loveDue is set, gated() holds the rest back. The rider is matched by a fingerprint of the account id.
+   Kept in meta/love once it is closed, so it doesn't come back on another device. If it can't load within 20 seconds the site carries on without it. */
+const LOVE='af96d7f235375f91',loveKey=()=>'love:'+Store.uid(),loveOf=t=>{let a=0x811c9dc5,b=0x1000193;for(const c of String(t)){a=Math.imul(a^c.charCodeAt(0),16777619)>>>0;b=Math.imul(b^c.charCodeAt(0),2654435761)>>>0;b=(b^b>>>15)>>>0}return a.toString(16)+b.toString(16)};
+var loveDue=false,loveOn=false;
+function loveRider(){loveDue=!loveOn&&!!Store.cloud&&loveOf(Store.uid())===LOVE&&pref(loveKey(),'')!=='1';if(loveDue)setTimeout(()=>{if(!loveOn)loveDue=false},20000)}
+function loveMeta(seen){if(!loveDue||loveOn)return;if(seen){loveDue=false;return}if(loveMeta.on)return;loveMeta.on=true;
+  const s=document.createElement('script');s.src='love.js?v=1';s.onerror=()=>{loveDue=false};
+  s.onload=()=>{const w=setInterval(()=>{if(!loveDue){clearInterval(w);return}if(!st.ready||!booted||document.hidden)return;clearInterval(w);loveOn=true;
+    P12Love.open({name:String(PROF.nickname||'').slice(0,24),reduce,onClose(){setPref(loveKey(),'1');Store.set('meta','love',{seen:true}).catch(()=>{});setTimeout(()=>{loveDue=false},1400)}})},200)};document.head.appendChild(s)}
 /* ---------- the move to platform-12.github.io (24 December 2026) ----------
    Riders from before the move have to sign in once more, so they get one apology per browser. The old address adds ?moved for someone who was signed in
    there, and they see it over the sign-in card. Whoever opens the new link directly gets it right after signing in, before any other pop-up,
