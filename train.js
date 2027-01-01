@@ -366,8 +366,11 @@ function start(ctx){
   /* once a second: clocks and meters. The bar fills up over each hour. */
   let minute='';
   function meter(ms,tm,bar,word){const t=clock(ms)+word;if(tm.textContent!==t)tm.textContent=t;bar.style.transform='scaleX('+((ms/36e5)%1).toFixed(3)+')'}
-  let tickAt=0;
-  function ticks(){if(!t0||!going)return;const gap=tickAt?now()-tickAt:0;tickAt=now();const z=rest?0:ctx.note(now());if(z){t0=Math.min(now(),t0+z);if(net)net.skip(z)}
+  let tickAt=0,offWas=0;
+  /* counts up to now. Once connected, now() follows the database's clock instead of this device's. If this device's clock is wrong, now() jumps:
+     that jump is not time studied, and must not be mistaken for a closed laptop. */
+  function count(){const off=net?net.S.offset:0,d=off-offWas;if(Math.abs(d)>5e3){if(ctx.shift)ctx.shift(d);if(!net.S.joined)t0+=d;if(tickAt)tickAt+=d;offWas=off}return rest?0:ctx.note(now())}
+  function ticks(){if(!t0||!going)return;const z=count(),gap=tickAt?now()-tickAt:0;tickAt=now();if(z){t0=Math.min(now(),t0+z);if(net)net.skip(z)}
     /* back after the laptop was closed: say what was counted */
     if(!rest&&gap>15e4&&gap-z>=6e4)setHint(z>=6e4?`Welcome back. The first ${ctx.hm(mins(z,gap+3e4))} with your laptop closed counted.`:`Welcome back. Your timer kept going for ${ctx.hm(mins(0,gap+3e4))} while you were away.`,12);
     meter(since(),myT,myBar,'');const n=now();others.forEach(o=>{o.tm.classList.toggle('rest',!!o.rest);o.bar.parentNode.hidden=!!o.rest;if(o.rest){const t=o.rest>1?'Break: '+BREAKS[o.rest-1]:'On a break';if(o.tm.textContent!==t)o.tm.textContent=t}else meter(o.t?n-o.t:0,o.tm,o.bar,' studying')});restDraw();
@@ -492,7 +495,7 @@ function start(ctx){
   function hints(){if(hintT>0){hintT-=.5;if(hintT<=0)setHint('')}else if(!hint.textContent||hint.dataset.s){const s=!paused&&!p.seat&&!(E&&E.busy)&&p.speed<.3&&nearSeat();if(s&&!touch){hint.textContent=s.lift?'Press E to ride the unicorn':'Press E to sit here';hint.dataset.s=1;hint.style.opacity=1}else if(hint.dataset.s){delete hint.dataset.s;setHint('')}}}
   const hk=setInterval(hints,500);
 
-  function end(why){if(!open)return;if(going){if(!rest)ctx.note(now());ctx.off();going=false}open=null;api.running=false;clearInterval(tk);clearInterval(snd);clearInterval(hk);clearTimeout(slow);clearTimeout(tipT);cancelAnimationFrame(raf);if(voice)voice.stop();if(focus)focus.stop();if(net)net.stop();talk.stop();if(E)E.end();
+  function end(why){if(!open)return;if(going){count();ctx.off();going=false}open=null;api.running=false;clearInterval(tk);clearInterval(snd);clearInterval(hk);clearTimeout(slow);clearTimeout(tipT);cancelAnimationFrame(raf);if(voice)voice.stop();if(focus)focus.stop();if(net)net.stop();talk.stop();if(E)E.end();
     L.forEach(([o,n,f])=>o.removeEventListener(n,f));removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);if(locked())document.exitPointerLock();
     ctx.rumble(0);root.classList.remove('in');setTimeout(()=>{root.remove();sc.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m){if(m.map)m.map.dispose();[].concat(m).forEach(q=>q.dispose())}});X.dispose();city.dispose();if(drops)drops();gfx.stop()},reduce?0:500);
     ctx.onClose(why);if(back&&back.isConnected&&back.focus)back.focus({preventScroll:true})}
