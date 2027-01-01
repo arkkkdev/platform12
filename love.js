@@ -4,7 +4,7 @@
 const css=`
 #loveG{position:fixed;inset:0;z-index:60;overflow:auto;overscroll-behavior:contain;background:radial-gradient(90% 70% at 50% 30%,#ff7fb0 0,#f0347f 48%,#a50f55 100%);color:#fff;font-family:var(--F,system-ui,sans-serif);text-align:center;opacity:0;transition:opacity .35s}
 #loveG.on{opacity:1}
-#loveG .lv-in{position:relative;z-index:1;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.6vh,26px);padding:clamp(56px,7vh,72px) 16px 28px}
+#loveG .lv-in{position:relative;z-index:1;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,24px);padding:clamp(20px,3vh,48px) 16px 20px}
 #loveG .lv-to{margin:0;font-size:clamp(20px,2.6vw,32px);font-weight:600}
 #loveG h1{margin:0;width:100%;font-weight:900;line-height:.92;text-shadow:0 .035em 0 #8d0a47,0 .09em .16em rgba(80,0,40,.45)}
 #loveG h1 span{display:flex;justify-content:center;flex-wrap:wrap}
@@ -13,13 +13,13 @@ const css=`
 #loveG h1 i{font-style:normal;display:inline-block;animation:lvWave 1.5s ease-in-out infinite;animation-delay:calc(var(--i)*-.09s)}
 #loveG h1 .s{width:.26em}
 #loveG .lv-p{display:flex;justify-content:center;gap:clamp(10px,2.4vw,34px)}
-#loveG figure{margin:0;padding:9px 9px 0;background:#fff;color:#7a1244;border-radius:5px;box-shadow:0 12px 30px rgba(80,0,40,.4);width:min(27vw,25vh,230px);transform:rotate(var(--r))}
+#loveG figure{margin:0;padding:9px 9px 0;background:#fff;color:#7a1244;border-radius:5px;box-shadow:0 12px 30px rgba(80,0,40,.4);width:min(27vw,20vh,230px);transform:rotate(var(--r))}
 #loveG figure svg{display:block;width:100%;height:auto;border-radius:3px}
 #loveG figcaption{padding:7px 0 9px;font-size:clamp(12.5px,1.35vw,17px);font-weight:600;line-height:1.2}
 #loveG .lv-k{animation:lvBeat 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 #loveG .lv-go{min-height:56px;padding:12px 32px;border:0;border-radius:30px;background:#fff;color:#b80f5c;font:700 clamp(18px,1.7vw,22px)/1.2 var(--F,system-ui,sans-serif);cursor:pointer;box-shadow:0 8px 22px rgba(80,0,40,.35)}
 #loveG .lv-go:hover{background:#ffe3ef}
-#loveG .lv-f{margin:0;font-size:16px;font-weight:500}
+#loveG .lv-f{margin:0;max-width:min(94vw,820px);line-height:1.25}#loveG .lv-f b{display:block;font-size:clamp(22px,2.3vw,32px);font-weight:700;margin-bottom:4px}#loveG .lv-f span{font-size:clamp(18px,1.9vw,24px);overflow-wrap:anywhere}
 #loveG .lv-x{position:fixed;z-index:3;top:12px;right:16px;width:46px;height:46px;border:0;border-radius:50%;background:#8d0a47;color:#fff;font-size:20px;cursor:pointer}
 #loveG button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #loveG .lv-e{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
@@ -31,7 +31,7 @@ const css=`
 @keyframes lvBeat{50%{transform:scale(1.16)}}
 @keyframes lvUp{to{transform:translate(var(--x),calc(-100vh - 190px)) rotate(var(--t))}}
 @keyframes lvPop{to{transform:translate(var(--x),var(--y)) scale(1.5);opacity:0}}
-@media(max-width:700px){#loveG h1 .a{font-size:min(29vw,21vh)}#loveG h1 .a .s{width:100%;height:0}#loveG h1 .b{font-size:min(9.7vw,7vh)}#loveG figure{width:min(28vw,19vh);padding:6px 6px 0}}
+@media(max-width:700px){#loveG h1 .a{font-size:min(29vw,17vh)}#loveG h1 .a .s{width:100%;height:0}#loveG h1 .b{font-size:min(9.7vw,7vh)}#loveG figure{width:min(28vw,16vh);padding:6px 6px 0}}
 @media(prefers-reduced-motion:reduce){#loveG *{animation:none!important}#loveG .lv-e .up{bottom:auto;top:var(--s)}}
 #loveG.still *{animation:none!important}#loveG.still .lv-e .up{bottom:auto;top:var(--s)}`;
 const heart=(x,y,s,c,k)=>`<g transform="translate(${x} ${y}) scale(${s})"><path class="${k||''}" fill="${c}" d="M0 9C-16-2-12-14-5-14-2-14 0-11 0-9 0-11 2-14 5-14 12-14 16-2 0 9Z"/></g>`;
@@ -58,7 +58,7 @@ function open(o){
   g.innerHTML=`<div class="lv-e" aria-hidden="true">${fl}</div><div class="lv-e lv-t" aria-hidden="true"></div><button class="lv-x" aria-label="Close">✕</button>
 <div class="lv-in"><p class="lv-to">Hey ${esc(o.name||'you')} 😏</p><h1 id="lvT" aria-label="I love you"><span class="a" aria-hidden="true">${row(TXT.slice(0,10))}</span><span class="b" aria-hidden="true">${row(TXT.slice(10))}</span></h1>
 <div class="lv-p"><figure style="--r:-5deg">${cats}<figcaption>You + me 💕</figcaption></figure><figure style="--r:2deg">${bear}<figcaption>All yours 😉</figcaption></figure><figure style="--r:5deg">${pens}<figcaption>Come here 😘</figcaption></figure></div>
-<button class="lv-go">I love you too 💋</button><p class="lv-f">From the one who built this whole city 😈❤️</p></div>`;
+<button class="lv-go">I love you too 💋</button><p class="lv-f"><b>From YOUR CUPCAKEEEEE</b> <span>🧁🧁🧁🧁🤗🤗🤗😍😍🥰🥰🥰🥰🥰🥰😙😙😙😙😙😙😙😘😘😘😘😘😫😫😫😝😝🥵🥵🥵😵‍💫😵‍💫😵‍💫😵‍💫🥹🥹🥹🥹🥹😇😇😇😇😇😇😇</span></p></div>`;
   const old=document.activeElement,top=g.querySelector('.lv-t'),go=g.querySelector('.lv-go'),x=g.querySelector('.lv-x');let done=false;
   const burst=(px,py,k)=>{if(g.classList.contains('still'))return;for(let i=0;i<k;i++){const b=document.createElement('b'),a=Math.random()*6.28,r=90+Math.random()*260;b.className='pop';b.textContent=EMO[Math.random()*EMO.length|0];b.style.cssText=`left:${px-18}px;top:${py-18}px;font-size:36px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-60}px`;top.appendChild(b);setTimeout(()=>b.remove(),1150)}};
   const close=wait=>{if(done)return;done=true;removeEventListener('keydown',key,true);if(o.onClose)o.onClose();setTimeout(()=>{g.classList.remove('on');setTimeout(()=>{g.remove();st.remove();if(old&&old.isConnected)old.focus({preventScroll:true})},360)},wait)};
