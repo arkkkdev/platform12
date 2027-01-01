@@ -1879,7 +1879,7 @@ const LOVE='af96d7f235375f91',loveKey=()=>'love:'+Store.uid(),loveOf=t=>{let a=0
 var loveDue=false,loveOn=false;
 function loveRider(){loveDue=!loveOn&&!!Store.cloud&&loveOf(Store.uid())===LOVE&&pref(loveKey(),'')!=='1';if(loveDue)setTimeout(()=>{if(!loveOn)loveDue=false},20000)}
 function loveMeta(seen){if(!loveDue||loveOn)return;if(seen){loveDue=false;return}if(loveMeta.on)return;loveMeta.on=true;
-  const s=document.createElement('script');s.src='love.js?v=1';s.onerror=()=>{loveDue=false};
+  const s=document.createElement('script');s.src='love.js?v=2';s.onerror=()=>{loveDue=false};
   s.onload=()=>{const w=setInterval(()=>{if(!loveDue){clearInterval(w);return}if(!st.ready||!booted||document.hidden)return;clearInterval(w);loveOn=true;
     P12Love.open({name:String(PROF.nickname||'').slice(0,24),reduce,onClose(){setPref(loveKey(),'1');Store.set('meta','love',{seen:true}).catch(()=>{});setTimeout(()=>{loveDue=false},1400)}})},200)};document.head.appendChild(s)}
 /* ---------- the move to platform-12.github.io (24 December 2026) ----------
